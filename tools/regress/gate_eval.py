@@ -92,6 +92,12 @@ if not fired: fails.append('one-time reminder whose day passed never fired')
 if not gone: fails.append('one-time reminder stayed in the list after firing')
 if not opened: fails.append('reminders screen did not open (list text missing)')
 if wird_listed: fails.append('wird reminder still listed in the daily reminders list')
+sz=rd('out/new/notif_after_snooze.txt'); sf=rd('out/new/notif_snooze_fired.txt')
+snooze_cleared='TESTONCE' not in sz
+snooze_fired='TESTONCE' in sf
+ran.append('snooze on a one-time reminder: cleared_on_snooze=%s fired_again=%s'%(snooze_cleared,snooze_fired))
+if not snooze_cleared: fails.append('snooze did not clear the shown notification')
+if not snooze_fired: fails.append('a snoozed one-time reminder never fired again')
 
 # book reader
 lb2=rd('out/new/log_book.txt')

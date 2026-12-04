@@ -200,6 +200,12 @@ jobs:
             adb shell dumpsys notification --noredact > $O/notif_dump.txt 2>&1
             adb pull /data/data/$P/shared_prefs/awrad.xml /tmp/prefs_after.xml >/dev/null 2>&1 || true
             cp /tmp/prefs_after.xml $O/prefs_after.xml 2>/dev/null || true
+            adb shell am broadcast -a com.fathyoman.awrad.REMIND_SNOOZE -n $P/.ReminderReceiver --es id t1 --es title TESTONCE --es text "one time body" --es page "" > $O/snooze1.txt 2>&1
+            sleep 3
+            adb shell dumpsys notification --noredact > $O/notif_after_snooze.txt 2>&1
+            adb shell am broadcast -a com.fathyoman.awrad.REMIND_SNOOZE_FIRE -n $P/.ReminderReceiver --es id t1 --es title TESTONCE --es text "one time body" --es page "" > $O/snooze2.txt 2>&1
+            sleep 4
+            adb shell dumpsys notification --noredact > $O/notif_snooze_fired.txt 2>&1
             adb shell am start -n $P/.NotificationActivity >/dev/null 2>&1; sleep 6
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/reminders_list.xml
             adb shell screencap -p /sdcard/r1.png; adb pull /sdcard/r1.png $O/reminders_list.png >/dev/null 2>&1
