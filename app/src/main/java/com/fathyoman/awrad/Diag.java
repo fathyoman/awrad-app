@@ -158,7 +158,7 @@ final class Diag {
             return;
         }
         TextView tv = new TextView(a);
-        try{android.util.Log.i("AwDiag", text.replace('\n',' | '));}catch(Throwable ignored){}
+        try{android.util.Log.i("AwDiag", text.replace("\n"," | "));}catch(Throwable ignored){}
         tv.setText(text);
         tv.setTextIsSelectable(true);
         tv.setTypeface(Typeface.MONOSPACE);
