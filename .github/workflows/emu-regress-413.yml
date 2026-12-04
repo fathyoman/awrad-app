@@ -131,11 +131,11 @@ jobs:
             # star menu -> diagnostics
             adb logcat -c
             adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
-            tapnode '^Menu$' > $O/diag_star_xy.txt
+            tapnode '^(Menu|Admin menu)$' > $O/diag_star_xy.txt
             sleep 2
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_menu.txt
             adb shell screencap -p /sdcard/m.png; adb pull /sdcard/m.png $O/diag_menu.png >/dev/null 2>&1
-            tapnode 'تشخيص الصفحة' > $O/diag_pill_xy.txt
+            for k in 1 2 3 4 5; do XY=$(tapnode 'تشخيص الصفحة'); [ -n "$XY" ] && break; adb shell input swipe 300 1100 300 500 300; sleep 1; done; echo "$XY" > $O/diag_pill_xy.txt
             sleep 5
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_dialog.txt
             adb shell screencap -p /sdcard/d.png; adb pull /sdcard/d.png $O/diag_dialog.png >/dev/null 2>&1
