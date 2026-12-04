@@ -1,0 +1,4 @@
+open_a18 TotalTime: 1197
+open_drs1 TotalTime: 999
+open_qsd1 TotalTime: 988
+open_awd8 TotalTime: 1028

@@ -1,0 +1,7 @@
+apk_pages 284
+apk_menu 210
+has_drs1 "com.my.al.Drs1Activity"
+m170_at 96
+after_m170 ["m255","m256","m257"]
+diwan_img_in_apk 30
+drs1_text_in_apk 1
