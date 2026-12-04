@@ -243,12 +243,33 @@ jobs:
             adb shell screencap -p /sdcard/sd0.png; adb pull /sdcard/sd0.png $O/sd_list.png >/dev/null 2>&1
             XY=$(tapnode 'TESTSNOOZE')
             echo "row xy: $XY" > $O/sd_row_xy.txt
-            # a real long press: `input swipe x y x y 1200` is delivered as a plain tap on
-            # API 33, so the edit dialog opened instead of the delete dialog and the check
-            # could never delete the reminder (attempt 3).
+            # A plain tap opens the EDIT dialog (attempt 3) and a one-second DOWN/UP did not
+            # register as a long press (attempt 4). Attempt 5 tries three real long presses in
+            # order and records which one produced the delete dialog.
             LX=$(echo $XY | cut -d" " -f1); LY=$(echo $XY | cut -d" " -f2)
-            if [ -n "$XY" ]; then adb shell input motionevent DOWN $LX $LY; sleep 1; adb shell input motionevent UP $LX $LY; fi
-            sleep 3
+            METHOD=none
+            if [ -n "$XY" ]; then
+              adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
+              adb shell input keyevent KEYCODE_DPAD_DOWN; sleep 1
+              adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 3
+              adb shell screencap -p /sdcard/sdA.png; adb pull /sdcard/sdA.png $O/sd_try_key.png >/dev/null 2>&1
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/sd_try_key.xml
+              grep -q 'text="حذف"' $O/sd_try_key.xml && METHOD=key_longpress
+            fi
+            if [ "$METHOD" = none ] && [ -n "$XY" ]; then
+              adb shell input swipe $LX $LY $((LX+2)) $((LY+1)) 1500; sleep 3
+              adb shell screencap -p /sdcard/sdB.png; adb pull /sdcard/sdB.png $O/sd_try_swipe.png >/dev/null 2>&1
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/sd_try_swipe.xml
+              grep -q 'text="حذف"' $O/sd_try_swipe.xml && METHOD=swipe_long
+            fi
+            if [ "$METHOD" = none ] && [ -n "$XY" ]; then
+              adb shell input motionevent DOWN $LX $LY; sleep 2; adb shell input motionevent UP $LX $LY; sleep 3
+              adb shell screencap -p /sdcard/sdC.png; adb pull /sdcard/sdC.png $O/sd_try_motion.png >/dev/null 2>&1
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/sd_try_motion.xml
+              grep -q 'text="حذف"' $O/sd_try_motion.xml && METHOD=motion_long
+            fi
+            echo "delete_method=$METHOD" > $O/sd_method.txt
+            sleep 1
             adb shell screencap -p /sdcard/sd1.png; adb pull /sdcard/sd1.png $O/sd_dialog.png >/dev/null 2>&1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/sd_dialog.xml
             tapnode '^حذف$' > $O/sd_del_xy.txt
