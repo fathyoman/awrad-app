@@ -1,0 +1,2 @@
+FAIL B3: the page added from the menu never showed as a card in the wird
+FAIL D2: «وردي اليومي» never appeared in the home drawer
