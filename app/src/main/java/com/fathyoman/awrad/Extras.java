@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -463,10 +464,27 @@ public final class Extras {
             try {
                 // one alarm at the next occurrence; the receiver re-arms for the following
                 // day, which keeps a prayer-relative reminder correct as the times shift
-                am.set(AlarmManager.RTC_WAKEUP, nextTrigger(o), notifIntent(id));
+                // 1.418 (Fathy 60042762): exact to the minute like prayer alerts, not inexact.
+                // USE_EXACT_ALARM is in the manifest, so exact is allowed everywhere; if the
+                // platform still refuses (exact alarms revoked on 31/32) fall back to inexact.
+                armExact(am, nextTrigger(o), notifIntent(id));
             } catch (Throwable e) {
                 Data.log("reminder schedule failed " + id + ": " + e);
             }
+        }
+    }
+
+    /** 1.418: same arming rule as PrayerAlerts.arm(), exact first. */
+    private static void armExact(AlarmManager am, long ts, PendingIntent p) {
+        if (Build.VERSION.SDK_INT >= 23) {
+            boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+            if (exact) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ts, p);
+            } else {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, ts, p);
+            }
+        } else {
+            am.setExact(AlarmManager.RTC_WAKEUP, ts, p);
         }
     }
 
