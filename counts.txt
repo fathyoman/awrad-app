@@ -1,0 +1,18 @@
+-- alarm_1_seeded.txt
+app_alarms=8
+remind_live=5
+snooze_live=0
+remind_cancelled=9
+snooze_cancelled=0
+-- alarm_2_snoozed.txt
+app_alarms=6
+remind_live=5
+snooze_live=1
+remind_cancelled=9
+snooze_cancelled=0
+-- alarm_3_deleted.txt
+app_alarms=5
+remind_live=4
+snooze_live=1
+remind_cancelled=9
+snooze_cancelled=1

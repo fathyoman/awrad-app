@@ -1,0 +1,4 @@
+row_xy=581 656
+hold=ok
+del_xy=716 1313
+entry_after=0
