@@ -42,6 +42,28 @@ open; sleep 8; shot g4_admin_top
 adb shell input tap 540 900 </dev/null; sleep 2; shot g4_admin_tap
 adb shell input keyevent KEYCODE_BACK </dev/null; sleep 1
 adb shell input swipe 540 1900 540 700 300 </dev/null; sleep 1.5; shot g4_admin_scroll_1
+# 5. viewer counter: tap a photo on the page (no swipe inside the viewer), read the "n / N" chip
+adb shell am force-stop $P </dev/null; sleep 1
+adb shell "cd /data/data/$P/shared_prefs && U=\$(stat -c %U .) && sed -i 's#<long name=\"adminUntil\" value=\"[0-9]*\" />##' awrad.xml && chown \$U:\$U awrad.xml && grep -c adminUntil awrad.xml" </dev/null > "$S/v_admin_off.txt" 2>&1
+tapstate(){
+  lbl=$1; n=$2; y=$3
+  open; sleep 7
+  for i in $(seq 1 "$n"); do adb shell input swipe 540 1800 540 900 800 </dev/null; sleep 1.2; done
+  sleep 1
+  adb exec-out screencap -p > "$S/v_${lbl}_before.png" </dev/null
+  adb shell input tap 540 "$y" </dev/null; sleep 2.5
+  adb exec-out screencap -p > "$S/v_${lbl}_viewer.png" </dev/null
+  adb shell uiautomator dump /sdcard/ui_$lbl.xml </dev/null > /dev/null 2>&1
+  adb shell cat /sdcard/ui_$lbl.xml </dev/null | tr '>' '\n' | grep -o 'text="[^"]*"' > "$S/v_${lbl}_text.txt" 2>&1
+}
+tapstate t1 0 2050
+tapstate t2 1 1700
+tapstate t3 1 900
+tapstate t4 2 1700
+tapstate t5 2 900
+tapstate t6 3 1700
+tapstate t7 4 1700
+
 adb logcat -d > "$S/logcat_all.txt" 2>&1 </dev/null
 grep -E 'FATAL|AndroidRuntime|awrad.*Exception' "$S/logcat_all.txt" | head -20 > "$S/errors.txt"
 echo finished
