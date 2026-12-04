@@ -441,7 +441,8 @@ public final class Extras {
         }
     }
 
-    /** Re-arms every enabled reminder; inexact on purpose (no exact-alarm permission). */
+    /** Re-arms every enabled reminder. 1.418: exact to the minute (armExact below); the old
+     *  "inexact on purpose" note described 1.417 and is no longer true. */
     public static void scheduleAll() {
         if (ctx == null) {
             return;
