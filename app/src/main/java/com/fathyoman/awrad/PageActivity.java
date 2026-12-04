@@ -1546,8 +1546,19 @@ public class PageActivity extends Activity {
             }
             JSONArray its = d.optJSONArray("items");
             final JSONArray un = d.optJSONArray("un");
-            boolean empty = (its == null || its.length() == 0) && (un == null || un.length() == 0);
-            if (empty && !admin) {
+            // Fathy 61290447: readers get the block only when there is at least one reviewed card.
+            // A page that carries only the "unconfirmed" word list shows nothing to a reader
+            // instead of a bare title (awalma, ekragelzakat, wasl5), and a page whose cards are
+            // all still drafts is treated the same way. Admins still see everything.
+            boolean anyCard = false;
+            for (int i = 0; its != null && i < its.length(); i++) {
+                org.json.JSONObject c = its.optJSONObject(i);
+                if (c != null && c.optInt("draft", 0) <= 0) {
+                    anyCard = true;
+                    break;
+                }
+            }
+            if (!admin && !anyCard) {
                 return;
             }
             Typeface tf = Data.typeface();
