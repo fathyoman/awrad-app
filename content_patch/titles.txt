@@ -1,0 +1,30 @@
+qsd1	img/diwan_1.webp	يا رسول الله يا نور الوجود
+qsd2	img/diwan_2.webp	أنا شيخي الإمام الزرقاني
+drs1	img/diwan_3.webp	الدرس الأول
+drs2	img/diwan_4.webp	الدرس الثاني
+drs2w	img/diwan_5.webp	التصوف جاء به الوحي السماوي
+drs2x	img/diwan_6.webp	الاختيار والأبدال والنجباء
+drs2s	img/diwan_7.webp	أصل السبحة عند الصوفية
+drs2n	img/diwan_8.webp	الإنشاد الصوفي سنة نبوية
+drs2t	img/diwan_9.webp	أنواع التوسل وحديث الأعمى
+drs2a	img/diwan_10.webp	موضوع توسل الصحابة بالعباس
+drs2o	img/diwan_11.webp	علماء الأصول والتوسل بالموتى
+drs2r	img/diwan_12.webp	من معنى قولهم: أهل التصريف
+drs2j	img/diwan_13.webp	التوسل بالجاه والحق للحي والميت
+drs2m	img/diwan_14.webp	ملحقات هامة بالموضوع
+drs2h	img/diwan_15.webp	الحياة البرزخية
+drs3	img/diwan_16.webp	الدرس الثالث
+drs3q	img/diwan_17.webp	انظر للأفق وقد بزغت
+drs3f	img/diwan_18.webp	أصل هذه الفتنة
+drs3d	img/diwan_19.webp	بعض الأئمة وبعض الأدلة
+mfh1	img/diwan_20.webp	المفاهيم العلمية في حديث أم النبي
+mfh2	img/diwan_21.webp	المفاهيم العلمية في حديث والد النبي
+awd	img/diwan_22.webp	عود إلى أهل الفترة
+awd1	img/diwan_23.webp	أولا: ماهي السنة
+awd2	img/diwan_24.webp	ثانيا: الشافعي والسنة
+awd3	img/diwan_25.webp	ثالثا: عمر والشعبي وغيرهما والسنة
+awd4	img/diwan_26.webp	رابعا: مثل القرآن أو أكثر / خامسا: لم أقله ولكن قاله الله
+awd5	img/diwan_27.webp	سادسا: النسخ وفلسفة العتاب الإلهي
+awd6	img/diwan_28.webp	سابعا: دعوى وجهل وسوء أدب / ثامنا: شك في الدين وتأييد للمبشرين
+awd7	img/diwan_29.webp	تاسعا: الاقتداء به صلى الله عليه وسلم حتى فيما لم تفهم حكمته
+awd8	img/diwan_30.webp	عاشرا: السنة قاضية على الكتاب
