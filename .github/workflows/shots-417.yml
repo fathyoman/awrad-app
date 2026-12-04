@@ -1,0 +1,166 @@
+name: shots-417
+
+# Real-screen screenshots for 1.417: a wird added with a photo. The page is a WebView, so
+# uiautomator cannot see its text; the add dialog is opened by the app's own js extra
+# (ToolsActivity --es js), and only the system file picker is driven by taps.
+on:
+  push:
+    branches: [shots-417]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shots-417
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: fetch apk and make a photo
+        run: |
+          mkdir -p apk out
+          curl -sSL --retry 3 -o apk/new.apk "https://github.com/fathyoman/awrad-app/releases/download/v1.417-test/awrad.apk"
+          sha256sum apk/new.apk | tee out/apk_sha.txt
+          python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          im = Image.new('RGB', (1200, 900), (30, 90, 60))
+          d = ImageDraw.Draw(im)
+          d.rectangle([60, 60, 1140, 840], outline=(240, 220, 140), width=10)
+          d.text((470, 430), 'WIRD PHOTO', fill=(255, 255, 255))
+          im.save('/tmp/wird.jpg', quality=88)
+          PY
+          ls -la /tmp/wird.jpg
+      - name: js that opens the add dialog and picks the photo
+        run: |
+          cat > /tmp/js1.js <<'JS'
+          (function(){
+            var n = 0;
+            var iv = setInterval(function(){
+              n++;
+              var b = document.getElementById('addBtn');
+              if (b) {
+                b.click();
+                var name = document.getElementById('awAddName');
+                var img = document.getElementById('awAddImgBtn');
+                if (name && img) {
+                  name.value = 'WIRDPHOTO';
+                  clearInterval(iv);
+                  img.click();
+                  var t = setInterval(function(){
+                    var i2 = document.getElementById('awAddImgBtn');
+                    var prev = i2 ? i2.nextElementSibling : null;
+                    if (prev && prev.style && prev.style.display === 'block') {
+                      clearInterval(t);
+                      setTimeout(function(){
+                        var ok = document.getElementById('dlgOk');
+                        if (ok) ok.click();
+                      }, 1500);
+                    }
+                  }, 800);
+                  return;
+                }
+              }
+              if (n > 25) clearInterval(iv);
+            }, 1200);
+          })();
+          JS
+          wc -c /tmp/js1.js
+      - name: script
+        run: |
+          cat > /tmp/s.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          adb install -r -g apk/new.apk | tee out/install.txt
+          adb root >/dev/null 2>&1; sleep 2
+          adb shell mkdir -p /sdcard/Pictures /sdcard/Download
+          adb push /tmp/wird.jpg /sdcard/Pictures/wird.jpg > out/push1.txt 2>&1
+          adb push /tmp/wird.jpg /sdcard/Download/wird.jpg > out/push2.txt 2>&1
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/wird.jpg > out/scan1.txt 2>&1
+          adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/wird.jpg > out/scan2.txt 2>&1
+          sleep 3
+          adb shell content query --uri content://media/external/images/media --projection _display_name > out/mediastore.txt 2>&1 || true
+          JS="$(cat /tmp/js1.js)"
+          adb shell am force-stop $P; sleep 1
+          adb shell am start -n $P/.ToolsActivity --es js "$JS" > out/start.txt 2>&1
+          sleep 16
+          adb shell screencap -p /sdcard/s1.png; adb pull /sdcard/s1.png out/01_after_js.png >/dev/null 2>&1
+          adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/01_dump.xml
+          cat > /tmp/tap.py <<'PYT'
+          import re,sys
+          pat=sys.argv[1]; x=open(sys.argv[2],encoding='utf-8').read()
+          for m in re.finditer(r'<node [^>]*>',x):
+              n=m.group(0)
+              t=re.search(r' text="([^"]*)"',n); c=re.search(r'content-desc="([^"]*)"',n); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+              if b and any(v and re.search(pat,v.group(1)) for v in (t,c)):
+                  x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
+          PYT
+          tapnode() {
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+            XY=$(python3 /tmp/tap.py "$1" /tmp/u.xml)
+            if [ -n "$XY" ]; then adb shell input tap $XY; fi
+            echo "$XY"
+          }
+          # the picker: try the file by name, else open the Downloads root, else the first grid cell
+          XY=$(tapnode 'wird\.jpg|wird')
+          echo "file node: $XY" > out/pick_xy.txt
+          if [ -z "$XY" ]; then
+            XY=$(tapnode '^(Downloads|التنزيلات|Show roots|إظهار الجذور)$')
+            echo "roots node: $XY" >> out/pick_xy.txt
+            sleep 3
+            adb shell screencap -p /sdcard/s2.png; adb pull /sdcard/s2.png out/02_roots.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/02_dump.xml
+            XY=$(tapnode 'wird')
+            echo "file node 2: $XY" >> out/pick_xy.txt
+          fi
+          sleep 6
+          adb shell screencap -p /sdcard/s3.png; adb pull /sdcard/s3.png out/03_after_pick.png >/dev/null 2>&1
+          sleep 6
+          adb shell screencap -p /sdcard/s4.png; adb pull /sdcard/s4.png out/04_after_save.png >/dev/null 2>&1
+          adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/04_dump.xml
+          adb logcat -d > out/log.txt 2>&1
+          adb shell am force-stop $P; sleep 1
+          # reopen normally: the wird list should show the wird with its photo
+          adb shell am start -n $P/.ToolsActivity > out/start2.txt 2>&1
+          sleep 16
+          adb shell screencap -p /sdcard/s5.png; adb pull /sdcard/s5.png out/05_reopened.png >/dev/null 2>&1
+          adb shell input swipe 540 1700 540 700 400; sleep 2
+          adb shell screencap -p /sdcard/s6.png; adb pull /sdcard/s6.png out/06_reopened_scrolled.png >/dev/null 2>&1
+          adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/06_dump.xml
+          adb shell am force-stop $P
+          SH
+          echo ok
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/s.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: out
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b shots-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" shots-results
