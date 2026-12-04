@@ -1,0 +1,211 @@
+name: proof-next
+
+# Proof screenshots for the next-release edits on the emulator:
+#  - edit 4: a reminder at a chosen clock time is stored and armed exactly (not rounded)
+#  - edit 5: the admin-mode «إظهار المعاني» button on a page's meanings section
+#  - edit 3: the right drawer, with the app kept in the foreground
+# Builds the current tree; publishes to proof-results. Touches no update channel.
+on:
+  push:
+    branches: [proof-next]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proof-next
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: '1417'
+          VERSION_NAME: '1.417-next'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/p.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          dump() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > "out/$1"; }
+          # centre of the first node whose text (or content-desc) equals $2, in dump $1
+          centre() {
+            grep -o "\(text\|content-desc\)=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$1" | head -1 \
+              | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]' \
+              | awk -F, '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 8
+          adb shell am force-stop $P; sleep 1
+
+          # ---------- edit 4: a reminder at a chosen clock time, armed exactly
+          python3 - <<'PY'
+          import json
+          n=[{"id":"t1","title":"اختبار التذكير","text":"نص الاختبار","mode":"clock","offset":0,
+              "h":7,"m":37,"on":True,"page":""}]
+          body=json.dumps(n,ensure_ascii=False).replace('"','&quot;')
+          xml=("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+               "<string name=\"notifs\">"+body+"</string>\n</map>\n")
+          open('/tmp/awrad_extra.xml','w',encoding='utf-8').write(xml)
+          PY
+          adb push /tmp/awrad_extra.xml /data/local/tmp/awrad_extra.xml >/dev/null 2>&1
+          adb shell "cat /data/local/tmp/awrad_extra.xml > /data/data/$P/shared_prefs/awrad_extra.xml" > out/seed_reminder.txt 2>&1
+          adb shell "chown $(adb shell stat -c %u /data/data/$P | tr -d '\r'):$(adb shell stat -c %g /data/data/$P | tr -d '\r') /data/data/$P/shared_prefs/awrad_extra.xml" >/dev/null 2>&1
+          adb shell cat /data/data/$P/shared_prefs/awrad_extra.xml > out/prefs_seeded.xml 2>&1
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 8
+          adb shell dumpsys alarm > out/alarm_armed.txt 2>&1
+          adb shell am start -n $P/.NotificationActivity >/dev/null 2>&1; sleep 6
+          shot edit4_reminders.png
+          dump edit4_reminders.xml
+          adb shell am force-stop $P; sleep 1
+
+          # ---------- edit 5: admin session, meanings section with the show/hide button
+          adb shell "sed -i 's#</map>#<long name=\"adminUntil\" value=\"9999999999999\" /></map>#' /data/data/$P/shared_prefs/awrad.xml" > out/admin_seed.txt 2>&1
+          adb shell "grep -o 'adminUntil[^/]*' /data/data/$P/shared_prefs/awrad.xml" >> out/admin_seed.txt 2>&1
+          adb shell am start -n $P/.PageActivity --es page a18 > out/start_admin_page.txt 2>&1
+          sleep 12
+          for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 540 1800 540 400 220; sleep 1; done
+          sleep 2
+          shot edit5_admin_bottom.png
+          dump edit5_admin_bottom.xml
+          XY=$(centre out/edit5_admin_bottom.xml 'إظهار المعاني')
+          echo "show_button=$XY" | tee out/edit5_show_xy.txt
+          if [ -n "${XY:-}" ]; then
+            adb shell input tap $XY; sleep 4
+            shot edit5_after_show.png
+            dump edit5_after_show.xml
+            adb shell cat /data/data/$P/files/overlay/overlay.json > out/overlay_after_show.json 2>&1
+          fi
+          adb shell am force-stop $P; sleep 1
+
+          # ---------- edit 3: the right drawer, app kept in the foreground
+          adb shell am start -n $P/.MenuActivity > out/start_home3.txt 2>&1
+          sleep 8
+          shot edit3_home.png
+          adb shell input swipe 1070 1200 420 1200 300; sleep 4
+          shot edit3_right_drawer.png
+          dump edit3_right_drawer.xml
+          adb shell dumpsys activity activities 2>/dev/null | grep -m2 -E "mResumedActivity|topResumedActivity" > out/edit3_top.txt 2>&1
+          adb logcat -d > out/log.txt 2>&1
+          adb shell am force-stop $P
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/p.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b proof-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "proof shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" proof-results
