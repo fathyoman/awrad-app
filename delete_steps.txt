@@ -1,0 +1,8 @@
+remind_before=14
+1
+row_xy=581 656
+hold=longpress_ok
+del_xy=716 1313
+entry_after=0
+empty_text=0
+remind_after=14

@@ -1,0 +1,5 @@
+dump edit5_section.xml ok try=1
+dump edit5_section2.xml ok try=1
+dump notif_before.xml ok try=1
+dump notif_hold1.xml ok try=1
+dump notif_after.xml ok try=1
