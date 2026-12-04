@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.BookReaderActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.BookReaderActivity
+TotalTime: 547
+WaitTime: 548
+Complete

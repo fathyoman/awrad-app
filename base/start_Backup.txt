@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.BackupActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.BackupActivity
+TotalTime: 716
+WaitTime: 720
+Complete

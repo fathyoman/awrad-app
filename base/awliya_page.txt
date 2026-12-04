@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الأولياء وآل البيت</title>
+<style>
+:root{--bg:#04201b;--bg2:#06302a;--bg3:#0a3d35;--panel:#082b25;--gold:#d8b45a;--gold2:#f1d98f;--gold3:#9c7a2c;--ink:#f3ead2;--mut:#b9c9bd;--line:rgba(216,180,90,.28);--dis:#e9a15c}
+.srcbox{margin:30px auto 10px;border:1px solid var(--gold3);border-radius:14px;padding:16px 22px;background:linear-gradient(180deg,rgba(216,180,90,.10),rgba(216,180,90,.03));font-size:17px;color:var(--ink)}
+.srcbox h2{margin:0 0 4px;font-size:22px;color:var(--gold2)}
+.srcbox ul{margin:6px 0 0;padding-inline-start:22px;color:var(--mut)}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 14px}
+.photos figure{margin:0;border:1px solid var(--gold3);border-radius:10px;overflow:hidden;background:#031814}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in;transition:transform .4s}
+.photos figure:hover img{transform:scale(1.05)}
+.photos figure:only-child{max-width:460px}
+.photos figure:only-child img{aspect-ratio:16/10}
+.photos figcaption{font-size:13.5px;line-height:1.5;padding:5px 8px;color:var(--mut)}
+table.info{width:100%;border-collapse:collapse;font-size:17px;margin:4px 0}
+table.info th,table.info td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top;text-align:right}
+table.info tr:first-child th,table.info tr:first-child td{border-top:0}
+table.info th{width:104px;color:var(--gold);font-weight:700;white-space:nowrap}
+table.info td{color:var(--ink)}
+table.info td ul,.callout ul{margin:4px 0 0;padding-inline-start:20px;color:#e6dcc0}
+table.info tr.dis td{background:rgba(233,161,92,.08)}
+table.info tr.nd td{color:var(--mut)}
+table.grid th{width:auto;white-space:normal}
+.khilaf{display:inline-block;background:rgba(233,161,92,.16);color:var(--dis);border:1px solid rgba(233,161,92,.55);border-radius:30px;font-size:12.5px;line-height:1.5;padding:0 9px;margin-inline-start:6px;font-weight:700;white-space:nowrap;vertical-align:middle}
+th .khilaf{display:block;margin:2px 0 0;width:max-content}
+.callout{margin:10px 0;border:1px solid var(--line);border-inline-start:4px solid var(--gold);background:rgba(216,180,90,.07);padding:8px 12px;border-radius:8px;font-size:16.5px;line-height:1.75}
+.callout.dis{border-inline-start-color:var(--dis);background:rgba(233,161,92,.07)}
+.note{margin:10px 0 4px;color:#e6dcc0;font-size:17.5px}
+.note.small{font-size:15.5px;color:var(--mut)}
+.wives{padding-inline-start:20px;font-size:16.5px;margin:6px 0}
+.sbs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}
+.sbs .col{border:1px solid var(--gold3);border-radius:10px;padding:8px 14px;background:rgba(0,0,0,.18)}
+.sbs h4{margin:0 0 2px;color:var(--gold2);font-size:19px;border-bottom:1px solid var(--line)}
+.sbs p{margin:6px 0;font-size:16px;line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chip{font-size:13px;border:1px solid var(--line);color:var(--mut);padding:0 10px;border-radius:30px;line-height:1.7}
+.chip.warn{color:#f1d98f;border-color:var(--gold3)}.dc.cards .f{border:1px solid var(--line);border-right:3px solid var(--gold3);border-radius:14px;padding:10px 14px;margin:0 0 12px}.dc.cards .f h4{margin:0 0 6px;color:var(--gold2);font-size:16px;font-weight:700}.dc.cards .f p{margin:0;font-size:15.5px;line-height:1.9}.dc.cards .photos{margin:0 0 12px}.dc.cards .sources{margin:0 0 12px}
+.chip.dis{color:var(--dis);border-color:rgba(233,161,92,.5)}
+.sources{font-size:14.5px;color:var(--mut);margin-top:6px;border-top:1px dashed var(--line);padding-top:8px;line-height:1.9;word-break:break-word}
+.sources a{font-size:14px}
+.srcnote{font-size:14.5px;color:var(--mut)}
+/* credits */
+.credits{margin:60px 0 30px;border-top:2px solid var(--gold3);padding-top:30px}
+.credits h2{text-align:center;color:var(--gold2);font-size:36px;margin:0 0 6px}
+.credits p.lead{text-align:center;color:var(--mut);max-width:760px;margin:0 auto 18px;font-size:17px}
+.ctable{width:100%;border-collapse:collapse;font-size:15.5px}
+.ctable th{color:var(--gold);text-align:right;border-bottom:1px solid var(--gold3);padding:6px 8px}
+.ctable td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:middle;line-height:1.6}
+.ctable td img{width:84px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--gold3)}
+.ctable small{color:var(--mut)}
+.method{margin:26px 0;border:1px dashed var(--gold3);border-radius:12px;padding:12px 20px;color:var(--mut);font-size:16px}
+details.extra{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:4px 12px;background:rgba(0,0,0,.15)}
+details.extra summary{cursor:pointer;color:var(--gold2);font-weight:700;font-size:16px}
+.appendix .callout{margin:8px 0}
+.appendix p.note{font-size:16px}
+.sources small{color:var(--mut)}
+/* ===== SCI-FI LAYER ===== */
+:root{--bg:#02030a;--bg2:#070a1c;--bg3:#0b1030;--panel:rgba(10,14,38,.72);--gold:#f0c767;--gold2:#ffe9a8;--gold3:#a98127;--ink:#eaf0ff;--mut:#a9b4d6;--line:rgba(120,190,255,.22);--dis:#ff9d5c;--cy:#5ef0ff;--vi:#9b6bff;--mg:#ff5fd0}
+.chip.src{border-color:rgba(94,240,255,.4);color:var(--cy)}
+.chip.dis{border-color:var(--dis);color:var(--dis)}
+.deep{margin-top:12px;display:grid;gap:8px}
+details.bio,details.kar{border:1px solid var(--line);border-radius:12px;background:rgba(4,6,22,.7);padding:2px 12px}
+details.bio>summary,details.kar>summary{cursor:pointer;font-weight:700;color:var(--gold2);padding:6px 0;list-style:none}
+details.kar>summary{color:var(--cy)}
+details.bio>summary small,details.kar>summary small{color:var(--mut);font-weight:400;margin-inline-start:8px;font-size:14px}
+details[open]>summary{border-bottom:1px dashed var(--line);margin-bottom:8px}
+.ico{display:inline-block;margin-inline-end:4px}
+.bio-body,.kent{font-size:18px;line-height:2;color:#dfe6ff}
+.bio-body h5,.bio-body h6,.kent h5.kt{color:var(--gold);font-family:"NKU",serif;font-size:17px;margin:14px 0 2px}
+.kent{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+.kent h5.kt{color:var(--cy)}
+.kent h5.kt small{color:var(--mut);font-size:13px}
+p.src{color:var(--mut);font-size:15px;border-inline-start:3px solid var(--vi);padding-inline-start:10px;margin:6px 0}
+p.dbt,li.dbt{border-inline-start:3px solid var(--dis);padding-inline-start:10px;background:linear-gradient(90deg,transparent,rgba(255,157,92,.08))}
+p.nil{color:var(--mut);opacity:.7}
+.tg{font-size:12px;padding:1px 8px;border-radius:20px;font-family:"NKU",sans-serif;margin-inline:3px;display:inline-block;line-height:1.6}
+.tg-ok{background:rgba(94,240,255,.15);color:var(--cy)}
+.tg-dbt{background:rgba(255,157,92,.18);color:var(--dis)}
+.tg-tq{background:rgba(255,95,208,.18);color:var(--mg)}
+.mk{filter:drop-shadow(0 0 4px rgba(255,200,80,.6))}
+details.alt{margin:10px 0;border:1px dashed var(--line);border-radius:10px;padding:2px 10px}
+details.alt>summary{cursor:pointer;color:var(--mut);font-size:15px}
+.xref{font-size:15px;color:var(--mut)}
+table.mini{border-collapse:collapse;margin:8px 0;font-size:15px}
+table.mini td,table.mini th{border:1px solid var(--line);padding:3px 8px}
+.callout{border:1px solid var(--vi);border-radius:12px;padding:10px 16px;background:rgba(155,107,255,.08);margin:10px 0}
+.credits,.srcbox{background:rgba(8,12,34,.6);border-color:var(--line)}
+.srcbox h2{color:var(--cy)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#04201b;color:var(--ink);font-family:"Noto Naskh Arabic","Droid Arabic Naskh",serif;font-size:18px;line-height:1.8}
+body{background:radial-gradient(120% 60% at 50% 0,#0d4a40 0,transparent 60%),#04201b;min-height:100vh}
+a{color:var(--gold2);text-decoration:none}
+img{max-width:100%;display:block}
+#bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;background:linear-gradient(180deg,#0b3a32,#062a24);border-bottom:1px solid var(--gold3);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#bar:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent)}
+#bk{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold3);background:rgba(216,180,90,.1);color:var(--gold2);font-size:26px;line-height:1;display:grid;place-items:center;padding:0 0 4px}
+#tt{flex:1;color:var(--gold2);font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sr{padding:10px 14px 4px}
+#sr input{width:100%;border:1px solid var(--gold3);border-radius:14px;background:rgba(0,0,0,.28);color:var(--ink);font:inherit;font-size:17px;padding:10px 16px;outline:0}
+#sr input:focus{border-color:var(--gold2)}
+#v{padding:10px 14px 130px}
+.hero{position:relative;text-align:center;padding:18px 12px 10px}
+.hero svg{width:86px;height:86px;filter:drop-shadow(0 4px 12px rgba(216,180,90,.35))}
+.hero h1{margin:4px 0 2px;font-size:30px;line-height:1.4;background:linear-gradient(180deg,#fff2c2,#d8b45a 60%,#9c7a2c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 auto;max-width:520px;color:var(--mut);font-size:15.5px;line-height:1.8}
+.sc{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:14px 16px;text-align:right;color:var(--ink);font:inherit;border-radius:20px;border:1px solid rgba(216,180,90,.55);background:radial-gradient(110% 120% at 100% 0%,rgba(216,180,90,.16),transparent 60%),linear-gradient(165deg,#0e4a3f,#07261f);box-shadow:0 8px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,236,170,.18)}
+.sc:active,.rw:active{transform:scale(.985)}
+.sc .bd{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#f6e3a6,#c9972f);color:#2b1c02;font-weight:800;font-size:19px}
+.sc .tx{flex:1}.sc .t{display:block;color:var(--gold2);font-size:20px;font-weight:700;line-height:1.5}.sc .n{display:block;color:var(--mut);font-size:14px}
+.sc .ch,.rw .ch{color:var(--gold);font-size:24px;line-height:1}
+.gt{display:flex;align-items:center;gap:10px;margin:22px 2px 8px;color:var(--gold2);font-size:19px;font-weight:700;line-height:1.5}
+.gt:before,.gt:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold3))}
+.gt:before{display:none}
+.rw{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:9px 12px;text-align:right;color:var(--ink);font:inherit;border-radius:16px;border:1px solid rgba(216,180,90,.32);background:linear-gradient(165deg,#0b3b33,#07251f);content-visibility:auto;contain-intrinsic-size:68px}
+.th{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid var(--gold3);background:radial-gradient(circle at 35% 30%,#1b6a5a,#07251f);display:grid;place-items:center;color:var(--gold2);font-size:24px;font-weight:700}
+.th img{width:100%;height:100%;object-fit:cover}
+.rw .tx{flex:1;min-width:0}.rw .t{display:block;font-size:18px;color:#f6ecd0;line-height:1.5;font-weight:700}.rw .s{display:block;font-size:13.5px;color:var(--mut);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh{text-align:center;padding:10px 4px 6px}
+.dh h2{margin:0;font-size:30px;line-height:1.45;color:var(--gold2)}
+.dh .sb{color:var(--mut);font-size:17px}
+.dh .ln{margin:8px auto 0;font-size:15.5px;color:#cfe0d3;border-inline-start:3px solid var(--gold3);padding-inline-start:10px;line-height:1.7;text-align:right}
+.dh .orn{height:14px;margin:8px 0;background:linear-gradient(90deg,transparent,var(--gold) 50%,transparent) center/80% 1px no-repeat}
+.dc{border:1px solid var(--gold3);border-radius:20px;padding:12px 14px 14px;background:linear-gradient(170deg,#0a3b33,#06251f 70%);box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 0 0 4px #06251f,inset 0 0 0 5px rgba(216,180,90,.22)}
+.photos{grid-template-columns:1fr!important}
+.photos figure,.photos figure:only-child{max-width:none!important}
+.photos img,.photos figure:only-child img{aspect-ratio:16/10!important;cursor:pointer}
+.photos figure:hover img{transform:none}
+table.info,table.info tbody,table.info tr,table.info th,table.info td{display:block;width:auto!important}table.info th{padding-bottom:0;border-top:1px solid var(--line)}table.info td{border-top:0!important;padding-top:2px}table.info tr:first-child th{border-top:0}
+.deep{margin-top:10px}
+details.bio,details.kar,details.alt,details.extra{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18)}
+details>summary{cursor:pointer;list-style:none;padding:12px 14px;color:var(--gold2);font-weight:700;font-size:18px;line-height:1.6}
+details>summary::-webkit-details-marker{display:none}
+details>summary small{display:block;color:var(--mut);font-weight:400;font-size:13.5px}
+details>summary:after{content:"﹀";float:left;color:var(--gold)}
+details[open]>summary:after{content:"︿"}
+details>*:not(summary){padding-left:14px;padding-right:14px}
+.bio-body{padding-bottom:12px}
+.bio-body h5,.kent h5{color:var(--gold);font-size:18px;margin:14px 0 4px}
+.bio-body ul{padding-inline-start:20px;margin:4px 0}
+.bio-body li,.bio-body p,.kent p{font-size:17px;line-height:1.95}
+.kent{border-top:1px dashed var(--line);padding-top:6px;padding-bottom:10px}
+#vw{position:fixed;inset:0;z-index:60;background:rgba(2,12,10,.97);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+#vw.on{display:flex}
+#vw img{max-width:100%;max-height:68vh;object-fit:contain;border:2px solid var(--gold);border-radius:8px;background:#000}
+#vw .cp{max-width:560px;text-align:center;margin-top:12px;font-size:16px;line-height:1.7}
+#vw .cp b{display:block;color:var(--gold2);font-size:19px}
+#vw .cp i{display:block;color:var(--mut);font-size:13.5px;font-style:normal;margin-top:4px}
+#vx{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--gold);background:rgba(4,32,27,.9);color:var(--gold2);font-size:22px}
+.empty{text-align:center;color:var(--mut);padding:40px 10px;font-size:19px}
+.ctable td img{width:70px;height:48px;object-fit:cover}
+.cr{overflow-x:auto}
+
+.rwx{position:relative}.rwx .rw{margin:8px 0;padding-left:132px}
+.dxb{position:absolute;left:92px;top:50%;margin-top:-20px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(233,120,100,.7);background:rgba(60,14,10,.55);color:#ff9d8a;display:grid;place-items:center;padding:0;z-index:2}
+.dxb svg{width:20px;height:20px}
+.rwx .dd{pointer-events:none}.rwx .dd .t{font-size:17px}
+.rsb{position:absolute;left:10px;top:50%;margin-top:-20px;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--gold);background:rgba(216,180,90,.15);color:var(--gold2);font:inherit;font-size:15px;z-index:2}
+.rwx .dd+.rsb{}
+#dlg{display:none;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.62);z-index:60;align-items:center;justify-content:center}
+#dlg.on{display:flex}
+#dlg .bx{width:88%;max-width:420px;background:#082b25;border:1px solid var(--gold);border-radius:18px;padding:18px 16px;color:var(--ink);text-align:right}
+#dlg p{margin:0 0 8px;font-size:19px;line-height:1.6;font-weight:700;color:var(--gold2)}
+#dlg small{display:block;color:var(--mut);font-size:14px;line-height:1.6;margin-bottom:14px}
+#dlg .bt{display:flex;gap:10px}
+#dlg .bt button{flex:1;height:46px;border-radius:14px;font:inherit;font-size:17px;border:1px solid var(--gold);color:var(--gold2);background:transparent}
+#dlg .bt .ok{background:#8f2a1c;border-color:#d96a55;color:#fff}
+#tst{display:none;position:fixed;left:96px;right:14px;bottom:18px;z-index:55;background:#0b3b33;border:1px solid var(--gold);border-radius:14px;padding:10px 12px;color:var(--ink);font-size:15px;line-height:1.5;align-items:center;gap:10px}
+#tst.on{display:flex}#tst span{flex:1}
+#tst button{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font:inherit;font-size:15px}
+</style></head><body>
+<div id="bar"><button id="bk" onclick="awlBackBtn()">›</button><div id="tt">الأولياء وآل البيت</div></div>
+<div id="sr"><input id="q" type="search" placeholder="ابحث باسم الولي أو المقام أو الطريقة" oninput="awlSearch(this.value)"></div>
+<div id="v"></div>
+<div id="dlg"></div><div id="tst"></div>
+<div id="vw"><button id="vx" onclick="awlCloseV()">✕</button><img id="vi" alt=""><div class="cp"><b id="vn"></b><span id="vc"></span><i id="vr"></i></div></div>
+<script>var AWC={};</script>
+<script src="idx.js"></script>
+<script>
+(function(){
+var E=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+var V=document.getElementById('v'),T=document.getElementById('tt'),Q=document.getElementById('q'),SR=document.getElementById('sr');
+var stack=[],cur=null,byId={},secOf={};
+/* admin card delete (edit A): the app keeps a local list of deleted ids (AwlBridge); every render skips them, so packs/updates cannot bring them back */
+var AWL0=JSON.parse(JSON.stringify(AWL.secs)),ALL={},DEL={},ADM=false,tmr=0;
+AWL0.forEach(function(s){s.g.forEach(function(g){g.c.forEach(function(c){ALL[c[0]]=c[1]})})});
+function bq(){try{ADM=!!(window.AwlBridge&&AwlBridge.admin()===true)}catch(e){ADM=false}DEL={};try{JSON.parse(AwlBridge.deleted()).forEach(function(i){DEL[i]=1})}catch(e){}}
+function build(){AWL.secs=[];byId={};AWL0.forEach(function(s){var gs=[];s.g.forEach(function(g){var cs=g.c.filter(function(c){return !DEL[c[0]]});if(cs.length){var ng={};for(var k in g)ng[k]=g[k];ng.c=cs;gs.push(ng)}});if(gs.length){var ns={};for(var k in s)ns[k]=s[k];ns.g=gs;AWL.secs.push(ns)}});
+ AWL.secs.forEach(function(s){s.g.forEach(function(g){g.c.forEach(function(c){byId[c[0]]={f:g.f,n:c[1],s:c[2],th:c[3],sec:s.id,g:g.t}})})})}
+function secIdx(id){for(var i=0;i<AWL.secs.length;i++){if(AWL.secs[i].id===id)return i}return -1}
+function ndel(){var n=0;Object.keys(DEL).forEach(function(i){if(ALL[i])n++});return n}
+var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
+bq();build();
+var AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];function an(n){return String(n).replace(/\d/g,function(d){return AR[+d]})}
+function thumb(c){return c[3]?'<img loading="lazy" decoding="async" src="img/'+c[3]+'.webp" alt="">':E((c[1]||'').replace(/^(الشيخ|السيد|السيدة|الإمام|سيدي|الأمير|الحاج|مولانا)\s+/,'').charAt(0))}
+function row(c){var b='<button class="rw" onclick="awlGo(\''+c[0]+'\')"><span class="th">'+thumb(c)+'</span><span class="tx"><span class="t">'+E(c[1])+'</span>'+(c[2]?'<span class="s">'+E(c[2])+'</span>':'')+'</span><span class="ch">‹</span></button>';
+ return (ADM&&/^[\w.-]+$/.test(c[0]))?'<div class="rwx">'+b+'<button class="dxb" aria-label="حذف البطاقة" onclick="awlDel(\''+c[0]+'\')">'+TRASH+'</button></div>':b}
+function star(){return '<svg viewBox="0 0 100 100"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".6" stop-color="#d8b45a"/><stop offset="1" stop-color="#9c7a2c"/></linearGradient></defs><g fill="none" stroke="url(#gg)" stroke-width="2"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="30" stroke-opacity=".5"/><circle cx="50" cy="50" r="10" fill="url(#gg)" stroke="none"/></g></svg>'}
+function show(html,title,keep){V.innerHTML=html;T.textContent=title;if(!keep)window.scrollTo(0,0)}
+function home(){
+ bq();SR.style.display='';Q.value='';
+ var h='<div class="hero">'+star()+'<h1>الأولياء وآل البيت</h1><p>دليل جامع لآل البيت والأولياء الصالحين والطرق الصوفية، مع نبذة عن كل ولي وصوره ومصادره.</p></div>';
+ h+='<button class="sc" onclick="AwlBridge.openMaqamat()"><span class="bd">◈</span><span class="tx"><span class="t">مقامات الأولياء حول العالم</span><span class="n">مقامات وأضرحة بالصور</span></span><span class="ch">‹</span></button>';
+ h+='<button class="sc" onclick="AwlBridge.openGuide()"><span class="bd">◈</span><span class="tx"><span class="t">دليل الطرق الصوفية</span><span class="n">الطرق وسلاسلها بالصور</span></span><span class="ch">‹</span></button>';
+ h+='<button class="sc" onclick="AwlBridge.openChains()"><span class="bd">◈</span><span class="tx"><span class="t">سلاسلي وأوراد التصوف</span><span class="n">سجل طرقك وسلاسلك وإجازاتك</span></span><span class="ch">‹</span></button>';
+ AWL.secs.forEach(function(s,i){var n=0;s.g.forEach(function(g){n+=g.c.length});h+='<button class="sc" onclick="awlOpenSec('+i+')"><span class="bd">'+an(i+1)+'</span><span class="tx"><span class="t">'+E(s.t)+'</span><span class="n">'+an(n)+' بطاقة</span></span><span class="ch">‹</span></button>'});
+ if(ADM&&ndel()){h+='<button class="sc" onclick="awlDelList()"><span class="bd">↺</span><span class="tx"><span class="t">المحذوفات (للمشرف)</span><span class="n">'+an(ndel())+' بطاقة محذوفة، يمكن استرجاعها</span></span><span class="ch">‹</span></button>'}
+ h+='<button class="sc" onclick="awlCov()"><span class="bd">✓</span><span class="tx"><span class="t">ملحق: التغطية والحدود</span><span class="n">ما اعتُمد من الكتب وما فيه خلاف أو ثغرة</span></span><span class="ch">‹</span></button>';
+ h+='<button class="sc" onclick="awlCredits()"><span class="bd">✦</span><span class="tx"><span class="t">الصور والتراخيص</span><span class="n">أصحاب الصور ومصادرها</span></span><span class="ch">‹</span></button>';
+ show(h,'الأولياء وآل البيت');cur={t:'home'};
+}
+function sec(i,keep){
+ bq();var s=AWL.secs[i];if(!s){home();return}SR.style.display='none';
+ var h='';s.g.forEach(function(g){h+='<div class="gt">'+E(g.t)+'</div>';g.c.forEach(function(c){h+=row(c)})});
+ show(h,s.t,keep);cur={t:'sec',a:i,sid:s.id};
+}
+function load(fn,cb){if(AWC[fn]){cb();return}var sc=document.createElement('script');sc.src='g/'+fn+'.js';sc.onload=cb;sc.onerror=function(){V.innerHTML='<div class="empty">تعذر تحميل البيانات</div>'};document.head.appendChild(sc)}
+function card(id){
+ var m=byId[id];if(!m)return;SR.style.display='none';
+ load(m.f,function(){
+  var c=AWC[m.f][id];if(!c)return;
+  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var h='<div class="dh"><h2>'+E(c.n)+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
+  show(h,c.n);cur={t:'card',a:id};
+  var b=V.querySelector('details.bio');if(b)b.open=true;
+  V.querySelectorAll('.photos img').forEach(function(im){im.onclick=function(){awlView(im)}});
+ });
+}
+function credits(){
+ SR.style.display='none';
+ var x=new XMLHttpRequest();
+ var sc=document.createElement('script');sc.src='cr.js';sc.onload=function(){var extra='';try{var covered={};(AWCR.match(/img\/([\w.-]+?)\.webp/g)||[]).forEach(function(s){covered[s.replace('img/','').replace('.webp','')]=1});var byImg={};AWL.secs.forEach(function(s){s.g.forEach(function(g){g.c.forEach(function(c){if(c[3])byImg[c[3]]=c[1]})})});if(typeof AWCJ!=='undefined'){Object.keys(AWCJ).forEach(function(k){if(covered[k])return;var a=AWCJ[k];extra+='<tr><td><img loading="lazy" decoding="async" src="img/'+k+'.webp" alt=""></td><td>'+E(byImg[k]||k)+'</td><td>'+E(a.author||'')+'</td><td dir="ltr">'+E(a.lic||'')+'</td><td><a href="'+a.page+'" target="_blank" rel="noopener">صفحة الملف</a></td></tr>'})}}catch(e){}show('<div class="dc cr">'+AWCR.replace('</table>',extra+'</table>')+'</div>','الصور والتراخيص');cur={t:'cr'}};document.head.appendChild(sc);
+}
+function cov(){
+ SR.style.display='none';
+ var sc=document.createElement('script');sc.src='cov.js';sc.onload=function(){show('<div class="dc cr">'+AWCV+'</div>','التغطية والحدود');cur={t:'cov'}};document.head.appendChild(sc);
+}
+function search(v){
+ bq();v=v.trim();if(!v){if(cur&&cur.t==='search'){stack=[];home()}return}
+ if(!cur||cur.t!=='search'){stack.push(cur)}
+ var n=v.replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+ var out=[];
+ Object.keys(byId).forEach(function(id){var m=byId[id];var k=(m.n+' '+m.s+' '+m.g).replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');if(k.indexOf(n)>=0)out.push([id,m.n,m.s,m.th])});
+ var h=out.length?'':'<div class="empty">لا نتائج</div>';out.slice(0,120).forEach(function(c){h+=row(c)});
+ show(h,'نتيجة البحث ('+an(out.length)+')');cur={t:'search'};
+}
+function go(id){if(cur)stack.push(cur);card(id)}
+function restore(p){if(!p||p.t==='home')home();else if(p.t==='sec'){var j=secIdx(p.sid);if(j<0)home();else sec(j,true)}else if(p.t==='del')dlist();else if(p.t==='card')card(p.a);else if(p.t==='cr')credits();else if(p.t==='cov')cov();else home()}
+function back(){
+ if(document.getElementById('vw').classList.contains('on')){awlCloseV();return true}
+ if(!stack.length)return false;
+ var p=stack.pop();if(p&&p.t==='search'){Q.value=''}restore(p);return true}
+function dlist(){
+ bq();SR.style.display='none';var ids=Object.keys(DEL).filter(function(i){return ALL[i]});
+ var h=ids.length?'<button class="sc" onclick="awlRestoreAll()"><span class="bd">↺</span><span class="tx"><span class="t">استرجاع الكل</span><span class="n">'+an(ids.length)+' بطاقة</span></span></button>':'<div class="empty">لا توجد بطاقات محذوفة</div>';
+ ids.forEach(function(i){if(/^[\w.-]+$/.test(i))h+='<div class="rwx"><div class="rw dd"><span class="tx"><span class="t">'+E(ALL[i])+'</span></span></div><button class="rsb" onclick="awlRestore(\''+i+'\')">استرجاع</button></div>'});
+ show(h,'المحذوفات',true);cur={t:'del'}}
+function refresh(){bq();build();
+ if(!cur||cur.t==='home'){home();return}
+ if(cur.t==='sec'){var j=secIdx(cur.sid);if(j<0){stack=[];home()}else sec(j,true);return}
+ if(cur.t==='search'){search(Q.value);return}
+ if(cur.t==='del'){dlist();return}
+ home()}
+function toast(msg,undoId){var t=document.getElementById('tst');clearTimeout(tmr);
+ t.innerHTML='<span>'+E(msg)+'</span>'+(undoId?'<button onclick="awlRestore(\''+undoId+'\',1)">تراجع</button>':'');t.classList.add('on');tmr=setTimeout(function(){t.classList.remove('on')},7000)}
+function dlgx(){document.getElementById('dlg').classList.remove('on')}
+window.awlDel=function(id){if(!ALL[id]||!/^[\w.-]+$/.test(id))return;var d=document.getElementById('dlg');
+ d.innerHTML='<div class="bx"><p>حذف «'+E(ALL[id])+'» من القائمة؟</p><small>تُخفى البطاقة على هذا الجهاز ولا تعود مع تحديث المحتوى أو التطبيق. يمكنك استرجاعها من «المحذوفات» في الصفحة الرئيسية.</small><div class="bt"><button onclick="awlDlgX()">إلغاء</button><button class="ok" onclick="awlDelOk(\''+id+'\')">حذف</button></div></div>';d.classList.add('on')};
+window.awlDlgX=dlgx;
+window.awlDelOk=function(id){dlgx();var ok=false;try{ok=AwlBridge.del(id)===true}catch(e){}
+ if(!ok){toast('تعذّر الحذف: وضع المشرف غير مفعّل');bq();return}
+ refresh();toast('تم حذف «'+ALL[id]+'»',id)};
+window.awlRestore=function(id,fromToast){var ok=false;try{ok=AwlBridge.restore(id)===true}catch(e){}
+ if(!ok){toast('تعذّر الاسترجاع');return}
+ refresh();toast('تم استرجاع «'+ALL[id]+'»')};
+window.awlRestoreAll=function(){var ok=false;try{ok=AwlBridge.restoreAll()===true}catch(e){}
+ if(!ok){toast('تعذّر الاسترجاع');return}
+ refresh();toast('تم استرجاع كل البطاقات المحذوفة')};
+window.awlDelList=function(){stack.push(cur);dlist()};
+window.awlGo=go;
+window.awlOpenSec=function(i){stack.push(cur);sec(i)};
+window.awlCredits=function(){stack.push(cur);credits()};
+window.awlSearch=search;window.awlCov=function(){stack.push(cur);cov()};
+window.awlBack=function(){return back()};
+window.awlBackBtn=function(){if(!back()){try{AwlBridge.close()}catch(e){history.back()}}};
+window.awlView=function(im){
+ var base=(im.getAttribute('src')||'').replace(/^img\//,'').replace(/\.webp$/,'');var cj=AWCJ[base]||{};
+ document.getElementById('vi').src=im.src;
+ document.getElementById('vn').textContent=im.getAttribute('data-name')||'';
+ document.getElementById('vc').textContent=im.getAttribute('data-cap')||'';
+ var r=document.getElementById('vr');r.innerHTML=cj.author?('التصوير: '+E(cj.author)+' · '+E(cj.lic||'')+(cj.page?' · <a href="'+cj.page+'" target="_blank">المصدر</a>':'')):'';
+ document.getElementById('vw').classList.add('on')};
+window.awlCloseV=function(){document.getElementById('vw').classList.remove('on')};
+var st=location.hash.match(/^#id=(.+)$/);
+home();
+if(st&&byId[decodeURIComponent(st[1])]){stack.push(cur);card(decodeURIComponent(st[1]))}
+})();
+</script></body></html>

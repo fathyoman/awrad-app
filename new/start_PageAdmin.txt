@@ -1,0 +1,6 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.PageAdminActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.PageAdminActivity
+WaitTime: 208
+Complete

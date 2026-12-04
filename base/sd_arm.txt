@@ -1,0 +1,2 @@
+Broadcasting: Intent { act=com.fathyoman.awrad.REMIND_SNOOZE flg=0x400000 pkg=body cmp=com.fathyoman.awrad/.ReminderReceiver (has extras) }
+Broadcast completed: result=0

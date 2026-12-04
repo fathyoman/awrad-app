@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.IrshadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.IrshadActivity
+TotalTime: 1002
+WaitTime: 1016
+Complete

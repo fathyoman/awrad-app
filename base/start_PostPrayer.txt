@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.PostPrayerActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.PostPrayerActivity
+TotalTime: 805
+WaitTime: 805
+Complete

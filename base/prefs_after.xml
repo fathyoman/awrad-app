@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="lastOpen">{&quot;a18&quot;:1796413430590}</string>
+    <boolean name="defaultsMade" value="true" />
+    <string name="notifs">[{&quot;id&quot;:&quot;t1&quot;,&quot;title&quot;:&quot;TESTONCE&quot;,&quot;text&quot;:&quot;one time body&quot;,&quot;mode&quot;:&quot;clock&quot;,&quot;offset&quot;:0,&quot;h&quot;:7,&quot;m&quot;:0,&quot;on&quot;:true,&quot;page&quot;:&quot;&quot;,&quot;date&quot;:&quot;2020-01-01&quot;},{&quot;id&quot;:&quot;wird:x&quot;,&quot;title&quot;:&quot;WIRDENTRY&quot;,&quot;text&quot;:&quot;wird body&quot;,&quot;mode&quot;:&quot;clock&quot;,&quot;offset&quot;:0,&quot;h&quot;:8,&quot;m&quot;:0,&quot;on&quot;:true,&quot;page&quot;:&quot;&quot;},{&quot;id&quot;:&quot;t2&quot;,&quot;title&quot;:&quot;TESTSNOOZE&quot;,&quot;text&quot;:&quot;snooze body&quot;,&quot;mode&quot;:&quot;clock&quot;,&quot;offset&quot;:0,&quot;h&quot;:9,&quot;m&quot;:0,&quot;on&quot;:true,&quot;page&quot;:&quot;&quot;}]</string>
+    <string name="lastPage">a18</string>
+    <string name="quran_pos">{&quot;s&quot;:1,&quot;a&quot;:1,&quot;at&quot;:1796413595550}</string>
+    <string name="opens">{&quot;a18&quot;:1}</string>
+    <string name="positions">{&quot;a18&quot;:0}</string>
+</map>

@@ -1,0 +1,2 @@
+pencil check: {'cards': 14, 'name': 'ورد الجمعة: التسبيحات الأربع جمعة', 'editing': 'name aw-text-edit', 'editText': 'ورد الجمعة: التسبيحات الأربع', 'emptyBoxes': 0, 'editsExistingText': True}
+PENCIL PASS

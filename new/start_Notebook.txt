@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.NotebookActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.NotebookActivity
+TotalTime: 1126
+WaitTime: 1128
+Complete

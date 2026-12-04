@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.WidgetPreviewActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.WidgetPreviewActivity
+TotalTime: 744
+WaitTime: 748
+Complete

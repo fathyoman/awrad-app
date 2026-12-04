@@ -1,0 +1,34 @@
+CHECKS RAN:
+  pages launched: new=34 base=34
+  pages with fatal in new: []
+  settings normal: starts=1 relaunch=0 sees_block=True fatal=0
+    base sees_block=True
+  settings admin: starts=1 relaunch=0 sees_block=True fatal=0
+    base sees_block=True
+  tools page: uncaught new=0 base=0 fatal new=0
+  pencil: PENCIL PASS
+  diagnostics: menu_has_item=True dialog_has_version=True dialog_has_hash=True dialog_has_copy=True dialog_has_errors_section=True
+  diagnostics 1.415: share-file button=True copy-summary button=True
+  diagnostics copy tap result: : summary copied chars=979
+  star menu (non-admin) diagnostics node size: None
+  star menu (non-admin): no native node for the menu (WebView overlay) - judged from star_menu_nonadmin.png, not a code failure
+  awliya page buttons visible to uiautomator: [False, False, False] (WebView text is usually invisible; the APK asset check decides)
+  awliya page inside the APK has the three 1.415 buttons: [True, True, True]
+  main menu lists chains entry: new=False base=False
+  chains page opened from awliya: True fatal=0
+  one-time reminder past its day: fired=True entry_removed=True reminders-screen-opened=True wird-in-list=False
+  snooze on a one-time reminder: cleared_on_snooze=True fired_again=True
+  snooze-then-delete: alarm_armed=True alarm_after_delete=True entry_gone=False
+  12 slowest page launches on new (ms): 
+  page launches: new max=? base max=? new median=?
+  book reader: PDFPAGE lines=4 pager-in-dump=False white-fraction=0.86 fatal=0
+  quran reader ignores a stale cached page: magenta-fraction=0.000
+  quran reader: fatal=0 listen-in-card text=True bottom-pill text=False
+  page414 (names both cards, text tap, pencil goal saved, add dialog fields): PAGE414 PASS
+  notice resource sha in apk == source: True
+  notice on page a18: heading=True body_equals_source=True after_unconfirmed=True
+  base (1.413) has notice: True
+FAILS: 2
+ - snooze-then-delete: the alarm is still armed after the reminder was deleted
+ - snooze-then-delete: the reminder entry survived the delete (the UI step did not run)
+GATE FAIL

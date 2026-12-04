@@ -1,0 +1,77 @@
+--------- beginning of system
+12-04 19:36:28.711   552   630 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PostPrayerActivity} from uid 0
+12-04 19:36:28.712   552   630 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10126; state: ENABLED
+12-04 19:36:28.714   552   630 V SplashScreenExceptionList: SplashScreen checking exception for package com.fathyoman.awrad (target sdk:33) -> false
+12-04 19:36:28.714   552   630 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10126; state: ENABLED
+12-04 19:36:28.722   552   574 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10126; state: DISABLED
+12-04 19:36:28.722   552   574 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10126; state: DISABLED
+12-04 19:36:28.722   552   574 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10126; state: DISABLED
+12-04 19:36:28.722   552   574 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10126; state: ENABLED
+12-04 19:36:28.724   552   583 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10126; state: ENABLED
+--------- beginning of main
+12-04 19:36:28.741   359   359 D Zygote  : Forked child process 3512
+12-04 19:36:28.745   552   583 I ActivityManager: Start proc 3512:com.fathyoman.awrad/u0a126 for next-top-activity {com.fathyoman.awrad/com.fathyoman.awrad.PostPrayerActivity}
+12-04 19:36:28.745   795   841 D SplashScreenView: Build android.window.SplashScreenView{5e3da1b V.E...... ......ID 0,0-0,0}
+12-04 19:36:28.745   795   841 D SplashScreenView: Icon: view: android.widget.ImageView{a5a47b8 V.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@a9ac991 size: 420
+12-04 19:36:28.745   795   841 D SplashScreenView: Branding: view: android.view.View{47830f6 G.ED..... ......I. 0,0-0,0 #10204db android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-04 19:36:28.751   552   880 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10126; state: DISABLED
+12-04 19:36:28.758   552   880 D CoreBackPreview: Window{55699a9 u0 Splash Screen com.fathyoman.awrad}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d9be85c, mPriority=0}
+12-04 19:36:28.786   795   874 W Parcel  : Expecting binder but got null!
+12-04 19:36:28.789  3512  3512 W fathyoman.awrad: Unexpected CPU variant for x86: x86_64.
+12-04 19:36:28.789  3512  3512 W fathyoman.awrad: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-04 19:36:28.802  1956  1973 I adbd    : jdwp connection from 3512
+12-04 19:36:28.818  3512  3512 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10126; state: ENABLED
+12-04 19:36:28.829  3512  3512 V GraphicsEnvironment: ANGLE Developer option for 'com.fathyoman.awrad' set to: 'default'
+12-04 19:36:28.829  3512  3512 V GraphicsEnvironment: ANGLE GameManagerService for com.fathyoman.awrad: false
+12-04 19:36:28.830  3512  3512 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-04 19:36:28.830  3512  3512 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 19:36:28.830   992  1036 D EGL_emulation: app_time_stats: avg=278.51ms min=18.74ms max=1004.10ms count=4
+12-04 19:36:28.832  3512  3512 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-04 19:36:28.837  3512  3512 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 10126; state: ENABLED
+12-04 19:36:28.912   552  2614 W Parcel  : Expecting binder but got null!
+12-04 19:36:28.916  3512  3531 D TrafficStats: tagSocket(63) with statsTag=0xffffffff, statsUid=-1
+12-04 19:36:28.939   552  2614 W Parcel  : Expecting binder but got null!
+12-04 19:36:28.947  3512  3512 D CompatibilityChangeReporter: Compat change id reported: 171228096; UID 10126; state: ENABLED
+12-04 19:36:28.948  3512  3512 D CompatibilityChangeReporter: Compat change id reported: 210923482; UID 10126; state: ENABLED
+12-04 19:36:28.953  3512  3543 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-04 19:36:28.957  3512  3543 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-04 19:36:28.959  3512  3543 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-04 19:36:28.978   431   442 W TransactionTracing: Could not find layer handle 0x7d0498ee9eb0
+12-04 19:36:28.978   431   442 W TransactionTracing: Could not find layer handle 0x7d0498eeb9b0
+12-04 19:36:29.007   552   790 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10126; state: ENABLED
+12-04 19:36:29.007   552   790 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10126; state: ENABLED
+12-04 19:36:29.019   552   790 D CoreBackPreview: Window{174888d u0 com.fathyoman.awrad/com.fathyoman.awrad.PostPrayerActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a06ea53, mPriority=0}
+12-04 19:36:29.060  3512  3541 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-04 19:36:29.062  3512  3541 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-04 19:36:29.062  3512  3541 D EGL_emulation: eglCreateContext: 0x7a01ea7e0690: maj 3 min 0 rcv 3
+12-04 19:36:29.066  3512  3541 D EGL_emulation: eglMakeCurrent: 0x7a01ea7e0690: ver 3 0 (tinfo 0x7a0403e37080) (first time)
+12-04 19:36:29.079   795   874 D EGL_emulation: app_time_stats: avg=1313.39ms min=1313.39ms max=1313.39ms count=1
+12-04 19:36:29.085   795   874 D EGL_emulation: app_time_stats: avg=1300.83ms min=1300.83ms max=1300.83ms count=1
+12-04 19:36:29.106   209   209 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-04 19:36:29.107  3512  3541 I Gralloc4: mapper 4.x is not supported
+12-04 19:36:29.120   209   209 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-04 19:36:29.124   208   208 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-04 19:36:29.124  3512  3541 W Gralloc4: allocator 4.x is not supported
+12-04 19:36:29.135  3512  3541 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-04 19:36:29.509  3512  3541 W Parcel  : Expecting binder but got null!
+12-04 19:36:29.525   552   630 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10126; state: ENABLED
+12-04 19:36:29.525   552   571 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PostPrayerActivity: +805ms
+12-04 19:36:29.556   552  1139 D CoreBackPreview: Window{55699a9 u0 Splash Screen com.fathyoman.awrad EXITING}: Setting back callback null
+12-04 19:36:29.633   552   880 W InputManager-JNI: Input channel object '55699a9 Splash Screen com.fathyoman.awrad (client)' was disposed without first being removed with the input manager!
+12-04 19:36:29.634   431   442 W TransactionTracing: Could not find layer handle 0x7d0498eeaed0
+12-04 19:36:29.652   552   790 D OomAdjuster: Not killing cached processes
+12-04 19:36:29.697   431   442 W TransactionTracing: Could not find layer handle 0x7d0498ee8770
+12-04 19:36:29.697   431   442 W TransactionTracing: Could not find layer handle 0x7d0498ee8770
+12-04 19:36:29.715  3512  3531 D TrafficStats: tagSocket(94) with statsTag=0xffffffff, statsUid=-1
+12-04 19:36:30.035   552   790 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10126; state: DISABLED
+12-04 19:36:30.035   552   790 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10126; state: DISABLED
+12-04 19:36:30.057  3512  3525 I OpenGLRenderer: Davey! duration=983ms; Flags=0, FrameTimelineVsyncId=10704, IntendedVsync=139412555502, Vsync=139862555484, InputEventId=0, HandleInputStart=139877064396, AnimationStart=139877064934, PerformTraversalsStart=139877068127, DrawStart=139877183255, FrameDeadline=139912555482, FrameInterval=139877062214, FrameStartTime=16666666, SyncQueued=139877411286, SyncStart=139877469273, IssueDrawCommandsStart=139877530795, SwapBuffers=140315896390, FrameCompleted=140396018566, DequeueBufferDuration=4841, QueueBufferDuration=2753464, GpuCompleted=140396018566, SwapBuffersCompleted=140394713112, DisplayPresentTime=134144713555968, CommandSubmissionCompleted=140315896390, 
+12-04 19:36:31.082  3512  3541 D EGL_emulation: app_time_stats: avg=154.31ms min=35.52ms max=586.99ms count=10
+12-04 19:36:31.176   552  1843 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-04 19:36:32.600  3554  3554 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-04 19:36:32.609   209   209 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-04 19:36:32.609  3554  3556 I Gralloc4: mapper 4.x is not supported
+12-04 19:36:32.627  3554  3556 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-04 19:36:32.770  1426  1764 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService }
+12-04 19:36:32.779  1426  1764 V MediaProvider: Inserted id:1000000019 less than next row id backup:1000001000.
+12-04 19:36:32.782  1426  1764 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///... flg=0x1400010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService }

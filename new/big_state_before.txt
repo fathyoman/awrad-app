@@ -1,0 +1,19 @@
+/data/data/com.fathyoman.awrad/files/library:
+total 23276
+drwxrwxrwx 2 root    root        4096 2026-12-04 19:48 .
+drwxrwx--x 7 u0_a126 u0_a126     4096 2026-12-04 19:48 ..
+-rw------- 1 u0_a126 u0_a126 23813476 2026-12-04 19:48 t.pdf
+
+/data/data/com.fathyoman.awrad/shared_prefs:
+total 92
+drwxrwx--x 2 u0_a126 u0_a126 4096 2026-12-04 19:48 .
+drwx------ 8 u0_a126 u0_a126 4096 2026-12-04 19:36 ..
+-rw-rw---- 1 u0_a126 u0_a126  127 2026-12-04 19:36 WebViewChromiumPrefs.xml
+-rw-rw---- 1 u0_a126 u0_a126 5990 2026-12-04 19:48 awrad.xml
+-rw-rw---- 1 u0_a126 u0_a126  116 2026-12-04 19:35 awrad_backup.xml
+-rw-rw---- 1 u0_a126 u0_a126  984 2026-12-04 19:47 awrad_extra.xml
+-rw-rw---- 1 u0_a126 u0_a126  320 2026-12-04 19:48 awrad_library.xml
+-rw-rw---- 1 u0_a126 u0_a126  561 2026-12-04 19:35 awrad_publish.xml
+-rw-rw---- 1 u0_a126 u0_a126 1102 2026-12-04 19:35 awrad_tasbeeh.xml
+-rw-rw---- 1 u0_a126 u0_a126  106 2026-12-04 19:40 hjalarms.xml
+-rw-rw---- 1 u0_a126 u0_a126  117 2026-12-04 19:35 pralert.xml

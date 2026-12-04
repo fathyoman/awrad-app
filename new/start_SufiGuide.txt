@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.SufiGuideActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SufiGuideActivity
+TotalTime: 710
+WaitTime: 711
+Complete

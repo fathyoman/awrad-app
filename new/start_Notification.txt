@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.NotificationActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.NotificationActivity
+TotalTime: 971
+WaitTime: 973
+Complete

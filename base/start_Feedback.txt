@@ -1,0 +1,6 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.FeedbackActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.FeedbackActivity
+WaitTime: 322
+Complete

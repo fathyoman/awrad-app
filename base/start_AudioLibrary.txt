@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.AudioLibraryActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.AudioLibraryActivity
+TotalTime: 1278
+WaitTime: 1281
+Complete

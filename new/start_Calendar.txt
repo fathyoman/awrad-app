@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.CalendarActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.CalendarActivity
+TotalTime: 1071
+WaitTime: 1077
+Complete

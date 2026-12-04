@@ -1,0 +1,2 @@
+page414 check: {"nameItems": ["اسمك بالتقسيم: الجبار|206", "اسمك بالتقسيم: الرؤوف|286"], "nameCardsShown": 2, "dialogOpenAfterTextTap": false, "countChangedByTextTap": false, "pillEditable": true, "textEditable": true, "goalSaved": 7, "goalPersisted": 7, "editingClosed": true, "addBox": true, "addOnce": true, "addRemind": true, "addImg": true, "addStillHasPicks": true, "addedOnce": true, "addedRemind": "09:30", "bridgeCalls": 1, "shownToday": true}
+PAGE414 PASS
