@@ -243,7 +243,11 @@ jobs:
             adb shell screencap -p /sdcard/sd0.png; adb pull /sdcard/sd0.png $O/sd_list.png >/dev/null 2>&1
             XY=$(tapnode 'TESTSNOOZE')
             echo "row xy: $XY" > $O/sd_row_xy.txt
-            if [ -n "$XY" ]; then adb shell input swipe $XY $XY 1200; fi
+            # a real long press: `input swipe x y x y 1200` is delivered as a plain tap on
+            # API 33, so the edit dialog opened instead of the delete dialog and the check
+            # could never delete the reminder (attempt 3).
+            LX=$(echo $XY | cut -d" " -f1); LY=$(echo $XY | cut -d" " -f2)
+            if [ -n "$XY" ]; then adb shell input motionevent DOWN $LX $LY; sleep 1; adb shell input motionevent UP $LX $LY; fi
             sleep 3
             adb shell screencap -p /sdcard/sd1.png; adb pull /sdcard/sd1.png $O/sd_dialog.png >/dev/null 2>&1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/sd_dialog.xml
