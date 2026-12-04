@@ -2424,6 +2424,7 @@ public class MenuActivity extends Activity {
             NarrService.startDownloadAll(this); // resume an interrupted «تنزيل الملحقات» (Wi-Fi only)
         }
         resumedNow = true;
+        ToolsActivity.pullWirdAdds(); // pages added to «الورد اليومي» from a page menu land here on the way back
         if (orderSig != null && !orderSig.equals(DrawerOrder.sig(this))) {
             recreate();
             return;

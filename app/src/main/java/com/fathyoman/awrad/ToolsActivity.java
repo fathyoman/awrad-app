@@ -193,6 +193,17 @@ public class ToolsActivity extends Activity {
         cb.onReceiveValue(null);
     }
 
+    /** Pulls the pages queued from the page menu into the daily-wird app, when it is loaded. */
+    static void pullWirdAdds() {
+        try {
+            if (sWeb != null && sReady) {
+                sWeb.evaluateJavascript(
+                        "try{window.awWirdPullAdds&&window.awWirdPullAdds()}catch(e){}", null);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     static Activity sInline;
     static FrameLayout sLayer;
     static boolean sInlineOpen;
@@ -729,6 +740,33 @@ public class ToolsActivity extends Activity {
             } catch (Throwable ignored) { }
         }
 
+        /** «إضافة إلى الورد اليومي»: the pages PageActivity queued, as [{id,label}]; the queue empties. */
+        @JavascriptInterface
+        public String wirdAdds() {
+            try {
+                Activity a = host();
+                return WirdAdd.take(a != null ? a : Extras.app());
+            } catch (Throwable e) {
+                return "[]";
+            }
+        }
+
+        /** Opens one page from a box on the daily-wird page; back returns to the wird page. */
+        @JavascriptInterface
+        public void wirdOpen(final String id) {
+            final Activity a = host();
+            if (a == null || id == null || id.length() == 0) {
+                return;
+            }
+            a.runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        a.startActivity(new Intent(a, PageActivity.class).putExtra("page", id));
+                    } catch (Throwable ignored) { }
+                }
+            });
+        }
+
         @JavascriptInterface
         public String locFix() {
             return GeoLoc.snapshot(host());
@@ -1069,6 +1107,7 @@ public class ToolsActivity extends Activity {
         if (sWeb != null) {
             sWeb.onResume();
         }
+        pullWirdAdds();
     }
 
     @Override

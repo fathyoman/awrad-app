@@ -4123,6 +4123,7 @@ function renderToday(opts){
               </div>
             </div>
             <div class="actions">
+              ${item.page ? `<button type="button" class="mini-btn" data-act="open" title="فتح صفحة الورد">📖</button>` : ''}
               <button type="button" class="mini-btn" data-act="edtext" title="تعديل نص الذكر">✎</button>
               <button type="button" class="mini-btn" data-act="skip" title="إخفاء اليوم فقط — يعود غدًا">🙈</button>
               <button type="button" class="mini-btn" data-act="del" title="حذف نهائي">✕</button>
@@ -4551,15 +4552,18 @@ todayList.addEventListener('click', e => {
   const id  = card.dataset.id;
   const actEl = e.target.closest('[data-act]');
   /* ضغطة على جسم البطاقة (بدون زر إجراء): عدّاد +1 مثل زر الزيادة — ربط السبحة صار بالضغطة المطوّلة */
+  const itCard = (function(){ try { return (state.items || []).filter(function(x){ return x && x.id === id; })[0] || null; } catch(e0){ return null; } })();
   if(!actEl){
     if(window._awLpFired){ window._awLpFired = false; return; }
     if(window._awBodyTouchMoved){ window._awBodyTouchMoved = false; return; }
+    if(itCard && itCard.page){ awWirdOpenPage(itCard.page); return; }
     awApplyCountStep(card, id, 1);
     return;
   }
   const act = actEl.dataset.act;
 
-  if(act === 'edit'){ return; } /* 1.414: نقر النص لا يفعل شيئاً، القلم هو طريق التعديل الوحيد */
+  if(act === 'open'){ if(itCard && itCard.page) awWirdOpenPage(itCard.page); return; }
+  if(act === 'edit'){ if(itCard && itCard.page){ awWirdOpenPage(itCard.page); } return; } /* مربع صفحة: الضغط عليه يفتح الصفحة */
   if(act === 'edtext'){ startTextEdit(card, id); return; }
   if(act === 'edreset'){
     try { e.stopPropagation(); } catch(_e){}
@@ -4891,6 +4895,7 @@ function addWirdItem(name, target, note, days, extra){
     if (!item.days.length) delete item.days;
   }
   if (extra) {
+    if (extra.page) item.page = String(extra.page);
     if (extra.once) { item.once = todayKey(); delete item.days; }
     if (extra.img) item.img = extra.img;
     if (extra.remind) item.remind = extra.remind;
@@ -6344,9 +6349,22 @@ window.addEventListener('message', (e) => {
     settingsSheet.classList.add('open');
   } else if(d.type === 'wird:add'){
     const nm = (d.name || '').trim();
-    if(nm) addWirdItem(nm, d.target || 1, d.note || '');
+    const pg = d.page ? String(d.page) : '';
+    if(pg){
+      const ex = (state.items || []).filter(function(x){ return x && x.page === pg; })[0];
+      if(ex){
+        if(nm && ex.name !== nm){ ex.name = nm; save(); renderToday({soft:true}); }
+        return;
+      }
+    }
+    if(nm) addWirdItem(nm, d.target || 1, d.note || '', null, pg ? {page: pg} : null);
   }
 });
+
+/* فتح صفحة الورد من مربعها: يبلّغ التطبيق الأصلي ليفتح الصفحة، والرجوع منها يرجع لصفحة الورد اليومي */
+function awWirdOpenPage(pid){
+  try { parent.postMessage({type:'wird:openPage', page:String(pid)}, '*'); } catch(e){}
+}
 
 /* ── سبحة عائمة: تسبيح مستقل، أو يُسجَّل في المربع المحدد فقط ── */
 (function(){
@@ -16645,6 +16663,7 @@ __PLANETARY_END__
                 renderDailyWirds();
                 renderSidebarWirds();
                 flushWirdQueue();
+                try { window.awWirdPullAdds(); } catch (e) {}
             });
             frame.srcdoc = html;
         }
@@ -16656,6 +16675,24 @@ __PLANETARY_END__
                 try { frame.contentWindow.postMessage(msg, '*'); } catch (e) {}
             });
         }
+
+        /* «إضافة إلى الورد اليومي» من قائمة الصفحة: الصفحة تكتب الطلب في مخزن التطبيق،
+           وهذا يسحبه إلى تطبيق الورد. لا نسحب قبل جاهزية الإطار حتى لا يضيع الطلب. */
+        window.awWirdPullAdds = function () {
+            try {
+                if (!wirdFrameReady) return;
+                var b = window.AwBridge || (window.parent && window.parent.AwBridge);
+                if (!b || typeof b.wirdAdds !== 'function') return;
+                var raw = b.wirdAdds();
+                var arr = [];
+                try { arr = JSON.parse(raw || '[]') || []; } catch (e) { arr = []; }
+                for (var i = 0; i < arr.length; i++) {
+                    var a = arr[i] || {};
+                    if (!a.id) continue;
+                    wirdPost({type: 'wird:add', name: a.label || 'ورد', target: 1, page: String(a.id)});
+                }
+            } catch (e) {}
+        };
 
         function wirdPost(msg) {
             if (!wirdFrameReady) {
@@ -16744,6 +16781,7 @@ __PLANETARY_END__
                 try { if (typeof awResetDhikrCountsIfNewDay === 'function') awResetDhikrCountsIfNewDay(); } catch (e) {}
                 document.getElementById('wirdView').classList.remove('hidden');
                 ensureWirdFrame();
+                try { window.awWirdPullAdds(); } catch (e) {}
                 try{var _wf=document.getElementById('wirdFrame');if(_wf&&_wf.contentWindow)_wf.contentWindow.scrollTo(0,0);}catch(e){}
             } else if (tab === 'planetary') {
                 document.getElementById('appTitle').innerText = 'حكم يومية';
@@ -17238,6 +17276,13 @@ __PLANETARY_END__
 
         var _awWirdUiTimer = null;
         window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'wird:openPage' && e.data.page) {
+                try {
+                    var wb = window.AwBridge || (window.parent && window.parent.AwBridge);
+                    if (wb && typeof wb.wirdOpen === 'function') wb.wirdOpen(String(e.data.page));
+                } catch (errOpen) {}
+                return;
+            }
             if (e.data && e.data.type === 'wirdStateUpdated') {
                 clearTimeout(_awWirdUiTimer);
                 _awWirdUiTimer = setTimeout(function(){

@@ -3029,9 +3029,7 @@ public class PageActivity extends Activity {
             public void onClick(View v) {
                 android.widget.PopupMenu pm = new android.widget.PopupMenu(PageActivity.this, v);
                 final boolean adm = Data.adminSessionActive();
-                if (!adm) {
-                    pm.getMenu().add(0, 1, 0, "المفضلة");
-                }
+                pm.getMenu().add(0, 1, 0, "إضافة إلى الورد اليومي");
                 pm.getMenu().add(0, 2, 0, "علامة مرجعية");
                 pm.getMenu().add(0, 3, 0, "ملاحظة على الصفحة");
                 pm.getMenu().add(0, 4, 0, "تذكير يومي");
@@ -3044,7 +3042,7 @@ public class PageActivity extends Activity {
                     @Override
                     public boolean onMenuItemClick(android.view.MenuItem it) {
                         switch (it.getItemId()) {
-                            case 1: toggleFavorite(); break;
+                            case 1: addToDailyWird(); break;
                             case 2:
                                 boolean on = Extras2.toggleBookmark(getPageId());
                                 toast(on ? "أضيفت إلى العلامات المرجعية" : "أزيلت من العلامات المرجعية");
@@ -3662,6 +3660,23 @@ public class PageActivity extends Activity {
 
     public boolean isFavorite() {
         return Extras.isFav(pageId);
+    }
+
+    /** «إضافة إلى الورد اليومي»: puts this page in the daily-wird queue, so the wird app shows a
+     *  box named after the page (target 1) and that box opens this page again. */
+    public void addToDailyWird() {
+        if (pageId == null || pageId.length() == 0) {
+            toast("الصفحة غير معروفة");
+            return;
+        }
+        String label = Data.pageLabel(pageId);
+        if (label == null || label.trim().length() == 0) {
+            label = pageId;
+        }
+        label = label.trim();
+        boolean queued = WirdAdd.add(this, pageId, label);
+        toast(queued ? "أضيف إلى الورد اليومي: " + label
+                : "في الورد اليومي بالفعل: " + label);
     }
 
     public String getPageId() {
