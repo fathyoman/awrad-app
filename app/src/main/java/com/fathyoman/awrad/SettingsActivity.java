@@ -88,6 +88,8 @@ public class SettingsActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         column.addView(saveBar());
 
+        /* 1.411: الأقسام تُبنى لاحقًا؛ قبل ذلك كان adminShown=false فيرى onResume أن الجلسة (فعالة) تختلف فيعيد الإنشاء بلا نهاية */
+        adminShown = Data.adminSessionActive();
         hero();
         // الأقسام تُبنى على دفعات بعد أول إطار بدل 161 صفًا مرة واحدة،
         // والترتيب كما هو (Fathy 42847110: الإشعارات أولًا).
