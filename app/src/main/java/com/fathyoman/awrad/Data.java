@@ -110,6 +110,15 @@ public final class Data {
     // ---------------------------------------------------------------- assets
 
     public static String readAsset(String path) throws Exception {
+        long spR0 = System.nanoTime();
+        try {
+            return readAsset0(path);
+        } finally {
+            spReadNs += System.nanoTime() - spR0;
+        }
+    }
+
+    private static String readAsset0(String path) throws Exception {
         // applied content packs win over the shipped assets
         if (contentFile(path) != null) {
             return new String(readAssetBytes(path), "UTF-8");
@@ -1545,7 +1554,19 @@ public final class Data {
     private static final java.util.ArrayDeque<String> LOG = new java.util.ArrayDeque<>();
     private static final int LOG_MAX = 300;
 
+    static long spLogNs, spLogCalls, spReadNs;
+
     public static void log(String line) {
+        long spL0 = System.nanoTime();
+        try {
+            log0(line);
+        } finally {
+            spLogNs += System.nanoTime() - spL0;
+            spLogCalls++;
+        }
+    }
+
+    private static void log0(String line) {
         try {
             synchronized (LOG) {
                 LOG.addFirst(new java.util.Date().toString().substring(11, 19) + "  " + line);

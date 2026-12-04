@@ -103,9 +103,9 @@ public class PageActivity extends Activity {
         }
     }
 
-    private long spT0, spText;
+    private long spT0, spText, spImg;
     private void spMark(String what) {
-        android.util.Log.i("SPEED", "PAGE " + pageId + " " + what + " at_ms=" + (System.nanoTime() - spT0) / 1000000 + " textView_total_ms=" + spText / 1000000);
+        android.util.Log.i("SPEED", "PAGE " + pageId + " " + what + " at_ms=" + (System.nanoTime() - spT0) / 1000000 + " textView_total_ms=" + spText / 1000000 + " log_ms=" + Data.spLogNs / 1000000 + " log_calls=" + Data.spLogCalls + " read_ms=" + Data.spReadNs / 1000000 + " img_ms=" + spImg / 1000000);
     }
 
     private void build() {
@@ -174,6 +174,7 @@ public class PageActivity extends Activity {
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         }
 
+        Data.spLogNs = 0; Data.spLogCalls = 0; Data.spReadNs = 0;
         spMark("after_bg_decode");
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -1369,6 +1370,7 @@ public class PageActivity extends Activity {
         if (isMushafPage()) {
             addQuranText();
         }
+        spMark("fill_after_texts");
         JSONArray images = page == null ? null : page.optJSONArray("images");
         if (images != null && !isMushafPage()) {
             final boolean mushaf = isMushafPage();
@@ -1411,8 +1413,10 @@ public class PageActivity extends Activity {
                 File f = repl.length() > 0 ? Data.overlayFile(repl) : Data.overlayFile(path);
                 Bitmap b = null;
                 try {
+                    long spI0 = System.nanoTime();
                     b = f != null ? BitmapFactory.decodeFile(f.getAbsolutePath())
                             : loadSampled(path, 900);
+                    spImg += System.nanoTime() - spI0;
                 } catch (Throwable ignored) {
                 }
                 if (b != null) {
@@ -1434,11 +1438,15 @@ public class PageActivity extends Activity {
                 }
             }
         }
+        spMark("fill_after_images");
         if (pageId.equals("nasab")) {
             addRelics();
         }
+        spMark("fill_after_relics");
         addGharib();
+        spMark("fill_after_gharib");
         addNames();
+        spMark("fill_after_names");
         if (gallery.size() >= 3) {
             TextView dlAll = Ui.chip(this, "تنزيل كل الصور على الجهاز", 0xFF2E6F5E);
             dlAll.setGravity(Gravity.CENTER);
