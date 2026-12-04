@@ -40,8 +40,8 @@ pn=rd('out/new/pencil.txt')
 ran.append('pencil: '+pn.strip().splitlines()[-1] if pn.strip() else 'pencil: no output')
 if 'PENCIL PASS' not in pn: fails.append('pencil edits existing text in place: FAIL')
 dd=rd('out/new/diag_dialog.txt')+'\n'+'\n'.join(l for l in rd('out/new/log_diag.txt').splitlines() if 'AwDiag' in l); dm=dd  # pill opened the dialog = item exists
-ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.415' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
-for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.415','1.415' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
+ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.417' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
+for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.417','1.417' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
     if not v: fails.append('diagnostics: '+k+' missing')
 # 1.415 checks
 import re as _re

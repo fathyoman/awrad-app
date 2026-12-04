@@ -206,14 +206,17 @@ jobs:
             adb root >/dev/null 2>&1; sleep 2
             adb shell am force-stop $P; sleep 1
             UIDN=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-            adb pull /data/data/$P/shared_prefs/awrad.xml /tmp/prefs_before.xml >/dev/null 2>&1 || true
+            adb pull /data/data/$P/shared_prefs/awrad_extra.xml /tmp/prefs_before.xml >/dev/null 2>&1 || true
             python3 tools/regress/seed_prefs.py /tmp/prefs_before.xml /tmp/prefs_seeded.xml
             adb push /tmp/prefs_seeded.xml /data/local/tmp/prefs_seeded.xml >/dev/null 2>&1
-            adb shell "cat /data/local/tmp/prefs_seeded.xml > /data/data/$P/shared_prefs/awrad.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad.xml; chmod 660 /data/data/$P/shared_prefs/awrad.xml; restorecon /data/data/$P/shared_prefs/awrad.xml" >/dev/null 2>&1
+            adb shell "cat /data/local/tmp/prefs_seeded.xml > /data/data/$P/shared_prefs/awrad_extra.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_extra.xml; chmod 660 /data/data/$P/shared_prefs/awrad_extra.xml; restorecon /data/data/$P/shared_prefs/awrad_extra.xml" >/dev/null 2>&1
+            adb shell cat /data/data/$P/shared_prefs/awrad_extra.xml > $O/prefs_seeded_check.xml 2>&1
+            grep -c TESTONCE $O/prefs_seeded_check.xml > $O/seed_ok.txt 2>&1 || true
+            cat $O/seed_ok.txt
             adb shell am broadcast -a com.fathyoman.awrad.REMIND -n $P/.ReminderReceiver --es id t1 > $O/broadcast.txt 2>&1
             sleep 5
             adb shell dumpsys notification --noredact > $O/notif_dump.txt 2>&1
-            adb pull /data/data/$P/shared_prefs/awrad.xml /tmp/prefs_after.xml >/dev/null 2>&1 || true
+            adb pull /data/data/$P/shared_prefs/awrad_extra.xml /tmp/prefs_after.xml >/dev/null 2>&1 || true
             cp /tmp/prefs_after.xml $O/prefs_after.xml 2>/dev/null || true
             adb shell am broadcast -a com.fathyoman.awrad.REMIND_SNOOZE -n $P/.ReminderReceiver --es id t1 --es title TESTONCE --es text "one time body" --es page "" > $O/snooze1.txt 2>&1
             sleep 3
@@ -247,7 +250,7 @@ jobs:
             tapnode '^حذف$' > $O/sd_del_xy.txt
             sleep 4
             adb shell dumpsys alarm > $O/alarm_after_delete.txt 2>&1
-            adb shell cat /data/data/$P/shared_prefs/awrad.xml > $O/prefs_after_delete.xml 2>&1
+            adb shell cat /data/data/$P/shared_prefs/awrad_extra.xml > $O/prefs_after_delete.xml 2>&1
             adb shell screencap -p /sdcard/sd2.png; adb pull /sdcard/sd2.png $O/sd_after_delete.png >/dev/null 2>&1
             adb logcat -d > $O/log_snooze_delete.txt
             adb shell am force-stop $P; sleep 1
