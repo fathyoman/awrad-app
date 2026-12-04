@@ -1,0 +1,2 @@
+FAIL B3: the page added from the menu never showed as a card in the wird
+FAIL wird_opens_from_home: 'متابعة الورد اليومي' not in wird_home.xml

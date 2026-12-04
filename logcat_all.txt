@@ -1,0 +1,15 @@
+--------- beginning of main
+12-04 22:57:52.560  2285  2285 I AWRTOOLS: AWTOOLS warm densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 22:57:52.561  2285  2285 I AWRTOOLS: AWTOOLS activity densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 22:57:53.987  2285  2285 I AWRTOOLS: AWTOOLS activity densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 22:57:57.196  2285  2285 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 22:57:57.196  2285  2285 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 22:57:57.380  2285  2285 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 22:57:57.380  2285  2285 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:00:36.877  3132  3132 I AWRTOOLS: AWTOOLS warm densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:00:36.877  3132  3132 I AWRTOOLS: AWTOOLS host densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:00:37.631  3132  3132 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 23:00:37.631  3132  3132 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:00:44.276  3132  3132 I AWRTOOLS: AWTOOLS host densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:00:45.016  3132  3132 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 23:00:45.017  3132  3132 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
