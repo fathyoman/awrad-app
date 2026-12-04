@@ -84,6 +84,7 @@
         <service android:name=".AudioService" android:exported="false" />
         <service android:name=".PrayerNotifService" android:exported="false" />
         <service android:name=".PrayerAlertService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <receiver android:name=".ExactAlarmReceiver" android:exported="false"><intent-filter><action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" /></intent-filter></receiver>
         <receiver android:name=".PrayerAlertReceiver" android:exported="false" />
         <service android:name=".UpdateService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service android:name=".NarrService" android:exported="false" android:foregroundServiceType="mediaPlayback|dataSync" />
