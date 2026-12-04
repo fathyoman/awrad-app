@@ -36,6 +36,10 @@ if lt.count('Uncaught')>lb.count('Uncaught') or 'FATAL EXCEPTION' in lt: fails.a
 pn=rd('out/new/pencil.txt')
 ran.append('pencil: '+pn.strip().splitlines()[-1] if pn.strip() else 'pencil: no output')
 if 'PENCIL PASS' not in pn: fails.append('pencil edits existing text in place: FAIL')
+dd=rd('out/new/diag_dialog.txt'); dm=rd('out/new/diag_menu.txt')
+ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.413' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
+for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.413','1.413' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
+    if not v: fails.append('diagnostics: '+k+' missing')
 print('CHECKS RAN:'); [print(' ',r) for r in ran]
 print('FAILS:',len(fails)); [print(' -',f) for f in fails]
 print('GATE','PASS' if not fails else 'FAIL')

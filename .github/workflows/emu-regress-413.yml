@@ -1,11 +1,11 @@
-name: emu-regress-412
+name: emu-regress-413
 
-# Fixed regression checklist. Runs 1.411 (baseline) and 1.412 on the same emulator.
+# Fixed regression checklist. Runs 1.412 (baseline) and 1.413 on the same emulator.
 # Fails if 1.412 has any failure that 1.411 does not, or any hard Settings check fails.
 # Publishes nothing.
 on:
   push:
-    branches: [emu-regress-412]
+    branches: [emu-regress-413]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,7 @@ jobs:
       - name: fetch apk
         run: |
           mkdir -p apk out/$TAG
-          if [ "$TAG" = new ]; then V=v1.412-test; else V=v1.411-test; fi
+          if [ "$TAG" = new ]; then V=v1.413-test; else V=v1.412-test; fi
           curl -sSL --retry 3 -o apk/$TAG.apk "https://github.com/fathyoman/awrad-app/releases/download/$V/awrad.apk"
           sha256sum apk/$TAG.apk | tee out/$TAG/apk_sha.txt
       - name: pencil check (existing text edited in place, no new empty box)
@@ -44,6 +44,21 @@ jobs:
           set -u
           P=com.fathyoman.awrad
           ACTS="Menu Board Section Log ContentAdmin Page Settings AdminHub Feedback Admin Center Notification PageAdmin MenuAdmin PostPrayer Tasbeeh AudioLibrary Collections Quran QuranClassic Calendar Library BookReader Notebook WidgetPreview Tools Publish MyAwrad Jihad Backup SufiGuide Awliya Irshad Jawahir"
+          cat > /tmp/tap.py <<'PYT'
+          import re,sys
+          pat=sys.argv[1]; x=open(sys.argv[2],encoding='utf-8').read()
+          for m in re.finditer(r'<node [^>]*>',x):
+              n=m.group(0)
+              t=re.search(r' text="([^"]*)"',n); c=re.search(r'content-desc="([^"]*)"',n); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+              if b and any(v and re.search(pat,v.group(1)) for v in (t,c)):
+                  x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
+          PYT
+          tapnode() {
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+            XY=$(python3 /tmp/tap.py "$1" /tmp/u.xml)
+            if [ -n "$XY" ]; then adb shell input tap $XY; fi
+            echo "$XY"
+          }
           run_one() {
             TAG=$1; APK=$2; O=out/$TAG; mkdir -p $O
             adb uninstall $P >/dev/null 2>&1
@@ -112,6 +127,19 @@ jobs:
             adb shell screencap -p /sdcard/t.png; adb pull /sdcard/t.png $O/tools_scrolled.png >/dev/null 2>&1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/tools_text.txt
             adb logcat -d > $O/log_tools.txt
+            adb shell am force-stop $P
+            # star menu -> diagnostics
+            adb logcat -c
+            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
+            tapnode '^(N|A)$' > $O/diag_star_xy.txt
+            sleep 2
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_menu.txt
+            adb shell screencap -p /sdcard/m.png; adb pull /sdcard/m.png $O/diag_menu.png >/dev/null 2>&1
+            tapnode 'تشخيص الصفحة' > $O/diag_pill_xy.txt
+            sleep 5
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_dialog.txt
+            adb shell screencap -p /sdcard/d.png; adb pull /sdcard/d.png $O/diag_dialog.png >/dev/null 2>&1
+            adb logcat -d > $O/log_diag.txt
             adb shell am force-stop $P
           }
           run_one $TAG apk/$TAG.apk
