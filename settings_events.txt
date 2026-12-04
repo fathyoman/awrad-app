@@ -1,0 +1,1 @@
+12-04 10:45:37.477   556  2441 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.SettingsActivity} from uid 0
