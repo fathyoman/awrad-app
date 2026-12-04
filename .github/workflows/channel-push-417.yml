@@ -1,0 +1,191 @@
+name: channel-push-417
+on:
+  push:
+    branches: [channel-push-417]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPDATES_REPO: fathyoman/awrad-updates
+  WANT_SHA: a1b79dbbc21d84bbd656b2ca909b30208349f8d2a92f057a009bbdb48764a32d
+  WANT_VC: "1417"
+  WANT_VN: "1.417-test"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: download the verified APK (no rebuild)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          mkdir -p /tmp/new
+          gh release download v1.417-test -R "$GITHUB_REPOSITORY" -p awrad.apk -D /tmp/new --clobber
+          sha=$(sha256sum /tmp/new/awrad.apk | cut -d' ' -f1)
+          size=$(stat -c %s /tmp/new/awrad.apk)
+          echo "downloaded sha=$sha size=$size"
+          [ "$sha" = "$WANT_SHA" ] || { echo "sha mismatch, abort"; exit 1; }
+          echo "SIZE=$size" >> "$GITHUB_ENV"
+
+      - name: build v9 content pack from the tree and gate it against the APK
+        run: |
+          set -euo pipefail
+          (cd app/src/main/assets && rm -f /tmp/tools.zip && zip -9 -r -q /tmp/tools.zip tools)
+          python3 - <<'PY'
+          import zipfile, hashlib, sys
+          a = zipfile.ZipFile('/tmp/new/awrad.apk'); z = zipfile.ZipFile('/tmp/tools.zip')
+          bad = 0; n = 0
+          for i in z.infolist():
+              if i.is_dir(): continue
+              n += 1
+              try: d = a.read('assets/' + i.filename)
+              except KeyError:
+                  print('missing in apk', i.filename); bad += 1; continue
+              if hashlib.sha256(d).digest() != hashlib.sha256(z.read(i)).digest():
+                  print('differs', i.filename); bad += 1
+          print('files compared', n, 'bad', bad)
+          pg = hashlib.sha256(z.read('tools/index.html')).hexdigest()
+          print('pack page', pg)
+          if bad or pg != '419bc785e3bf1024cb88b69b4a625af3334322e90275f90e8ea88cdfe56f1c12':
+              sys.exit('GATE FAIL pack != apk page')
+          PY
+
+      - name: archive live v8 then publish content v9 (minVersionCode 1414), idempotent
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1); SIZE=$(stat -c%s /tmp/tools.zip)
+          LIVEV=$(curl -sSfL "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM" | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])")
+          echo "live content version: $LIVEV"
+          if [ "$LIVEV" = "8" ]; then
+            curl -sSfL -o /tmp/v8.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json"
+            curl -sSfL -o /tmp/v8.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip"
+            gh release view content-v2 -R "$UPDATES_REPO" >/dev/null 2>&1 || gh release create content-v2 -R "$UPDATES_REPO" --title "content archives" --notes "archived content packs"
+            gh release upload content-v2 /tmp/v8.json /tmp/v8.zip -R "$UPDATES_REPO" --clobber
+            printf '{"version":9,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1414}\n' "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
+            gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
+            gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
+          else
+            test "$LIVEV" = "9"
+            # v9 is already live (first run uploaded it): verify that exact live zip against the APK and keep it
+            curl -sSfL -o /tmp/tools.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM"
+            python3 - <<'PYV'
+          import zipfile, hashlib, sys
+          a = zipfile.ZipFile('/tmp/new/awrad.apk'); z = zipfile.ZipFile('/tmp/tools.zip')
+          bad = 0; n = 0
+          for i in z.infolist():
+              if i.is_dir(): continue
+              n += 1
+              if hashlib.sha256(a.read('assets/' + i.filename)).digest() != hashlib.sha256(z.read(i)).digest(): bad += 1
+          print('live v9 files compared', n, 'bad', bad)
+          if bad or hashlib.sha256(z.read('tools/index.html')).hexdigest() != '419bc785e3bf1024cb88b69b4a625af3334322e90275f90e8ea88cdfe56f1c12': sys.exit('live v9 != apk')
+          PYV
+            SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1)
+          fi
+          ok=0
+          for i in 1 2 3 4 5 6 7 8; do
+            sleep 5
+            curl -sSfL -o /tmp/g.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM$i"
+            curl -sSfL -o /tmp/g.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM$i"
+            if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==9 and d['sha256']=='$SHA' and d['minVersionCode']==1414"; then ok=1; break; fi
+          done
+          cat /tmp/g.json
+          [ "$ok" = 1 ] || { echo "v9 verify failed"; exit 1; }
+          unzip -p /tmp/g.zip tools/index.html | sha256sum
+
+      - name: move the live files to apk-prev
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          mkdir -p /tmp/prev
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk" -o /tmp/prev/awrad.apk
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/prev/apk.json
+          prevvc=$(python3 -c "import json;print(json.load(open('/tmp/prev/apk.json'))['versionCode'])")
+          echo "previous live versionCode=$prevvc"
+          gh release delete apk-prev -R "$UPDATES_REPO" --cleanup-tag -y 2>/dev/null || true
+          gh release create apk-prev -R "$UPDATES_REPO" \
+            -t "النسخة السابقة (للرجوع)" \
+            -n "rollback copy of versionCode $prevvc, the build that was live before 1.417" \
+            /tmp/prev/awrad.apk /tmp/prev/apk.json
+          echo "PREV_VC=$prevvc" >> "$GITHUB_ENV"
+
+      - name: publish app-latest
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          sha=$(sha256sum /tmp/new/awrad.apk | cut -d' ' -f1)
+          VC=$WANT_VC VN=$WANT_VN SHA=$sha SIZE=$SIZE python3 - <<'PY'
+          import json, os, time
+          json.dump({
+              "versionCode": int(os.environ["VC"]),
+              "versionName": os.environ["VN"],
+              "sha256": os.environ["SHA"],
+              "size": int(os.environ["SIZE"]),
+              "channel": True,
+              "ts": int(time.time() * 1000),
+          }, open("/tmp/new/apk.json", "w"), indent=2)
+          PY
+          cat /tmp/new/apk.json
+          if ! gh release view app-latest -R "$UPDATES_REPO" >/dev/null 2>&1; then
+            gh release create app-latest -R "$UPDATES_REPO" -t "آخر نسخة من التطبيق" -n "published channel build"
+          fi
+          gh release upload app-latest /tmp/new/awrad.apk -R "$UPDATES_REPO" --clobber
+          gh release upload app-latest /tmp/new/apk.json -R "$UPDATES_REPO" --clobber
+
+      - name: verify from the public URLs
+        run: |
+          set -e
+          apk="https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk"
+          js="https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json"
+          c1=$(curl -sL -o /tmp/v.apk -w '%{http_code}' "$apk?t=$(date +%s)")
+          c2=$(curl -sL -o /tmp/v.json -w '%{http_code}' "$js?t=$(date +%s)")
+          vsha=$(sha256sum /tmp/v.apk | cut -d' ' -f1)
+          echo "apk http=$c1 sha=$vsha size=$(stat -c %s /tmp/v.apk)"
+          echo "json http=$c2"
+          cat /tmp/v.json
+          python3 -c "import json;d=json.load(open('/tmp/v.json'));print('parsed', d['versionCode'], d['versionName'], d['sha256'])"
+          [ "$c1" = "200" ] && [ "$c2" = "200" ] || { echo "not 200"; exit 1; }
+          [ "$vsha" = "$WANT_SHA" ] || { echo "published sha mismatch"; exit 1; }
+          prev="https://github.com/$UPDATES_REPO/releases/download/apk-prev/apk.json"
+          cp_=$(curl -sL -o /tmp/p.json -w '%{http_code}' "$prev?t=$(date +%s)")
+          echo "apk-prev json http=$cp_"; cat /tmp/p.json
+          echo ALL_GOOD
+
+      - name: report to branch channel-report
+        if: always()
+        uses: actions/checkout@v4
+        with:
+          ref: channel-push-417
+      - name: write the report
+        if: always()
+        env:
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          set -e
+          {
+            echo "status=$JOB_STATUS"
+            apk="https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk"
+            js="https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json"
+            c1=$(curl -sL -o /tmp/r.apk -w '%{http_code}' "$apk?t=$(date +%s)") || true
+            c2=$(curl -sL -o /tmp/r.json -w '%{http_code}' "$js?t=$(date +%s)") || true
+            echo "app-latest awrad.apk http=$c1 size=$(stat -c %s /tmp/r.apk 2>/dev/null) sha=$(sha256sum /tmp/r.apk 2>/dev/null | cut -d' ' -f1)"
+            echo "app-latest apk.json http=$c2 body=$(cat /tmp/r.json 2>/dev/null | tr -d '\n')"
+            c3=$(curl -sL -o /tmp/p.json -w '%{http_code}' "https://github.com/$UPDATES_REPO/releases/download/apk-prev/apk.json?t=$(date +%s)") || true
+            echo "apk-prev apk.json http=$c3 body=$(cat /tmp/p.json 2>/dev/null | tr -d '\n')"
+            c4=$(curl -sL -o /tmp/p.apk -w '%{http_code}' "https://github.com/$UPDATES_REPO/releases/download/apk-prev/awrad.apk?t=$(date +%s)") || true
+            echo "apk-prev awrad.apk http=$c4 size=$(stat -c %s /tmp/p.apk 2>/dev/null) sha=$(sha256sum /tmp/p.apk 2>/dev/null | cut -d' ' -f1)"
+          } > /tmp/report.txt 2>&1
+          cat /tmp/report.txt
+          git config user.name awrad; git config user.email awrad@local
+          git checkout -q -B channel-report-417
+          cp /tmp/report.txt channel-report.txt
+          git add channel-report.txt
+          git commit -q -m "channel report $(date -u +%FT%TZ)"
+          git push -f origin channel-report-417
