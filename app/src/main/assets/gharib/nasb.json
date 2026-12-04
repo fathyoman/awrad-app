@@ -104,7 +104,7 @@
   }
  ],
  "un": [],
- "rv": 0,
- "draft": 1,
- "note": "audited by the meanings batch 1 team; rv=0 until a word-by-word review"
+ "rv": 1,
+ "draft": 0,
+ "note": "audited batch 1 (supervisor checked sources); visible to readers"
 }
