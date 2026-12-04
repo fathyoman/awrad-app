@@ -121,15 +121,18 @@ jobs:
             # 1.415: non-admin star menu: diagnostics must be a round bead, not a floating pill
             adb logcat -c
             adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
-            # three separate attempts, each with its own screenshot, so the open menu can be seen and judged
-            tapnode '^(Menu|Admin menu)$' > $O/star_na_xy.txt; sleep 3
-            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump1.xml
-            adb shell screencap -p /sdcard/s1.png; adb pull /sdcard/s1.png $O/star_na_1.png >/dev/null 2>&1
-            adb shell input tap 87 1972; sleep 3
-            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump2.xml
-            adb shell screencap -p /sdcard/s2.png; adb pull /sdcard/s2.png $O/star_na_2.png >/dev/null 2>&1
-            adb shell input tap 84 2082; sleep 3
-            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
+            # the star's touch target does not match its visible circle, so sweep a few points;
+            # each attempt gets its own screenshot so the open panel can be seen
+            tapnode '^(Menu|Admin menu)$' > $O/star_na_xy.txt; sleep 2
+            N=0
+            for PT in "87 1975" "87 1860" "87 2040" "60 2100" "100 1930" "87 1780"; do
+              N=$((N+1))
+              set -- $PT
+              adb shell input tap $1 $2; sleep 3
+              adb shell screencap -p /sdcard/s$N.png; adb pull /sdcard/s$N.png $O/star_try_$N.png >/dev/null 2>&1
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump$N.xml
+              if grep -q 'content-desc="تشخيص الصفحة"' $O/star_na_dump$N.xml; then break; fi
+            done
             adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $O/star_menu_nonadmin.png >/dev/null 2>&1
             adb shell am force-stop $P; sleep 1
             # settings admin: set adminUntil
