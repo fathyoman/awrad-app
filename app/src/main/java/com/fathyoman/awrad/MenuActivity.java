@@ -140,7 +140,6 @@ public class MenuActivity extends Activity {
             {"متابعة الصلوات", "awOpenTool('awShowSalahTrack')"},
             {"أذكار بعد الصلاة", "awOpenTool('awShowPostSalah')"},
             {"الأهداف والتحديات", "awOpenTool('awShowGoals')"},
-            {"سلاسل التصوف", "awOpenTool('awShowSufi')"},
             {"تاريخ الطلاسم", "awOpenTool('awShowTalismanHistory')"},
             {"عدّاد الختمة", "awOpenTool('awShowKhatma')"},
             {"ورد وقت الشغل", "awOpenTool('awShowWorkWird')"},

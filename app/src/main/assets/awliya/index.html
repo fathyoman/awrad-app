@@ -201,6 +201,9 @@ function show(html,title,keep){V.innerHTML=html;T.textContent=title;if(!keep)win
 function home(){
  bq();SR.style.display='';Q.value='';
  var h='<div class="hero">'+star()+'<h1>الأولياء وآل البيت</h1><p>دليل جامع لآل البيت والأولياء الصالحين والطرق الصوفية، مع نبذة عن كل ولي وصوره ومصادره.</p></div>';
+ h+='<button class="sc" onclick="AwlBridge.openMaqamat()"><span class="bd">◈</span><span class="tx"><span class="t">مقامات الأولياء حول العالم</span><span class="n">مقامات وأضرحة بالصور</span></span><span class="ch">‹</span></button>';
+ h+='<button class="sc" onclick="AwlBridge.openGuide()"><span class="bd">◈</span><span class="tx"><span class="t">دليل الطرق الصوفية</span><span class="n">الطرق وسلاسلها بالصور</span></span><span class="ch">‹</span></button>';
+ h+='<button class="sc" onclick="AwlBridge.openChains()"><span class="bd">◈</span><span class="tx"><span class="t">سلاسلي وأوراد التصوف</span><span class="n">سجل طرقك وسلاسلك وإجازاتك</span></span><span class="ch">‹</span></button>';
  AWL.secs.forEach(function(s,i){var n=0;s.g.forEach(function(g){n+=g.c.length});h+='<button class="sc" onclick="awlOpenSec('+i+')"><span class="bd">'+an(i+1)+'</span><span class="tx"><span class="t">'+E(s.t)+'</span><span class="n">'+an(n)+' بطاقة</span></span><span class="ch">‹</span></button>'});
  if(ADM&&ndel()){h+='<button class="sc" onclick="awlDelList()"><span class="bd">↺</span><span class="tx"><span class="t">المحذوفات (للمشرف)</span><span class="n">'+an(ndel())+' بطاقة محذوفة، يمكن استرجاعها</span></span><span class="ch">‹</span></button>'}
  h+='<button class="sc" onclick="awlCov()"><span class="bd">✓</span><span class="tx"><span class="t">ملحق: التغطية والحدود</span><span class="n">ما اعتُمد من الكتب وما فيه خلاف أو ثغرة</span></span><span class="ch">‹</span></button>';
