@@ -114,6 +114,18 @@ rendered=bool(pdfl) or ('PdfPagerView' in bd) or (white>0.15)
 ran.append('book reader: PDFPAGE lines=%d pager-in-dump=%s white-fraction=%.2f fatal=%d'%(len(pdfl),'PdfPagerView' in bd,white,lb2.count('FATAL EXCEPTION')))
 if 'FATAL EXCEPTION' in lb2: fails.append('book reader: crash')
 if not rendered: fails.append('book reader: page never rendered (no PDFPAGE, no pager view in dump, screenshot shows no white page)')
+# 1.416: the reader page must not come from a stale cache file
+magenta=0
+try:
+    from PIL import Image as _I
+    im=_I.open('out/new/quran_top.png').convert('RGB'); im.thumbnail((300,600))
+    px=list(im.getdata())
+    magenta=sum(1 for q in px if q[0]>200 and q[1]<80 and q[2]>200)/float(len(px))
+except Exception as e:
+    ran.append('quran cache check unavailable '+str(e))
+ran.append('quran reader ignores a stale cached page: magenta-fraction=%.3f'%magenta)
+if magenta>0.02: fails.append('quran reader rendered a stale cached page')
+
 # quran reader
 qt=rd('out/new/quran_text_top.txt')+rd('out/new/quran_text_bottom.txt'); lq=rd('out/new/log_quran.txt')
 ran.append('quran reader: fatal=%d listen-in-card text=%s bottom-pill text=%s'%(lq.count('FATAL EXCEPTION'),'استماع' in qt,'استمع للسورة' in qt))

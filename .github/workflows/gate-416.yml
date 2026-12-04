@@ -177,12 +177,19 @@ jobs:
             adb shell am force-stop $P
             # 1.415: Quran reader, Al-Fatiha: listen button in the header card, nothing at the bottom
             adb logcat -c
+            # 1.416: a phone that opened the reader on 1.372-1.374 kept a cached old page
+            # (bottom "استمع للسورة" pill). Seed exactly that stale file; the reader must ignore it.
+            printf '<html><body style="background:#FF00FF">STALE QURAN CACHE</body></html>' > /tmp/stale.html
+            adb push /tmp/stale.html /data/local/tmp/stale.html >/dev/null 2>&1
+            adb shell "mkdir -p /data/data/$P/cache; cat /data/local/tmp/stale.html > /data/data/$P/cache/quran_reader_v4.html; chown $UIDN:$UIDN /data/data/$P/cache/quran_reader_v4.html; chmod 660 /data/data/$P/cache/quran_reader_v4.html" >/dev/null 2>&1
+            adb shell "ls -la /data/data/$P/cache/" > $O/quran_cache_before.txt 2>&1
             adb shell am start -n $P/.QuranActivity --ei surah 1 >/dev/null 2>&1; sleep 14
             adb shell screencap -p /sdcard/q.png; adb pull /sdcard/q.png $O/quran_top.png >/dev/null 2>&1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/quran_text_top.txt
             for i in 1 2 3 4; do adb shell input swipe 540 1700 540 400 400; sleep 1; done
             adb shell screencap -p /sdcard/q2.png; adb pull /sdcard/q2.png $O/quran_bottom.png >/dev/null 2>&1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/quran_text_bottom.txt
+            adb shell "ls -la /data/data/$P/cache/" > $O/quran_cache_after.txt 2>&1
             adb logcat -d > $O/log_quran.txt
             adb shell am force-stop $P; sleep 1
             # 1.416: reminders. A one-time reminder whose day has passed must still fire and then
