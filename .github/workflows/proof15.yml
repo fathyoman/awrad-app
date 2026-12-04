@@ -247,10 +247,10 @@ jobs:
             done
           fi
           sleep 2
-          shot 07_page_from_card.png
+          shot 06_page_from_card.png
           expect C1_card_opens_page PageActivity
           adb shell input keyevent 4; sleep 8
-          shot 08_back_to_wird.png
+          shot 07_back_to_wird.png
           expect C2_back_from_card ToolsActivity
 
           # ---------- D) the wird from the home screen, the way the drawer row opens it
@@ -273,29 +273,23 @@ jobs:
           expect D2_home MenuActivity
           shot 10_home.png
           row=0
-          for a in 1 2 3; do
-            adb shell input swipe 1020 1200 420 1200 600
-            sleep 5
-            if ! isact MenuActivity; then
-              echo "drawer_swipe_left_app=$a" >> out/steps.txt
-              adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 10
-              continue
-            fi
+          adb shell input tap 69 200; sleep 6
+          shot 11_drawer.png
+          for a in 1 2 3 4 5 6; do
             fdump drawer.xml || true
             if grep -q 'وردي اليومي' out/drawer.xml 2>/dev/null; then row=1; break; fi
-            adb shell input keyevent 4; sleep 2
+            adb shell input swipe 540 1400 540 700 400; sleep 3
           done
           echo "drawer_row_found=$row attempts=$a" >> out/steps.txt
-          shot 11_drawer.png
           if [ "$row" = "1" ]; then
             tapText drawer.xml 'وردي اليومي' wird_row || true
             sleep 18
             shot 12_wird_from_drawer.png
             fdump wird_drawer.xml || true
             echo "drawer_wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
-            adb shell input swipe 540 1800 540 700 400; sleep 3
+            adb shell input swipe 540 1300 540 600 300; sleep 3
             shot 12b_wird_drawer_card.png
-            adb shell input tap 540 1500; sleep 10
+            adb shell input tap 540 400; sleep 10
             shot 12c_page_from_drawer.png
             expect D3_page_from_drawer PageActivity
             adb shell input keyevent 4; sleep 8
