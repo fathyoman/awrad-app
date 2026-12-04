@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "w": "طفن",
+   "m": "طفن - يطفن ، طفنا 1- طفن : مات. 2- طفنه : حبسه",
+   "s": "الرائد",
+   "f": [
+    "وطفنا"
+   ]
+  }
+ ],
+ "un": [],
+ "rv": 0,
+ "draft": 1,
+ "note": "draft: reused verbatim from the meanings already shipped for other pages, not reviewed"
+}
