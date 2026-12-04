@@ -178,18 +178,24 @@ jobs:
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/quran_text_bottom.txt
             adb logcat -d > $O/log_quran.txt
             adb shell am force-stop $P; sleep 1
-            # 1.415: book reader on a generated 6-page pdf
+            # 1.415: book reader on a generated pdf: a 6-page index first, then the same file as a 400-page book
             adb logcat -c
             adb push /tmp/t.pdf /data/local/tmp/t.pdf >/dev/null 2>&1
             UIDN=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-            adb shell "mkdir -p /data/data/$P/files/library; cat /data/local/tmp/t.pdf > /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library/t.pdf; chmod 600 /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library; restorecon -R /data/data/$P/files/library" >/dev/null 2>&1
+            adb shell "mkdir -p /data/data/$P/files/library; cat /data/local/tmp/t.pdf > /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library/t.pdf; chmod 600 /data/data/$P/files/library/t.pdf; restorecon /data/data/$P/files/library/t.pdf" >/dev/null 2>&1
+            printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n<string name=\"index\">{&quot;testbook&quot;:{&quot;id&quot;:&quot;testbook&quot;,&quot;title&quot;:&quot;Test&quot;,&quot;type&quot;:&quot;pdf&quot;,&quot;file&quot;:&quot;t.pdf&quot;,&quot;pages&quot;:6,&quot;cat&quot;:&quot;other&quot;}}</string>\n</map>\n" > /tmp/awrad_library.xml
+            adb push /tmp/awrad_library.xml /data/local/tmp/awrad_library.xml >/dev/null 2>&1
+            adb shell "mkdir -p /data/data/$P/shared_prefs; cat /data/local/tmp/awrad_library.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
+            adb shell am start -n $P/.BookReaderActivity --es book testbook >/dev/null 2>&1; sleep 10
+            adb shell screencap -p /sdcard/b.png; adb pull /sdcard/b.png $O/book_top.png >/dev/null 2>&1
+            for i in 1 2 3; do adb shell input swipe 540 1700 540 600 300; sleep 1.5; done
+            adb shell screencap -p /sdcard/b2.png; adb pull /sdcard/b2.png $O/book_scrolled.png >/dev/null 2>&1
+            adb logcat -d > $O/log_book.txt
+            # ---- large book: same pdf, the index says 400 pages; fast flings, double-tap zoom, scroll back, rotate, reopen
             sed -e 's/&quot;pages&quot;:6/&quot;pages&quot;:400/' /tmp/awrad_library.xml > /tmp/awrad_library2.xml
             adb push /tmp/awrad_library2.xml /data/local/tmp/awrad_library2.xml >/dev/null 2>&1
             adb shell "cat /data/local/tmp/awrad_library2.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
-            adb logcat -d > $O/log_book.txt
             adb logcat -c
-            adb push /tmp/t.pdf /data/local/tmp/t.pdf >/dev/null 2>&1
-            adb shell "mkdir -p /data/data/$P/files/books; cp /data/local/tmp/t.pdf /data/data/$P/files/books/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/books/t.pdf; restorecon /data/data/$P/files/books/t.pdf" >/dev/null 2>&1
             adb shell am force-stop $P; sleep 1
             adb shell am start -n $P/.BookReaderActivity --es book testbook >/dev/null 2>&1; sleep 12
             adb shell screencap -p /sdcard/g1.png; adb pull /sdcard/g1.png $O/big_top.png >/dev/null 2>&1
@@ -204,7 +210,7 @@ jobs:
             adb shell screencap -p /sdcard/g5.png; adb pull /sdcard/g5.png $O/big_rotated.png >/dev/null 2>&1
             adb shell settings put system user_rotation 0; sleep 3
             adb shell am force-stop $P; sleep 1
-            adb shell am start -n $P/.BookReaderActivity --es book bigbook >/dev/null 2>&1; sleep 10
+            adb shell am start -n $P/.BookReaderActivity --es book testbook >/dev/null 2>&1; sleep 10
             adb shell screencap -p /sdcard/g6.png; adb pull /sdcard/g6.png $O/big_reopen.png >/dev/null 2>&1
             adb logcat -d > $O/log_bigbook.txt
 
