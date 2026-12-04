@@ -200,7 +200,11 @@ jobs:
             adb shell "cat /data/local/tmp/awrad_library2.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
             adb logcat -c
             adb shell am force-stop $P; sleep 1
+            adb shell "ls -la /data/data/$P/shared_prefs/ /data/data/$P/files/library/" > $O/big_state_before.txt 2>&1
+            adb shell "rm -f /data/data/$P/shared_prefs/awrad_library.xml.bak; cat /data/local/tmp/awrad_library2.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
+            adb shell "ls -la /data/data/$P/shared_prefs/; cat /data/data/$P/shared_prefs/awrad_library.xml" > $O/big_state_after.txt 2>&1
             adb shell am start -n $P/.BookReaderActivity --es book testbook >/dev/null 2>&1; sleep 12
+            adb shell "cat /data/data/$P/shared_prefs/awrad_library.xml; ls -la /data/data/$P/shared_prefs/" > $O/big_state_running.txt 2>&1
             adb shell screencap -p /sdcard/g1.png; adb pull /sdcard/g1.png $O/big_top.png >/dev/null 2>&1
             for i in $(seq 1 12); do adb shell input swipe 540 1700 540 300 60; done; sleep 3
             adb shell screencap -p /sdcard/g2.png; adb pull /sdcard/g2.png $O/big_fling.png >/dev/null 2>&1
