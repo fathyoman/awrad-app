@@ -1,0 +1,316 @@
+name: book-large
+
+# Fixed regression checklist. Runs 1.414 (baseline) and 1.415 on the same emulator.
+# Fails if 1.412 has any failure that 1.411 does not, or any hard Settings check fails.
+# Publishes nothing.
+on:
+  push:
+    branches: [book-large]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: [base, new]
+    env:
+      TAG: ${{ matrix.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: fetch apk
+        run: |
+          mkdir -p apk out/$TAG
+          if [ "$TAG" = new ]; then V=v1.415-test; else V=v1.414-test; fi
+          curl -sSL --retry 3 -o apk/$TAG.apk "https://github.com/fathyoman/awrad-app/releases/download/$V/awrad.apk"
+          sha256sum apk/$TAG.apk | tee out/$TAG/apk_sha.txt
+          unzip -p apk/$TAG.apk assets/awliya/index.html > out/$TAG/awliya_page.txt 2>/dev/null || true
+          wc -c out/$TAG/awliya_page.txt || true
+      - name: pencil check (existing text edited in place, no new empty box)
+        run: |
+          unzip -p apk/$TAG.apk assets/tools/index.html > /tmp/index.html
+          python3 tools/regress/pencil_check.py /tmp/index.html out/$TAG | tee out/$TAG/pencil.txt || true
+      - name: 1.414 page checks (headless Chrome on the page inside the APK)
+        if: matrix.tag == 'new'
+        run: |
+          unzip -p apk/$TAG.apk assets/tools/index.html > /tmp/index414.html
+          python3 tools/regress/page414_check.py /tmp/index414.html out/$TAG | tee out/$TAG/page414.txt || true
+          unzip -p apk/$TAG.apk res/raw/gharib_notice.txt 2>/dev/null | sha256sum | cut -d' ' -f1 > out/$TAG/notice_res_sha.txt || true
+      - name: test pdf for the book reader
+        run: |
+          python3 -c "import PIL" 2>/dev/null || pip install -q pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          pgs=[]
+          for i in range(1,401):
+              im=Image.new('RGB',(800,1130),(255,255,255)); d=ImageDraw.Draw(im)
+              d.rectangle([20,20,779,1109],outline=(0,0,0),width=4)
+              d.text((380,500),'PAGE %d'%i,fill=(0,0,0))
+              for k in range(30): d.line([(60,100+k*30),(740,100+k*30)],fill=(120,120,120),width=2)
+              im=im.resize((800,1130)); pgs.append(im)
+          pgs[0].save('/tmp/t.pdf',save_all=True,append_images=pgs[1:],resolution=100.0)
+          PY
+          ls -la /tmp/t.pdf
+      - name: script
+        run: |
+          cat > /tmp/r.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          ACTS="Menu Board Section Log ContentAdmin Page Settings AdminHub Feedback Admin Center Notification PageAdmin MenuAdmin PostPrayer Tasbeeh AudioLibrary Collections Quran QuranClassic Calendar Library BookReader Notebook WidgetPreview Tools Publish MyAwrad Jihad Backup SufiGuide Awliya Irshad Jawahir"
+          cat > /tmp/tap.py <<'PYT'
+          import re,sys
+          pat=sys.argv[1]; x=open(sys.argv[2],encoding='utf-8').read()
+          for m in re.finditer(r'<node [^>]*>',x):
+              n=m.group(0)
+              t=re.search(r' text="([^"]*)"',n); c=re.search(r'content-desc="([^"]*)"',n); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+              if b and any(v and re.search(pat,v.group(1)) for v in (t,c)):
+                  x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); break
+          PYT
+          tapnode() {
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb pull /sdcard/u.xml /tmp/u.xml >/dev/null 2>&1
+            XY=$(python3 /tmp/tap.py "$1" /tmp/u.xml)
+            if [ -n "$XY" ]; then adb shell input tap $XY; fi
+            echo "$XY"
+          }
+          run_one() {
+            TAG=$1; APK=$2; O=out/$TAG; mkdir -p $O
+            adb uninstall $P >/dev/null 2>&1
+            adb install -r -g $APK | tee $O/install.txt
+            adb root >/dev/null 2>&1; sleep 2
+            adb shell am start -n $P/.MainActivity >/dev/null 2>&1
+            sleep 25
+            adb shell screencap -p /sdcard/main.png; adb pull /sdcard/main.png $O/main.png >/dev/null 2>&1
+            adb shell am force-stop $P; sleep 2
+            # every page
+            : > $O/pages.txt
+            for A in $ACTS; do
+              adb logcat -c
+              adb shell am start -W -n $P/.${A}Activity > $O/start_$A.txt 2>&1
+              sleep 3
+              adb shell screencap -p /sdcard/a.png; adb pull /sdcard/a.png $O/p_$A.png >/dev/null 2>&1
+              adb logcat -d > $O/log_$A.txt
+              FATAL=$(grep -c "FATAL EXCEPTION" $O/log_$A.txt)
+              ANR=$(grep -c "ANR in" $O/log_$A.txt)
+              JSERR=$(grep -c "Uncaught" $O/log_$A.txt)
+              TOP=$(adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -1 | grep -o "${A}Activity" | head -1)
+              echo "$A fatal=$FATAL anr=$ANR jserr=$JSERR resumed=${TOP:-no}" >> $O/pages.txt
+              adb shell am force-stop $P; sleep 1
+            done
+            # settings normal
+            adb logcat -c
+            adb shell am start -n $P/.SettingsActivity >/dev/null 2>&1; sleep 12
+            adb shell screencap -p /sdcard/n0.png; adb pull /sdcard/n0.png $O/settings_normal_top.png >/dev/null 2>&1
+            : > $O/settings_normal_text.txt
+            for i in $(seq 1 26); do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' >> $O/settings_normal_text.txt
+              adb shell input swipe 540 1500 540 800 700; sleep 0.8
+            done
+            adb shell screencap -p /sdcard/n1.png; adb pull /sdcard/n1.png $O/settings_normal_bottom.png >/dev/null 2>&1
+            adb logcat -d > $O/log_settings_normal.txt
+            adb shell am force-stop $P; sleep 1
+            # 1.415: non-admin star menu: diagnostics must be a round bead, not a floating pill
+            adb logcat -c
+            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
+            # three separate attempts, each with its own screenshot, so the open menu can be seen and judged
+            tapnode '^(Menu|Admin menu)$' > $O/star_na_xy.txt; sleep 3
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump1.xml
+            adb shell screencap -p /sdcard/s1.png; adb pull /sdcard/s1.png $O/star_na_1.png >/dev/null 2>&1
+            adb shell input tap 87 1972; sleep 3
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump2.xml
+            adb shell screencap -p /sdcard/s2.png; adb pull /sdcard/s2.png $O/star_na_2.png >/dev/null 2>&1
+            adb shell input tap 84 2082; sleep 3
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
+            adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $O/star_menu_nonadmin.png >/dev/null 2>&1
+            adb shell am force-stop $P; sleep 1
+            # settings admin: set adminUntil
+            adb shell cat /data/data/$P/shared_prefs/awrad.xml > /tmp/awrad.xml
+            UNTIL=$(( $(date +%s) * 1000 + 3600000 ))
+            python3 - "$UNTIL" <<'PY'
+          import sys,re
+          s=open('/tmp/awrad.xml').read()
+          s=re.sub(r'<long name="adminUntil"[^>]*/>','',s)
+          s=s.replace('</map>','    <long name="adminUntil" value="%s" />\n</map>'%sys.argv[1])
+          open('/tmp/awrad_new.xml','w').write(s)
+          PY
+            adb push /tmp/awrad_new.xml /data/local/tmp/awrad_new.xml >/dev/null 2>&1
+            adb shell "cat /data/local/tmp/awrad_new.xml > /data/data/$P/shared_prefs/awrad.xml; restorecon /data/data/$P/shared_prefs/awrad.xml" >/dev/null 2>&1
+            adb shell cat /data/data/$P/shared_prefs/awrad.xml | grep -o 'adminUntil[^/]*' > $O/adminUntil.txt
+            adb logcat -c
+            adb shell am start -n $P/.SettingsActivity >/dev/null 2>&1; sleep 15
+            adb shell screencap -p /sdcard/a0.png; adb pull /sdcard/a0.png $O/settings_admin_top.png >/dev/null 2>&1
+            : > $O/settings_admin_text.txt
+            for i in $(seq 1 26); do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' >> $O/settings_admin_text.txt
+              adb shell input swipe 540 1500 540 800 700; sleep 0.8
+            done
+            adb shell screencap -p /sdcard/a1.png; adb pull /sdcard/a1.png $O/settings_admin_bottom.png >/dev/null 2>&1
+            sleep 8
+            adb logcat -d > $O/log_settings_admin.txt
+            adb shell am force-stop $P
+            # 1.414: fixed notice under the word meanings (admin session still active; page a18 has a meanings section)
+            adb logcat -c
+            adb shell am start -n $P/.PageActivity --es page a18 >/dev/null 2>&1; sleep 10
+            : > $O/notice_text.txt
+            for i in $(seq 1 40); do
+              adb shell input swipe 540 1500 540 700 600; sleep 0.7
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' >> $O/notice_text.txt
+            done
+            adb shell screencap -p /sdcard/nt.png; adb pull /sdcard/nt.png $O/notice_bottom.png >/dev/null 2>&1
+            adb logcat -d > $O/log_notice.txt
+            adb shell am force-stop $P
+            # 1.415: Quran reader, Al-Fatiha: listen button in the header card, nothing at the bottom
+            adb logcat -c
+            adb shell am start -n $P/.QuranActivity --ei surah 1 >/dev/null 2>&1; sleep 14
+            adb shell screencap -p /sdcard/q.png; adb pull /sdcard/q.png $O/quran_top.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/quran_text_top.txt
+            for i in 1 2 3 4; do adb shell input swipe 540 1700 540 400 400; sleep 1; done
+            adb shell screencap -p /sdcard/q2.png; adb pull /sdcard/q2.png $O/quran_bottom.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/quran_text_bottom.txt
+            adb logcat -d > $O/log_quran.txt
+            adb shell am force-stop $P; sleep 1
+            # 1.415: book reader on a generated 6-page pdf
+            adb logcat -c
+            adb push /tmp/t.pdf /data/local/tmp/t.pdf >/dev/null 2>&1
+            UIDN=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+            adb shell "mkdir -p /data/data/$P/files/library; cat /data/local/tmp/t.pdf > /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library/t.pdf; chmod 600 /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library; restorecon -R /data/data/$P/files/library" >/dev/null 2>&1
+            printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n<string name=\"index\">{&quot;testbook&quot;:{&quot;id&quot;:&quot;testbook&quot;,&quot;title&quot;:&quot;Test&quot;,&quot;type&quot;:&quot;pdf&quot;,&quot;file&quot;:&quot;t.pdf&quot;,&quot;pages&quot;:6,&quot;cat&quot;:&quot;other&quot;}}</string>\n</map>\n" > /tmp/awrad_library.xml
+            adb push /tmp/awrad_library.xml /data/local/tmp/awrad_library.xml >/dev/null 2>&1
+            adb shell "mkdir -p /data/data/$P/shared_prefs; cat /data/local/tmp/awrad_library.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
+            adb shell am start -n $P/.BookReaderActivity --es book testbook >/dev/null 2>&1; sleep 10
+            adb shell screencap -p /sdcard/b.png; adb pull /sdcard/b.png $O/book_top.png >/dev/null 2>&1
+            for i in 1 2 3; do adb shell input swipe 540 1700 540 600 300; sleep 1.5; done
+            adb shell screencap -p /sdcard/b2.png; adb pull /sdcard/b2.png $O/book_scrolled.png >/dev/null 2>&1
+            # ---- large real-size book: many pages, fast flings, double-tap zoom, scroll back, rotate, reopen
+            printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name=\"index\">{&quot;bigbook&quot;:{&quot;id&quot;:&quot;bigbook&quot;,&quot;title&quot;:&quot;Big&quot;,&quot;type&quot;:&quot;pdf&quot;,&quot;file&quot;:&quot;t.pdf&quot;,&quot;pages&quot;:400,&quot;cat&quot;:&quot;other&quot;}}</string>
+</map>
+" > /tmp/awrad_library2.xml
+            adb push /tmp/awrad_library2.xml /data/local/tmp/awrad_library2.xml >/dev/null 2>&1
+            adb shell "cat /data/local/tmp/awrad_library2.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
+            adb logcat -c
+            adb shell am force-stop $P; sleep 1
+            adb shell am start -n $P/.BookReaderActivity --es book bigbook >/dev/null 2>&1; sleep 12
+            adb shell screencap -p /sdcard/g1.png; adb pull /sdcard/g1.png $O/big_top.png >/dev/null 2>&1
+            for i in $(seq 1 12); do adb shell input swipe 540 1700 540 300 60; done; sleep 3
+            adb shell screencap -p /sdcard/g2.png; adb pull /sdcard/g2.png $O/big_fling.png >/dev/null 2>&1
+            adb shell input tap 540 900; adb shell input tap 540 900; sleep 3
+            adb shell screencap -p /sdcard/g3.png; adb pull /sdcard/g3.png $O/big_zoom.png >/dev/null 2>&1
+            adb shell input tap 540 900; adb shell input tap 540 900; sleep 2
+            for i in $(seq 1 12); do adb shell input swipe 540 300 540 1700 60; done; sleep 3
+            adb shell screencap -p /sdcard/g4.png; adb pull /sdcard/g4.png $O/big_back.png >/dev/null 2>&1
+            adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 4
+            adb shell screencap -p /sdcard/g5.png; adb pull /sdcard/g5.png $O/big_rotated.png >/dev/null 2>&1
+            adb shell settings put system user_rotation 0; sleep 3
+            adb shell am force-stop $P; sleep 1
+            adb shell am start -n $P/.BookReaderActivity --es book bigbook >/dev/null 2>&1; sleep 10
+            adb shell screencap -p /sdcard/g6.png; adb pull /sdcard/g6.png $O/big_reopen.png >/dev/null 2>&1
+            adb logcat -d > $O/log_bigbook.txt
+
+            adb shell input swipe 900 1200 150 1200 250; sleep 1.5
+            adb shell screencap -p /sdcard/b3.png; adb pull /sdcard/b3.png $O/book_after_horizontal.png >/dev/null 2>&1
+            adb logcat -d > $O/log_book.txt
+            adb shell am force-stop $P; sleep 1
+            # 1.415: Awliya page holds the Sufi buttons
+            adb logcat -c
+            adb shell am start -n $P/.AwliyaActivity >/dev/null 2>&1; sleep 12
+            adb shell screencap -p /sdcard/w.png; adb pull /sdcard/w.png $O/awliya_home.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/awliya_text.txt
+            tapnode 'سلاسلي وأوراد' > $O/awliya_chain_xy.txt; sleep 14
+            adb shell screencap -p /sdcard/w2.png; adb pull /sdcard/w2.png $O/chains_page.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/chains_text.txt
+            adb logcat -d > $O/log_awliya.txt
+            adb shell am force-stop $P; sleep 1
+            # 1.415: main menu must not list the chains entry
+            adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 10
+            adb shell screencap -p /sdcard/mm.png; adb pull /sdcard/mm.png $O/menu_main.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/menu_text.txt
+            adb shell am force-stop $P; sleep 1
+            # wird / counter / names live in the tools page
+            adb logcat -c
+            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 15
+            adb shell input swipe 540 1700 540 600 300; sleep 2
+            adb shell screencap -p /sdcard/t.png; adb pull /sdcard/t.png $O/tools_scrolled.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' > $O/tools_text.txt
+            adb logcat -d > $O/log_tools.txt
+            adb shell am force-stop $P
+            # star menu -> diagnostics
+            adb logcat -c
+            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
+            tapnode '^(Menu|Admin menu)$' > $O/diag_star_xy.txt
+            sleep 2
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_menu.txt
+            adb shell screencap -p /sdcard/m.png; adb pull /sdcard/m.png $O/diag_menu.png >/dev/null 2>&1
+            XY=$(tapnode 'تشخيص الصفحة'); echo "node:$XY" >> $O/diag_pill_xy.txt
+            sleep 4
+            for Y in 862 892 832 920 800; do
+              if adb logcat -d | grep -q AwDiag; then break; fi
+              if [ -z "$XY" ]; then
+                adb shell input tap 360 $Y; echo "tapped 360 $Y" >> $O/diag_pill_xy.txt; sleep 4
+                if ! adb logcat -d | grep -q AwDiag; then
+                  adb shell am force-stop $P; adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
+                  tapnode '^(Menu|Admin menu)$' >/dev/null; sleep 2
+                fi
+              else break; fi
+            done
+            sleep 1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_dialog.txt
+            adb shell screencap -p /sdcard/d.png; adb pull /sdcard/d.png $O/diag_dialog.png >/dev/null 2>&1
+            tapnode 'نسخ الملخص' > $O/diag_copy_xy.txt; sleep 6
+            adb shell screencap -p /sdcard/d2.png; adb pull /sdcard/d2.png $O/diag_after_copy.png >/dev/null 2>&1
+            adb logcat -d > $O/log_diag.txt
+            adb shell am force-stop $P
+          }
+          run_one $TAG apk/$TAG.apk
+          SH
+          echo ok
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/r.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.tag }}
+          path: out/${{ matrix.tag }}
+  gate:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: out-*
+          path: out_dl
+      - name: evaluate
+        run: |
+          mkdir -p out; for t in base new; do mkdir -p out/$t; cp -r out_dl/out-$t/. out/$t/ 2>/dev/null || true; done
+          python3 tools/regress/gate_eval.py | tee out/gate.txt
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b emu-regress-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "results [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" emu-regress-results
+      - name: gate
+        run: grep -q "^GATE PASS" out/gate.txt
