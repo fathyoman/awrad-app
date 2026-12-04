@@ -9,7 +9,7 @@ permissions:
 
 env:
   UPDATES_REPO: fathyoman/awrad-updates
-  WANT_SHA: 5e1056fac54ebaa6b173107b911bce382c34f1d7d37a480b393fc376bb0bb97b
+  WANT_SHA: 302527b8236ced9df5c231e1147c62f1032aa47b0c414097cfc110bb011611c3
   WANT_VC: "1412"
   WANT_VN: "1.412-test"
 
@@ -49,7 +49,7 @@ jobs:
           print('files compared', n, 'bad', bad)
           pg = hashlib.sha256(z.read('tools/index.html')).hexdigest()
           print('pack page', pg)
-          if bad or pg != '152da4f1e53d4660a85ebf91198bd06bac043689dbf1437c00eaafb08a3f7786':
+          if bad or pg != '34f6f4f4055664eb5555d44d9edfdf92500c32c5385c6eb5c99ff109b345725d':
               sys.exit('GATE FAIL pack != apk page')
           PY
 
