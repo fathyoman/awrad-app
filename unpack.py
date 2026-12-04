@@ -23,6 +23,7 @@ INCLUDE_FILES = [
     'app/src/main/AndroidManifest.xml',
     'tools/make_content_pack.py',
     'tools/verify_apk.py',
+    'tools/tests/DstCheck.java',
 ]
 BINARIES = [
     'app/src/main/res/mipmap-xxhdpi/ic_launcher.png',

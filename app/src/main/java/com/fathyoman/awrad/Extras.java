@@ -217,6 +217,8 @@ public final class Extras {
         }
         saveNotifs(out);
         scheduleAll();
+        // 1.416: a reminder already on screen follows the new name instead of keeping the old one
+        ReminderReceiver.refreshIfShown(ctx, id);
         audit("notification saved " + id + " " + entry.optString("title"));
     }
 
@@ -231,6 +233,8 @@ public final class Extras {
         }
         saveNotifs(out);
         cancel(id);
+        // 1.416: every delete path also takes down the notification it already posted
+        clearShown(id);
         audit("notification removed " + id);
     }
 
@@ -242,6 +246,9 @@ public final class Extras {
         try {
             o.put("on", on);
         } catch (Exception ignored) {
+        }
+        if (!on) {
+            clearShown(id); // 1.416: switching a reminder off removes its posted notification
         }
         putNotif(o);
     }
@@ -373,6 +380,33 @@ public final class Extras {
         i.putExtra("id", id);
         return PendingIntent.getBroadcast(ctx, id.hashCode(), i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** 1.416: removes a fired one-time reminder without taking down the notification it just posted. */
+    public static void removeNotifQuiet(String id) {
+        JSONArray a = notifs();
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !id.equals(o.optString("id"))) {
+                out.put(o);
+            }
+        }
+        saveNotifs(out);
+        cancel(id);
+        audit("one-time reminder finished " + id);
+    }
+
+    /** 1.416: cancels a reminder notification that is currently on screen (no-op otherwise). */
+    static void clearShown(String id) {
+        try {
+            android.app.NotificationManager nm = (android.app.NotificationManager)
+                    ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                nm.cancel(id.hashCode());
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void cancel(String id) {

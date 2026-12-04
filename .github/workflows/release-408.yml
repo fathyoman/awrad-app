@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-408
+  cancel-in-progress: true
+
 env:
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
   ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}

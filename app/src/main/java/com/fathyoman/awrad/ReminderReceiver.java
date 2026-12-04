@@ -79,52 +79,122 @@ public class ReminderReceiver extends BroadcastReceiver {
                 vibrate.setSound(null, null);
                 nm.createNotificationChannel(vibrate);
             }
-            Intent open;
-            if (page.length() > 0) {
-                open = new Intent(context, PageActivity.class);
-                open.putExtra("page", page);
-            } else {
-                open = new Intent(context, MainActivity.class);
+            Notification n = buildFor(context, o, id, sndMode, title, text, channel, page);
+            if (n != null) {
+                nm.notify(id.hashCode(), n);
             }
-            open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-            if (Build.VERSION.SDK_INT >= 23) {
-                flags |= PendingIntent.FLAG_IMMUTABLE;
-            }
-            PendingIntent pi = PendingIntent.getActivity(context, id.hashCode(), open, flags);
-
-            Intent snooze = new Intent(context, ReminderReceiver.class);
-            snooze.setAction(ACTION_SNOOZE);
-            snooze.putExtra("id", id);
-            PendingIntent snoozePi = PendingIntent.getBroadcast(context,
-                    (id + "#snz").hashCode(), snooze, flags);
-
-            Notification.Builder b;
-            if (Build.VERSION.SDK_INT >= 26) {
-                b = new Notification.Builder(context, channel);
-            } else {
-                b = new Notification.Builder(context);
-            }
-            b.setSmallIcon(R.drawable.ic_stat_awrad).setColor(0xFF0B7A5A)
-                    .setContentTitle(title)
-                    .setContentText(text)
-                    .setAutoCancel(true)
-                    .setContentIntent(pi)
-                    .addAction(new Notification.Action.Builder(null, "تأجيل ١٠ دقائق",
-                            snoozePi).build());
-            if (sndMode == 2 || sndMode == 0) {
-                b.setVibrate(new long[]{0, 200, 100, 200});
-            }
-            if (Build.VERSION.SDK_INT < 26 && sndMode == 0) {
-                b.setPriority(Notification.PRIORITY_HIGH);
-            }
-            nm.notify(id.hashCode(), b.build());
             Extras.audit("notification shown " + id);
+            // 1.416: a one-time reminder is done once shown; the entry goes, the notification stays
+            if (o.optString("date", "").length() > 0) {
+                Extras.removeNotifQuiet(id);
+            }
             // prayer times shift daily, so arm the next occurrence right away
             Extras.scheduleAll();
         } catch (Throwable e) {
             Data.log("reminder failed: " + e);
         }
+    }
+
+    /** Notification sound choice for one reminder entry (its own snd wins over the global setting). */
+    static int sndModeFor(Context context, JSONObject o) {
+        String snd = o.optString("snd", "");
+        return "on".equals(snd) ? 0 : "silent".equals(snd) ? 1
+                : "vibrate".equals(snd) ? 2 : Reminders.sound(context);
+    }
+
+    /**
+     * 1.416: renaming a reminder must update a notification that is already on screen, and
+     * deleting or switching one off must take it down - the reviewer saw the old name stay.
+     * Silent no-op when nothing is showing for that id.
+     */
+    static void refreshIfShown(Context context, String id) {
+        try {
+            NotificationManager nm =
+                    (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                return;
+            }
+            boolean shown = false;
+            if (Build.VERSION.SDK_INT >= 23) {
+                android.service.notification.StatusBarNotification[] live = nm.getActiveNotifications();
+                for (int i = 0; live != null && i < live.length; i++) {
+                    if (live[i] != null && live[i].getId() == id.hashCode()) {
+                        shown = true;
+                        break;
+                    }
+                }
+            }
+            if (!shown) {
+                return;
+            }
+            JSONObject o = Extras.notif(id);
+            if (o == null || !o.optBoolean("on", true)) {
+                nm.cancel(id.hashCode());
+                return;
+            }
+            int sndMode = sndModeFor(context, o);
+            String channel = sndMode == 1 ? Reminders.CHANNEL_SILENT
+                    : sndMode == 2 ? Reminders.CHANNEL_VIBRATE : CHANNEL;
+            String title = Reminders.substituteName(o.optString("title", "تذكير"));
+            String text = o.optString("text", "");
+            if (Reminders.hasNameToken(title) || Reminders.hasNameToken(text)) {
+                text = Reminders.substituteName(text);
+            } else {
+                text = Reminders.personalize(text);
+            }
+            Notification n = buildFor(context, o, id, sndMode, title, text, channel,
+                    o.optString("page", ""));
+            if (n != null) {
+                nm.notify(id.hashCode(), n);
+            }
+        } catch (Throwable e) {
+            Data.log("reminder refresh failed " + id + ": " + e);
+        }
+    }
+
+    /** Builds one reminder notification; shared by the alarm receiver and by refreshIfShown. */
+    private static Notification buildFor(Context context, JSONObject o, String id, int sndMode,
+                                         String title, String text, String channel, String page) {
+        Intent open;
+        if (page != null && page.length() > 0) {
+            open = new Intent(context, PageActivity.class);
+            open.putExtra("page", page);
+        } else {
+            open = new Intent(context, MainActivity.class);
+        }
+        open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= 23) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pi = PendingIntent.getActivity(context, id.hashCode(), open, flags);
+
+        Intent snooze = new Intent(context, ReminderReceiver.class);
+        snooze.setAction(ACTION_SNOOZE);
+        snooze.putExtra("id", id);
+        PendingIntent snoozePi = PendingIntent.getBroadcast(context,
+                (id + "#snz").hashCode(), snooze, flags);
+
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            b = new Notification.Builder(context, channel);
+        } else {
+            b = new Notification.Builder(context);
+        }
+        b.setSmallIcon(R.drawable.ic_stat_awrad).setColor(0xFF0B7A5A)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setAutoCancel(true)
+                .setContentIntent(pi)
+                .addAction(new Notification.Action.Builder(null, "تأجيل ١٠ دقائق",
+                        snoozePi).build());
+        if (sndMode == 2 || sndMode == 0) {
+            b.setVibrate(new long[]{0, 200, 100, 200});
+        }
+        if (Build.VERSION.SDK_INT < 26 && sndMode == 0) {
+            b.setPriority(Notification.PRIORITY_HIGH);
+        }
+        return b.build();
     }
 
     /** Re-arms the same reminder ten minutes from now, bypassing its day filters. */

@@ -219,11 +219,13 @@ public final class Reminders {
     public static boolean matchesToday(JSONObject o) {
         String only = o.optString("date", "");
         if (only.length() > 0) {
-            // 1.414: a one-time wird reminder fires on its own day only
+            // 1.414: a one-time wird reminder is bound to its own day.
+            // 1.416: if its time had already passed when it was created, the alarm lands on the
+            // next day - it must still fire there instead of being silently lost (reviewer, 220).
             String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
                     .format(new java.util.Date());
-            if (!only.equals(today)) {
-                return false;
+            if (only.compareTo(today) > 0) {
+                return false; // still in the future: nothing to show yet
             }
         }
         return weekdayMatches(o) && hijriMatches(o);

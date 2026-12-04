@@ -17515,13 +17515,13 @@ __PLANETARY_END__
                         rd.onload = () => {
                             const im = new Image();
                             im.onload = () => {
-                                const k = Math.min(1, 900 / Math.max(im.width, im.height));
+                                const k = Math.min(1, 480 / Math.max(im.width, im.height));
                                 const c = document.createElement('canvas');
                                 c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
                                 c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
                                 try {
                                     const arr = getCards(sectionId);
-                                    if (arr && arr[index]) { arr[index].image = c.toDataURL('image/jpeg', 0.82); saveData(); renderAll(); showToast('تمت إضافة الصورة'); }
+                                    if (arr && arr[index]) { arr[index].image = c.toDataURL('image/jpeg', 0.70); saveData(); renderAll(); showToast('تمت إضافة الصورة'); }
                                 } catch (e) { showToast('تعذّر حفظ الصورة'); }
                             };
                             im.src = rd.result;
@@ -27842,7 +27842,7 @@ function buildEd(x,c,g){
 wj.size=function(v){S.cur.size=+v;var e=document.getElementById('wjSz');if(e)e.textContent=v;applyPrev()};
 wj.img=function(inp){
  var f=inp.files&&inp.files[0];if(!f)return;
- var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);syncEd();S.cur.img=cv.toDataURL('image/jpeg',.72);draftRender()};im.src=r.result};r.readAsDataURL(f)};
+ var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=480,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);syncEd();S.cur.img=cv.toDataURL('image/jpeg',.70);draftRender()};im.src=r.result};r.readAsDataURL(f)};
 wj.saveEd=function(){
  syncEd();var c=S.cur,a=items();
  if(!(c.body||'').trim()&&!(c.title||'').trim()){tt('اكتب شيئًا أولًا');return}

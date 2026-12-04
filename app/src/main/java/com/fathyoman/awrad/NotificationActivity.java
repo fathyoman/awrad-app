@@ -235,12 +235,19 @@ public class NotificationActivity extends Activity {
     private void refreshList() {
         listBox.removeAllViews();
         JSONArray a = Extras.notifs();
+        int shownCount = 0;
         for (int i = 0; i < a.length(); i++) {
             final JSONObject o = a.optJSONObject(i);
             if (o == null) {
                 continue;
             }
             final String id = o.optString("id");
+            // 1.416: wird reminders belong to the wird page (it sets and clears them there);
+            // listing them here let him edit them into something the wird page could not clear
+            if (id.startsWith("wird:")) {
+                continue;
+            }
+            shownCount++;
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
             row.setBackground(Ui.card(this));
@@ -327,7 +334,7 @@ public class NotificationActivity extends Activity {
             });
             listBox.addView(row);
         }
-        if (a.length() == 0) {
+        if (shownCount == 0) {
             TextView empty = Ui.text(this, "لا توجد تذكيرات.", 14f, Ui.TEXT_DIM);
             empty.setTypeface(Data.typeface());
             listBox.addView(empty);
