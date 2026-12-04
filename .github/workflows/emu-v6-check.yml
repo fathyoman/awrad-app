@@ -1,0 +1,80 @@
+name: emu-v6-check
+
+# يثبّت 1.409 على محاكٍ بواي-فاي غير مقنطر ويتأكد أنه يجلب v6 من القناة الحية.
+# يثبت أن مسار القناة سليم (مانيفست/حجم/حد أدنى)، وأن الفرق الوحيد عنده هو VPN.
+# لا ينشر شيئاً.
+
+on:
+  push:
+    branches: [emu-v6-check]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: fetch 1409 apk
+        run: |
+          mkdir -p apk out
+          curl -sSL --retry 3 -o apk/awrad1409.apk "https://github.com/fathyoman/awrad-app/releases/download/v1.409-test/awrad.apk"
+          curl -sSL --retry 3 "https://github.com/fathyoman/awrad-updates/releases/download/content-latest/content.json" | tee out/live_manifest.txt
+      - name: script
+        run: |
+          cat > /tmp/v6.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          O=out
+          mkdir -p $O
+          adb install -r -g apk/awrad1409.apk | tee $O/install.txt
+          adb root >/dev/null 2>&1; sleep 3
+          adb logcat -c
+          adb shell am start -n $P/.MainActivity > $O/start.txt 2>&1
+          V=0; R=""
+          for i in $(seq 1 36); do
+            sleep 5
+            adb shell cat /data/data/$P/shared_prefs/awrad.xml > /tmp/awrad.xml 2>/dev/null
+            V=$(grep -o 'name="contentVersion" value="[0-9-]*"' /tmp/awrad.xml 2>/dev/null | grep -o '[0-9-]*$' | head -1)
+            R=$(grep -o 'name="contentCheckResult" value="[^"]*"' /tmp/awrad.xml 2>/dev/null | sed 's/.*value="//;s/"//' | head -1)
+            echo "t=$((i*5))s version=$V result=$R"
+            [ "$V" = "6" ] && break
+          done | tee $O/poll.txt
+          cp /tmp/awrad.xml $O/awrad.xml 2>/dev/null || true
+          adb shell am start -n $P/.MainActivity >/dev/null 2>&1
+          sleep 30
+          adb shell cat /data/data/$P/shared_prefs/awrad.xml > $O/awrad_after_reopen.xml 2>/dev/null || true
+          V2=$(grep -o 'name="contentVersion" value="[0-9-]*"' $O/awrad_after_reopen.xml 2>/dev/null | grep -o '[0-9-]*$' | head -1)
+          R2=$(grep -o 'name="contentCheckResult" value="[^"]*"' $O/awrad_after_reopen.xml 2>/dev/null | sed 's/.*value="//;s/"//' | head -1)
+          echo "after_reopen version=$V2 result=$R2" | tee $O/final.txt
+          adb logcat -d | grep -i "content" | tail -30 > $O/logcat_content.txt || true
+          if [ "$V" = "6" ] || [ "$V2" = "6" ]; then echo V6_FETCHED | tee -a $O/final.txt; else echo "V6 NOT FETCHED result=$R2" | tee -a $O/final.txt; exit 1; fi
+          SH
+          echo ready
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/v6.sh
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b emu-v6-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "emu v6 check results [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" emu-v6-results
