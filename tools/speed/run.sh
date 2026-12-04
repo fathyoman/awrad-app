@@ -20,6 +20,11 @@ measure(){
 }
 cold(){ # $1 label, rest = am start args ; 3 cold runs then 2 warm runs
   label=$1; shift
+  if [ "$(adb get-state 2>&1 </dev/null)" != "device" ]; then
+    echo "emulator lost before $label at $(date -u +%T)" >> "$S/emulator_lost.txt"
+    adb logcat -d > "$S/logcat_all.txt" 2>&1 </dev/null
+    exit 0
+  fi
   for r in c1 c2 c3; do
     adb shell am force-stop $P; sleep 2
     measure "$label" $r "$@"
