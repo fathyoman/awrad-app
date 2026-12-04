@@ -4,7 +4,7 @@ name: emu-settings
 # لا ينشر شيئًا.
 on:
   push:
-    branches: [emu-settings]
+    branches: [emu-settings-411]
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
       - name: fetch apk
         run: |
           mkdir -p apk out
-          curl -sSL --retry 3 -o apk/a.apk "https://github.com/fathyoman/awrad-updates/releases/download/app-latest/awrad.apk"
+          curl -sSL --retry 3 -o apk/a.apk "https://github.com/fathyoman/awrad-app/releases/download/v1.411-test/awrad.apk"
           sha256sum apk/a.apk | tee out/apk_sha.txt
       - name: script
         run: |
@@ -77,7 +77,7 @@ jobs:
         run: |
           cd out
           git init -q
-          git checkout -q -b emu-settings-results
+          git checkout -q -b emu-settings411-results
           git add -A
           git -c user.email=ci@example.com -c user.name=ci commit -qm "results [skip ci]" || true
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" emu-settings-results
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" emu-settings411-results
