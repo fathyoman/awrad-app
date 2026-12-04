@@ -1,0 +1,285 @@
+name: proof8
+
+# Eighth proof pass for the «إضافة إلى الورد اليومي» feature. Every step asserts the resumed
+# activity and the text it needs, and the run exits 1 when any step lands somewhere else, so a
+# green run cannot carry launcher screenshots again. Publishes to proof8-results.
+on:
+  push:
+    branches: [proof8]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proof8
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: '1419'
+          VERSION_NAME: '1.419-proof'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/p.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          FAIL=0
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          expect() {
+            got=$(cur)
+            echo "step=$1 want=$2 got=$got" >> out/steps.txt
+            case "$got" in
+              *"$2"*) return 0 ;;
+              *) echo "FAIL $1: want $2 got $got" >> out/fails.txt; FAIL=1; return 1 ;;
+            esac
+          }
+          need() {
+            if grep -q "$2" "out/$1" 2>/dev/null; then echo "ok $3" >> out/steps.txt; else echo "FAIL $3: '$2' not in $1" >> out/fails.txt; FAIL=1; fi
+          }
+          fdump() {
+            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            for t in 1 2 3; do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
+                adb shell cat /sdcard/u.xml > "out/$1"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "dump $1 FAILED" >> out/dumps.txt
+            return 1
+          }
+          centre() {
+            grep -o "\(text\|content-desc\)=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$1" | head -1 \
+              | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]' \
+              | awk -F, '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          tapText() {
+            XY=$(centre "out/$1" "$2")
+            echo "$3=$XY" >> out/taps.txt
+            if [ -n "${XY:-}" ]; then adb shell input tap $XY; return 0; fi
+            return 1
+          }
+
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb root >/dev/null 2>&1; sleep 3
+
+          # ---------- A) home screen, the real menu button, then the daily wird row in the drawer
+          adb shell am force-stop $P; sleep 1
+          adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 12
+          expect A1_home MenuActivity
+          shot 01_home.png
+          fdump home.xml || true
+          # the menu button from back_main.xml is [22,153][116,247]
+          adb shell input tap 69 200; sleep 4
+          shot 02_drawer.png
+          fdump drawer.xml || true
+          for i in 1 2 3 4; do
+            if grep -q 'وردي اليومي' out/drawer.xml 2>/dev/null; then break; fi
+            adb shell input swipe 300 1600 300 900 400; sleep 2
+            fdump drawer.xml || true
+          done
+          need drawer.xml 'وردي اليومي' drawer_row_present
+          tapText drawer.xml 'وردي اليومي' wird_row || adb shell input tap 300 900
+          sleep 20
+          shot 03_wird_before.png
+          expect A2_wird_inline MenuActivity
+          fdump wird_before.xml || true
+
+          # ---------- B) add a18 from the page menu
+          adb shell am start -n $P/.PageActivity --es page a18 > out/start_page.txt 2>&1; sleep 10
+          expect B1_page PageActivity
+          shot 04_page.png
+          fdump page.xml || true
+          tapText page.xml '⋯' menu_btn || adb shell input tap 980 210
+          sleep 3
+          shot 05_menu.png
+          fdump menu.xml || true
+          need menu.xml 'إضافة إلى الورد اليومي' add_item_present
+          tapText menu.xml 'إضافة إلى الورد اليومي' add_item || adb shell input tap 540 900
+          sleep 3
+          shot 06_added.png
+          adb shell cat /data/data/$P/shared_prefs/awrad_wird_add.xml > out/wird_add_prefs.xml 2>&1
+          need wird_add_prefs.xml 'a18' prefs_has_a18
+          need wird_add_prefs.xml 'حزب النصر' prefs_has_label
+
+          # ---------- C) back until the daily wird is the resumed screen, the card must appear
+          for i in 1 2 3; do
+            g=$(cur); case "$g" in *MenuActivity*) break ;; esac
+            adb shell input keyevent 4; sleep 6
+          done
+          sleep 8
+          shot 07_wird_after.png
+          expect C1_back_to_wird MenuActivity
+          fdump wird_after.xml || true
+
+          # ---------- D) the card opens the page
+          if ! tapText wird_after.xml 'حزب النصر' card; then
+            if ! tapText wird_after.xml 'فتح صفحة الورد' card_btn; then
+              B=$(grep -o 'class="android.webkit.WebView"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' out/wird_after.xml | head -1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]')
+              if [ -n "${B:-}" ]; then
+                CX=$(echo "$B" | awk -F, '{print int(($1+$3)/2)}')
+                CY=$(echo "$B" | awk -F, '{print $2+300}')
+                echo "card_fallback=$CX $CY" >> out/taps.txt
+                adb shell input tap $CX $CY
+              fi
+            fi
+          fi
+          sleep 10
+          shot 08_page_from_card.png
+          expect D1_card_opens_page PageActivity
+          adb shell input keyevent 4; sleep 8
+          shot 09_back_to_wird.png
+          expect D2_back_from_card MenuActivity
+
+          # ---------- E) ToolsActivity on its own, with the crash log
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.ToolsActivity --es js "sidebarGo('wird')" > out/tools_start.txt 2>&1
+          sleep 15
+          shot 10_tools_alone.png
+          cur > out/tools_cur.txt 2>&1
+          adb logcat -d -b crash | tail -60 > out/tools_crash.txt 2>&1
+          adb logcat -d | grep -iE "awrad|AndroidRuntime|ToolsActivity" | tail -80 > out/tools_log.txt 2>&1
+          if grep -q 'ToolsActivity' out/tools_cur.txt; then
+            echo "ok tools_alone_started" >> out/steps.txt
+          else
+            echo "NOTE tools_alone_not_resumed: $(cat out/tools_cur.txt)" >> out/steps.txt
+          fi
+
+          # ---------- F) a page opened on its own goes back to the main page
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 10
+          adb shell am start -n $P/.PageActivity --es page a18 >/dev/null 2>&1; sleep 10
+          shot 11_page_direct.png
+          expect F1_page_direct PageActivity
+          adb shell input keyevent 4; sleep 7
+          shot 12_back_to_main.png
+          expect F2_back_from_direct MenuActivity
+          fdump back_main.xml || true
+
+          adb shell am force-stop $P
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          if [ "$FAIL" != "0" ]; then exit 1; fi
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/p.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof8-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b proof8-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "proof7 shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" proof8-results
