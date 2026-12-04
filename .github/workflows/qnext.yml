@@ -130,6 +130,9 @@ jobs:
 
           # ---- before: the published 1.417 on the same device profile
           adb install -r -g /tmp/live.apk | tee out/install_before.txt
+          # MenuActivity/PageActivity are not exported, so shell uid cannot start them;
+          # as root the exported check is bypassed (attempt 1 only photographed the launcher).
+          adb root >/dev/null 2>&1; sleep 2
           adb logcat -c
           adb shell am start -n $P/.MenuActivity > out/start_home_before.txt 2>&1
           sleep 10
@@ -148,6 +151,7 @@ jobs:
 
           # ---- after: the built apk
           adb install -r -g apk/awrad.apk | tee out/install_after.txt
+          adb root >/dev/null 2>&1; sleep 2
           adb logcat -c
           adb shell am start -n $P/.MenuActivity > out/start_home_after.txt 2>&1
           sleep 10
