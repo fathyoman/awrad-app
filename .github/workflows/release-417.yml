@@ -170,14 +170,14 @@ jobs:
           set -e
           python3 - <<'PY'
           import zipfile, hashlib, sys
-          WANT_PAGE = '8d294e43b39f0c222905500f121ebd2501b77d55a0fccd6cdfebcec782575e6e'
+          WANT_PAGE = '419bc785e3bf1024cb88b69b4a625af3334322e90275f90e8ea88cdfe56f1c12'
           tree = open('app/src/main/assets/tools/index.html', 'rb').read()
           z = zipfile.ZipFile('build/awrad.apk')
           page = z.read('assets/tools/index.html')
           print('tree page', len(tree), hashlib.sha256(tree).hexdigest())
           print('apk  page', len(page), hashlib.sha256(page).hexdigest())
           if hashlib.sha256(page).hexdigest() != WANT_PAGE:
-              sys.exit('apk page differs from the staged page (8d294e43)')
+              sys.exit('apk page differs from the staged page (419bc785)')
           if page != tree:
               sys.exit('apk page is not the page in the tree (stale tools_html parts)')
           dex = [n for n in z.namelist() if n.endswith('.dex')]
@@ -189,7 +189,7 @@ jobs:
           for m in (b'TestFlag', b'TEST_HOOKS', b'awJs'):
               if m in blob:
                   sys.exit('test hook marker in dex: ' + m.decode())
-          print('guard ok: page 8d294e43..., content channel classes present, no test hook')
+          print('guard ok: page 419bc785..., content channel classes present, no test hook')
           PY
 
       - name: no test hook in the apk

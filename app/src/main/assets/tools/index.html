@@ -4646,8 +4646,6 @@ todayList.addEventListener('click', e => {
       const oldT = Math.max(1, parseInt(item.target, 10) || 1);
       item.name = n;
       item.target = t;
-      // 1.417: a reminder already armed for this wird kept the old name
-      try { awSyncReminder(item); } catch (eName) {}
       var sel = modeWrap.querySelector('input[name="awEditRepeat"]:checked');
       if (sel && sel.value === 'days') {
         var days = [];
@@ -4682,6 +4680,8 @@ todayList.addEventListener('click', e => {
         }
       } catch(eClr){}
       save();
+      // 1.417: sync after the name, the days and the save, so the reminder carries the new values
+      try { awSyncReminder(item); } catch (eName) {}
       renderToday();
       try {
         if (typeof historyPage !== 'undefined' && historyPage && historyPage.classList.contains('open')) {
@@ -4922,6 +4922,9 @@ function awSyncReminder(item){
     if (!(h>=0 && h<24 && m>=0 && m<60)) return;
     var wd = (item.days && item.days.length) ? item.days.map(function(d){ return (+d)+1; }).join(',') : '';
     var dt = item.once ? item.once : '';
+    // 1.417: a one-time wird whose day is gone keeps item.remind, so a later rename used to rebuild
+    // a reminder dated in the past; matchesToday lets a past date through and it rang again
+    if (dt && dt < todayKey()) { if (B.wirdRemindClear) B.wirdRemindClear(item.id); return; }
     var nm = String(item.name||'').replace(/\s+/g,' ').trim();
     if (nm.length > 60) nm = nm.slice(0,60) + '…';
     if (B.hjPerm) { try{ B.hjPerm(); }catch(e){} }

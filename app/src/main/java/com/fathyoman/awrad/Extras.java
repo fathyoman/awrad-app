@@ -233,6 +233,7 @@ public final class Extras {
         }
         saveNotifs(out);
         cancel(id);
+        cancelSnooze(id); // 1.417: a snoozed reminder has its own alarm; deleting it must take that down too
         // 1.416: every delete path also takes down the notification it already posted
         clearShown(id);
         audit("notification removed " + id);
@@ -395,6 +396,29 @@ public final class Extras {
         saveNotifs(out);
         cancel(id);
         audit("one-time reminder finished " + id);
+    }
+
+    /** 1.417: the snooze alarm is a separate PendingIntent (ReminderReceiver, request code
+     *  (id+"#snzfire").hashCode(), action REMIND_SNOOZE_FIRE). removeNotif cancels it so a wird
+     *  deleted inside its ten-minute snooze window does not fire from the words the alarm carries.
+     *  removeNotifQuiet deliberately does not call this: a one-time reminder that just fired still
+     *  offers snooze, and that must keep working. */
+    private static void cancelSnooze(String id) {
+        try {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) {
+                return;
+            }
+            Intent i = new Intent(ctx, ReminderReceiver.class);
+            i.setAction(ReminderReceiver.ACTION_SNOOZE_FIRE);
+            i.putExtra("id", id);
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, (id + "#snzfire").hashCode(), i,
+                    PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (pi != null) {
+                am.cancel(pi);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /** 1.416: cancels a reminder notification that is currently on screen (no-op otherwise). */
