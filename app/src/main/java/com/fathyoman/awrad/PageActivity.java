@@ -1312,6 +1312,9 @@ public class PageActivity extends Activity {
         addNameScaleBoxes();
         gallery.clear();
         gallerySrc.clear();
+        galleryIdx.clear();
+        final int myGen = ++fillGen;
+        int pendingPhotos = 0;
         if (Extras.readingMode()) {
             Extras.setReadingMode(false); // the hidden strip trapped font size (batch F)
         }
@@ -1411,6 +1414,54 @@ public class PageActivity extends Activity {
                 iv.setAdjustViewBounds(true);
                 iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 File f = repl.length() > 0 ? Data.overlayFile(repl) : Data.overlayFile(path);
+                if (f == null && !admin) {
+                    // asset photo for a reader: decode off the UI thread, the page opens at once
+                    pendingPhotos++;
+                    final ImageView aiv = new ImageView(this);
+                    aiv.setAdjustViewBounds(true);
+                    aiv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    contentBox.addView(aiv, ilp);
+                    final int photoReq = 900;
+                    PHOTO_POOL.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            final Bitmap ab = loadSampled(path, photoReq);
+                            runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (isFinishing() || isDestroyed() || myGen != fillGen) {
+                                        return;
+                                    }
+                                    if (ab == null) {
+                                        aiv.setVisibility(View.GONE);
+                                        return;
+                                    }
+                                    aiv.setImageBitmap(ab);
+                                    int pos = 0;
+                                    while (pos < galleryIdx.size() && galleryIdx.get(pos) < index) {
+                                        pos++;
+                                    }
+                                    if (galleryIdx.size() == gallery.size()) {
+                                        gallery.add(pos, ab);
+                                        gallerySrc.add(pos, "asset:" + path);
+                                        galleryIdx.add(pos, index);
+                                    }
+                                    aiv.setOnClickListener(new View.OnClickListener() {
+                                        @Override
+                                        public void onClick(View v) {
+                                            if (Data.adminSessionActive()) {
+                                                imageMenu(index, path);
+                                            } else {
+                                                zoom(ab);
+                                            }
+                                        }
+                                    });
+                                }
+                            });
+                        }
+                    });
+                    continue;
+                }
                 Bitmap b = null;
                 try {
                     long spI0 = System.nanoTime();
@@ -1424,6 +1475,7 @@ public class PageActivity extends Activity {
                     final Bitmap zoomBmp = b;
                     gallery.add(b);
                     gallerySrc.add(f != null ? "file:" + f.getAbsolutePath() : "asset:" + path);
+                    galleryIdx.add(index);
                     iv.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {
@@ -1447,7 +1499,7 @@ public class PageActivity extends Activity {
         spMark("fill_after_gharib");
         addNames();
         spMark("fill_after_names");
-        if (gallery.size() >= 3) {
+        if (gallery.size() + pendingPhotos >= 3) {
             TextView dlAll = Ui.chip(this, "تنزيل كل الصور على الجهاز", 0xFF2E6F5E);
             dlAll.setGravity(Gravity.CENTER);
             dlAll.setOnClickListener(new View.OnClickListener() {
@@ -2159,6 +2211,7 @@ public class PageActivity extends Activity {
             final Bitmap inlineBmp = b;
             gallery.add(b);
             gallerySrc.add("file:" + f.getAbsolutePath());
+            galleryIdx.add(Integer.MAX_VALUE);
             iv.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -3708,6 +3761,10 @@ public class PageActivity extends Activity {
     /** Full-screen view of a page image; tap to close. */
     private final java.util.List<Bitmap> gallery = new java.util.ArrayList<Bitmap>();
     private final java.util.List<String> gallerySrc = new java.util.ArrayList<String>();
+    private final java.util.List<Integer> galleryIdx = new java.util.ArrayList<Integer>();
+    private int fillGen;
+    private static final java.util.concurrent.ExecutorService PHOTO_POOL =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
 
     /** Saves the original image bytes to Pictures/Awrad in the phone's gallery. */
     private boolean savePhoto(int idx) {
