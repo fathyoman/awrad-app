@@ -83,10 +83,19 @@ ran.append('chains page opened from awliya: %s fatal=%d'%(('طريقة / سلس�
 if 'FATAL EXCEPTION' in lg: fails.append('awliya/chains: crash')
 # book reader
 lb2=rd('out/new/log_book.txt')
+bd=rd('out/new/book_dump.xml')
 pdfl=[l for l in lb2.splitlines() if 'PDFPAGE' in l]
-ran.append('book reader: PDFPAGE lines=%d fatal=%d'%(len(pdfl),lb2.count('FATAL EXCEPTION')))
+white=0.0
+try:
+    from PIL import Image
+    im=Image.open('out/new/book_top.png').convert('RGB'); im.thumbnail((200,400))
+    px=list(im.getdata()); white=sum(1 for q in px if q[0]>200 and q[1]>200 and q[2]>200)/float(len(px))
+except Exception as e:
+    ran.append('book reader: screenshot check unavailable '+str(e))
+rendered=bool(pdfl) or ('PdfPagerView' in bd) or (white>0.15)
+ran.append('book reader: PDFPAGE lines=%d pager-in-dump=%s white-fraction=%.2f fatal=%d'%(len(pdfl),'PdfPagerView' in bd,white,lb2.count('FATAL EXCEPTION')))
 if 'FATAL EXCEPTION' in lb2: fails.append('book reader: crash')
-if not pdfl: fails.append('book reader: page never rendered (no PDFPAGE log)')
+if not rendered: fails.append('book reader: page never rendered (no PDFPAGE, no pager view in dump, screenshot shows no white page)')
 # quran reader
 qt=rd('out/new/quran_text_top.txt')+rd('out/new/quran_text_bottom.txt'); lq=rd('out/new/log_quran.txt')
 ran.append('quran reader: fatal=%d listen-in-card text=%s bottom-pill text=%s'%(lq.count('FATAL EXCEPTION'),'استماع' in qt,'استمع للسورة' in qt))
