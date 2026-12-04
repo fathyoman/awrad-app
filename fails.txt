@@ -1,0 +1,3 @@
+FAIL C1_card_opens_page: want PageActivity got topResumedActivity=ActivityRecord{ab93054 u0 com.fathyoman.awrad/.ToolsActivity} t9}
+FAIL C2_back_from_card: want ToolsActivity got topResumedActivity=ActivityRecord{a87ab20 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+FAIL D3_page_from_drawer: want PageActivity got topResumedActivity=ActivityRecord{50172e4 u0 com.fathyoman.awrad/.MenuActivity} t11}

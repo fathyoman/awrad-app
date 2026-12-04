@@ -1,0 +1,14 @@
+--------- beginning of main
+12-04 23:13:41.625  2367  2367 I AWRTOOLS: AWTOOLS warm densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:13:41.628  2367  2367 I AWRTOOLS: AWTOOLS activity densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:13:47.874  2367  2367 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 23:13:47.874  2367  2367 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:13:48.061  2367  2367 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 23:13:48.061  2367  2367 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:16:39.388  3199  3199 I AWRTOOLS: AWTOOLS warm densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:16:39.389  3199  3199 I AWRTOOLS: AWTOOLS host densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:16:40.572  3199  3199 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 23:16:40.572  3199  3199 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:16:47.086  3199  3199 I AWRTOOLS: AWTOOLS host densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
+12-04 23:16:48.231  3199  3199 I AWRTOOLS: AWRTOOLS page=file:///android_asset/tools/index.html title=أوراد وروحانيات — الإصدار الملكي 5.4 dpi=420 fontScale=1.0 textZoom=100 scrollY=0
+12-04 23:16:48.232  3199  3199 I AWRTOOLS: AWTOOLS finished densityDpi=420 density=2.625 scaled=2.625 fontScale=1.0 textZoom=100
