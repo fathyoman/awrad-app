@@ -98,10 +98,13 @@ def unpack():
             with open(rel, 'w', encoding='utf-8', newline='\n') as fh:
                 fh.write(content)
     print(f'unpacked {len(files)} files from bundle')
-    # bundled tools web app: xz + base64, split in parts to stay under the web editor's size limit
+    # bundled tools web app: xz + base64, split in parts to stay under the web editor's size limit.
+    # The parts are a legacy carrier: when the bundle itself carries the page (pack_repo.py does),
+    # that copy wins, so an edited page is never silently replaced by an old snapshot.
+    # (proof10 shipped the old page for exactly this reason and lost a whole build.)
     here = os.path.dirname(os.path.abspath(__file__))
     parts = sorted(f for f in os.listdir(here) if f.startswith('tools_html_') and f.endswith('.txt'))
-    if parts:
+    if parts and 'app/src/main/assets/tools/index.html' not in files:
         import lzma
         raw = ''.join(open(os.path.join(here, f), encoding='ascii').read() for f in parts)
         out = os.path.join(here, 'app/src/main/assets/tools/index.html')

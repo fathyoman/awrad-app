@@ -92,6 +92,22 @@ if outdir and os.path.exists(os.path.join(outdir, 'pages_manifest.json')):
                 diff += 1
                 problems.append(f'page differs from original: {cls} s{s["idx"]}')
 
+# 5. the daily-wird add fix really is inside the built apk ---------------------
+# The assets step unpacks ASSETS_URL_1..3 over app/src/main/assets after the sources are
+# unpacked, so a pack that carries tools/index.html would silently replace the fixed page.
+# And a java edit that never reached src_bundle.json never reaches classes.dex.
+if 'assets/tools/index.html' not in names:
+    problems.append('assets/tools/index.html missing from the APK')
+else:
+    html = z.read('assets/tools/index.html').decode('utf-8', 'replace')
+    for needle in ('awWirdPullAdds', 'wird:addAck', 'wird:openPage'):
+        if needle not in html:
+            problems.append('assets/tools/index.html lacks ' + needle)
+dex = b''.join(z.read(n) for n in sorted(names) if n.endswith('.dex'))
+for needle in (b'pullWirdAdds', b'wirdAddsAck', b'wirdOpen', b'addToDailyWird'):
+    if needle not in dex:
+        problems.append('classes.dex lacks ' + needle.decode())
+
 def size_of(prefix):
     return sum(i.file_size for i in z.infolist() if i.filename.startswith(prefix))
 
