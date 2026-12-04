@@ -108,7 +108,7 @@ header button:hover{background:color-mix(in srgb,var(--acc) 15%,var(--bg2))}
 #back{visibility:hidden}
 /* App */
 #app{position:relative;z-index:1;padding:16px 14px calc(var(--player-h) + 28px);max-width:720px;margin:0 auto}
-#app.read{padding-left:76px}
+#app.read{padding-left:14px}
 /* Hero */
 .hero{
   text-align:center;padding:28px 16px 20px;
@@ -299,23 +299,6 @@ header button:hover{background:color-mix(in srgb,var(--acc) 15%,var(--bg2))}
 .rec-item .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0}
 .rec-item.on .dot{background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .rec-item span{flex:1;font-size:.92rem}
-/* Floating reading tools */
-#floatTools{
-  position:fixed;left:12px;bottom:calc(var(--player-h) + 78px);z-index:55;
-  display:none;flex-direction:column;gap:8px;
-}
-#floatTools.on{display:flex}
-#floatTools button{
-  width:48px;height:48px;border:0;border-radius:14px;
-  background:color-mix(in srgb,var(--card) 92%,transparent);
-  backdrop-filter:blur(12px);color:var(--text);font-size:1.15rem;
-  cursor:pointer;display:grid;place-items:center;
-  box-shadow:0 4px 16px rgba(0,0,0,.12);border:1px solid color-mix(in srgb,var(--acc) 12%,transparent);
-  transition:transform .15s,background .2s;
-}
-#floatTools button:active{transform:scale(.9)}
-#floatTools button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
-#floatTools button .lbl{font-size:.65rem;font-weight:700;line-height:1}
 /* Toast */
 #toast{
   position:fixed;bottom:calc(var(--player-h) + 20px);left:50%;transform:translateX(-50%) translateY(20px);
@@ -361,11 +344,6 @@ header button:hover{background:color-mix(in srgb,var(--acc) 15%,var(--bg2))}
     </div>
   </div>
 </div>
-<div id="floatTools">
-  <button id="ftFsUp" title="تكبير الخط"><span class="lbl">أ+</span></button>
-  <button id="ftFsDn" title="تصغير الخط"><span class="lbl">أ−</span></button>
-  <button id="ftScroll" title="تمرير بطيء للقراءة">⬇</button>
-</div>
 <div id="sheet"><div id="sbody"></div></div>
 <div id="toast"></div>
 <script id="qdata" type="application/json">__QDATA__</script>
@@ -402,7 +380,7 @@ function esc(s){return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'
 function norm(s){return s.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF]/g,'').replace(/[\u0671\u0622\u0623\u0625]/g,'\u0627').replace(/\u0627/g,'').replace(/\u0649/g,'\u064A').replace(/\u06CC/g,'\u064A').replace(/\u0629/g,'\u0647').replace(/\u06A9/g,'\u0643')}
 var NI=null;
 function buildIdx(){if(NI)return;NI=Q.map(function(s){return s.a.map(norm)})}
-function apply(){document.documentElement.setAttribute('data-t',st.theme==='light'?'':st.theme);document.documentElement.style.setProperty('--fs',st.fs+'px');var m=document.querySelector('meta[name=theme-color]');m.content={light:'#0b3d3a',dark:'#0c1413',sepia:'#8b5a2b',ocean:'#0e7490',rose:'#9f1239',night:'#0a0e17',sand:'#b45309'}[st.theme]||'#0b3d3a'}
+function apply(){document.documentElement.setAttribute('data-t',st.theme==='light'?'':st.theme);document.documentElement.style.setProperty('--fs',st.fs+'px');var m=document.querySelector('meta[name=theme-color]');m.content={light:'#0b3d3a',dark:'#0c1413',sepia:'#8b5a2b',ocean:'#0e7490',rose:'#9f1239',night:'#0a0e17',sand:'#b45309'}[st.theme]||'#0b3d3a';fitRead()}
 function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){e.classList.remove('on')},1800)}
 var tab='all',view='home',cur=0,obs=null;
 
@@ -483,7 +461,7 @@ $('#pprog').onclick=function(e){
 };
 
 function bmKey(s,a){return s+':'+a}
-function go(v,s,a){view=v;cur=s;$('#app').classList.toggle('read',v==='read');render(a)}
+function go(v,s,a){view=v;cur=s;$('#app').classList.toggle('read',v==='read');if(v!=='read')stopAutoScroll();render(a)}
 function home(){
   var h='';
   if(st.last){var l=st.last;h+='<div class="hero"><div class="bs">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div><small>آخر قراءة: سورة '+Q[l.s-1].n+' — الآية '+ar(l.a)+'</small><button id="cont">تابع القراءة</button></div>'}
@@ -604,9 +582,36 @@ function toggleAutoScroll(){
   if(autoScroll.on)stopAutoScroll();else startAutoScroll();
 }
 
+/* A short surah leaves the lower half of the screen empty: grow the text until the page
+   is full (never past 1.6x the reader's own size, never past 64px), then step down until
+   it fits. Long surahs already overflow, so they keep the size the reader chose. */
+function fitRead(){
+  if(view!=='read')return;
+  var t=$('#txt');if(!t)return;
+  var de=document.documentElement;
+  de.style.setProperty('--fs',st.fs+'px');
+  var app=$('#app'),hd=document.querySelector('header'),sh=document.querySelector('.sh'),
+      bs=document.querySelector('.bsm'),nv=document.querySelector('.nav');
+  if(!app)return;
+  var cs=getComputedStyle(app);
+  var used=(hd?hd.offsetHeight:0)+parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+
+           (sh?sh.offsetHeight+18:0)+(bs?bs.offsetHeight:0)+(nv?nv.offsetHeight+28:0);
+  var avail=innerHeight-used;
+  var h0=t.offsetHeight;
+  if(!h0||avail<=0||h0>=avail*0.92)return;
+  var cap=Math.min(64,Math.max(st.fs,Math.round(st.fs*1.6)));
+  var f=Math.min(cap,Math.floor(st.fs*avail/h0));
+  if(f<=st.fs)return;
+  for(var k=f;k>st.fs;k--){
+    de.style.setProperty('--fs',k+'px');
+    if(t.offsetHeight<=avail)return;
+  }
+  de.style.setProperty('--fs',st.fs+'px');
+}
+
 function setFs(d){
   st.fs=Math.max(18,Math.min(64,st.fs+d));
-  sv('fs',st.fs);apply();
+  sv('fs',st.fs);apply();fitRead();
   var fv=$('#fv');if(fv)fv.textContent=ar(st.fs);
   toast('حجم الخط: '+ar(st.fs));
 }
@@ -624,7 +629,8 @@ function sheet(){
     '<div class="drawer-content">'+
     '<div class="row"><b>المظهر</b><div class="theme-grid" id="th">'+thtml+'</div></div>'+
     '<div class="row"><b>حجم الخط</b><div class="fs-ctrl"><button id="fm">أ−</button><span id="fv">'+ar(st.fs)+'</span><button id="fp">أ+</button></div></div>'+
-    '<div class="row"><b>سرعة التمرير البطيء</b><div class="seg" id="scspd">'+
+    '<div class="row"><b>التمرير البطيء</b><div class="seg" id="scgo"><button id="scbtn">'+(autoScroll.on?'إيقاف':'ابدأ')+'</button></div></div>'+
+    '<div class="row"><b>سرعته</b><div class="seg" id="scspd">'+
       '<button data-sp="40" class="'+(autoScroll.speed===40?'on':'')+'">بطيء</button>'+
       '<button data-sp="28" class="'+(autoScroll.speed===28?'on':'')+'">متوسط</button>'+
       '<button data-sp="16" class="'+(autoScroll.speed===16?'on':'')+'">أسرع</button>'+
@@ -642,6 +648,7 @@ function sheet(){
       b.querySelectorAll('.theme-btn').forEach(function(y){y.classList.remove('on')});x.classList.add('on');
     };
   });
+  $('#scbtn').onclick=function(){toggleAutoScroll();$('#scbtn').textContent=autoScroll.on?'إيقاف':'ابدأ'};
   $('#fm').onclick=function(){setFs(-2)};
   $('#fp').onclick=function(){setFs(2)};
   $('#cl').onclick=function(){sh.classList.remove('on')};
@@ -682,15 +689,6 @@ window.dlProg=function(j){try{var i=typeof j==='string'?JSON.parse(j):j;if(i.fol
 $('#set').onclick=sheet;
 $('#sheet').onclick=function(e){if(e.target.id=='sheet')this.classList.remove('on')};
 
-/* Float tools (visible in reading view) */
-function syncFloatTools(){
-  var ft=$('#floatTools');
-  if(view==='read')ft.classList.add('on');else{ft.classList.remove('on');stopAutoScroll()}
-}
-$('#ftFsUp').onclick=function(){setFs(2)};
-$('#ftFsDn').onclick=function(){setFs(-2)};
-$('#ftScroll').onclick=toggleAutoScroll;
-
 /* Header buttons */
 $('#hdrFs').onclick=function(){setFs(2)};
 $('#hdrKhatma').onclick=function(){try{AwQ.openKhatma()}catch(e){toast('غير متاح')}};
@@ -729,14 +727,19 @@ updatePlayerUI = function(){
   window.addEventListener(ev,function(){if(autoScroll.on)stopAutoScroll()},{passive:true});
 });
 
-// patch render to sync float tools
+// patch render: after every page is drawn, let a short surah grow to fill the screen
 var _origRender=render;
-render=function(a){_origRender(a);syncFloatTools()};
+render=function(a){_origRender(a);fitRead()};
 
 window.addEventListener('scroll',function(){if(view=='home')home.y=window.scrollY},{passive:true});
+var _fitT=null;
+window.addEventListener('resize',function(){if(_fitT)clearTimeout(_fitT);_fitT=setTimeout(fitRead,150)});
 var P=__P__,S0=__S0__,A0=__A0__;if(P&&!st.last)st.last={s:P[0],a:P[1]};apply();if(S0>0)go('read',S0,A0||1);else render();
 updatePlayerUI();
-syncFloatTools();
+fitRead();
+// the reader font arrives asynchronously: measure again once it is really applied
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitRead()});
+window.addEventListener('load',function(){fitRead()});
 </script>
 </body>
 </html>
