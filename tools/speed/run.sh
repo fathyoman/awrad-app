@@ -43,10 +43,10 @@ done
 
 # page screens: biggest 8 pages by data size and 8 spread across the rest
 python3 tools/speed/pages.py "$GITHUB_WORKSPACE/apk/awrad.apk" /tmp/pages.txt
-while read -r id; do
+while read -r id <&3; do
   [ -z "$id" ] && continue
   cold "Page_$id" -n $P/.PageActivity --es page "$id"
-done < /tmp/pages.txt
+done 3< /tmp/pages.txt
 
 # jank: scroll the heaviest screens and read gfxinfo
 scroll(){ N=$1; i=1; while [ $i -le $N ]; do adb shell input swipe 540 1700 540 600 180; sleep 0.2; i=$((i+1)); done; }
