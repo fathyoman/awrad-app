@@ -44,6 +44,7 @@ public class PdfPagerView extends View {
     private final HashMap<Integer, Bitmap> cache = new HashMap<Integer, Bitmap>();
     private final HashSet<Integer> inflight = new HashSet<Integer>();
     private Bitmap hi;
+    private final java.util.HashSet<Integer> failed = new java.util.HashSet<Integer>();
     private int hiPage = -1;
     private float hiZoom = 0f;
     private boolean hiBusy;
@@ -112,7 +113,11 @@ public class PdfPagerView extends View {
                     zoomAbout(1f, getWidth() / 2f, getHeight() / 2f);
                     panX = 0;
                 }
-                wantHi();
+                if (zoom < 1.4f) {
+                    dropHi();
+                } else {
+                    wantHi();
+                }
                 invalidate();
             }
         });
@@ -171,6 +176,7 @@ public class PdfPagerView extends View {
                 float maxY = Math.max(0f, totalH() * zoom - getHeight());
                 fl.forceFinished(true);
                 fl.fling(0, Math.round(sy() * zoom), 0, Math.round(-vy), 0, 0, 0, Math.round(maxY));
+                flinging = true;
                 postInvalidateOnAnimation();
                 return true;
             }
@@ -216,6 +222,7 @@ public class PdfPagerView extends View {
         }
         synchronized (lock) {
             cache.clear();
+            failed.clear();
             hi = null;
         }
     }
@@ -256,7 +263,7 @@ public class PdfPagerView extends View {
             return;
         }
         synchronized (lock) {
-            if (cache.containsKey(idx) || inflight.contains(idx)) {
+            if (cache.containsKey(idx) || inflight.contains(idx) || failed.contains(idx)) {
                 return;
             }
             inflight.add(idx);
@@ -273,6 +280,8 @@ public class PdfPagerView extends View {
                                 inflight.remove(idx);
                                 if (b != null && !closed && Math.abs(idx - curPage) <= 2) {
                                     cache.put(idx, b);
+                                } else if (b == null && !closed) {
+                                    failed.add(idx);
                                 }
                             }
                             invalidate();
@@ -286,6 +295,7 @@ public class PdfPagerView extends View {
 
     /** After any move: refresh the centre page, keep the cache window around it and tell the host. */
     private void afterMove() {
+        // (flinging is cleared in computeScroll when the fling stops)
         int c = centerPage();
         if (c != curPage) {
             curPage = c;
@@ -307,6 +317,24 @@ public class PdfPagerView extends View {
         want(curPage + 1);
         want(curPage - 1);
         want(curPage + 2);
+        if (zoom >= 1.4f) {
+            wantHi();
+        }
+    }
+
+    /** Frees the sharp bitmap (up to ~50MB) as soon as it can no longer be drawn. */
+    private void dropHi() {
+        synchronized (lock) {
+            if (hi != null) {
+                try {
+                    hi.recycle();
+                } catch (Throwable ignored) {
+                }
+            }
+            hi = null;
+            hiPage = -1;
+            hiZoom = 0f;
+        }
     }
 
     private void wantHi() {
@@ -329,10 +357,14 @@ public class PdfPagerView extends View {
                         @Override
                         public void run() {
                             hiBusy = false;
-                            if (b != null && idx == curPage && !closed) {
-                                hi = b;
-                                hiPage = idx;
-                                hiZoom = z;
+                            if (b != null && idx == curPage && !closed && zoom >= 1.4f) {
+                                synchronized (lock) {
+                                    hi = b;
+                                    hiPage = idx;
+                                    hiZoom = z;
+                                }
+                            } else if (b != null) {
+                                b.recycle();
                             }
                             invalidate();
                         }
@@ -396,7 +428,7 @@ public class PdfPagerView extends View {
             }
             t += h + gap;
         }
-        return pages - 1;
+        return pages > 0 ? pages - 1 : 0;
     }
 
     private float clampPanX(float v) {
@@ -438,7 +470,11 @@ public class PdfPagerView extends View {
                 float f = (Float) a.getAnimatedValue();
                 zoomAbout(z0 + (z1 - z0) * f, fx, fy);
                 if (f >= 1f) {
-                    wantHi();
+                    if (zoom < 1.4f) {
+                        dropHi();
+                    } else {
+                        wantHi();
+                    }
                 }
             }
         });
@@ -447,12 +483,20 @@ public class PdfPagerView extends View {
 
     // ---- input ----
 
+    private boolean flinging;
+
     @Override
     public void computeScroll() {
         if (fl.computeScrollOffset()) {
             setSy(fl.getCurrY() / zoom);
             afterMove();
             postInvalidateOnAnimation();
+        } else if (flinging) {
+            flinging = false;
+            if (zoom >= 1.4f) {
+                wantHi();
+            }
+            invalidate();
         }
     }
 

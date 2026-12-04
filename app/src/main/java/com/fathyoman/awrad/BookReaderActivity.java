@@ -869,32 +869,65 @@ public class BookReaderActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        Library.setPosition(id(), page);
-        try {
-            if (pager != null) {
-                pager.close();
-            }
-            if (pdfExec != null) {
-                pdfExec.shutdownNow();
-            }
-            if (pdfViews != null) {
-                for (ImageView iv : pdfViews) {
-                    if (iv != null && iv.getDrawable() != null) {
-                        android.graphics.drawable.Drawable d = iv.getDrawable();
-                        iv.setImageDrawable(null);
-                        if (d instanceof android.graphics.drawable.BitmapDrawable) {
-                            ((android.graphics.drawable.BitmapDrawable) d).getBitmap().recycle();
+        if (page >= 0) {
+            Library.setPosition(id(), page);
+        }
+        // Teardown runs off the UI thread: pager.close() waits up to 500ms for the decode
+        // tasks, and the renderer must only be closed after they have all finished.
+        final PdfPagerView pg = pager;
+        final java.util.concurrent.ExecutorService ex = pdfExec;
+        final ImageView[] views = pdfViews;
+        final PdfRenderer rnd = renderer;
+        final ParcelFileDescriptor fd = pfd;
+        pager = null;
+        pdfExec = null;
+        pdfViews = null;
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (pg != null) {
+                        pg.close();
+                    }
+                } catch (Throwable ignored) {
+                }
+                try {
+                    if (ex != null) {
+                        ex.shutdownNow();
+                    }
+                } catch (Throwable ignored) {
+                }
+                if (views != null) {
+                    for (ImageView iv : views) {
+                        try {
+                            if (iv != null && iv.getDrawable() != null) {
+                                android.graphics.drawable.Drawable d = iv.getDrawable();
+                                iv.setImageDrawable(null);
+                                if (d instanceof android.graphics.drawable.BitmapDrawable) {
+                                    ((android.graphics.drawable.BitmapDrawable) d).getBitmap().recycle();
+                                }
+                            }
+                        } catch (Throwable ignored) {
                         }
                     }
                 }
+                if (rnd != null) {
+                    try {
+                        synchronized (rnd) {
+                            rnd.close();
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+                try {
+                    if (fd != null) {
+                        fd.close();
+                    }
+                } catch (Throwable ignored) {
+                }
             }
-            if (renderer != null) {
-                renderer.close();
-            }
-            if (pfd != null) {
-                pfd.close();
-            }
-        } catch (Exception ignored) {
-        }
+        }, "book-teardown");
+        t.setDaemon(true);
+        t.start();
     }
 }
