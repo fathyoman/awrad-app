@@ -3,6 +3,8 @@ name: shots-417
 # Real-screen screenshots for 1.417: a wird added with a photo. The page is a WebView, so
 # uiautomator cannot see its text; the add dialog is opened by the app's own js extra
 # (ToolsActivity --es js), and only the system file picker is driven by taps.
+# Attempt 2: the js is pushed to the device and expanded there, because adb shell re-parses
+# the command on the device and the parentheses in the js broke attempt 1.
 on:
   push:
     branches: [shots-417]
@@ -65,7 +67,7 @@ jobs:
                       setTimeout(function(){
                         var ok = document.getElementById('dlgOk');
                         if (ok) ok.click();
-                      }, 1500);
+                      }, 2000);
                     }
                   }, 800);
                   return;
@@ -86,14 +88,16 @@ jobs:
           adb shell mkdir -p /sdcard/Pictures /sdcard/Download
           adb push /tmp/wird.jpg /sdcard/Pictures/wird.jpg > out/push1.txt 2>&1
           adb push /tmp/wird.jpg /sdcard/Download/wird.jpg > out/push2.txt 2>&1
+          adb push /tmp/js1.js /data/local/tmp/js1.js > out/push_js.txt 2>&1
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/wird.jpg > out/scan1.txt 2>&1
           adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/wird.jpg > out/scan2.txt 2>&1
           sleep 3
           adb shell content query --uri content://media/external/images/media --projection _display_name > out/mediastore.txt 2>&1 || true
-          JS="$(cat /tmp/js1.js)"
-          adb shell am force-stop $P; sleep 1
-          adb shell am start -n $P/.ToolsActivity --es js "$JS" > out/start.txt 2>&1
-          sleep 16
+          adb shell "am force-stop $P"
+          sleep 1
+          adb shell "am start -n $P/.ToolsActivity --es js \"\$(cat /data/local/tmp/js1.js)\"" > out/start.txt 2>&1
+          cat out/start.txt
+          sleep 14
           adb shell screencap -p /sdcard/s1.png; adb pull /sdcard/s1.png out/01_after_js.png >/dev/null 2>&1
           adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/01_dump.xml
           cat > /tmp/tap.py <<'PYT'
@@ -111,29 +115,29 @@ jobs:
             if [ -n "$XY" ]; then adb shell input tap $XY; fi
             echo "$XY"
           }
-          # the picker: try the file by name, else open the Downloads root, else the first grid cell
+          : > out/pick_xy.txt
           XY=$(tapnode 'wird\.jpg|wird')
-          echo "file node: $XY" > out/pick_xy.txt
+          echo "file node: $XY" >> out/pick_xy.txt
           if [ -z "$XY" ]; then
-            XY=$(tapnode '^(Downloads|التنزيلات|Show roots|إظهار الجذور)$')
-            echo "roots node: $XY" >> out/pick_xy.txt
+            XY=$(tapnode '^(Downloads|التنزيلات)$')
+            echo "downloads root: $XY" >> out/pick_xy.txt
             sleep 3
-            adb shell screencap -p /sdcard/s2.png; adb pull /sdcard/s2.png out/02_roots.png >/dev/null 2>&1
+            adb shell screencap -p /sdcard/s2.png; adb pull /sdcard/s2.png out/02_picker.png >/dev/null 2>&1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/02_dump.xml
             XY=$(tapnode 'wird')
             echo "file node 2: $XY" >> out/pick_xy.txt
           fi
-          sleep 6
+          sleep 5
           adb shell screencap -p /sdcard/s3.png; adb pull /sdcard/s3.png out/03_after_pick.png >/dev/null 2>&1
+          adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/03_dump.xml
           sleep 6
           adb shell screencap -p /sdcard/s4.png; adb pull /sdcard/s4.png out/04_after_save.png >/dev/null 2>&1
-          adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/04_dump.xml
           adb logcat -d > out/log.txt 2>&1
           adb shell am force-stop $P; sleep 1
-          # reopen normally: the wird list should show the wird with its photo
           adb shell am start -n $P/.ToolsActivity > out/start2.txt 2>&1
           sleep 16
           adb shell screencap -p /sdcard/s5.png; adb pull /sdcard/s5.png out/05_reopened.png >/dev/null 2>&1
+          adb shell input swipe 540 1700 540 700 400; sleep 2
           adb shell input swipe 540 1700 540 700 400; sleep 2
           adb shell screencap -p /sdcard/s6.png; adb pull /sdcard/s6.png out/06_reopened_scrolled.png >/dev/null 2>&1
           adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/06_dump.xml
