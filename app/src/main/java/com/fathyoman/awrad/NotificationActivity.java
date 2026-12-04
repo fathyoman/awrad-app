@@ -53,8 +53,12 @@ public class NotificationActivity extends Activity {
         int pad = Ui.dp(this, 16);
         box.setPadding(pad, pad, pad, Ui.dp(this, 30));
 
-        TextView note = Ui.text(this, "التنبيهات تعمل على الجهاز بدون إنترنت. أندرويد قد يؤخرها بضع دقائق "
-                + "(تنبيهات غير دقيقة) لتوفير البطارية، ولا تعتمد على دقة الثانية.", 13f, Ui.TEXT_DIM);
+        // 1.418 (Fathy 60042762): reminders are armed exact to the chosen minute now, so the old
+        // "may be delayed a few minutes (inexact)" wording was no longer true. Prayer alerts stay
+        // exact only while the system allows exact alarms, and the sentence says so.
+        TextView note = Ui.text(this, "التنبيهات تعمل على الجهاز بدون إنترنت. التذكيرات تُضبط على الدقيقة التي "
+                + "تختارها بالضبط. أما تنبيهات الصلاة فقد يؤخرها أندرويد قليلًا إذا لم يُسمح "
+                + "بالمنبّهات الدقيقة من إعدادات النظام.", 13f, Ui.TEXT_DIM);
         note.setTypeface(Data.typeface());
         note.setPadding(0, 0, 0, Ui.dp(this, 8));
         box.addView(note);
