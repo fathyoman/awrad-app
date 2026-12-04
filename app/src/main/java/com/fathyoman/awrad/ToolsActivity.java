@@ -449,8 +449,9 @@ public class ToolsActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setTextZoom(100);
         logMetrics("warm", w);
-        s.setSupportZoom(false);
-        s.setBuiltInZoomControls(false);
+        // pinch zoom up to 200% (the page allows it in its viewport meta); no +/- buttons on screen
+        s.setSupportZoom(true);
+        s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         w.addJavascriptInterface(new Bridge(), "AwBridge");
         w.setWebViewClient(new WebViewClient() {

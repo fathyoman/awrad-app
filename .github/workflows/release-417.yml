@@ -246,3 +246,35 @@ jobs:
               --notes "نسخة تجريبية 1.417-test (versionCode 1417): حفظ التعديلات ذري، نسخ احتياطي أوسع، تذكير الورد يتزامن مع الاسم والحذف، إعادة تسليح التنبيهات أثناء الإيقاف، واختبار تحويل التوقيت على كود التطبيق نفسه."
           gh release upload v1.417-test -R "$REPO" /tmp/rel/awrad.apk /tmp/rel/apk.json /tmp/rel/SHA256SUMS /tmp/rel/VERSION.txt --clobber
           gh release view v1.417-test -R "$REPO" --json url,assets -q '.url, (.assets[] | .name + " " + (.size|tostring))'
+          # --- verify what the channel actually serves, not what we meant to upload ---
+          rm -rf /tmp/verify && mkdir -p /tmp/verify
+          gh release download v1.417-test -R "$REPO" -p awrad.apk -D /tmp/verify --clobber
+          PUB_SHA=$(sha256sum /tmp/verify/awrad.apk | cut -d' ' -f1)
+          PUB_SIZE=$(stat -c %s /tmp/verify/awrad.apk)
+          echo "built      sha256=$SHA size=$SIZE"
+          echo "published  sha256=$PUB_SHA size=$PUB_SIZE"
+          if [ "$PUB_SHA" != "$SHA" ]; then
+            echo "::error::published apk does not match the built apk"
+            echo "  built     $SHA"
+            echo "  published $PUB_SHA"
+            echo "  diff      different bytes (published file is another build)"
+            exit 1
+          fi
+          if [ "$PUB_SIZE" != "$SIZE" ]; then
+            echo "::error::published apk size differs from the build"
+            echo "  built     $SIZE bytes"
+            echo "  published $PUB_SIZE bytes"
+            echo "  diff      $((PUB_SIZE - SIZE)) bytes"
+            exit 1
+          fi
+          TAG_COMMIT=$(gh api "repos/$REPO/git/ref/tags/v1.417-test" --jq .object.sha)
+          echo "tag commit  $TAG_COMMIT"
+          echo "build commit $GITHUB_SHA"
+          if [ "$TAG_COMMIT" != "$GITHUB_SHA" ]; then
+            echo "::error::the release tag points at a different commit than the apk that was just published"
+            echo "  tag   $TAG_COMMIT"
+            echo "  build $GITHUB_SHA"
+            echo "  fix   delete the release and the tag, then rerun this workflow"
+            exit 1
+          fi
+          echo "verified: published apk is byte-identical to the build, and the tag points at the built commit"
