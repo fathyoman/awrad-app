@@ -17,6 +17,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: download the verified APK (no rebuild)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
