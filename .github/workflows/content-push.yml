@@ -7,15 +7,18 @@ name: content-push
 # لا يبني APK ولا يمسّ app-latest. النسخة (version) رقم متزايد يدويًا في WANT_VERSION.
 
 on:
+  push:
+    branches: [content-push-v6]
   workflow_dispatch:
     inputs:
       version:
         description: "رقم نسخة المحتوى (أكبر من المنشور)"
-        required: true
+        required: false
+        default: "6"
       min_version_code:
         description: "أقل versionCode يقبل هذا المحتوى (0 = أي نسخة)"
         required: false
-        default: "0"
+        default: "1409"
 
 permissions:
   contents: write
@@ -26,8 +29,8 @@ jobs:
     env:
       GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
       REPO: fathyoman/awrad-updates
-      VERSION: ${{ github.event.inputs.version }}
-      MIN_VC: ${{ github.event.inputs.min_version_code }}
+      VERSION: ${{ github.event.inputs.version || '6' }}
+      MIN_VC: ${{ github.event.inputs.min_version_code || '1409' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -56,6 +59,16 @@ jobs:
             "$VERSION" "$URL" "$SHA" "$SIZE" "${MIN_VC:-0}" > /tmp/content.json
           cat /tmp/content.json
 
+      - name: archive live v5 before replacing it
+        run: |
+          set -euo pipefail
+          curl -sSL -o /tmp/v5.json "https://github.com/$REPO/releases/download/content-latest/content.json"
+          curl -sSL -o /tmp/v5.zip "https://github.com/$REPO/releases/download/content-latest/tools.zip"
+          V=$(python3 -c "import json;print(json.load(open('/tmp/v5.json'))['version'])")
+          echo "archiving live version $V as v$V.json/v$V.zip"
+          test "$V" = "5"
+          gh release view content-v2 -R "$REPO" >/dev/null 2>&1 ||             gh release create content-v2 -R "$REPO" --title "content archives" --notes "archived content packs"
+          gh release upload content-v2 "/tmp/v$V.json" "/tmp/v$V.zip" -R "$REPO" --clobber
       - name: upload to the channel
         run: |
           set -euo pipefail
