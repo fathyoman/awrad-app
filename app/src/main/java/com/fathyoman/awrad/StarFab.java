@@ -150,12 +150,6 @@ public final class StarFab {
         // Fathy 42851834: in admin mode the buttons carry a reorder handle.
         if (admin) ordWrap(a, column, "الإعدادات", settingsPill);
         else column.addView(settingsPill);
-        column.addView(pill(a, R.drawable.ic_search, "تشخيص الصفحة", false, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Diag.show(a);
-            }
-        }, null));
         if (!admin) {
             column.addView(pill(a, R.drawable.ic_lock, "وضع المشرف", false, new View.OnClickListener() {
                 @Override
@@ -172,6 +166,13 @@ public final class StarFab {
                 }
             }, null));
         }
+        // 1.413: seventh pill, after the six beads (the overflow goes to the side panel)
+        column.addView(pill(a, R.drawable.ic_search, "تشخيص الصفحة", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Diag.show(a);
+            }
+        }, null));
         // ---------------- reader tools (always, admin or not)
         legacy.addView(header(a, "أدوات القراءة"));
         legacy.addView(pill(a, R.drawable.ic_search, "بحث شامل", false, new View.OnClickListener() {
@@ -619,6 +620,7 @@ public final class StarFab {
         }
         // Admin mode retains every additional original control in its scrollable panel.
         if(column.getChildCount()>0){
+            if(column.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup)column.getParent()).removeView(column);
             android.widget.ScrollView extra=new android.widget.ScrollView(a); extra.addView(column);
             FrameLayout.LayoutParams ep=new FrameLayout.LayoutParams(Ui.dp(a,220),Ui.dp(a,panelH));ep.gravity=Gravity.TOP|Gravity.LEFT;ep.leftMargin=Ui.dp(a,155);
             panel.addView(extra,ep);
