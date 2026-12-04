@@ -221,7 +221,7 @@ final class Diag {
                                 Toast.makeText(a, "تم نسخ كود الصفحة (" + code.length() + " حرف)", Toast.LENGTH_LONG).show();
                             } catch (Throwable t) {
                                 // clipboard too small for the page: hand it over as a file instead
-                                android.util.Log.i("AwDiag", "clipboard refused " + t.getClass().getSimpleName() + ", sharing a file");
+                                android.util.Log.i("AwDiag", "clipboard refused " + t.getClass().getSimpleName() + " size=" + data.length + ", sharing a file");
                                 shareFile(a, data);
                             }
                         }
