@@ -52,6 +52,9 @@ public class ReminderReceiver extends BroadcastReceiver {
                 return;
             }
             if (Reminders.paused(context) && !snoozed) {
+                // 1.417: alarms are one-shots, so a reminder that fires while notifications are
+                // paused must still arm tomorrow's occurrence instead of dying here
+                Extras.scheduleAll();
                 return; // إيقاف مؤقت لكل التنبيهات
             }
             if (!snoozed && !Reminders.matchesToday(o)) {

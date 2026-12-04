@@ -52,6 +52,9 @@ public final class Backup {
     private static final String[] NAMESPACES = {
             "awrad", "awrad_extra", "awrad_board", "awrad_tasbeeh",
             "awrad_theme", "awrad_notebook", "awrad_mine", "awrad_publish", "awrad_library", "counters",
+            // 1.417: goals and progress first, then the rest of what he edits by hand
+            "awrad_jihad", "awrad_irshad", "narr", "awrad_drawer", "awrad_gems",
+            "awrad_ui", "awrad_reader", "pralert", "awrad_widget", "awrad_bio",
     };
 
     private Backup() {

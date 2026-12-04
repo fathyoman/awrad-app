@@ -31,39 +31,12 @@ public final class AwDial {
 
     static final String ACT_TICK = "com.fathyoman.awrad.DIAL_TICK";
     static final String[] PN5 = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
-    static final int[] IDX = {0, 2, 3, 4, 5};
+    static final int[] IDX = PrayerClock.IDX;
     static final int ACCENT = 0xFFF2D9A0, SOFT = 0xFFC9D1F0, CREAM = 0xFFFFF6E0;
 
     /** Prayer instants (ms) for yesterday, today, tomorrow: index = day*5 + prayer. */
     static long[] instants() {
-        long[] out = new long[15];
-        for (int d = -1; d <= 1; d++) {
-            Calendar c = Calendar.getInstance();
-            c.add(Calendar.DAY_OF_MONTH, d);
-            double[] t = PrayerTimes.times(c, Extras.cityLat(), Extras.cityLon());
-            for (int k = 0; k < 5; k++) {
-                // 1.416: set the wall-clock hour and minute instead of adding ms to midnight.
-                // On a DST-start day midnight does not exist, so Calendar jumps 00:00 to 01:00
-                // and every prayer came out one hour late (reviewer: Cairo, 2026-04-24).
-                double hrs = t[IDX[k]];
-                if (Double.isNaN(hrs) || hrs < 0) {
-                    hrs = 0;
-                }
-                int h = (int) Math.floor(hrs);
-                int mi = (int) Math.round((hrs - h) * 60.0);
-                if (mi >= 60) {
-                    mi -= 60;
-                    h++;
-                }
-                Calendar p = (Calendar) c.clone();
-                p.set(Calendar.HOUR_OF_DAY, h % 24);
-                p.set(Calendar.MINUTE, mi);
-                p.set(Calendar.SECOND, 0);
-                p.set(Calendar.MILLISECOND, 0);
-                out[(d + 1) * 5 + k] = p.getTimeInMillis();
-            }
-        }
-        return out;
+        return PrayerClock.instantsFor(Calendar.getInstance(), Extras.cityLat(), Extras.cityLon());
     }
 
     static String fmt12(long ms) {

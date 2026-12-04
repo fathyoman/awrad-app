@@ -1,8 +1,10 @@
+import com.fathyoman.awrad.PrayerClock;
+
 import java.util.Calendar;
 import java.util.TimeZone;
 
 /**
- * 1.416 regression test for AwDial.instants().
+ * 1.416/1.417 regression test: it calls the app's own PrayerClock.instantsFor().
  *
  * Egypt starts DST at 00:00 on the last Friday of April, so midnight does not exist on
  * 2026-04-24: Calendar.set(HOUR_OF_DAY, 0) lands on 01:00 and adding the prayer offset as
@@ -19,51 +21,49 @@ public class DstCheck {
                 c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE));
     }
 
-    public static void main(String[] args) {
-        TimeZone tz = TimeZone.getTimeZone("Africa/Cairo");
+    static int minutesOfDay(long ms, TimeZone tz) {
+        Calendar c = Calendar.getInstance(tz);
+        c.setTimeInMillis(ms);
+        return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
+    }
+
+    /** Fajr (index 5 = today, prayer 0) as minutes after local midnight for one date. */
+    static int fajr(TimeZone tz, int y, int mo, int d) {
         Calendar day = Calendar.getInstance(tz);
         day.clear();
-        day.set(2026, Calendar.APRIL, 24);
+        day.set(y, mo, d);
+        return minutesOfDay(PrayerClock.instantsFor(day, 30.79, 31.00)[5], tz);
+    }
 
-        double fajr = 4.5; // 04:30
+    public static void main(String[] args) {
+        TimeZone tz = TimeZone.getTimeZone("Africa/Cairo");
+        TimeZone.setDefault(tz);
 
-        Calendar base = (Calendar) day.clone();
-        base.set(Calendar.HOUR_OF_DAY, 0);
-        base.set(Calendar.MINUTE, 0);
-        base.set(Calendar.SECOND, 0);
-        base.set(Calendar.MILLISECOND, 0);
-        long oldWay = base.getTimeInMillis() + (long) (fajr * 3600000.0);
+        // Egypt: DST starts 00:00 on the last Friday of April and ends at the end of the last
+        // Thursday of October. Midnight does not exist on those days, which is what broke the
+        // old "midnight + milliseconds" arithmetic (every prayer came out one hour late).
+        // The sun moves a minute or two a day, so a day that sits an hour off its neighbours is
+        // exactly the defect.
+        int before = fajr(tz, 2026, Calendar.APRIL, 23);
+        int day = fajr(tz, 2026, Calendar.APRIL, 24);
+        int after = fajr(tz, 2026, Calendar.APRIL, 25);
+        // the clock jumps forward an hour that night, so the prayer must land ~60 min later
+        // than the day before (the old bug made it ~120)
+        boolean ok = Math.abs((day - before) - 60) <= 5;
+        System.out.println("Fajr 2026-04-23 " + before / 60 + ":" + String.format("%02d", before % 60)
+                + " | 04-24 " + day / 60 + ":" + String.format("%02d", day % 60)
+                + " | 04-25 " + after / 60 + ":" + String.format("%02d", after % 60)
+                + "  (DST start: +60 min vs the day before, tolerance 5)");
 
-        int h = (int) Math.floor(fajr);
-        int m = (int) Math.round((fajr - h) * 60.0);
-        Calendar p = (Calendar) day.clone();
-        p.set(Calendar.HOUR_OF_DAY, h);
-        p.set(Calendar.MINUTE, m);
-        p.set(Calendar.SECOND, 0);
-        p.set(Calendar.MILLISECOND, 0);
-        long newWay = p.getTimeInMillis();
-
-        System.out.println("2026-04-24 Cairo");
-        System.out.println("  old way (midnight + ms): " + fmt(oldWay, tz));
-        System.out.println("  new way (set h/m)      : " + fmt(newWay, tz));
-
-        Calendar chk = Calendar.getInstance(tz);
-        chk.setTimeInMillis(newWay);
-        boolean ok = chk.get(Calendar.HOUR_OF_DAY) == 4 && chk.get(Calendar.MINUTE) == 30;
-
-        // the same day outside DST must be unchanged by the fix
-        Calendar normal = Calendar.getInstance(tz);
-        normal.clear();
-        normal.set(2026, Calendar.OCTOBER, 15);
-        Calendar np = (Calendar) normal.clone();
-        np.set(Calendar.HOUR_OF_DAY, h);
-        np.set(Calendar.MINUTE, m);
-        np.set(Calendar.SECOND, 0);
-        np.set(Calendar.MILLISECOND, 0);
-        Calendar nchk = Calendar.getInstance(tz);
-        nchk.setTimeInMillis(np.getTimeInMillis());
-        boolean ok2 = nchk.get(Calendar.HOUR_OF_DAY) == 4 && nchk.get(Calendar.MINUTE) == 30;
-        System.out.println("  2026-10-15 04:30 stays 04:30: " + ok2);
+        int ob = fajr(tz, 2026, Calendar.OCTOBER, 28);
+        int od = fajr(tz, 2026, Calendar.OCTOBER, 29);
+        int oa = fajr(tz, 2026, Calendar.OCTOBER, 30);
+        // the clock falls back an hour that night, so the day after lands ~60 min earlier
+        boolean ok2 = Math.abs((oa - od) + 60) <= 5;
+        System.out.println("Fajr 2026-10-28 " + ob / 60 + ":" + String.format("%02d", ob % 60)
+                + " | 10-29 " + od / 60 + ":" + String.format("%02d", od % 60)
+                + " | 10-30 " + oa / 60 + ":" + String.format("%02d", oa % 60)
+                + "  (DST end: -60 min vs the day before, tolerance 5)");
 
         if (!ok || !ok2) {
             System.out.println("DST CHECK FAIL");

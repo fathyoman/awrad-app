@@ -3664,8 +3664,16 @@ function ensureWeekdaySurahWirds(){
     if (!Array.isArray(state.items)) state.items = [];
     if (AW_RESTRICTED) {
       var _awBefore = state.items.length;
+      var _awGone = state.items.filter(function(x){ return awIsThursdayOnly(x); });
       state.items = state.items.filter(function(x){ return !awIsThursdayOnly(x); });
-      if (state.items.length !== _awBefore) save();
+      if (state.items.length !== _awBefore) {
+        // 1.417: a removed wird left its reminder behind, so the phone kept notifying for it
+        try {
+          var _B = window.AwBridge || (window.parent && window.parent.AwBridge);
+          _awGone.forEach(function(x){ if (_B && _B.wirdRemindClear && x && x.id) _B.wirdRemindClear(x.id); });
+        } catch (_e) {}
+        save();
+      }
     }
     try{ ensureRotatingDayWird(); }catch(_e){}
     var specs = [
@@ -3751,12 +3759,24 @@ function awEnsureV412(){
     }
     var keepN = an.length;
     var before = state.items.length;
+    var dropped = state.items.filter(function(x){
+      if (!x || typeof x.id !== 'string') return false;
+      var m = /^w_name_div_(\d+)$/.exec(x.id);
+      return !!(m && +m[1] >= keepN);
+    });
     state.items = state.items.filter(function(x){
       if (!x || typeof x.id !== 'string') return true;
       var m = /^w_name_div_(\d+)$/.exec(x.id);
       return !(m && +m[1] >= keepN);
     });
-    if (state.items.length !== before) ch = true;
+    if (state.items.length !== before) {
+      // 1.417: same orphan-reminder cleanup on this delete path
+      try {
+        var _B2 = window.AwBridge || (window.parent && window.parent.AwBridge);
+        dropped.forEach(function(x){ if (_B2 && _B2.wirdRemindClear && x && x.id) _B2.wirdRemindClear(x.id); });
+      } catch (_e2) {}
+      ch = true;
+    }
   }
   return ch;
 }
@@ -4626,6 +4646,8 @@ todayList.addEventListener('click', e => {
       const oldT = Math.max(1, parseInt(item.target, 10) || 1);
       item.name = n;
       item.target = t;
+      // 1.417: a reminder already armed for this wird kept the old name
+      try { awSyncReminder(item); } catch (eName) {}
       var sel = modeWrap.querySelector('input[name="awEditRepeat"]:checked');
       if (sel && sel.value === 'days') {
         var days = [];

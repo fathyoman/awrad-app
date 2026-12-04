@@ -11,6 +11,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -80,6 +81,11 @@ public final class Data {
             root = new JSONObject();
         }
         overlay = readJsonFile(overlayFile);
+        if (overlay.length() == 0) {
+            // 1.417: a save that died between rename and copy leaves the previous content in
+            // overlay.tmp; read it rather than starting from an empty overlay
+            overlay = readJsonFile(new File(overlayDir, "overlay.tmp"));
+        }
         theme = mergeTheme();
         int vc = 0;
         try {
@@ -167,12 +173,28 @@ public final class Data {
             File tmp = new File(overlayDir, "overlay.tmp");
             FileOutputStream out = new FileOutputStream(tmp);
             out.write(overlay.toString().getBytes("UTF-8"));
+            out.flush();
+            out.getFD().sync();
             out.close();
-            if (overlayFile.exists() && !overlayFile.delete()) {
-                // keep going: rename below may still succeed on most file systems
+            // 1.417: the live file was deleted before the rename, so a crash in between lost the
+            // whole overlay. Rename over it; only if that fails fall back to delete + copy.
+            if (!tmp.renameTo(overlayFile)) {
+                if (overlayFile.exists()) {
+                    //noinspection ResultOfMethodCallIgnored
+                    overlayFile.delete();
+                }
+                if (!tmp.renameTo(overlayFile)) {
+                    FileInputStream in = new FileInputStream(tmp);
+                    FileOutputStream fo = new FileOutputStream(overlayFile);
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        fo.write(buf, 0, n);
+                    }
+                    in.close();
+                    fo.close();
+                }
             }
-            //noinspection ResultOfMethodCallIgnored
-            tmp.renameTo(overlayFile);
         } catch (Exception ignored) {
         }
         try {
