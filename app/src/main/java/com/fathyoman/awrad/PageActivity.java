@@ -1518,6 +1518,34 @@ public class PageActivity extends Activity {
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 alp.setMargins(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 6));
                 contentBox.addView(add, alp);
+                // 1.418 (Fathy 60048305): one button to show this page's meanings to readers or hide
+                // them again. Saved like every other admin edit (overlay), so the auto-publish pack
+                // carries rv to the other installs.
+                final boolean shownNow = d.optInt("rv", 0) > 0;
+                TextView pubBtn = Ui.chip(this, shownNow ? "إخفاء المعاني" : "إظهار المعاني", 0xFF8A5A00);
+                pubBtn.setGravity(Gravity.CENTER);
+                pubBtn.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        try {
+                            org.json.JSONObject cur = gharibData();
+                            if (cur == null) {
+                                return;
+                            }
+                            cur.put("rv", shownNow ? 0 : 1);
+                            if (!shownNow) {
+                                cur.put("draft", 0);
+                            }
+                            gharibSave(cur, shownNow ? "hide" : "show");
+                        } catch (Throwable e) {
+                            Data.log("gharib show/hide failed " + e);
+                        }
+                    }
+                });
+                LinearLayout.LayoutParams alp2 = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                alp2.setMargins(Ui.dp(this, 12), 0, Ui.dp(this, 12), Ui.dp(this, 6));
+                contentBox.addView(pubBtn, alp2);
             }
             boolean anyQeel = false;
             for (int i = 0; its != null && i < its.length(); i++) {
