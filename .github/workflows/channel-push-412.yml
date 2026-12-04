@@ -54,25 +54,34 @@ jobs:
               sys.exit('GATE FAIL pack != apk page')
           PY
 
-      - name: archive live v6 then publish content v7 (minVersionCode 1412)
+      - name: archive live v6 then publish content v7 (minVersionCode 1412), idempotent
         env:
           GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
         run: |
           set -euo pipefail
-          curl -sSfL -o /tmp/v6.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json"
-          curl -sSfL -o /tmp/v6.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip"
-          test "$(python3 -c "import json;print(json.load(open('/tmp/v6.json'))['version'])")" = "6"
-          gh release view content-v2 -R "$UPDATES_REPO" >/dev/null 2>&1 || gh release create content-v2 -R "$UPDATES_REPO" --title "content archives" --notes "archived content packs"
-          gh release upload content-v2 /tmp/v6.json /tmp/v6.zip -R "$UPDATES_REPO" --clobber
           SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1); SIZE=$(stat -c%s /tmp/tools.zip)
-          printf '{"version":7,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1412}\n' "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
-          cat /tmp/content.json
-          gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
-          gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
-          sleep 3
-          curl -sSfL -o /tmp/g.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json"; cat /tmp/g.json
-          curl -sSfL -o /tmp/g.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip"
-          [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] || { echo "v7 publish mismatch"; exit 1; }
+          LIVEV=$(curl -sSfL "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM" | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])")
+          echo "live content version: $LIVEV"
+          if [ "$LIVEV" = "6" ]; then
+            curl -sSfL -o /tmp/v6.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json"
+            curl -sSfL -o /tmp/v6.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip"
+            gh release view content-v2 -R "$UPDATES_REPO" >/dev/null 2>&1 || gh release create content-v2 -R "$UPDATES_REPO" --title "content archives" --notes "archived content packs"
+            gh release upload content-v2 /tmp/v6.json /tmp/v6.zip -R "$UPDATES_REPO" --clobber
+            printf '{"version":7,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1412}\n' "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
+            gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
+            gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
+          else
+            test "$LIVEV" = "7"
+          fi
+          ok=0
+          for i in 1 2 3 4 5 6 7 8; do
+            sleep 5
+            curl -sSfL -o /tmp/g.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM$i"
+            curl -sSfL -o /tmp/g.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM$i"
+            if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==7 and d['sha256']=='$SHA' and d['minVersionCode']==1412"; then ok=1; break; fi
+          done
+          cat /tmp/g.json
+          [ "$ok" = 1 ] || { echo "v7 verify failed"; exit 1; }
           unzip -p /tmp/g.zip tools/index.html | sha256sum
 
       - name: move the live files to apk-prev
