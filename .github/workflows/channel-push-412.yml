@@ -72,6 +72,20 @@ jobs:
             gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
           else
             test "$LIVEV" = "7"
+            # v7 is already live (first run uploaded it): verify that exact live zip against the APK and keep it
+            curl -sSfL -o /tmp/tools.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM"
+            python3 - <<'PYV'
+          import zipfile, hashlib, sys
+          a = zipfile.ZipFile('/tmp/new/awrad.apk'); z = zipfile.ZipFile('/tmp/tools.zip')
+          bad = 0; n = 0
+          for i in z.infolist():
+              if i.is_dir(): continue
+              n += 1
+              if hashlib.sha256(a.read('assets/' + i.filename)).digest() != hashlib.sha256(z.read(i)).digest(): bad += 1
+          print('live v7 files compared', n, 'bad', bad)
+          if bad or hashlib.sha256(z.read('tools/index.html')).hexdigest() != '34f6f4f4055664eb5555d44d9edfdf92500c32c5385c6eb5c99ff109b345725d': sys.exit('live v7 != apk')
+          PYV
+            SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1)
           fi
           ok=0
           for i in 1 2 3 4 5 6 7 8; do
