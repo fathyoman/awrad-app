@@ -4157,8 +4157,49 @@ function wirdTextHtml(item){
   if(!t) return '';
   return `<span class="note-badge aw-long-text" style="white-space:pre-wrap;line-height:1.85;margin-top:8px;border-style:solid;border-color:var(--primary-border);color:var(--text);font-size:calc(13.5px * var(--wird-scale))">${escapeHtml(t)}</span>`;
 }
+function startNameEdit(card, id, nm, it){
+  const orig = it.name;
+  nm.textContent = orig;
+  nm.setAttribute('contenteditable', 'true');
+  nm.setAttribute('spellcheck', 'false');
+  nm.classList.add('aw-text-edit');
+  try { document.body.classList.add('aw-editing-text'); } catch(e){}
+  try { var _fw = parent.document.getElementById('awFabWrap'); if(_fw){ _fw._awPrevDisplay = _fw.style.display; _fw.style.display = 'none'; } } catch(e){}
+  const stop = function(ev){ ev.stopPropagation(); };
+  nm.addEventListener('click', stop);
+  nm.addEventListener('touchstart', stop, {passive:true});
+  nm.addEventListener('touchend', stop, {passive:true});
+  let closed = false;
+  const finish = function(){
+    if(closed) return;
+    closed = true;
+    const val = (nm.textContent || '').replace(/\u200b/g, '').trim();
+    nm.removeAttribute('contenteditable');
+    nm.classList.remove('aw-text-edit');
+    try { document.body.classList.remove('aw-editing-text'); } catch(e){}
+    try { var _fw2 = parent.document.getElementById('awFabWrap'); if(_fw2){ _fw2.style.display = (_fw2._awPrevDisplay || ''); } } catch(e){}
+    try {
+      if(val && val !== orig && !state.items.some(function(x){ return x && x !== it && x.name === val; })){
+        it.name = val;
+        try { save(); } catch(e){}
+      }
+    } catch(e){}
+    try { renderToday({skipEnsure:true, soft:true}); } catch(e){ try{ renderToday(); }catch(e2){} }
+    try { parent.postMessage({type:'wirdStateUpdated'}, '*'); } catch(e){}
+  };
+  nm.addEventListener('blur', finish);
+  try { nm.focus(); var r = document.createRange(); r.selectNodeContents(nm); r.collapse(false); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch(e){}
+}
 function startTextEdit(card, id){
   if(!card || card.querySelector('.aw-text-edit')) return;
+  /* 1.412: لو ما فيه نص منفصل للذكر، النص الظاهر هو الاسم نفسه: التعديل يكون عليه في مكانه، بدون خانة جديدة فارغة */
+  try {
+    if(!wirdGetText(id)){
+      var _nm = card.querySelector('.card-body .name');
+      var _it = (state.items || []).find(function(x){ return x && x.id === id; });
+      if(_nm && _it && _it.name){ startNameEdit(card, id, _nm, _it); return; }
+    }
+  } catch(_e0){}
   const body = card.querySelector('.card-body');
   if(!body) return;
   let block = body.querySelector('.aw-long-text');

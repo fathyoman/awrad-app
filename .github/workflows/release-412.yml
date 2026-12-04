@@ -137,14 +137,14 @@ jobs:
           set -e
           python3 - <<'PY'
           import zipfile, hashlib, sys
-          WANT_PAGE = '152da4f1e53d4660a85ebf91198bd06bac043689dbf1437c00eaafb08a3f7786'
+          WANT_PAGE = '34f6f4f4055664eb5555d44d9edfdf92500c32c5385c6eb5c99ff109b345725d'
           tree = open('app/src/main/assets/tools/index.html', 'rb').read()
           z = zipfile.ZipFile('build/awrad.apk')
           page = z.read('assets/tools/index.html')
           print('tree page', len(tree), hashlib.sha256(tree).hexdigest())
           print('apk  page', len(page), hashlib.sha256(page).hexdigest())
           if hashlib.sha256(page).hexdigest() != WANT_PAGE:
-              sys.exit('apk page differs from the staged page (152da4f1)')
+              sys.exit('apk page differs from the staged page (34f6f4f4)')
           if page != tree:
               sys.exit('apk page is not the page in the tree (stale tools_html parts)')
           dex = [n for n in z.namelist() if n.endswith('.dex')]
