@@ -47,33 +47,46 @@ jobs:
         run: |
           cat > /tmp/js1.js <<'JS'
           (function(){
-            var n = 0;
+            function frames(){
+              var out = [window];
+              var fs = document.querySelectorAll('iframe');
+              for (var i = 0; i < fs.length; i++) {
+                try { if (fs[i].contentWindow) out.push(fs[i].contentWindow); } catch (e) {}
+              }
+              return out;
+            }
+            var tries = 0;
             var iv = setInterval(function(){
-              n++;
-              var b = document.getElementById('addBtn');
-              if (b) {
-                b.click();
-                var name = document.getElementById('awAddName');
-                var img = document.getElementById('awAddImgBtn');
-                if (name && img) {
-                  name.value = 'WIRDPHOTO';
+              tries++;
+              var fs = frames();
+              for (var i = 0; i < fs.length; i++) {
+                var w = fs[i];
+                try {
+                  if (!w || !w.document) continue;
+                  var b = w.document.getElementById('addBtn');
+                  if (!b) continue;
+                  var nm = w.document.getElementById('awAddName');
+                  b.click();
+                  nm = w.document.getElementById('awAddName');
+                  if (nm) nm.value = 'WIRDPHOTO';
+                  var img = w.document.getElementById('awAddImgBtn');
+                  if (img) img.click();
                   clearInterval(iv);
-                  img.click();
                   var t = setInterval(function(){
-                    var i2 = document.getElementById('awAddImgBtn');
+                    var i2 = w.document.getElementById('awAddImgBtn');
                     var prev = i2 ? i2.nextElementSibling : null;
                     if (prev && prev.style && prev.style.display === 'block') {
                       clearInterval(t);
                       setTimeout(function(){
-                        var ok = document.getElementById('dlgOk');
+                        var ok = w.document.getElementById('dlgOk');
                         if (ok) ok.click();
                       }, 2000);
                     }
                   }, 800);
                   return;
-                }
+                } catch (e) {}
               }
-              if (n > 25) clearInterval(iv);
+              if (tries > 25) clearInterval(iv);
             }, 1200);
           })();
           JS
