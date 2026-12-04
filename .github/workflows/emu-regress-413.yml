@@ -131,7 +131,7 @@ jobs:
             # star menu -> diagnostics
             adb logcat -c
             adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
-            tapnode '^(N|A)$' > $O/diag_star_xy.txt
+            tapnode '^Menu$' > $O/diag_star_xy.txt
             sleep 2
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_menu.txt
             adb shell screencap -p /sdcard/m.png; adb pull /sdcard/m.png $O/diag_menu.png >/dev/null 2>&1
