@@ -110,9 +110,32 @@ public class QuranActivity extends Activity {
         return bo.toString("UTF-8");
     }
 
+    /**
+     * 1.416: the built page used to be cached under one fixed name, so a phone that opened the
+     * reader on 1.372-1.374 kept rendering that old page (bottom "استمع للسورة" pill, no listen
+     * button in the surah card) after every update, including 1.413. The cache name now carries
+     * a hash of the template inside the APK, so a new template always rebuilds and old files go.
+     */
+    private String tplKey() {
+        try {
+            byte[] t = raw(R.raw.quran_tpl).getBytes("UTF-8");
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] h = md.digest(t);
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 8; i++) {
+                sb.append(String.format("%02x", h[i]));
+            }
+            return sb.toString();
+        } catch (Throwable e) {
+            return "v4";
+        }
+    }
+
     private String build(int s0, int a0) throws Exception {
         // the reader page with the text injected is cached once (about 1 MB), so later opens just read a file
-        java.io.File cache = new java.io.File(getCacheDir(), "quran_reader_v4.html");
+        String key = tplKey();
+        java.io.File cache = new java.io.File(getCacheDir(), "quran_reader_" + key + ".html");
+        dropOldCaches(cache);
         String tpl;
         if (cache.exists() && cache.length() > 100000) {
             java.io.FileInputStream fi = new java.io.FileInputStream(cache);
@@ -139,6 +162,23 @@ public class QuranActivity extends Activity {
         return tpl.replace("__P__", pos == null ? "null" : "[" + pos[0] + "," + pos[1] + "]")
                 .replace("__S0__", String.valueOf(Math.max(0, Math.min(114, s0))))
                 .replace("__A0__", String.valueOf(Math.max(0, a0)));
+    }
+
+    /** Removes reader pages built from an older template (any quran_reader_* that is not the live one). */
+    private void dropOldCaches(java.io.File keep) {
+        try {
+            java.io.File[] fs = getCacheDir().listFiles();
+            if (fs == null) {
+                return;
+            }
+            for (int i = 0; i < fs.length; i++) {
+                String n = fs[i].getName();
+                if (n.startsWith("quran_reader_") && !fs[i].equals(keep)) {
+                    fs[i].delete();
+                }
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     private String buildTemplate() throws Exception {
