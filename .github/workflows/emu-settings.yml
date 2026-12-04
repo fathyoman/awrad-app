@@ -1,0 +1,83 @@
+name: emu-settings
+
+# يفعّل جلسة المشرف (adminUntil) ويفتح الإعدادات على المحاكي ويلتقط الشاشة واللوغ.
+# لا ينشر شيئًا.
+on:
+  push:
+    branches: [emu-settings]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: fetch apk
+        run: |
+          mkdir -p apk out
+          curl -sSL --retry 3 -o apk/a.apk "https://github.com/fathyoman/awrad-updates/releases/download/app-latest/awrad.apk"
+          sha256sum apk/a.apk | tee out/apk_sha.txt
+      - name: script
+        run: |
+          cat > /tmp/s.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          O=out
+          mkdir -p $O
+          adb install -r -g apk/a.apk | tee $O/install.txt
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell am start -n $P/.MainActivity >/dev/null 2>&1
+          sleep 40
+          adb shell am force-stop $P
+          sleep 2
+          adb shell ls /data/data/$P/shared_prefs/ | tee $O/prefs_list.txt
+          adb shell cat /data/data/$P/shared_prefs/awrad.xml > /tmp/awrad.xml
+          UNTIL=$(( $(date +%s) * 1000 + 3600000 ))
+          python3 - "$UNTIL" <<'PY'
+          import sys,re
+          s=open('/tmp/awrad.xml').read()
+          s=re.sub(r'<long name="adminUntil"[^>]*/>','',s)
+          s=s.replace('</map>','    <long name="adminUntil" value="%s" />\n</map>'%sys.argv[1])
+          open('/tmp/awrad_new.xml','w').write(s)
+          PY
+          adb push /tmp/awrad_new.xml /data/data/$P/shared_prefs/awrad.xml >/dev/null 2>&1
+          adb shell "chmod 660 /data/data/$P/shared_prefs/awrad.xml; chown \$(stat -c %u /data/data/$P) /data/data/$P/shared_prefs/awrad.xml" >/dev/null 2>&1
+          adb shell cat /data/data/$P/shared_prefs/awrad.xml | grep -o 'adminUntil[^/]*' | tee $O/adminUntil.txt
+          adb logcat -c
+          adb shell am start -n $P/.SettingsActivity 2>&1 | tee $O/start.txt
+          for t in 3 8 15 25; do sleep $((t==3?3:t==8?5:t==15?7:10)); adb shell screencap -p /sdcard/s$t.png; adb pull /sdcard/s$t.png $O/s$t.png >/dev/null 2>&1; done
+          adb logcat -d > $O/logcat_full.txt
+          grep -c "START u0.*SettingsActivity" $O/logcat_full.txt | tee $O/settings_starts.txt
+          grep -E "START u0.*SettingsActivity|FATAL|ANR in|settings section" $O/logcat_full.txt | head -60 > $O/settings_events.txt
+          adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -3 | tee $O/resumed.txt
+          adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' | head -60 > $O/ui_text.txt
+          SH
+          echo ok
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/s.sh
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b emu-settings-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "results [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" emu-settings-results
