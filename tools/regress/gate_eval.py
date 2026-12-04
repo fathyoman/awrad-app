@@ -54,7 +54,7 @@ cp=[l for l in ld.splitlines() if 'AwDiag' in l and ('summary copied' in l or 's
 ran.append('diagnostics copy tap result: '+(cp[-1].split('AwDiag')[-1].strip() if cp else 'NO LOG'))
 if not cp: fails.append('diagnostics: tapping the copy-summary button produced neither a copy nor a refusal log')
 # star menu non-admin: the diagnostics button must be a small round bead
-sd=rd('out/new/star_na_dump.xml')
+sd=rd('out/new/star_na_dump.xml')+rd('out/new/star_na_dump1.xml')+rd('out/new/star_na_dump2.xml')
 bead=None
 for m in _re.finditer(r'<node [^>]*>',sd):
     n=m.group(0)
