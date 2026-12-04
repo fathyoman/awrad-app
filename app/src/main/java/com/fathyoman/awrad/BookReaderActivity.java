@@ -99,7 +99,7 @@ public class BookReaderActivity extends Activity {
     }
 
     private String id() {
-        return book.optString("id");
+        return book == null ? "" : book.optString("id");
     }
 
     private void openBook() throws Exception {
@@ -869,7 +869,7 @@ public class BookReaderActivity extends Activity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (page >= 0) {
+        if (book != null && page >= 0) {
             Library.setPosition(id(), page);
         }
         // Teardown runs off the UI thread: pager.close() waits up to 500ms for the decode
