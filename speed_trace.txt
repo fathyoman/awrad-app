@@ -1,0 +1,1443 @@
+12-04 18:45:23.092  2237  2237 I SPEED   : Data.init ms=42
+12-04 18:45:24.191  2237  2237 I SPEED   : MenuActivity created->resumed ms=65
+12-04 18:45:25.383  2237  2237 I SPEED   : MenuActivity created->firstdraw ms=1257
+12-04 18:45:27.349  2237  2237 I SPEED   : MenuActivity created->resumed ms=13
+12-04 18:45:27.569  2237  2237 I SPEED   : MenuActivity created->firstdraw ms=233
+12-04 18:45:40.076  2490  2490 I SPEED   : Data.init ms=24
+12-04 18:45:40.165  2490  2490 I SPEED   : MenuActivity created->resumed ms=45
+12-04 18:45:40.370  2490  2490 I SPEED   : MenuActivity created->firstdraw ms=250
+12-04 18:45:48.048  2575  2575 I SPEED   : Data.init ms=91
+12-04 18:45:48.232  2575  2575 I SPEED   : MenuActivity created->resumed ms=139
+12-04 18:45:48.529  2575  2575 I SPEED   : MenuActivity created->firstdraw ms=436
+12-04 18:45:56.678  2654  2654 I SPEED   : Data.init ms=27
+12-04 18:45:56.776  2654  2654 I SPEED   : MenuActivity created->resumed ms=58
+12-04 18:45:56.973  2654  2654 I SPEED   : MenuActivity created->firstdraw ms=256
+12-04 18:46:07.809  2654  2654 I SPEED   : MenuActivity created->resumed ms=44
+12-04 18:46:08.197  2654  2654 I SPEED   : MenuActivity created->firstdraw ms=432
+12-04 18:46:13.957  2778  2778 I SPEED   : Data.init ms=9
+12-04 18:46:14.023  2778  2778 I SPEED   : LibraryActivity created->resumed ms=25
+12-04 18:46:14.053  2778  2778 I SPEED   : LibraryActivity created->firstdraw ms=56
+12-04 18:46:21.208  2948  2948 I SPEED   : Data.init ms=12
+12-04 18:46:21.300  2948  2948 I SPEED   : LibraryActivity created->resumed ms=39
+12-04 18:46:21.343  2948  2948 I SPEED   : LibraryActivity created->firstdraw ms=82
+12-04 18:46:28.698  3061  3061 I SPEED   : Data.init ms=18
+12-04 18:46:28.760  3061  3061 I SPEED   : LibraryActivity created->resumed ms=19
+12-04 18:46:28.785  3061  3061 I SPEED   : LibraryActivity created->firstdraw ms=44
+12-04 18:46:37.851  3061  3061 I SPEED   : LibraryActivity created->resumed ms=27
+12-04 18:46:37.887  3061  3061 I SPEED   : LibraryActivity created->firstdraw ms=62
+12-04 18:46:42.510  3061  3061 I SPEED   : LibraryActivity created->resumed ms=7
+12-04 18:46:42.586  3061  3061 I SPEED   : LibraryActivity created->firstdraw ms=83
+12-04 18:46:48.268  3215  3215 I SPEED   : Data.init ms=33
+12-04 18:46:48.319  3215  3215 I SPEED   : SettingsActivity created->resumed ms=26
+12-04 18:46:48.368  3215  3215 I SPEED   : SettingsActivity created->firstdraw ms=74
+12-04 18:46:55.685  3271  3271 I SPEED   : Data.init ms=13
+12-04 18:46:55.717  3271  3271 I SPEED   : SettingsActivity created->resumed ms=16
+12-04 18:46:55.784  3271  3271 I SPEED   : SettingsActivity created->firstdraw ms=84
+12-04 18:47:03.058  3328  3328 I SPEED   : Data.init ms=40
+12-04 18:47:03.085  3328  3328 I SPEED   : SettingsActivity created->resumed ms=16
+12-04 18:47:03.143  3328  3328 I SPEED   : SettingsActivity created->firstdraw ms=74
+12-04 18:47:09.217  3328  3328 I SPEED   : SettingsActivity created->resumed ms=7
+12-04 18:47:09.249  3328  3328 I SPEED   : SettingsActivity created->firstdraw ms=38
+12-04 18:47:13.774  3328  3328 I SPEED   : SettingsActivity created->resumed ms=74
+12-04 18:47:13.813  3328  3328 I SPEED   : SettingsActivity created->firstdraw ms=113
+12-04 18:47:19.336  3434  3434 I SPEED   : Data.init ms=53
+12-04 18:47:19.494  3434  3434 I SPEED   : ToolsActivity created->resumed ms=142
+12-04 18:47:19.536  3434  3434 I SPEED   : ToolsActivity created->firstdraw ms=184
+12-04 18:47:26.265  3540  3540 I SPEED   : Data.init ms=34
+12-04 18:47:26.426  3540  3540 I SPEED   : ToolsActivity created->resumed ms=136
+12-04 18:47:26.458  3540  3540 I SPEED   : ToolsActivity created->firstdraw ms=169
+12-04 18:47:32.890  3644  3644 I SPEED   : Data.init ms=13
+12-04 18:47:33.214  3644  3644 I SPEED   : ToolsActivity created->resumed ms=182
+12-04 18:47:33.245  3644  3644 I SPEED   : ToolsActivity created->firstdraw ms=213
+12-04 18:47:39.922  3644  3644 I SPEED   : ToolsActivity created->resumed ms=2
+12-04 18:47:40.059  3644  3644 I SPEED   : ToolsActivity created->firstdraw ms=139
+12-04 18:47:44.315  3644  3644 I SPEED   : ToolsActivity created->resumed ms=5
+12-04 18:47:44.406  3644  3644 I SPEED   : ToolsActivity created->firstdraw ms=95
+12-04 18:47:50.172  3787  3787 I SPEED   : Data.init ms=64
+12-04 18:47:50.339  3787  3787 I SPEED   : TasbeehActivity created->resumed ms=113
+12-04 18:47:50.409  3787  3787 I SPEED   : TasbeehActivity created->firstdraw ms=183
+12-04 18:47:57.845  3878  3878 I SPEED   : Data.init ms=10
+12-04 18:47:58.004  3878  3878 I SPEED   : TasbeehActivity created->resumed ms=131
+12-04 18:47:58.068  3878  3878 I SPEED   : TasbeehActivity created->firstdraw ms=195
+12-04 18:48:05.581  3971  3971 I SPEED   : Data.init ms=66
+12-04 18:48:05.745  3971  3971 I SPEED   : TasbeehActivity created->resumed ms=121
+12-04 18:48:05.805  3971  3971 I SPEED   : TasbeehActivity created->firstdraw ms=180
+12-04 18:48:11.993  3971  3971 I SPEED   : TasbeehActivity created->resumed ms=20
+12-04 18:48:12.207  3971  3971 I SPEED   : TasbeehActivity created->firstdraw ms=233
+12-04 18:48:16.436  3971  3971 I SPEED   : TasbeehActivity created->resumed ms=11
+12-04 18:48:16.552  3971  3971 I SPEED   : TasbeehActivity created->firstdraw ms=127
+12-04 18:48:22.067  4099  4099 I SPEED   : Data.init ms=46
+12-04 18:48:22.124  4099  4099 I SPEED   : CalendarActivity created->resumed ms=24
+12-04 18:48:22.185  4099  4099 I SPEED   : CalendarActivity created->firstdraw ms=84
+12-04 18:48:29.528  4150  4150 I SPEED   : Data.init ms=12
+12-04 18:48:29.646  4150  4150 I SPEED   : CalendarActivity created->resumed ms=69
+12-04 18:48:29.684  4150  4150 I SPEED   : CalendarActivity created->firstdraw ms=108
+12-04 18:48:37.362  4201  4201 I SPEED   : Data.init ms=25
+12-04 18:48:37.402  4201  4201 I SPEED   : CalendarActivity created->resumed ms=17
+12-04 18:48:37.463  4201  4201 I SPEED   : CalendarActivity created->firstdraw ms=78
+12-04 18:48:43.701  4201  4201 I SPEED   : CalendarActivity created->resumed ms=27
+12-04 18:48:43.768  4201  4201 I SPEED   : CalendarActivity created->firstdraw ms=94
+12-04 18:48:48.113  4201  4201 I SPEED   : CalendarActivity created->resumed ms=42
+12-04 18:48:48.211  4201  4201 I SPEED   : CalendarActivity created->firstdraw ms=140
+12-04 18:48:53.795  4287  4287 I SPEED   : Data.init ms=18
+12-04 18:48:53.832  4287  4287 I SPEED   : CenterActivity created->resumed ms=17
+12-04 18:48:53.856  4287  4287 I SPEED   : CenterActivity created->firstdraw ms=41
+12-04 18:49:01.338  4339  4339 I SPEED   : Data.init ms=19
+12-04 18:49:01.420  4339  4339 I SPEED   : CenterActivity created->resumed ms=50
+12-04 18:49:01.443  4339  4339 I SPEED   : CenterActivity created->firstdraw ms=72
+12-04 18:49:09.011  4391  4391 I SPEED   : Data.init ms=34
+12-04 18:49:09.045  4391  4391 I SPEED   : CenterActivity created->resumed ms=18
+12-04 18:49:09.089  4391  4391 I SPEED   : CenterActivity created->firstdraw ms=61
+12-04 18:49:15.430  4391  4391 I SPEED   : CenterActivity created->resumed ms=8
+12-04 18:49:15.541  4391  4391 I SPEED   : CenterActivity created->firstdraw ms=119
+12-04 18:49:19.874  4391  4391 I SPEED   : CenterActivity created->resumed ms=16
+12-04 18:49:19.885  4391  4391 I SPEED   : CenterActivity created->firstdraw ms=27
+12-04 18:49:25.824  4477  4477 I SPEED   : Data.init ms=38
+12-04 18:49:25.877  4477  4477 I SPEED   : IrshadActivity created->resumed ms=34
+12-04 18:49:25.919  4477  4477 I SPEED   : IrshadActivity created->firstdraw ms=76
+12-04 18:49:33.285  4529  4529 I SPEED   : Data.init ms=11
+12-04 18:49:33.361  4529  4529 I SPEED   : IrshadActivity created->resumed ms=39
+12-04 18:49:33.464  4529  4529 I SPEED   : IrshadActivity created->firstdraw ms=142
+12-04 18:49:40.805  4581  4581 I SPEED   : Data.init ms=10
+12-04 18:49:40.880  4581  4581 I SPEED   : IrshadActivity created->resumed ms=49
+12-04 18:49:40.931  4581  4581 I SPEED   : IrshadActivity created->firstdraw ms=99
+12-04 18:49:51.104  4581  4581 I SPEED   : IrshadActivity created->resumed ms=7
+12-04 18:49:51.153  4581  4581 I SPEED   : IrshadActivity created->firstdraw ms=57
+12-04 18:49:56.827  4666  4666 I SPEED   : Data.init ms=28
+12-04 18:49:56.877  4666  4666 I SPEED   : JihadActivity created->resumed ms=28
+12-04 18:49:56.917  4666  4666 I SPEED   : JihadActivity created->firstdraw ms=68
+12-04 18:50:04.248  4718  4718 I SPEED   : Data.init ms=14
+12-04 18:50:04.334  4718  4718 I SPEED   : JihadActivity created->resumed ms=60
+12-04 18:50:04.370  4718  4718 I SPEED   : JihadActivity created->firstdraw ms=96
+12-04 18:50:11.941  4771  4771 I SPEED   : Data.init ms=43
+12-04 18:50:11.987  4771  4771 I SPEED   : JihadActivity created->resumed ms=26
+12-04 18:50:12.020  4771  4771 I SPEED   : JihadActivity created->firstdraw ms=59
+12-04 18:50:22.173  4771  4771 I SPEED   : JihadActivity created->resumed ms=15
+12-04 18:50:22.193  4771  4771 I SPEED   : JihadActivity created->firstdraw ms=36
+12-04 18:50:27.970  4855  4855 I SPEED   : Data.init ms=104
+12-04 18:50:28.105  4855  4855 I SPEED   : NotificationActivity created->resumed ms=122
+12-04 18:50:28.140  4855  4855 I SPEED   : NotificationActivity created->firstdraw ms=157
+12-04 18:50:35.735  4906  4906 I SPEED   : Data.init ms=11
+12-04 18:50:35.780  4906  4906 I SPEED   : NotificationActivity created->resumed ms=31
+12-04 18:50:35.823  4906  4906 I SPEED   : NotificationActivity created->firstdraw ms=73
+12-04 18:50:43.015  4958  4958 I SPEED   : Data.init ms=10
+12-04 18:50:43.068  4958  4958 I SPEED   : NotificationActivity created->resumed ms=17
+12-04 18:50:43.120  4958  4958 I SPEED   : NotificationActivity created->firstdraw ms=70
+12-04 18:50:49.045  4958  4958 I SPEED   : NotificationActivity created->resumed ms=19
+12-04 18:50:49.248  4958  4958 I SPEED   : NotificationActivity created->firstdraw ms=222
+12-04 18:50:53.710  4958  4958 I SPEED   : NotificationActivity created->resumed ms=51
+12-04 18:50:53.786  4958  4958 I SPEED   : NotificationActivity created->firstdraw ms=127
+12-04 18:50:59.441  5046  5046 I SPEED   : Data.init ms=63
+12-04 18:50:59.643  5046  5046 I SPEED   : NotebookActivity created->resumed ms=148
+12-04 18:50:59.688  5046  5046 I SPEED   : NotebookActivity created->firstdraw ms=192
+12-04 18:51:07.198  5151  5151 I SPEED   : Data.init ms=43
+12-04 18:51:07.407  5151  5151 I SPEED   : NotebookActivity created->resumed ms=169
+12-04 18:51:07.494  5151  5151 I SPEED   : NotebookActivity created->firstdraw ms=256
+12-04 18:51:14.851  5253  5253 I SPEED   : Data.init ms=34
+12-04 18:51:15.047  5253  5253 I SPEED   : NotebookActivity created->resumed ms=125
+12-04 18:51:15.149  5253  5253 I SPEED   : NotebookActivity created->firstdraw ms=228
+12-04 18:51:21.703  5253  5253 I SPEED   : NotebookActivity created->resumed ms=14
+12-04 18:51:21.750  5253  5253 I SPEED   : NotebookActivity created->firstdraw ms=60
+12-04 18:51:26.040  5253  5253 I SPEED   : NotebookActivity created->resumed ms=64
+12-04 18:51:26.143  5253  5253 I SPEED   : NotebookActivity created->firstdraw ms=168
+12-04 18:51:31.846  5390  5390 I SPEED   : Data.init ms=34
+12-04 18:51:31.888  5390  5390 I SPEED   : MyAwradActivity created->resumed ms=22
+12-04 18:51:31.935  5390  5390 I SPEED   : MyAwradActivity created->firstdraw ms=70
+12-04 18:51:39.219  5442  5442 I SPEED   : Data.init ms=10
+12-04 18:51:39.251  5442  5442 I SPEED   : MyAwradActivity created->resumed ms=15
+12-04 18:51:39.270  5442  5442 I SPEED   : MyAwradActivity created->firstdraw ms=35
+12-04 18:51:46.631  5494  5494 I SPEED   : Data.init ms=49
+12-04 18:51:46.661  5494  5494 I SPEED   : MyAwradActivity created->resumed ms=16
+12-04 18:51:46.684  5494  5494 I SPEED   : MyAwradActivity created->firstdraw ms=38
+12-04 18:51:52.808  5494  5494 I SPEED   : MyAwradActivity created->resumed ms=2
+12-04 18:51:52.848  5494  5494 I SPEED   : MyAwradActivity created->firstdraw ms=42
+12-04 18:51:57.191  5494  5494 I SPEED   : MyAwradActivity created->resumed ms=7
+12-04 18:51:57.294  5494  5494 I SPEED   : MyAwradActivity created->firstdraw ms=110
+12-04 18:52:02.866  5583  5583 I SPEED   : Data.init ms=12
+12-04 18:52:03.040  5583  5583 I SPEED   : CollectionsActivity created->resumed ms=131
+12-04 18:52:03.103  5583  5583 I SPEED   : CollectionsActivity created->firstdraw ms=194
+12-04 18:52:10.476  5634  5634 I SPEED   : Data.init ms=40
+12-04 18:52:10.658  5634  5634 I SPEED   : CollectionsActivity created->resumed ms=163
+12-04 18:52:10.694  5634  5634 I SPEED   : CollectionsActivity created->firstdraw ms=199
+12-04 18:52:18.096  5685  5685 I SPEED   : Data.init ms=36
+12-04 18:52:18.283  5685  5685 I SPEED   : CollectionsActivity created->resumed ms=170
+12-04 18:52:18.319  5685  5685 I SPEED   : CollectionsActivity created->firstdraw ms=206
+12-04 18:52:24.696  5685  5685 I SPEED   : CollectionsActivity created->resumed ms=263
+12-04 18:52:24.716  5685  5685 I SPEED   : CollectionsActivity created->firstdraw ms=283
+12-04 18:52:29.240  5685  5685 I SPEED   : CollectionsActivity created->resumed ms=350
+12-04 18:52:29.285  5685  5685 I SPEED   : CollectionsActivity created->firstdraw ms=396
+12-04 18:52:34.769  5774  5774 I SPEED   : Data.init ms=22
+12-04 18:52:34.868  5774  5774 I SPEED   : AudioLibraryActivity created->resumed ms=49
+12-04 18:52:34.903  5774  5774 I SPEED   : AudioLibraryActivity created->firstdraw ms=84
+12-04 18:52:42.417  5826  5826 I SPEED   : Data.init ms=20
+12-04 18:52:42.521  5826  5826 I SPEED   : AudioLibraryActivity created->resumed ms=38
+12-04 18:52:42.563  5826  5826 I SPEED   : AudioLibraryActivity created->firstdraw ms=80
+12-04 18:52:49.992  5878  5878 I SPEED   : Data.init ms=11
+12-04 18:52:50.085  5878  5878 I SPEED   : AudioLibraryActivity created->resumed ms=63
+12-04 18:52:50.188  5878  5878 I SPEED   : AudioLibraryActivity created->firstdraw ms=166
+12-04 18:52:56.542  5878  5878 I SPEED   : AudioLibraryActivity created->resumed ms=26
+12-04 18:52:56.748  5878  5878 I SPEED   : AudioLibraryActivity created->firstdraw ms=231
+12-04 18:53:01.118  5878  5878 I SPEED   : AudioLibraryActivity created->resumed ms=20
+12-04 18:53:01.224  5878  5878 I SPEED   : AudioLibraryActivity created->firstdraw ms=125
+12-04 18:53:07.048  5966  5966 I SPEED   : Data.init ms=67
+12-04 18:53:07.245  5966  5966 I SPEED   : AwliyaActivity created->resumed ms=170
+12-04 18:53:07.277  5966  5966 I SPEED   : AwliyaActivity created->firstdraw ms=205
+12-04 18:53:14.440  6070  6070 I SPEED   : Data.init ms=48
+12-04 18:53:14.629  6070  6070 I SPEED   : AwliyaActivity created->resumed ms=178
+12-04 18:53:14.699  6070  6070 I SPEED   : AwliyaActivity created->firstdraw ms=248
+12-04 18:53:21.903  6172  6172 I SPEED   : Data.init ms=35
+12-04 18:53:22.087  6172  6172 I SPEED   : AwliyaActivity created->resumed ms=128
+12-04 18:53:22.169  6172  6172 I SPEED   : AwliyaActivity created->firstdraw ms=210
+12-04 18:53:28.119  6172  6172 I SPEED   : AwliyaActivity created->resumed ms=14
+12-04 18:53:28.381  6172  6172 I SPEED   : AwliyaActivity created->firstdraw ms=275
+12-04 18:53:32.736  6172  6172 I SPEED   : AwliyaActivity created->resumed ms=80
+12-04 18:53:32.853  6172  6172 I SPEED   : AwliyaActivity created->firstdraw ms=197
+12-04 18:53:38.354  6357  6357 I SPEED   : Data.init ms=22
+12-04 18:53:38.506  6357  6357 I SPEED   : QuranActivity created->resumed ms=135
+12-04 18:53:38.570  6357  6357 I SPEED   : QuranActivity created->firstdraw ms=199
+12-04 18:53:45.208  6463  6463 I SPEED   : Data.init ms=19
+12-04 18:53:45.355  6463  6463 I SPEED   : QuranActivity created->resumed ms=108
+12-04 18:53:45.407  6463  6463 I SPEED   : QuranActivity created->firstdraw ms=160
+12-04 18:53:52.007  6567  6567 I SPEED   : Data.init ms=21
+12-04 18:53:52.236  6567  6567 I SPEED   : QuranActivity created->resumed ms=104
+12-04 18:53:52.337  6567  6567 I SPEED   : QuranActivity created->firstdraw ms=205
+12-04 18:53:57.943  6567  6567 I SPEED   : QuranActivity created->resumed ms=132
+12-04 18:53:58.037  6567  6567 I SPEED   : QuranActivity created->firstdraw ms=226
+12-04 18:54:02.241  6567  6567 I SPEED   : QuranActivity created->resumed ms=25
+12-04 18:54:02.410  6567  6567 I SPEED   : QuranActivity created->firstdraw ms=194
+12-04 18:54:07.976  6764  6764 I SPEED   : Data.init ms=7
+12-04 18:54:08.031  6764  6764 I SPEED   : QuranClassicActivity created->resumed ms=43
+12-04 18:54:08.118  6764  6764 I SPEED   : QuranClassicActivity created->firstdraw ms=130
+12-04 18:54:15.162  6815  6815 I SPEED   : Data.init ms=13
+12-04 18:54:15.233  6815  6815 I SPEED   : QuranClassicActivity created->resumed ms=55
+12-04 18:54:15.311  6815  6815 I SPEED   : QuranClassicActivity created->firstdraw ms=133
+12-04 18:54:22.115  6866  6866 I SPEED   : Data.init ms=33
+12-04 18:54:22.194  6866  6866 I SPEED   : QuranClassicActivity created->resumed ms=35
+12-04 18:54:22.294  6866  6866 I SPEED   : QuranClassicActivity created->firstdraw ms=136
+12-04 18:54:27.986  6866  6866 I SPEED   : QuranClassicActivity created->resumed ms=17
+12-04 18:54:28.146  6866  6866 I SPEED   : QuranClassicActivity created->firstdraw ms=177
+12-04 18:54:32.432  6866  6866 I SPEED   : QuranClassicActivity created->resumed ms=81
+12-04 18:54:32.599  6866  6866 I SPEED   : QuranClassicActivity created->firstdraw ms=248
+12-04 18:54:38.093  6952  6952 I SPEED   : Data.init ms=38
+12-04 18:54:38.271  6952  6952 I SPEED   : JawahirActivity created->resumed ms=165
+12-04 18:54:38.339  6952  6952 I SPEED   : JawahirActivity created->firstdraw ms=221
+12-04 18:54:45.052  7053  7053 I SPEED   : Data.init ms=43
+12-04 18:54:45.234  7053  7053 I SPEED   : JawahirActivity created->resumed ms=149
+12-04 18:54:45.304  7053  7053 I SPEED   : JawahirActivity created->firstdraw ms=220
+12-04 18:54:52.074  7153  7153 I SPEED   : Data.init ms=14
+12-04 18:54:52.258  7153  7153 I SPEED   : JawahirActivity created->resumed ms=148
+12-04 18:54:52.287  7153  7153 I SPEED   : JawahirActivity created->firstdraw ms=176
+12-04 18:54:58.015  7153  7153 I SPEED   : JawahirActivity created->resumed ms=182
+12-04 18:54:58.107  7153  7153 I SPEED   : JawahirActivity created->firstdraw ms=274
+12-04 18:55:02.453  7153  7153 I SPEED   : JawahirActivity created->resumed ms=143
+12-04 18:55:02.582  7153  7153 I SPEED   : JawahirActivity created->firstdraw ms=272
+12-04 18:55:08.142  7337  7337 I SPEED   : Data.init ms=36
+12-04 18:55:08.339  7337  7337 I SPEED   : SufiGuideActivity created->resumed ms=167
+12-04 18:55:08.395  7337  7337 I SPEED   : SufiGuideActivity created->firstdraw ms=223
+12-04 18:55:14.939  7436  7436 I SPEED   : Data.init ms=14
+12-04 18:55:15.148  7436  7436 I SPEED   : SufiGuideActivity created->resumed ms=161
+12-04 18:55:15.205  7436  7436 I SPEED   : SufiGuideActivity created->firstdraw ms=219
+12-04 18:55:22.006  7536  7536 I SPEED   : Data.init ms=25
+12-04 18:55:22.160  7536  7536 I SPEED   : SufiGuideActivity created->resumed ms=121
+12-04 18:55:22.211  7536  7536 I SPEED   : SufiGuideActivity created->firstdraw ms=171
+12-04 18:55:29.717  7536  7536 I SPEED   : SufiGuideActivity created->resumed ms=41
+12-04 18:55:29.769  7536  7536 I SPEED   : SufiGuideActivity created->firstdraw ms=93
+12-04 18:55:34.138  7536  7536 I SPEED   : SufiGuideActivity created->resumed ms=116
+12-04 18:55:34.318  7536  7536 I SPEED   : SufiGuideActivity created->firstdraw ms=296
+12-04 18:55:39.863  7719  7719 I SPEED   : Data.init ms=43
+12-04 18:55:39.942  7719  7719 I SPEED   : PostPrayerActivity created->resumed ms=46
+12-04 18:55:39.988  7719  7719 I SPEED   : PostPrayerActivity created->firstdraw ms=92
+12-04 18:55:46.746  7771  7771 I SPEED   : Data.init ms=16
+12-04 18:55:46.818  7771  7771 I SPEED   : PostPrayerActivity created->resumed ms=31
+12-04 18:55:46.844  7771  7771 I SPEED   : PostPrayerActivity created->firstdraw ms=58
+12-04 18:55:53.674  7823  7823 I SPEED   : Data.init ms=37
+12-04 18:55:53.734  7823  7823 I SPEED   : PostPrayerActivity created->resumed ms=36
+12-04 18:55:53.770  7823  7823 I SPEED   : PostPrayerActivity created->firstdraw ms=72
+12-04 18:55:59.407  7823  7823 I SPEED   : PostPrayerActivity created->resumed ms=17
+12-04 18:55:59.623  7823  7823 I SPEED   : PostPrayerActivity created->firstdraw ms=234
+12-04 18:56:03.986  7823  7823 I SPEED   : PostPrayerActivity created->resumed ms=29
+12-04 18:56:04.074  7823  7823 I SPEED   : PostPrayerActivity created->firstdraw ms=117
+12-04 18:56:09.582  7911  7911 I SPEED   : Data.init ms=13
+12-04 18:56:09.635  7911  7911 I SPEED   : BackupActivity created->resumed ms=18
+12-04 18:56:09.655  7911  7911 I SPEED   : BackupActivity created->firstdraw ms=37
+12-04 18:56:16.562  7961  7961 I SPEED   : Data.init ms=44
+12-04 18:56:16.604  7961  7961 I SPEED   : BackupActivity created->resumed ms=14
+12-04 18:56:16.636  7961  7961 I SPEED   : BackupActivity created->firstdraw ms=46
+12-04 18:56:23.439  8013  8013 I SPEED   : Data.init ms=36
+12-04 18:56:23.471  8013  8013 I SPEED   : BackupActivity created->resumed ms=16
+12-04 18:56:23.505  8013  8013 I SPEED   : BackupActivity created->firstdraw ms=51
+12-04 18:56:29.102  8013  8013 I SPEED   : BackupActivity created->resumed ms=1
+12-04 18:56:29.128  8013  8013 I SPEED   : BackupActivity created->firstdraw ms=27
+12-04 18:56:33.458  8013  8013 I SPEED   : BackupActivity created->resumed ms=14
+12-04 18:56:33.503  8013  8013 I SPEED   : BackupActivity created->firstdraw ms=59
+12-04 18:56:39.216  8101  8101 I SPEED   : Data.init ms=24
+12-04 18:56:45.588  8150  8150 I SPEED   : Data.init ms=65
+12-04 18:56:51.984  8198  8198 I SPEED   : Data.init ms=43
+12-04 18:57:06.539  8273  8273 I SPEED   : Data.init ms=21
+12-04 18:57:06.590  8273  8273 I SPEED   : LogActivity created->resumed ms=17
+12-04 18:57:06.622  8273  8273 I SPEED   : LogActivity created->firstdraw ms=49
+12-04 18:57:13.908  8324  8324 I SPEED   : Data.init ms=56
+12-04 18:57:13.982  8324  8324 I SPEED   : LogActivity created->resumed ms=46
+12-04 18:57:14.012  8324  8324 I SPEED   : LogActivity created->firstdraw ms=76
+12-04 18:57:21.338  8378  8378 I SPEED   : Data.init ms=27
+12-04 18:57:21.384  8378  8378 I SPEED   : LogActivity created->resumed ms=27
+12-04 18:57:21.417  8378  8378 I SPEED   : LogActivity created->firstdraw ms=59
+12-04 18:57:27.405  8378  8378 I SPEED   : LogActivity created->resumed ms=12
+12-04 18:57:27.417  8378  8378 I SPEED   : LogActivity created->firstdraw ms=23
+12-04 18:57:31.772  8378  8378 I SPEED   : LogActivity created->resumed ms=13
+12-04 18:57:31.851  8378  8378 I SPEED   : LogActivity created->firstdraw ms=92
+12-04 18:57:37.411  8464  8464 I SPEED   : Data.init ms=14
+12-04 18:57:37.622  8464  8464 I SPEED   : BoardActivity created->resumed ms=188
+12-04 18:57:37.821  8464  8464 I SPEED   : BoardActivity created->firstdraw ms=386
+12-04 18:57:44.866  8516  8516 I SPEED   : Data.init ms=31
+12-04 18:57:45.108  8516  8516 I SPEED   : BoardActivity created->resumed ms=228
+12-04 18:57:45.308  8516  8516 I SPEED   : BoardActivity created->firstdraw ms=428
+12-04 18:57:52.280  8568  8568 I SPEED   : Data.init ms=11
+12-04 18:57:52.545  8568  8568 I SPEED   : BoardActivity created->resumed ms=232
+12-04 18:57:52.744  8568  8568 I SPEED   : BoardActivity created->firstdraw ms=431
+12-04 18:57:58.960  8568  8568 I SPEED   : BoardActivity created->resumed ms=398
+12-04 18:57:59.164  8568  8568 I SPEED   : BoardActivity created->firstdraw ms=603
+12-04 18:58:03.837  8568  8568 I SPEED   : BoardActivity created->resumed ms=460
+12-04 18:58:04.045  8568  8568 I SPEED   : BoardActivity created->firstdraw ms=667
+12-04 18:58:09.622  8658  8658 I SPEED   : Data.init ms=17
+12-04 18:58:09.686  8658  8658 I SPEED   : PAGE wazefa after_bg_decode at_ms=24 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:09.693  8658  8658 I SPEED   : PAGE wazefa before_fillContent at_ms=32 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:09.730  8658  8658 I SPEED   : PAGE wazefa fill_after_texts at_ms=68 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.730  8658  8658 I SPEED   : PAGE wazefa fill_after_images at_ms=68 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.730  8658  8658 I SPEED   : PAGE wazefa fill_after_relics at_ms=68 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.730  8658  8658 I SPEED   : PAGE wazefa fill_after_gharib at_ms=68 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.730  8658  8658 I SPEED   : PAGE wazefa fill_after_names at_ms=68 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.730  8658  8658 I SPEED   : PAGE wazefa after_fillContent at_ms=69 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.732  8658  8658 I SPEED   : PAGE wazefa before_narrbar at_ms=70 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.732  8658  8658 I SPEED   : PAGE wazefa after_narrbar at_ms=71 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.738  8658  8658 I SPEED   : PAGE wazefa after_setContentView at_ms=76 textView_total_ms=29 log_ms=6 log_calls=88 read_ms=4 img_ms=0
+12-04 18:58:09.739  8658  8658 I SPEED   : PageActivity created->resumed ms=77
+12-04 18:58:09.814  8658  8658 I SPEED   : PageActivity created->firstdraw ms=152
+12-04 18:58:17.102  8713  8713 I SPEED   : Data.init ms=10
+12-04 18:58:17.117  8713  8713 I SPEED   : PAGE wazefa after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:17.129  8713  8713 I SPEED   : PAGE wazefa before_fillContent at_ms=15 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:17.169  8713  8713 I SPEED   : PAGE wazefa fill_after_texts at_ms=55 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.171  8713  8713 I SPEED   : PAGE wazefa fill_after_images at_ms=57 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.171  8713  8713 I SPEED   : PAGE wazefa fill_after_relics at_ms=57 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.171  8713  8713 I SPEED   : PAGE wazefa fill_after_gharib at_ms=57 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.172  8713  8713 I SPEED   : PAGE wazefa fill_after_names at_ms=57 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.172  8713  8713 I SPEED   : PAGE wazefa after_fillContent at_ms=57 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.173  8713  8713 I SPEED   : PAGE wazefa before_narrbar at_ms=59 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.175  8713  8713 I SPEED   : PAGE wazefa after_narrbar at_ms=60 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.181  8713  8713 I SPEED   : PAGE wazefa after_setContentView at_ms=67 textView_total_ms=29 log_ms=1 log_calls=88 read_ms=10 img_ms=0
+12-04 18:58:17.183  8713  8713 I SPEED   : PageActivity created->resumed ms=69
+12-04 18:58:17.288  8713  8713 I SPEED   : PageActivity created->firstdraw ms=173
+12-04 18:58:24.496  8770  8770 I SPEED   : Data.init ms=7
+12-04 18:58:24.601  8770  8770 I SPEED   : PAGE wazefa after_bg_decode at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:24.619  8770  8770 I SPEED   : PAGE wazefa before_fillContent at_ms=43 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:24.641  8770  8770 I SPEED   : PAGE wazefa fill_after_texts at_ms=65 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.642  8770  8770 I SPEED   : PAGE wazefa fill_after_images at_ms=66 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.642  8770  8770 I SPEED   : PAGE wazefa fill_after_relics at_ms=66 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.642  8770  8770 I SPEED   : PAGE wazefa fill_after_gharib at_ms=66 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.642  8770  8770 I SPEED   : PAGE wazefa fill_after_names at_ms=66 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.642  8770  8770 I SPEED   : PAGE wazefa after_fillContent at_ms=67 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.644  8770  8770 I SPEED   : PAGE wazefa before_narrbar at_ms=68 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.645  8770  8770 I SPEED   : PAGE wazefa after_narrbar at_ms=69 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.653  8770  8770 I SPEED   : PAGE wazefa after_setContentView at_ms=77 textView_total_ms=18 log_ms=0 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:24.654  8770  8770 I SPEED   : PageActivity created->resumed ms=78
+12-04 18:58:24.758  8770  8770 I SPEED   : PageActivity created->firstdraw ms=182
+12-04 18:58:30.854  8770  8770 I SPEED   : PAGE wazefa after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:30.857  8770  8770 I SPEED   : PAGE wazefa before_fillContent at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:30.883  8770  8770 I SPEED   : PAGE wazefa fill_after_texts at_ms=29 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=7 img_ms=0
+12-04 18:58:30.883  8770  8770 I SPEED   : PAGE wazefa fill_after_images at_ms=29 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=7 img_ms=0
+12-04 18:58:30.883  8770  8770 I SPEED   : PAGE wazefa fill_after_relics at_ms=29 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=7 img_ms=0
+12-04 18:58:30.883  8770  8770 I SPEED   : PAGE wazefa fill_after_gharib at_ms=29 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=8 img_ms=0
+12-04 18:58:30.883  8770  8770 I SPEED   : PAGE wazefa fill_after_names at_ms=29 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=8 img_ms=0
+12-04 18:58:30.883  8770  8770 I SPEED   : PAGE wazefa after_fillContent at_ms=29 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=8 img_ms=0
+12-04 18:58:30.884  8770  8770 I SPEED   : PAGE wazefa before_narrbar at_ms=30 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=8 img_ms=0
+12-04 18:58:30.884  8770  8770 I SPEED   : PAGE wazefa after_narrbar at_ms=30 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=8 img_ms=0
+12-04 18:58:30.888  8770  8770 I SPEED   : PAGE wazefa after_setContentView at_ms=34 textView_total_ms=15 log_ms=0 log_calls=88 read_ms=8 img_ms=0
+12-04 18:58:30.888  8770  8770 I SPEED   : PageActivity created->resumed ms=35
+12-04 18:58:31.062  8770  8770 I SPEED   : PageActivity created->firstdraw ms=208
+12-04 18:58:35.209  8770  8770 I SPEED   : PAGE wazefa after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:35.227  8770  8770 I SPEED   : PAGE wazefa before_fillContent at_ms=18 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:35.390  8770  8770 I SPEED   : PAGE wazefa fill_after_texts at_ms=181 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=1 img_ms=0
+12-04 18:58:35.391  8770  8770 I SPEED   : PAGE wazefa fill_after_images at_ms=182 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=1 img_ms=0
+12-04 18:58:35.391  8770  8770 I SPEED   : PAGE wazefa fill_after_relics at_ms=182 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=1 img_ms=0
+12-04 18:58:35.392  8770  8770 I SPEED   : PAGE wazefa fill_after_gharib at_ms=182 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:35.392  8770  8770 I SPEED   : PAGE wazefa fill_after_names at_ms=183 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:35.392  8770  8770 I SPEED   : PAGE wazefa after_fillContent at_ms=183 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:35.394  8770  8770 I SPEED   : PAGE wazefa before_narrbar at_ms=185 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:35.399  8770  8770 I SPEED   : PAGE wazefa after_narrbar at_ms=189 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:35.413  8770  8770 I SPEED   : PAGE wazefa after_setContentView at_ms=203 textView_total_ms=159 log_ms=1 log_calls=88 read_ms=2 img_ms=0
+12-04 18:58:35.413  8770  8770 I SPEED   : PageActivity created->resumed ms=204
+12-04 18:58:35.534  8770  8770 I SPEED   : PageActivity created->firstdraw ms=324
+12-04 18:58:41.064  8861  8861 I SPEED   : Data.init ms=18
+12-04 18:58:41.133  8861  8861 I SPEED   : PAGE a2222 after_bg_decode at_ms=20 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:41.135  8861  8861 I SPEED   : PAGE a2222 before_fillContent at_ms=22 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:41.135  8861  8861 I SPEED   : PAGE a2222 fill_after_texts at_ms=23 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:41.212  8861  8861 I SPEED   : PAGE a2222 fill_after_images at_ms=100 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.212  8861  8861 I SPEED   : PAGE a2222 fill_after_relics at_ms=100 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.213  8861  8861 I SPEED   : PAGE a2222 fill_after_gharib at_ms=100 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.213  8861  8861 I SPEED   : PAGE a2222 fill_after_names at_ms=100 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.218  8861  8861 I SPEED   : PAGE a2222 after_fillContent at_ms=106 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.218  8861  8861 I SPEED   : PAGE a2222 before_narrbar at_ms=106 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.220  8861  8861 I SPEED   : PAGE a2222 after_narrbar at_ms=108 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.228  8861  8861 I SPEED   : PAGE a2222 after_setContentView at_ms=115 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:41.228  8861  8861 I SPEED   : PageActivity created->resumed ms=116
+12-04 18:58:41.282  8861  8861 I SPEED   : PageActivity created->firstdraw ms=169
+12-04 18:58:48.552  8917  8917 I SPEED   : Data.init ms=10
+12-04 18:58:48.588  8917  8917 I SPEED   : PAGE a2222 after_bg_decode at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:48.590  8917  8917 I SPEED   : PAGE a2222 before_fillContent at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:48.590  8917  8917 I SPEED   : PAGE a2222 fill_after_texts at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:48.664  8917  8917 I SPEED   : PAGE a2222 fill_after_images at_ms=101 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.664  8917  8917 I SPEED   : PAGE a2222 fill_after_relics at_ms=101 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.665  8917  8917 I SPEED   : PAGE a2222 fill_after_gharib at_ms=102 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.665  8917  8917 I SPEED   : PAGE a2222 fill_after_names at_ms=102 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.674  8917  8917 I SPEED   : PAGE a2222 after_fillContent at_ms=111 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.674  8917  8917 I SPEED   : PAGE a2222 before_narrbar at_ms=111 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.675  8917  8917 I SPEED   : PAGE a2222 after_narrbar at_ms=112 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.684  8917  8917 I SPEED   : PAGE a2222 after_setContentView at_ms=122 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=72
+12-04 18:58:48.685  8917  8917 I SPEED   : PageActivity created->resumed ms=122
+12-04 18:58:48.705  8917  8917 I SPEED   : PageActivity created->firstdraw ms=143
+12-04 18:58:56.057  8970  8970 I SPEED   : Data.init ms=57
+12-04 18:58:56.110  8970  8970 I SPEED   : PAGE a2222 after_bg_decode at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:56.111  8970  8970 I SPEED   : PAGE a2222 before_fillContent at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:56.111  8970  8970 I SPEED   : PAGE a2222 fill_after_texts at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:58:56.199  8970  8970 I SPEED   : PAGE a2222 fill_after_images at_ms=114 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.199  8970  8970 I SPEED   : PAGE a2222 fill_after_relics at_ms=114 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.199  8970  8970 I SPEED   : PAGE a2222 fill_after_gharib at_ms=114 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.200  8970  8970 I SPEED   : PAGE a2222 fill_after_names at_ms=114 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.206  8970  8970 I SPEED   : PAGE a2222 after_fillContent at_ms=120 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.206  8970  8970 I SPEED   : PAGE a2222 before_narrbar at_ms=121 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.207  8970  8970 I SPEED   : PAGE a2222 after_narrbar at_ms=122 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.213  8970  8970 I SPEED   : PAGE a2222 after_setContentView at_ms=128 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=83
+12-04 18:58:56.214  8970  8970 I SPEED   : PageActivity created->resumed ms=129
+12-04 18:58:56.239  8970  8970 I SPEED   : PageActivity created->firstdraw ms=154
+12-04 18:59:02.401  8970  8970 I SPEED   : PAGE a2222 after_bg_decode at_ms=35 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:02.455  8970  8970 I SPEED   : PAGE a2222 before_fillContent at_ms=89 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:02.456  8970  8970 I SPEED   : PAGE a2222 fill_after_texts at_ms=89 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:02.605  8970  8970 I SPEED   : PAGE a2222 fill_after_images at_ms=239 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.605  8970  8970 I SPEED   : PAGE a2222 fill_after_relics at_ms=239 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.606  8970  8970 I SPEED   : PAGE a2222 fill_after_gharib at_ms=239 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.606  8970  8970 I SPEED   : PAGE a2222 fill_after_names at_ms=240 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.607  8970  8970 I SPEED   : PAGE a2222 after_fillContent at_ms=240 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.607  8970  8970 I SPEED   : PAGE a2222 before_narrbar at_ms=240 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.608  8970  8970 I SPEED   : PAGE a2222 after_narrbar at_ms=241 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.613  8970  8970 I SPEED   : PAGE a2222 after_setContentView at_ms=246 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=148
+12-04 18:59:02.613  8970  8970 I SPEED   : PageActivity created->resumed ms=247
+12-04 18:59:02.650  8970  8970 I SPEED   : PageActivity created->firstdraw ms=284
+12-04 18:59:06.891  8970  8970 I SPEED   : PAGE a2222 after_bg_decode at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:06.892  8970  8970 I SPEED   : PAGE a2222 before_fillContent at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:06.892  8970  8970 I SPEED   : PAGE a2222 fill_after_texts at_ms=28 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:07.051  8970  8970 I SPEED   : PAGE a2222 fill_after_images at_ms=186 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.051  8970  8970 I SPEED   : PAGE a2222 fill_after_relics at_ms=186 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.051  8970  8970 I SPEED   : PAGE a2222 fill_after_gharib at_ms=187 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.051  8970  8970 I SPEED   : PAGE a2222 fill_after_names at_ms=187 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.052  8970  8970 I SPEED   : PAGE a2222 after_fillContent at_ms=187 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.052  8970  8970 I SPEED   : PAGE a2222 before_narrbar at_ms=187 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.052  8970  8970 I SPEED   : PAGE a2222 after_narrbar at_ms=188 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.056  8970  8970 I SPEED   : PAGE a2222 after_setContentView at_ms=191 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=157
+12-04 18:59:07.057  8970  8970 I SPEED   : PageActivity created->resumed ms=193
+12-04 18:59:07.082  8970  8970 I SPEED   : PageActivity created->firstdraw ms=218
+12-04 18:59:12.909  9058  9058 I SPEED   : Data.init ms=20
+12-04 18:59:12.958  9058  9058 I SPEED   : PAGE ahkamfkhya after_bg_decode at_ms=19 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:12.985  9058  9058 I SPEED   : PAGE ahkamfkhya before_fillContent at_ms=46 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:12.985  9058  9058 I SPEED   : PAGE ahkamfkhya fill_after_texts at_ms=46 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:12.989  9058  9058 I SPEED   : PAGE ahkamfkhya fill_after_images at_ms=50 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:12.989  9058  9058 I SPEED   : PAGE ahkamfkhya fill_after_relics at_ms=50 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:12.989  9058  9058 I SPEED   : PAGE ahkamfkhya fill_after_gharib at_ms=51 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:12.990  9058  9058 I SPEED   : PAGE ahkamfkhya fill_after_names at_ms=51 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:13.001  9058  9058 I SPEED   : PAGE ahkamfkhya after_fillContent at_ms=62 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:13.001  9058  9058 I SPEED   : PAGE ahkamfkhya before_narrbar at_ms=63 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:13.003  9058  9058 I SPEED   : PAGE ahkamfkhya after_narrbar at_ms=64 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:13.013  9058  9058 I SPEED   : PAGE ahkamfkhya after_setContentView at_ms=74 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:13.013  9058  9058 I SPEED   : PageActivity created->resumed ms=75
+12-04 18:59:13.045  9058  9058 I SPEED   : PageActivity created->firstdraw ms=107
+12-04 18:59:20.340  9111  9111 I SPEED   : Data.init ms=16
+12-04 18:59:20.368  9111  9111 I SPEED   : PAGE ahkamfkhya after_bg_decode at_ms=11 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.406  9111  9111 I SPEED   : PAGE ahkamfkhya before_fillContent at_ms=49 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.406  9111  9111 I SPEED   : PAGE ahkamfkhya fill_after_texts at_ms=49 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.407  9111  9111 I SPEED   : PAGE ahkamfkhya fill_after_images at_ms=49 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.407  9111  9111 I SPEED   : PAGE ahkamfkhya fill_after_relics at_ms=50 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.407  9111  9111 I SPEED   : PAGE ahkamfkhya fill_after_gharib at_ms=50 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.407  9111  9111 I SPEED   : PAGE ahkamfkhya fill_after_names at_ms=50 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.412  9111  9111 I SPEED   : PAGE ahkamfkhya after_fillContent at_ms=55 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.412  9111  9111 I SPEED   : PAGE ahkamfkhya before_narrbar at_ms=55 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.413  9111  9111 I SPEED   : PAGE ahkamfkhya after_narrbar at_ms=56 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.428  9111  9111 I SPEED   : PAGE ahkamfkhya after_setContentView at_ms=70 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:20.428  9111  9111 I SPEED   : PageActivity created->resumed ms=71
+12-04 18:59:20.457  9111  9111 I SPEED   : PageActivity created->firstdraw ms=100
+12-04 18:59:27.741  9164  9164 I SPEED   : Data.init ms=9
+12-04 18:59:27.838  9164  9164 I SPEED   : PAGE ahkamfkhya after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.873  9164  9164 I SPEED   : PAGE ahkamfkhya before_fillContent at_ms=40 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.873  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_texts at_ms=40 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.874  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_images at_ms=41 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.874  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_relics at_ms=41 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.875  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_gharib at_ms=41 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.875  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_names at_ms=42 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.881  9164  9164 I SPEED   : PAGE ahkamfkhya after_fillContent at_ms=48 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.882  9164  9164 I SPEED   : PAGE ahkamfkhya before_narrbar at_ms=48 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.883  9164  9164 I SPEED   : PAGE ahkamfkhya after_narrbar at_ms=49 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.889  9164  9164 I SPEED   : PAGE ahkamfkhya after_setContentView at_ms=56 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:27.890  9164  9164 I SPEED   : PageActivity created->resumed ms=56
+12-04 18:59:27.967  9164  9164 I SPEED   : PageActivity created->firstdraw ms=134
+12-04 18:59:34.178  9164  9164 I SPEED   : PAGE ahkamfkhya after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.318  9164  9164 I SPEED   : PAGE ahkamfkhya before_fillContent at_ms=140 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.319  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_texts at_ms=140 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.324  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_images at_ms=146 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.324  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_relics at_ms=146 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.324  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_gharib at_ms=146 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.325  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_names at_ms=146 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.325  9164  9164 I SPEED   : PAGE ahkamfkhya after_fillContent at_ms=146 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.325  9164  9164 I SPEED   : PAGE ahkamfkhya before_narrbar at_ms=146 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.325  9164  9164 I SPEED   : PAGE ahkamfkhya after_narrbar at_ms=147 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.332  9164  9164 I SPEED   : PAGE ahkamfkhya after_setContentView at_ms=154 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:34.333  9164  9164 I SPEED   : PageActivity created->resumed ms=154
+12-04 18:59:34.405  9164  9164 I SPEED   : PageActivity created->firstdraw ms=227
+12-04 18:59:38.723  9164  9164 I SPEED   : PAGE ahkamfkhya after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.824  9164  9164 I SPEED   : PAGE ahkamfkhya before_fillContent at_ms=101 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.830  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_texts at_ms=107 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.842  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_images at_ms=119 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.882  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_relics at_ms=159 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.882  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_gharib at_ms=160 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.883  9164  9164 I SPEED   : PAGE ahkamfkhya fill_after_names at_ms=160 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.883  9164  9164 I SPEED   : PAGE ahkamfkhya after_fillContent at_ms=160 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.883  9164  9164 I SPEED   : PAGE ahkamfkhya before_narrbar at_ms=161 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.886  9164  9164 I SPEED   : PAGE ahkamfkhya after_narrbar at_ms=164 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.893  9164  9164 I SPEED   : PAGE ahkamfkhya after_setContentView at_ms=171 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:38.895  9164  9164 I SPEED   : PageActivity created->resumed ms=172
+12-04 18:59:38.918  9164  9164 I SPEED   : PageActivity created->firstdraw ms=195
+12-04 18:59:44.475  9254  9254 I SPEED   : Data.init ms=37
+12-04 18:59:44.508  9254  9254 I SPEED   : PAGE nasab after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:44.522  9254  9254 I SPEED   : PAGE nasab before_fillContent at_ms=16 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:44.529  9254  9254 I SPEED   : PAGE nasab fill_after_texts at_ms=23 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 18:59:44.530  9254  9254 I SPEED   : PAGE nasab fill_after_images at_ms=24 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 18:59:44.558  9254  9254 I SPEED   : PAGE nasab fill_after_relics at_ms=51 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 18:59:44.558  9254  9254 I SPEED   : PAGE nasab fill_after_gharib at_ms=52 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 18:59:44.558  9254  9254 I SPEED   : PAGE nasab fill_after_names at_ms=52 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 18:59:44.559  9254  9254 I SPEED   : PAGE nasab after_fillContent at_ms=52 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 18:59:44.559  9254  9254 I SPEED   : PAGE nasab before_narrbar at_ms=53 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 18:59:44.561  9254  9254 I SPEED   : PAGE nasab after_narrbar at_ms=55 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 18:59:44.629  9254  9254 I SPEED   : PAGE nasab after_setContentView at_ms=123 textView_total_ms=6 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 18:59:44.631  9254  9254 I SPEED   : PageActivity created->resumed ms=127
+12-04 18:59:44.787  9254  9254 I SPEED   : PageActivity created->firstdraw ms=283
+12-04 18:59:52.221  9409  9409 I SPEED   : Data.init ms=11
+12-04 18:59:52.263  9409  9409 I SPEED   : PAGE nasab after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:52.280  9409  9409 I SPEED   : PAGE nasab before_fillContent at_ms=20 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 18:59:52.293  9409  9409 I SPEED   : PAGE nasab fill_after_texts at_ms=34 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 18:59:52.294  9409  9409 I SPEED   : PAGE nasab fill_after_images at_ms=35 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 18:59:52.508  9409  9409 I SPEED   : PAGE nasab fill_after_relics at_ms=249 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 18:59:52.537  9409  9409 I SPEED   : PAGE nasab fill_after_gharib at_ms=278 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=29 img_ms=0
+12-04 18:59:52.537  9409  9409 I SPEED   : PAGE nasab fill_after_names at_ms=278 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=29 img_ms=0
+12-04 18:59:52.537  9409  9409 I SPEED   : PAGE nasab after_fillContent at_ms=278 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=29 img_ms=0
+12-04 18:59:52.537  9409  9409 I SPEED   : PAGE nasab before_narrbar at_ms=278 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=29 img_ms=0
+12-04 18:59:52.538  9409  9409 I SPEED   : PAGE nasab after_narrbar at_ms=279 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=29 img_ms=0
+12-04 18:59:52.591  9409  9409 I SPEED   : PAGE nasab after_setContentView at_ms=332 textView_total_ms=13 log_ms=0 log_calls=5 read_ms=29 img_ms=0
+12-04 18:59:52.592  9409  9409 I SPEED   : PageActivity created->resumed ms=333
+12-04 18:59:52.677  9409  9409 I SPEED   : PageActivity created->firstdraw ms=418
+12-04 19:00:00.119  9561  9561 I SPEED   : Data.init ms=15
+12-04 19:00:00.143  9561  9561 I SPEED   : PAGE nasab after_bg_decode at_ms=1 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:00.152  9561  9561 I SPEED   : PAGE nasab before_fillContent at_ms=11 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:00.160  9561  9561 I SPEED   : PAGE nasab fill_after_texts at_ms=18 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 19:00:00.160  9561  9561 I SPEED   : PAGE nasab fill_after_images at_ms=19 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=1 img_ms=0
+12-04 19:00:00.337  9561  9561 I SPEED   : PAGE nasab fill_after_relics at_ms=195 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.337  9561  9561 I SPEED   : PAGE nasab fill_after_gharib at_ms=196 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.337  9561  9561 I SPEED   : PAGE nasab fill_after_names at_ms=196 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.338  9561  9561 I SPEED   : PAGE nasab after_fillContent at_ms=196 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.338  9561  9561 I SPEED   : PAGE nasab before_narrbar at_ms=196 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.350  9561  9561 I SPEED   : PAGE nasab after_narrbar at_ms=208 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.382  9561  9561 I SPEED   : PAGE nasab after_setContentView at_ms=241 textView_total_ms=5 log_ms=0 log_calls=5 read_ms=2 img_ms=0
+12-04 19:00:00.383  9561  9561 I SPEED   : PageActivity created->resumed ms=242
+12-04 19:00:00.534  9561  9561 I SPEED   : PageActivity created->firstdraw ms=393
+12-04 19:00:06.685  9561  9561 I SPEED   : PAGE nasab after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:06.695  9561  9561 I SPEED   : PAGE nasab before_fillContent at_ms=10 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:06.696  9561  9561 I SPEED   : PAGE nasab fill_after_texts at_ms=11 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:06.697  9561  9561 I SPEED   : PAGE nasab fill_after_images at_ms=11 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:06.983  9561  9561 I SPEED   : PAGE nasab fill_after_relics at_ms=298 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:07.020  9561  9561 I SPEED   : PAGE nasab fill_after_gharib at_ms=335 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=37 img_ms=0
+12-04 19:00:07.027  9561  9561 I SPEED   : PAGE nasab fill_after_names at_ms=342 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=44 img_ms=0
+12-04 19:00:07.028  9561  9561 I SPEED   : PAGE nasab after_fillContent at_ms=342 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=44 img_ms=0
+12-04 19:00:07.028  9561  9561 I SPEED   : PAGE nasab before_narrbar at_ms=342 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=44 img_ms=0
+12-04 19:00:07.030  9561  9561 I SPEED   : PAGE nasab after_narrbar at_ms=345 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=44 img_ms=0
+12-04 19:00:07.033  9561  9561 I SPEED   : PAGE nasab after_setContentView at_ms=348 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=44 img_ms=0
+12-04 19:00:07.034  9561  9561 I SPEED   : PageActivity created->resumed ms=348
+12-04 19:00:07.152  9561  9561 I SPEED   : PageActivity created->firstdraw ms=466
+12-04 19:00:11.336  9561  9561 I SPEED   : PAGE nasab after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:11.374  9561  9561 I SPEED   : PAGE nasab before_fillContent at_ms=38 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:11.378  9561  9561 I SPEED   : PAGE nasab fill_after_texts at_ms=43 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.379  9561  9561 I SPEED   : PAGE nasab fill_after_images at_ms=43 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.400  9561  9561 I SPEED   : PAGE nasab fill_after_relics at_ms=64 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.400  9561  9561 I SPEED   : PAGE nasab fill_after_gharib at_ms=65 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.400  9561  9561 I SPEED   : PAGE nasab fill_after_names at_ms=65 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.401  9561  9561 I SPEED   : PAGE nasab after_fillContent at_ms=65 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.401  9561  9561 I SPEED   : PAGE nasab before_narrbar at_ms=65 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.401  9561  9561 I SPEED   : PAGE nasab after_narrbar at_ms=65 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.404  9561  9561 I SPEED   : PAGE nasab after_setContentView at_ms=69 textView_total_ms=1 log_ms=0 log_calls=5 read_ms=0 img_ms=0
+12-04 19:00:11.405  9561  9561 I SPEED   : PageActivity created->resumed ms=69
+12-04 19:00:11.510  9561  9561 I SPEED   : PageActivity created->firstdraw ms=174
+12-04 19:00:17.158  9940  9940 I SPEED   : Data.init ms=16
+12-04 19:00:17.184  9940  9940 I SPEED   : PAGE wagh after_bg_decode at_ms=8 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:17.198  9940  9940 I SPEED   : PAGE wagh before_fillContent at_ms=23 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:17.226  9940  9940 I SPEED   : PAGE wagh fill_after_texts at_ms=50 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.226  9940  9940 I SPEED   : PAGE wagh fill_after_images at_ms=50 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.226  9940  9940 I SPEED   : PAGE wagh fill_after_relics at_ms=50 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.226  9940  9940 I SPEED   : PAGE wagh fill_after_gharib at_ms=51 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.227  9940  9940 I SPEED   : PAGE wagh fill_after_names at_ms=51 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.227  9940  9940 I SPEED   : PAGE wagh after_fillContent at_ms=51 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.227  9940  9940 I SPEED   : PAGE wagh before_narrbar at_ms=52 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.229  9940  9940 I SPEED   : PAGE wagh after_narrbar at_ms=53 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.236  9940  9940 I SPEED   : PAGE wagh after_setContentView at_ms=60 textView_total_ms=26 log_ms=3 log_calls=51 read_ms=5 img_ms=0
+12-04 19:00:17.236  9940  9940 I SPEED   : PageActivity created->resumed ms=61
+12-04 19:00:17.341  9940  9940 I SPEED   : PageActivity created->firstdraw ms=166
+12-04 19:00:24.737  9995  9995 I SPEED   : Data.init ms=30
+12-04 19:00:24.751  9995  9995 I SPEED   : PAGE wagh after_bg_decode at_ms=1 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:24.767  9995  9995 I SPEED   : PAGE wagh before_fillContent at_ms=17 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:24.844  9995  9995 I SPEED   : PAGE wagh fill_after_texts at_ms=94 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=8 img_ms=0
+12-04 19:00:24.844  9995  9995 I SPEED   : PAGE wagh fill_after_images at_ms=94 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=8 img_ms=0
+12-04 19:00:24.844  9995  9995 I SPEED   : PAGE wagh fill_after_relics at_ms=94 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=8 img_ms=0
+12-04 19:00:24.844  9995  9995 I SPEED   : PAGE wagh fill_after_gharib at_ms=94 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=8 img_ms=0
+12-04 19:00:24.844  9995  9995 I SPEED   : PAGE wagh fill_after_names at_ms=94 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=9 img_ms=0
+12-04 19:00:24.844  9995  9995 I SPEED   : PAGE wagh after_fillContent at_ms=95 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=9 img_ms=0
+12-04 19:00:24.845  9995  9995 I SPEED   : PAGE wagh before_narrbar at_ms=95 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=9 img_ms=0
+12-04 19:00:24.845  9995  9995 I SPEED   : PAGE wagh after_narrbar at_ms=96 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=9 img_ms=0
+12-04 19:00:24.852  9995  9995 I SPEED   : PAGE wagh after_setContentView at_ms=102 textView_total_ms=75 log_ms=7 log_calls=51 read_ms=9 img_ms=0
+12-04 19:00:24.852  9995  9995 I SPEED   : PageActivity created->resumed ms=103
+12-04 19:00:24.950  9995  9995 I SPEED   : PageActivity created->firstdraw ms=200
+12-04 19:00:32.161 10049 10049 I SPEED   : Data.init ms=26
+12-04 19:00:32.185 10049 10049 I SPEED   : PAGE wagh after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:32.199 10049 10049 I SPEED   : PAGE wagh before_fillContent at_ms=17 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh fill_after_texts at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh fill_after_images at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh fill_after_relics at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh fill_after_gharib at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh fill_after_names at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh after_fillContent at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.232 10049 10049 I SPEED   : PAGE wagh before_narrbar at_ms=49 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.233 10049 10049 I SPEED   : PAGE wagh after_narrbar at_ms=51 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.248 10049 10049 I SPEED   : PAGE wagh after_setContentView at_ms=65 textView_total_ms=29 log_ms=6 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:32.249 10049 10049 I SPEED   : PageActivity created->resumed ms=67
+12-04 19:00:32.342 10049 10049 I SPEED   : PageActivity created->firstdraw ms=159
+12-04 19:00:38.424 10049 10049 I SPEED   : PAGE wagh after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:38.425 10049 10049 I SPEED   : PAGE wagh before_fillContent at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:38.439 10049 10049 I SPEED   : PAGE wagh fill_after_texts at_ms=15 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=2 img_ms=0
+12-04 19:00:38.440 10049 10049 I SPEED   : PAGE wagh fill_after_images at_ms=16 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=2 img_ms=0
+12-04 19:00:38.440 10049 10049 I SPEED   : PAGE wagh fill_after_relics at_ms=17 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=2 img_ms=0
+12-04 19:00:38.442 10049 10049 I SPEED   : PAGE wagh fill_after_gharib at_ms=18 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=2 img_ms=0
+12-04 19:00:38.443 10049 10049 I SPEED   : PAGE wagh fill_after_names at_ms=19 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=3 img_ms=0
+12-04 19:00:38.443 10049 10049 I SPEED   : PAGE wagh after_fillContent at_ms=19 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=3 img_ms=0
+12-04 19:00:38.443 10049 10049 I SPEED   : PAGE wagh before_narrbar at_ms=20 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=3 img_ms=0
+12-04 19:00:38.445 10049 10049 I SPEED   : PAGE wagh after_narrbar at_ms=22 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=3 img_ms=0
+12-04 19:00:38.458 10049 10049 I SPEED   : PAGE wagh after_setContentView at_ms=34 textView_total_ms=12 log_ms=0 log_calls=51 read_ms=3 img_ms=0
+12-04 19:00:38.458 10049 10049 I SPEED   : PageActivity created->resumed ms=34
+12-04 19:00:38.668 10049 10049 I SPEED   : PageActivity created->firstdraw ms=244
+12-04 19:00:42.872 10049 10049 I SPEED   : PAGE wagh after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:42.875 10049 10049 I SPEED   : PAGE wagh before_fillContent at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:42.894 10049 10049 I SPEED   : PAGE wagh fill_after_texts at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.895 10049 10049 I SPEED   : PAGE wagh fill_after_images at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.895 10049 10049 I SPEED   : PAGE wagh fill_after_relics at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.895 10049 10049 I SPEED   : PAGE wagh fill_after_gharib at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.895 10049 10049 I SPEED   : PAGE wagh fill_after_names at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.895 10049 10049 I SPEED   : PAGE wagh after_fillContent at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.895 10049 10049 I SPEED   : PAGE wagh before_narrbar at_ms=23 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.896 10049 10049 I SPEED   : PAGE wagh after_narrbar at_ms=24 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.900 10049 10049 I SPEED   : PAGE wagh after_setContentView at_ms=29 textView_total_ms=18 log_ms=0 log_calls=51 read_ms=4 img_ms=0
+12-04 19:00:42.900 10049 10049 I SPEED   : PageActivity created->resumed ms=29
+12-04 19:00:43.050 10049 10049 I SPEED   : PageActivity created->firstdraw ms=179
+12-04 19:00:48.669 10140 10140 I SPEED   : Data.init ms=24
+12-04 19:00:48.691 10140 10140 I SPEED   : PAGE anwar after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:48.699 10140 10140 I SPEED   : PAGE anwar before_fillContent at_ms=10 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:48.716 10140 10140 I SPEED   : PAGE anwar fill_after_texts at_ms=28 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:48.716 10140 10140 I SPEED   : PAGE anwar fill_after_images at_ms=28 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:48.716 10140 10140 I SPEED   : PAGE anwar fill_after_relics at_ms=28 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:48.717 10140 10140 I SPEED   : PAGE anwar fill_after_gharib at_ms=28 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:48.717 10140 10140 I SPEED   : PAGE anwar fill_after_names at_ms=28 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:48.717 10140 10140 I SPEED   : PAGE anwar after_fillContent at_ms=29 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:48.717 10140 10140 I SPEED   : PAGE anwar before_narrbar at_ms=29 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:48.718 10140 10140 I SPEED   : PAGE anwar after_narrbar at_ms=29 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:48.723 10140 10140 I SPEED   : PAGE anwar after_setContentView at_ms=35 textView_total_ms=16 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:48.724 10140 10140 I SPEED   : PageActivity created->resumed ms=35
+12-04 19:00:48.806 10140 10140 I SPEED   : PageActivity created->firstdraw ms=118
+12-04 19:00:56.090 10195 10195 I SPEED   : Data.init ms=37
+12-04 19:00:56.133 10195 10195 I SPEED   : PAGE anwar after_bg_decode at_ms=7 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:56.151 10195 10195 I SPEED   : PAGE anwar before_fillContent at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:00:56.178 10195 10195 I SPEED   : PAGE anwar fill_after_texts at_ms=52 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:56.178 10195 10195 I SPEED   : PAGE anwar fill_after_images at_ms=52 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:56.178 10195 10195 I SPEED   : PAGE anwar fill_after_relics at_ms=52 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:00:56.179 10195 10195 I SPEED   : PAGE anwar fill_after_gharib at_ms=53 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:56.180 10195 10195 I SPEED   : PAGE anwar fill_after_names at_ms=54 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:56.180 10195 10195 I SPEED   : PAGE anwar after_fillContent at_ms=54 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:56.187 10195 10195 I SPEED   : PAGE anwar before_narrbar at_ms=61 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:56.188 10195 10195 I SPEED   : PAGE anwar after_narrbar at_ms=62 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:56.195 10195 10195 I SPEED   : PAGE anwar after_setContentView at_ms=68 textView_total_ms=26 log_ms=0 log_calls=48 read_ms=1 img_ms=0
+12-04 19:00:56.195 10195 10195 I SPEED   : PageActivity created->resumed ms=69
+12-04 19:00:56.276 10195 10195 I SPEED   : PageActivity created->firstdraw ms=150
+12-04 19:01:03.474 10254 10254 I SPEED   : Data.init ms=35
+12-04 19:01:03.544 10254 10254 I SPEED   : PAGE anwar after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:03.551 10254 10254 I SPEED   : PAGE anwar before_fillContent at_ms=12 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:03.584 10254 10254 I SPEED   : PAGE anwar fill_after_texts at_ms=45 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.584 10254 10254 I SPEED   : PAGE anwar fill_after_images at_ms=45 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.584 10254 10254 I SPEED   : PAGE anwar fill_after_relics at_ms=45 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.585 10254 10254 I SPEED   : PAGE anwar fill_after_gharib at_ms=46 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.585 10254 10254 I SPEED   : PAGE anwar fill_after_names at_ms=46 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.585 10254 10254 I SPEED   : PAGE anwar after_fillContent at_ms=46 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.586 10254 10254 I SPEED   : PAGE anwar before_narrbar at_ms=46 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.587 10254 10254 I SPEED   : PAGE anwar after_narrbar at_ms=47 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.593 10254 10254 I SPEED   : PAGE anwar after_setContentView at_ms=53 textView_total_ms=32 log_ms=1 log_calls=48 read_ms=5 img_ms=0
+12-04 19:01:03.593 10254 10254 I SPEED   : PageActivity created->resumed ms=54
+12-04 19:01:03.642 10254 10254 I SPEED   : PageActivity created->firstdraw ms=101
+12-04 19:01:09.721 10254 10254 I SPEED   : PAGE anwar after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:09.726 10254 10254 I SPEED   : PAGE anwar before_fillContent at_ms=6 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:09.835 10254 10254 I SPEED   : PAGE anwar fill_after_texts at_ms=115 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:09.835 10254 10254 I SPEED   : PAGE anwar fill_after_images at_ms=115 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:09.835 10254 10254 I SPEED   : PAGE anwar fill_after_relics at_ms=115 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:09.837 10254 10254 I SPEED   : PAGE anwar fill_after_gharib at_ms=116 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=2 img_ms=0
+12-04 19:01:09.837 10254 10254 I SPEED   : PAGE anwar fill_after_names at_ms=116 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=2 img_ms=0
+12-04 19:01:09.837 10254 10254 I SPEED   : PAGE anwar after_fillContent at_ms=116 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=2 img_ms=0
+12-04 19:01:09.837 10254 10254 I SPEED   : PAGE anwar before_narrbar at_ms=117 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=2 img_ms=0
+12-04 19:01:09.838 10254 10254 I SPEED   : PAGE anwar after_narrbar at_ms=117 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=2 img_ms=0
+12-04 19:01:09.842 10254 10254 I SPEED   : PAGE anwar after_setContentView at_ms=122 textView_total_ms=108 log_ms=0 log_calls=48 read_ms=2 img_ms=0
+12-04 19:01:09.843 10254 10254 I SPEED   : PageActivity created->resumed ms=122
+12-04 19:01:09.909 10254 10254 I SPEED   : PageActivity created->firstdraw ms=189
+12-04 19:01:14.085 10254 10254 I SPEED   : PAGE anwar after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:14.105 10254 10254 I SPEED   : PAGE anwar before_fillContent at_ms=20 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:14.209 10254 10254 I SPEED   : PAGE anwar fill_after_texts at_ms=124 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.209 10254 10254 I SPEED   : PAGE anwar fill_after_images at_ms=124 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.209 10254 10254 I SPEED   : PAGE anwar fill_after_relics at_ms=125 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.210 10254 10254 I SPEED   : PAGE anwar fill_after_gharib at_ms=125 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.210 10254 10254 I SPEED   : PAGE anwar fill_after_names at_ms=125 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.210 10254 10254 I SPEED   : PAGE anwar after_fillContent at_ms=125 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.210 10254 10254 I SPEED   : PAGE anwar before_narrbar at_ms=125 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.211 10254 10254 I SPEED   : PAGE anwar after_narrbar at_ms=126 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.216 10254 10254 I SPEED   : PAGE anwar after_setContentView at_ms=131 textView_total_ms=103 log_ms=2 log_calls=48 read_ms=0 img_ms=0
+12-04 19:01:14.217 10254 10254 I SPEED   : PageActivity created->resumed ms=132
+12-04 19:01:14.322 10254 10254 I SPEED   : PageActivity created->firstdraw ms=237
+12-04 19:01:19.801 10346 10346 I SPEED   : Data.init ms=31
+12-04 19:01:19.850 10346 10346 I SPEED   : PAGE gtii after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:19.872 10346 10346 I SPEED   : PAGE gtii before_fillContent at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii fill_after_texts at_ms=38 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii fill_after_images at_ms=38 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii fill_after_relics at_ms=38 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii fill_after_gharib at_ms=39 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii fill_after_names at_ms=39 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii after_fillContent at_ms=39 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.885 10346 10346 I SPEED   : PAGE gtii before_narrbar at_ms=39 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.886 10346 10346 I SPEED   : PAGE gtii after_narrbar at_ms=40 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.894 10346 10346 I SPEED   : PAGE gtii after_setContentView at_ms=47 textView_total_ms=11 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:19.894 10346 10346 I SPEED   : PageActivity created->resumed ms=48
+12-04 19:01:19.962 10346 10346 I SPEED   : PageActivity created->firstdraw ms=116
+12-04 19:01:27.167 10401 10401 I SPEED   : Data.init ms=9
+12-04 19:01:27.212 10401 10401 I SPEED   : PAGE gtii after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:27.222 10401 10401 I SPEED   : PAGE gtii before_fillContent at_ms=13 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:27.228 10401 10401 I SPEED   : PAGE gtii fill_after_texts at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.228 10401 10401 I SPEED   : PAGE gtii fill_after_images at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.228 10401 10401 I SPEED   : PAGE gtii fill_after_relics at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.228 10401 10401 I SPEED   : PAGE gtii fill_after_gharib at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.228 10401 10401 I SPEED   : PAGE gtii fill_after_names at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.229 10401 10401 I SPEED   : PAGE gtii after_fillContent at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.229 10401 10401 I SPEED   : PAGE gtii before_narrbar at_ms=20 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.230 10401 10401 I SPEED   : PAGE gtii after_narrbar at_ms=21 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.237 10401 10401 I SPEED   : PAGE gtii after_setContentView at_ms=28 textView_total_ms=5 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:27.237 10401 10401 I SPEED   : PageActivity created->resumed ms=29
+12-04 19:01:27.271 10401 10401 I SPEED   : PageActivity created->firstdraw ms=63
+12-04 19:01:34.755 10456 10456 I SPEED   : Data.init ms=14
+12-04 19:01:34.803 10456 10456 I SPEED   : PAGE gtii after_bg_decode at_ms=1 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:34.812 10456 10456 I SPEED   : PAGE gtii before_fillContent at_ms=11 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:34.839 10456 10456 I SPEED   : PAGE gtii fill_after_texts at_ms=38 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:34.839 10456 10456 I SPEED   : PAGE gtii fill_after_images at_ms=38 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:34.839 10456 10456 I SPEED   : PAGE gtii fill_after_relics at_ms=38 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:34.842 10456 10456 I SPEED   : PAGE gtii fill_after_gharib at_ms=40 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=2 img_ms=0
+12-04 19:01:34.842 10456 10456 I SPEED   : PAGE gtii fill_after_names at_ms=40 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=2 img_ms=0
+12-04 19:01:34.842 10456 10456 I SPEED   : PAGE gtii after_fillContent at_ms=40 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=2 img_ms=0
+12-04 19:01:34.842 10456 10456 I SPEED   : PAGE gtii before_narrbar at_ms=41 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=2 img_ms=0
+12-04 19:01:34.853 10456 10456 I SPEED   : PAGE gtii after_narrbar at_ms=52 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=2 img_ms=0
+12-04 19:01:34.870 10456 10456 I SPEED   : PAGE gtii after_setContentView at_ms=69 textView_total_ms=26 log_ms=0 log_calls=17 read_ms=2 img_ms=0
+12-04 19:01:34.873 10456 10456 I SPEED   : PageActivity created->resumed ms=72
+12-04 19:01:34.924 10456 10456 I SPEED   : PageActivity created->firstdraw ms=123
+12-04 19:01:40.891 10456 10456 I SPEED   : PAGE gtii after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:40.893 10456 10456 I SPEED   : PAGE gtii before_fillContent at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:40.896 10456 10456 I SPEED   : PAGE gtii fill_after_texts at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.896 10456 10456 I SPEED   : PAGE gtii fill_after_images at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.896 10456 10456 I SPEED   : PAGE gtii fill_after_relics at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.896 10456 10456 I SPEED   : PAGE gtii fill_after_gharib at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.897 10456 10456 I SPEED   : PAGE gtii fill_after_names at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.897 10456 10456 I SPEED   : PAGE gtii after_fillContent at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.897 10456 10456 I SPEED   : PAGE gtii before_narrbar at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.897 10456 10456 I SPEED   : PAGE gtii after_narrbar at_ms=6 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.902 10456 10456 I SPEED   : PAGE gtii after_setContentView at_ms=12 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:40.903 10456 10456 I SPEED   : PageActivity created->resumed ms=12
+12-04 19:01:41.068 10456 10456 I SPEED   : PageActivity created->firstdraw ms=177
+12-04 19:01:45.443 10456 10456 I SPEED   : PAGE gtii after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:45.513 10456 10456 I SPEED   : PAGE gtii before_fillContent at_ms=69 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:45.517 10456 10456 I SPEED   : PAGE gtii fill_after_texts at_ms=74 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.517 10456 10456 I SPEED   : PAGE gtii fill_after_images at_ms=74 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.517 10456 10456 I SPEED   : PAGE gtii fill_after_relics at_ms=74 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.518 10456 10456 I SPEED   : PAGE gtii fill_after_gharib at_ms=74 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.518 10456 10456 I SPEED   : PAGE gtii fill_after_names at_ms=74 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.518 10456 10456 I SPEED   : PAGE gtii after_fillContent at_ms=74 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.518 10456 10456 I SPEED   : PAGE gtii before_narrbar at_ms=75 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.519 10456 10456 I SPEED   : PAGE gtii after_narrbar at_ms=75 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.525 10456 10456 I SPEED   : PAGE gtii after_setContentView at_ms=82 textView_total_ms=3 log_ms=0 log_calls=17 read_ms=0 img_ms=0
+12-04 19:01:45.526 10456 10456 I SPEED   : PageActivity created->resumed ms=82
+12-04 19:01:45.665 10456 10456 I SPEED   : PageActivity created->firstdraw ms=222
+12-04 19:01:51.201 10548 10548 I SPEED   : Data.init ms=14
+12-04 19:01:51.239 10548 10548 I SPEED   : PAGE kkk after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:51.247 10548 10548 I SPEED   : PAGE kkk before_fillContent at_ms=10 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:51.437 10548 10548 I SPEED   : PAGE kkk fill_after_texts at_ms=199 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:51.437 10548 10548 I SPEED   : PAGE kkk fill_after_images at_ms=200 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:51.437 10548 10548 I SPEED   : PAGE kkk fill_after_relics at_ms=200 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:51.439 10548 10548 I SPEED   : PAGE kkk fill_after_gharib at_ms=202 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=5 img_ms=0
+12-04 19:01:51.439 10548 10548 I SPEED   : PAGE kkk fill_after_names at_ms=202 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=6 img_ms=0
+12-04 19:01:51.439 10548 10548 I SPEED   : PAGE kkk after_fillContent at_ms=202 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=6 img_ms=0
+12-04 19:01:51.440 10548 10548 I SPEED   : PAGE kkk before_narrbar at_ms=202 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=6 img_ms=0
+12-04 19:01:51.442 10548 10548 I SPEED   : PAGE kkk after_narrbar at_ms=204 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=6 img_ms=0
+12-04 19:01:51.453 10548 10548 I SPEED   : PAGE kkk after_setContentView at_ms=216 textView_total_ms=187 log_ms=17 log_calls=696 read_ms=6 img_ms=0
+12-04 19:01:51.454 10548 10548 I SPEED   : PageActivity created->resumed ms=217
+12-04 19:01:51.680 10548 10548 I SPEED   : PageActivity created->firstdraw ms=443
+12-04 19:01:58.983 10602 10602 I SPEED   : Data.init ms=24
+12-04 19:01:59.036 10602 10602 I SPEED   : PAGE kkk after_bg_decode at_ms=10 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:59.050 10602 10602 I SPEED   : PAGE kkk before_fillContent at_ms=24 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:01:59.186 10602 10602 I SPEED   : PAGE kkk fill_after_texts at_ms=161 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=3 img_ms=0
+12-04 19:01:59.186 10602 10602 I SPEED   : PAGE kkk fill_after_images at_ms=161 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=3 img_ms=0
+12-04 19:01:59.186 10602 10602 I SPEED   : PAGE kkk fill_after_relics at_ms=161 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=3 img_ms=0
+12-04 19:01:59.188 10602 10602 I SPEED   : PAGE kkk fill_after_gharib at_ms=162 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:59.188 10602 10602 I SPEED   : PAGE kkk fill_after_names at_ms=162 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:59.188 10602 10602 I SPEED   : PAGE kkk after_fillContent at_ms=162 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:59.188 10602 10602 I SPEED   : PAGE kkk before_narrbar at_ms=162 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:59.189 10602 10602 I SPEED   : PAGE kkk after_narrbar at_ms=163 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:59.195 10602 10602 I SPEED   : PAGE kkk after_setContentView at_ms=169 textView_total_ms=134 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:01:59.195 10602 10602 I SPEED   : PageActivity created->resumed ms=170
+12-04 19:01:59.377 10602 10602 I SPEED   : PageActivity created->firstdraw ms=351
+12-04 19:02:06.717 10656 10656 I SPEED   : Data.init ms=10
+12-04 19:02:06.749 10656 10656 I SPEED   : PAGE kkk after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:06.767 10656 10656 I SPEED   : PAGE kkk before_fillContent at_ms=24 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:06.913 10656 10656 I SPEED   : PAGE kkk fill_after_texts at_ms=169 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:06.913 10656 10656 I SPEED   : PAGE kkk fill_after_images at_ms=170 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:06.913 10656 10656 I SPEED   : PAGE kkk fill_after_relics at_ms=170 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:06.914 10656 10656 I SPEED   : PAGE kkk fill_after_gharib at_ms=171 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:06.914 10656 10656 I SPEED   : PAGE kkk fill_after_names at_ms=171 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:06.914 10656 10656 I SPEED   : PAGE kkk after_fillContent at_ms=171 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:06.915 10656 10656 I SPEED   : PAGE kkk before_narrbar at_ms=171 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:06.916 10656 10656 I SPEED   : PAGE kkk after_narrbar at_ms=172 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:06.922 10656 10656 I SPEED   : PAGE kkk after_setContentView at_ms=178 textView_total_ms=143 log_ms=23 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:06.922 10656 10656 I SPEED   : PageActivity created->resumed ms=179
+12-04 19:02:07.091 10656 10656 I SPEED   : PageActivity created->firstdraw ms=348
+12-04 19:02:13.120 10656 10656 I SPEED   : PAGE kkk after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:13.122 10656 10656 I SPEED   : PAGE kkk before_fillContent at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:13.320 10656 10656 I SPEED   : PAGE kkk fill_after_texts at_ms=201 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=2 img_ms=0
+12-04 19:02:13.321 10656 10656 I SPEED   : PAGE kkk fill_after_images at_ms=201 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=2 img_ms=0
+12-04 19:02:13.321 10656 10656 I SPEED   : PAGE kkk fill_after_relics at_ms=201 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=2 img_ms=0
+12-04 19:02:13.322 10656 10656 I SPEED   : PAGE kkk fill_after_gharib at_ms=202 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:13.322 10656 10656 I SPEED   : PAGE kkk fill_after_names at_ms=202 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:13.322 10656 10656 I SPEED   : PAGE kkk after_fillContent at_ms=202 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:13.322 10656 10656 I SPEED   : PAGE kkk before_narrbar at_ms=202 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:13.323 10656 10656 I SPEED   : PAGE kkk after_narrbar at_ms=203 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:13.330 10656 10656 I SPEED   : PAGE kkk after_setContentView at_ms=210 textView_total_ms=197 log_ms=16 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:13.332 10656 10656 I SPEED   : PageActivity created->resumed ms=212
+12-04 19:02:13.439 10656 10656 I SPEED   : PageActivity created->firstdraw ms=319
+12-04 19:02:17.637 10656 10656 I SPEED   : PAGE kkk after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:17.649 10656 10656 I SPEED   : PAGE kkk before_fillContent at_ms=12 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:17.882 10656 10656 I SPEED   : PAGE kkk fill_after_texts at_ms=246 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=2 img_ms=0
+12-04 19:02:17.883 10656 10656 I SPEED   : PAGE kkk fill_after_images at_ms=246 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=2 img_ms=0
+12-04 19:02:17.883 10656 10656 I SPEED   : PAGE kkk fill_after_relics at_ms=246 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=2 img_ms=0
+12-04 19:02:17.885 10656 10656 I SPEED   : PAGE kkk fill_after_gharib at_ms=248 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=3 img_ms=0
+12-04 19:02:17.885 10656 10656 I SPEED   : PAGE kkk fill_after_names at_ms=248 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:17.885 10656 10656 I SPEED   : PAGE kkk after_fillContent at_ms=248 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:17.885 10656 10656 I SPEED   : PAGE kkk before_narrbar at_ms=248 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:17.885 10656 10656 I SPEED   : PAGE kkk after_narrbar at_ms=248 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:17.891 10656 10656 I SPEED   : PAGE kkk after_setContentView at_ms=254 textView_total_ms=230 log_ms=20 log_calls=696 read_ms=4 img_ms=0
+12-04 19:02:17.891 10656 10656 I SPEED   : PageActivity created->resumed ms=254
+12-04 19:02:17.975 10656 10656 I SPEED   : PageActivity created->firstdraw ms=339
+12-04 19:02:23.478 10751 10751 I SPEED   : Data.init ms=27
+12-04 19:02:23.522 10751 10751 I SPEED   : PAGE yakoder after_bg_decode at_ms=15 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.539 10751 10751 I SPEED   : PAGE yakoder before_fillContent at_ms=31 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.539 10751 10751 I SPEED   : PAGE yakoder fill_after_texts at_ms=31 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.539 10751 10751 I SPEED   : PAGE yakoder fill_after_images at_ms=31 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.539 10751 10751 I SPEED   : PAGE yakoder fill_after_relics at_ms=32 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.540 10751 10751 I SPEED   : PAGE yakoder fill_after_gharib at_ms=32 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.540 10751 10751 I SPEED   : PAGE yakoder fill_after_names at_ms=32 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.543 10751 10751 I SPEED   : PAGE yakoder after_fillContent at_ms=35 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.543 10751 10751 I SPEED   : PAGE yakoder before_narrbar at_ms=35 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.544 10751 10751 I SPEED   : PAGE yakoder after_narrbar at_ms=36 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.549 10751 10751 I SPEED   : PAGE yakoder after_setContentView at_ms=41 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:23.550 10751 10751 I SPEED   : PageActivity created->resumed ms=42
+12-04 19:02:23.572 10751 10751 I SPEED   : PageActivity created->firstdraw ms=64
+12-04 19:02:30.810 10805 10805 I SPEED   : Data.init ms=24
+12-04 19:02:30.868 10805 10805 I SPEED   : PAGE yakoder after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.888 10805 10805 I SPEED   : PAGE yakoder before_fillContent at_ms=24 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.889 10805 10805 I SPEED   : PAGE yakoder fill_after_texts at_ms=24 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.889 10805 10805 I SPEED   : PAGE yakoder fill_after_images at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.889 10805 10805 I SPEED   : PAGE yakoder fill_after_relics at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.889 10805 10805 I SPEED   : PAGE yakoder fill_after_gharib at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.889 10805 10805 I SPEED   : PAGE yakoder fill_after_names at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.894 10805 10805 I SPEED   : PAGE yakoder after_fillContent at_ms=30 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.895 10805 10805 I SPEED   : PAGE yakoder before_narrbar at_ms=30 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.896 10805 10805 I SPEED   : PAGE yakoder after_narrbar at_ms=32 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.904 10805 10805 I SPEED   : PAGE yakoder after_setContentView at_ms=40 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:30.905 10805 10805 I SPEED   : PageActivity created->resumed ms=41
+12-04 19:02:30.932 10805 10805 I SPEED   : PageActivity created->firstdraw ms=68
+12-04 19:02:38.380 10858 10858 I SPEED   : Data.init ms=60
+12-04 19:02:38.433 10858 10858 I SPEED   : PAGE yakoder after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.449 10858 10858 I SPEED   : PAGE yakoder before_fillContent at_ms=20 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.449 10858 10858 I SPEED   : PAGE yakoder fill_after_texts at_ms=20 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.450 10858 10858 I SPEED   : PAGE yakoder fill_after_images at_ms=21 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.450 10858 10858 I SPEED   : PAGE yakoder fill_after_relics at_ms=21 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.450 10858 10858 I SPEED   : PAGE yakoder fill_after_gharib at_ms=21 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.450 10858 10858 I SPEED   : PAGE yakoder fill_after_names at_ms=21 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.454 10858 10858 I SPEED   : PAGE yakoder after_fillContent at_ms=25 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.454 10858 10858 I SPEED   : PAGE yakoder before_narrbar at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.456 10858 10858 I SPEED   : PAGE yakoder after_narrbar at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.463 10858 10858 I SPEED   : PAGE yakoder after_setContentView at_ms=34 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:38.463 10858 10858 I SPEED   : PageActivity created->resumed ms=34
+12-04 19:02:38.489 10858 10858 I SPEED   : PageActivity created->firstdraw ms=60
+12-04 19:02:44.548 10858 10858 I SPEED   : PAGE yakoder after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:44.626 10858 10858 I SPEED   : PAGE yakoder before_fillContent at_ms=77 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:44.626 10858 10858 I SPEED   : PAGE yakoder fill_after_texts at_ms=78 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:44.626 10858 10858 I SPEED   : PAGE yakoder fill_after_images at_ms=78 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:44.626 10858 10858 I SPEED   : PAGE yakoder fill_after_relics at_ms=78 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:44.627 10858 10858 I SPEED   : PAGE yakoder fill_after_gharib at_ms=79 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:44.659 10858 10858 I SPEED   : PAGE yakoder fill_after_names at_ms=110 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=31 img_ms=0
+12-04 19:02:44.660 10858 10858 I SPEED   : PAGE yakoder after_fillContent at_ms=111 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=31 img_ms=0
+12-04 19:02:44.660 10858 10858 I SPEED   : PAGE yakoder before_narrbar at_ms=111 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=31 img_ms=0
+12-04 19:02:44.661 10858 10858 I SPEED   : PAGE yakoder after_narrbar at_ms=112 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=31 img_ms=0
+12-04 19:02:44.665 10858 10858 I SPEED   : PAGE yakoder after_setContentView at_ms=116 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=31 img_ms=0
+12-04 19:02:44.665 10858 10858 I SPEED   : PageActivity created->resumed ms=116
+12-04 19:02:44.705 10858 10858 I SPEED   : PageActivity created->firstdraw ms=157
+12-04 19:02:49.012 10858 10858 I SPEED   : PAGE yakoder after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.037 10858 10858 I SPEED   : PAGE yakoder before_fillContent at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.038 10858 10858 I SPEED   : PAGE yakoder fill_after_texts at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.038 10858 10858 I SPEED   : PAGE yakoder fill_after_images at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.038 10858 10858 I SPEED   : PAGE yakoder fill_after_relics at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.038 10858 10858 I SPEED   : PAGE yakoder fill_after_gharib at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.038 10858 10858 I SPEED   : PAGE yakoder fill_after_names at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.135 10858 10858 I SPEED   : PAGE yakoder after_fillContent at_ms=123 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.135 10858 10858 I SPEED   : PAGE yakoder before_narrbar at_ms=123 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.137 10858 10858 I SPEED   : PAGE yakoder after_narrbar at_ms=125 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.168 10858 10858 I SPEED   : PAGE yakoder after_setContentView at_ms=156 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:49.197 10858 10858 I SPEED   : PageActivity created->resumed ms=185
+12-04 19:02:49.227 10858 10858 I SPEED   : PageActivity created->firstdraw ms=215
+12-04 19:02:54.674 10948 10948 I SPEED   : Data.init ms=11
+12-04 19:02:54.717 10948 10948 I SPEED   : PAGE ffryu after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:54.727 10948 10948 I SPEED   : PAGE ffryu before_fillContent at_ms=13 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:02:54.742 10948 10948 I SPEED   : PAGE ffryu fill_after_texts at_ms=28 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.742 10948 10948 I SPEED   : PAGE ffryu fill_after_images at_ms=28 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.745 10948 10948 I SPEED   : PAGE ffryu fill_after_relics at_ms=31 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.745 10948 10948 I SPEED   : PAGE ffryu fill_after_gharib at_ms=31 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.745 10948 10948 I SPEED   : PAGE ffryu fill_after_names at_ms=32 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.746 10948 10948 I SPEED   : PAGE ffryu after_fillContent at_ms=32 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.746 10948 10948 I SPEED   : PAGE ffryu before_narrbar at_ms=32 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.750 10948 10948 I SPEED   : PAGE ffryu after_narrbar at_ms=37 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.764 10948 10948 I SPEED   : PAGE ffryu after_setContentView at_ms=50 textView_total_ms=14 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:02:54.764 10948 10948 I SPEED   : PageActivity created->resumed ms=51
+12-04 19:02:54.792 10948 10948 I SPEED   : PageActivity created->firstdraw ms=78
+12-04 19:03:02.065 11006 11006 I SPEED   : Data.init ms=12
+12-04 19:03:02.097 11006 11006 I SPEED   : PAGE ffryu after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:02.114 11006 11006 I SPEED   : PAGE ffryu before_fillContent at_ms=21 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:02.125 11006 11006 I SPEED   : PAGE ffryu fill_after_texts at_ms=32 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.125 11006 11006 I SPEED   : PAGE ffryu fill_after_images at_ms=32 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.125 11006 11006 I SPEED   : PAGE ffryu fill_after_relics at_ms=32 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.126 11006 11006 I SPEED   : PAGE ffryu fill_after_gharib at_ms=32 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.126 11006 11006 I SPEED   : PAGE ffryu fill_after_names at_ms=32 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.126 11006 11006 I SPEED   : PAGE ffryu after_fillContent at_ms=32 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.126 11006 11006 I SPEED   : PAGE ffryu before_narrbar at_ms=33 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.127 11006 11006 I SPEED   : PAGE ffryu after_narrbar at_ms=34 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.134 11006 11006 I SPEED   : PAGE ffryu after_setContentView at_ms=41 textView_total_ms=10 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:02.135 11006 11006 I SPEED   : PageActivity created->resumed ms=42
+12-04 19:03:02.186 11006 11006 I SPEED   : PageActivity created->firstdraw ms=93
+12-04 19:03:09.518 11061 11061 I SPEED   : Data.init ms=33
+12-04 19:03:09.554 11061 11061 I SPEED   : PAGE ffryu after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:09.566 11061 11061 I SPEED   : PAGE ffryu before_fillContent at_ms=14 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu fill_after_texts at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu fill_after_images at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu fill_after_relics at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu fill_after_gharib at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu fill_after_names at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu after_fillContent at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.572 11061 11061 I SPEED   : PAGE ffryu before_narrbar at_ms=20 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.573 11061 11061 I SPEED   : PAGE ffryu after_narrbar at_ms=21 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.584 11061 11061 I SPEED   : PAGE ffryu after_setContentView at_ms=31 textView_total_ms=5 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:09.584 11061 11061 I SPEED   : PageActivity created->resumed ms=32
+12-04 19:03:09.617 11061 11061 I SPEED   : PageActivity created->firstdraw ms=65
+12-04 19:03:15.671 11061 11061 I SPEED   : PAGE ffryu after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:15.673 11061 11061 I SPEED   : PAGE ffryu before_fillContent at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:15.677 11061 11061 I SPEED   : PAGE ffryu fill_after_texts at_ms=6 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu fill_after_images at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu fill_after_relics at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu fill_after_gharib at_ms=8 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu fill_after_names at_ms=8 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu after_fillContent at_ms=8 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu before_narrbar at_ms=8 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.679 11061 11061 I SPEED   : PAGE ffryu after_narrbar at_ms=8 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.683 11061 11061 I SPEED   : PAGE ffryu after_setContentView at_ms=11 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:15.696 11061 11061 I SPEED   : PageActivity created->resumed ms=24
+12-04 19:03:15.800 11061 11061 I SPEED   : PageActivity created->firstdraw ms=129
+12-04 19:03:19.996 11061 11061 I SPEED   : PAGE ffryu after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:20.000 11061 11061 I SPEED   : PAGE ffryu before_fillContent at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:20.003 11061 11061 I SPEED   : PAGE ffryu fill_after_texts at_ms=6 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.003 11061 11061 I SPEED   : PAGE ffryu fill_after_images at_ms=6 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.003 11061 11061 I SPEED   : PAGE ffryu fill_after_relics at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.003 11061 11061 I SPEED   : PAGE ffryu fill_after_gharib at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.004 11061 11061 I SPEED   : PAGE ffryu fill_after_names at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.004 11061 11061 I SPEED   : PAGE ffryu after_fillContent at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.004 11061 11061 I SPEED   : PAGE ffryu before_narrbar at_ms=7 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.005 11061 11061 I SPEED   : PAGE ffryu after_narrbar at_ms=8 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.010 11061 11061 I SPEED   : PAGE ffryu after_setContentView at_ms=13 textView_total_ms=3 log_ms=0 log_calls=16 read_ms=0 img_ms=0
+12-04 19:03:20.014 11061 11061 I SPEED   : PageActivity created->resumed ms=17
+12-04 19:03:20.152 11061 11061 I SPEED   : PageActivity created->firstdraw ms=155
+12-04 19:03:25.911 11153 11153 I SPEED   : Data.init ms=51
+12-04 19:03:25.936 11153 11153 I SPEED   : PAGE hfdyu after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:25.945 11153 11153 I SPEED   : PAGE hfdyu before_fillContent at_ms=11 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:25.958 11153 11153 I SPEED   : PAGE hfdyu fill_after_texts at_ms=24 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.958 11153 11153 I SPEED   : PAGE hfdyu fill_after_images at_ms=24 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.958 11153 11153 I SPEED   : PAGE hfdyu fill_after_relics at_ms=24 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.958 11153 11153 I SPEED   : PAGE hfdyu fill_after_gharib at_ms=25 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.958 11153 11153 I SPEED   : PAGE hfdyu fill_after_names at_ms=25 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.959 11153 11153 I SPEED   : PAGE hfdyu after_fillContent at_ms=25 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.959 11153 11153 I SPEED   : PAGE hfdyu before_narrbar at_ms=25 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.960 11153 11153 I SPEED   : PAGE hfdyu after_narrbar at_ms=27 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.970 11153 11153 I SPEED   : PAGE hfdyu after_setContentView at_ms=36 textView_total_ms=12 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:25.970 11153 11153 I SPEED   : PageActivity created->resumed ms=37
+12-04 19:03:25.989 11153 11153 I SPEED   : PageActivity created->firstdraw ms=55
+12-04 19:03:33.288 11209 11209 I SPEED   : Data.init ms=40
+12-04 19:03:33.302 11209 11209 I SPEED   : PAGE hfdyu after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:33.310 11209 11209 I SPEED   : PAGE hfdyu before_fillContent at_ms=10 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:33.317 11209 11209 I SPEED   : PAGE hfdyu fill_after_texts at_ms=17 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.317 11209 11209 I SPEED   : PAGE hfdyu fill_after_images at_ms=17 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.317 11209 11209 I SPEED   : PAGE hfdyu fill_after_relics at_ms=17 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.318 11209 11209 I SPEED   : PAGE hfdyu fill_after_gharib at_ms=17 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.318 11209 11209 I SPEED   : PAGE hfdyu fill_after_names at_ms=18 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.318 11209 11209 I SPEED   : PAGE hfdyu after_fillContent at_ms=18 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.318 11209 11209 I SPEED   : PAGE hfdyu before_narrbar at_ms=18 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.320 11209 11209 I SPEED   : PAGE hfdyu after_narrbar at_ms=19 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.328 11209 11209 I SPEED   : PAGE hfdyu after_setContentView at_ms=28 textView_total_ms=6 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:33.329 11209 11209 I SPEED   : PageActivity created->resumed ms=28
+12-04 19:03:33.372 11209 11209 I SPEED   : PageActivity created->firstdraw ms=71
+12-04 19:03:40.780 11266 11266 I SPEED   : Data.init ms=7
+12-04 19:03:40.829 11266 11266 I SPEED   : PAGE hfdyu after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:40.838 11266 11266 I SPEED   : PAGE hfdyu before_fillContent at_ms=12 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:40.843 11266 11266 I SPEED   : PAGE hfdyu fill_after_texts at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.843 11266 11266 I SPEED   : PAGE hfdyu fill_after_images at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.843 11266 11266 I SPEED   : PAGE hfdyu fill_after_relics at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.844 11266 11266 I SPEED   : PAGE hfdyu fill_after_gharib at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.844 11266 11266 I SPEED   : PAGE hfdyu fill_after_names at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.844 11266 11266 I SPEED   : PAGE hfdyu after_fillContent at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.844 11266 11266 I SPEED   : PAGE hfdyu before_narrbar at_ms=18 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.845 11266 11266 I SPEED   : PAGE hfdyu after_narrbar at_ms=19 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.854 11266 11266 I SPEED   : PAGE hfdyu after_setContentView at_ms=29 textView_total_ms=5 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:40.855 11266 11266 I SPEED   : PageActivity created->resumed ms=29
+12-04 19:03:40.889 11266 11266 I SPEED   : PageActivity created->firstdraw ms=63
+12-04 19:03:46.952 11266 11266 I SPEED   : PAGE hfdyu after_bg_decode at_ms=6 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:46.955 11266 11266 I SPEED   : PAGE hfdyu before_fillContent at_ms=9 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:46.957 11266 11266 I SPEED   : PAGE hfdyu fill_after_texts at_ms=11 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:46.959 11266 11266 I SPEED   : PAGE hfdyu fill_after_images at_ms=13 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:46.959 11266 11266 I SPEED   : PAGE hfdyu fill_after_relics at_ms=13 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:46.960 11266 11266 I SPEED   : PAGE hfdyu fill_after_gharib at_ms=14 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=1 img_ms=0
+12-04 19:03:46.961 11266 11266 I SPEED   : PAGE hfdyu fill_after_names at_ms=15 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=1 img_ms=0
+12-04 19:03:46.961 11266 11266 I SPEED   : PAGE hfdyu after_fillContent at_ms=15 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=1 img_ms=0
+12-04 19:03:46.961 11266 11266 I SPEED   : PAGE hfdyu before_narrbar at_ms=15 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=1 img_ms=0
+12-04 19:03:46.963 11266 11266 I SPEED   : PAGE hfdyu after_narrbar at_ms=17 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=1 img_ms=0
+12-04 19:03:46.967 11266 11266 I SPEED   : PAGE hfdyu after_setContentView at_ms=20 textView_total_ms=1 log_ms=0 log_calls=9 read_ms=1 img_ms=0
+12-04 19:03:46.967 11266 11266 I SPEED   : PageActivity created->resumed ms=21
+12-04 19:03:47.010 11266 11266 I SPEED   : PageActivity created->firstdraw ms=64
+12-04 19:03:51.289 11266 11266 I SPEED   : PAGE hfdyu after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:51.296 11266 11266 I SPEED   : PAGE hfdyu before_fillContent at_ms=7 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:51.320 11266 11266 I SPEED   : PAGE hfdyu fill_after_texts at_ms=31 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.320 11266 11266 I SPEED   : PAGE hfdyu fill_after_images at_ms=31 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.320 11266 11266 I SPEED   : PAGE hfdyu fill_after_relics at_ms=31 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.320 11266 11266 I SPEED   : PAGE hfdyu fill_after_gharib at_ms=31 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.320 11266 11266 I SPEED   : PAGE hfdyu fill_after_names at_ms=31 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.326 11266 11266 I SPEED   : PAGE hfdyu after_fillContent at_ms=36 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.326 11266 11266 I SPEED   : PAGE hfdyu before_narrbar at_ms=36 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.328 11266 11266 I SPEED   : PAGE hfdyu after_narrbar at_ms=39 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.351 11266 11266 I SPEED   : PAGE hfdyu after_setContentView at_ms=61 textView_total_ms=23 log_ms=0 log_calls=9 read_ms=0 img_ms=0
+12-04 19:03:51.351 11266 11266 I SPEED   : PageActivity created->resumed ms=62
+12-04 19:03:51.380 11266 11266 I SPEED   : PageActivity created->firstdraw ms=91
+12-04 19:03:56.865 11356 11356 I SPEED   : Data.init ms=11
+12-04 19:03:56.906 11356 11356 I SPEED   : PAGE vvc after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:56.921 11356 11356 I SPEED   : PAGE vvc before_fillContent at_ms=20 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:03:56.929 11356 11356 I SPEED   : PAGE vvc fill_after_texts at_ms=29 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.930 11356 11356 I SPEED   : PAGE vvc fill_after_images at_ms=29 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.930 11356 11356 I SPEED   : PAGE vvc fill_after_relics at_ms=29 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.930 11356 11356 I SPEED   : PAGE vvc fill_after_gharib at_ms=30 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.931 11356 11356 I SPEED   : PAGE vvc fill_after_names at_ms=30 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.931 11356 11356 I SPEED   : PAGE vvc after_fillContent at_ms=30 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.931 11356 11356 I SPEED   : PAGE vvc before_narrbar at_ms=30 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.933 11356 11356 I SPEED   : PAGE vvc after_narrbar at_ms=32 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.949 11356 11356 I SPEED   : PAGE vvc after_setContentView at_ms=48 textView_total_ms=8 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:03:56.949 11356 11356 I SPEED   : PageActivity created->resumed ms=49
+12-04 19:03:57.001 11356 11356 I SPEED   : PageActivity created->firstdraw ms=101
+12-04 19:04:04.245 11411 11411 I SPEED   : Data.init ms=38
+12-04 19:04:04.274 11411 11411 I SPEED   : PAGE vvc after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:04.283 11411 11411 I SPEED   : PAGE vvc before_fillContent at_ms=14 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc fill_after_texts at_ms=26 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc fill_after_images at_ms=26 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc fill_after_relics at_ms=26 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc fill_after_gharib at_ms=27 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc fill_after_names at_ms=27 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc after_fillContent at_ms=27 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.295 11411 11411 I SPEED   : PAGE vvc before_narrbar at_ms=27 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.297 11411 11411 I SPEED   : PAGE vvc after_narrbar at_ms=28 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.303 11411 11411 I SPEED   : PAGE vvc after_setContentView at_ms=35 textView_total_ms=6 log_ms=0 log_calls=4 read_ms=5 img_ms=0
+12-04 19:04:04.304 11411 11411 I SPEED   : PageActivity created->resumed ms=36
+12-04 19:04:04.336 11411 11411 I SPEED   : PageActivity created->firstdraw ms=68
+12-04 19:04:11.547 11465 11465 I SPEED   : Data.init ms=13
+12-04 19:04:11.595 11465 11465 I SPEED   : PAGE vvc after_bg_decode at_ms=10 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:11.605 11465 11465 I SPEED   : PAGE vvc before_fillContent at_ms=21 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:11.611 11465 11465 I SPEED   : PAGE vvc fill_after_texts at_ms=27 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.611 11465 11465 I SPEED   : PAGE vvc fill_after_images at_ms=27 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.611 11465 11465 I SPEED   : PAGE vvc fill_after_relics at_ms=27 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.612 11465 11465 I SPEED   : PAGE vvc fill_after_gharib at_ms=27 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.612 11465 11465 I SPEED   : PAGE vvc fill_after_names at_ms=27 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.612 11465 11465 I SPEED   : PAGE vvc after_fillContent at_ms=28 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.612 11465 11465 I SPEED   : PAGE vvc before_narrbar at_ms=28 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.613 11465 11465 I SPEED   : PAGE vvc after_narrbar at_ms=29 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.622 11465 11465 I SPEED   : PAGE vvc after_setContentView at_ms=38 textView_total_ms=5 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:11.623 11465 11465 I SPEED   : PageActivity created->resumed ms=39
+12-04 19:04:11.714 11465 11465 I SPEED   : PageActivity created->firstdraw ms=130
+12-04 19:04:17.769 11465 11465 I SPEED   : PAGE vvc after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:17.772 11465 11465 I SPEED   : PAGE vvc before_fillContent at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc fill_after_texts at_ms=3 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc fill_after_images at_ms=3 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc fill_after_relics at_ms=3 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc fill_after_gharib at_ms=4 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc fill_after_names at_ms=4 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc after_fillContent at_ms=4 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc before_narrbar at_ms=4 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.773 11465 11465 I SPEED   : PAGE vvc after_narrbar at_ms=4 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.776 11465 11465 I SPEED   : PAGE vvc after_setContentView at_ms=6 textView_total_ms=1 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:17.776 11465 11465 I SPEED   : PageActivity created->resumed ms=7
+12-04 19:04:17.847 11465 11465 I SPEED   : PageActivity created->firstdraw ms=77
+12-04 19:04:22.308 11465 11465 I SPEED   : PAGE vvc after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:22.325 11465 11465 I SPEED   : PAGE vvc before_fillContent at_ms=16 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:22.327 11465 11465 I SPEED   : PAGE vvc fill_after_texts at_ms=18 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.340 11465 11465 I SPEED   : PAGE vvc fill_after_images at_ms=31 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.340 11465 11465 I SPEED   : PAGE vvc fill_after_relics at_ms=31 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.340 11465 11465 I SPEED   : PAGE vvc fill_after_gharib at_ms=32 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.340 11465 11465 I SPEED   : PAGE vvc fill_after_names at_ms=32 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.340 11465 11465 I SPEED   : PAGE vvc after_fillContent at_ms=32 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.341 11465 11465 I SPEED   : PAGE vvc before_narrbar at_ms=32 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.341 11465 11465 I SPEED   : PAGE vvc after_narrbar at_ms=33 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.359 11465 11465 I SPEED   : PAGE vvc after_setContentView at_ms=50 textView_total_ms=2 log_ms=0 log_calls=4 read_ms=0 img_ms=0
+12-04 19:04:22.411 11465 11465 I SPEED   : PageActivity created->resumed ms=103
+12-04 19:04:22.543 11465 11465 I SPEED   : PageActivity created->firstdraw ms=234
+12-04 19:04:28.092 11557 11557 I SPEED   : Data.init ms=6
+12-04 19:04:28.159 11557 11557 I SPEED   : PAGE almorak after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:28.173 11557 11557 I SPEED   : PAGE almorak before_fillContent at_ms=19 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak fill_after_texts at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak fill_after_images at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak fill_after_relics at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak fill_after_gharib at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak fill_after_names at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak after_fillContent at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.183 11557 11557 I SPEED   : PAGE almorak before_narrbar at_ms=29 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.184 11557 11557 I SPEED   : PAGE almorak after_narrbar at_ms=30 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.192 11557 11557 I SPEED   : PAGE almorak after_setContentView at_ms=37 textView_total_ms=9 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:28.192 11557 11557 I SPEED   : PageActivity created->resumed ms=38
+12-04 19:04:28.299 11557 11557 I SPEED   : PageActivity created->firstdraw ms=145
+12-04 19:04:35.840 11613 11613 I SPEED   : Data.init ms=11
+12-04 19:04:35.873 11613 11613 I SPEED   : PAGE almorak after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:35.885 11613 11613 I SPEED   : PAGE almorak before_fillContent at_ms=15 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:35.922 11613 11613 I SPEED   : PAGE almorak fill_after_texts at_ms=52 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.923 11613 11613 I SPEED   : PAGE almorak fill_after_images at_ms=52 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.923 11613 11613 I SPEED   : PAGE almorak fill_after_relics at_ms=53 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.923 11613 11613 I SPEED   : PAGE almorak fill_after_gharib at_ms=53 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.924 11613 11613 I SPEED   : PAGE almorak fill_after_names at_ms=53 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.924 11613 11613 I SPEED   : PAGE almorak after_fillContent at_ms=54 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.924 11613 11613 I SPEED   : PAGE almorak before_narrbar at_ms=54 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.929 11613 11613 I SPEED   : PAGE almorak after_narrbar at_ms=58 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.948 11613 11613 I SPEED   : PAGE almorak after_setContentView at_ms=78 textView_total_ms=36 log_ms=3 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:35.949 11613 11613 I SPEED   : PageActivity created->resumed ms=79
+12-04 19:04:36.056 11613 11613 I SPEED   : PageActivity created->firstdraw ms=186
+12-04 19:04:43.333 11668 11668 I SPEED   : Data.init ms=10
+12-04 19:04:43.439 11668 11668 I SPEED   : PAGE almorak after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:43.483 11668 11668 I SPEED   : PAGE almorak before_fillContent at_ms=46 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:43.490 11668 11668 I SPEED   : PAGE almorak fill_after_texts at_ms=53 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.490 11668 11668 I SPEED   : PAGE almorak fill_after_images at_ms=53 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.490 11668 11668 I SPEED   : PAGE almorak fill_after_relics at_ms=53 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.490 11668 11668 I SPEED   : PAGE almorak fill_after_gharib at_ms=53 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.491 11668 11668 I SPEED   : PAGE almorak fill_after_names at_ms=53 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.491 11668 11668 I SPEED   : PAGE almorak after_fillContent at_ms=54 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.491 11668 11668 I SPEED   : PAGE almorak before_narrbar at_ms=54 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.492 11668 11668 I SPEED   : PAGE almorak after_narrbar at_ms=55 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.500 11668 11668 I SPEED   : PAGE almorak after_setContentView at_ms=63 textView_total_ms=6 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:43.500 11668 11668 I SPEED   : PageActivity created->resumed ms=63
+12-04 19:04:43.554 11668 11668 I SPEED   : PageActivity created->firstdraw ms=117
+12-04 19:04:49.599 11668 11668 I SPEED   : PAGE almorak after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:49.603 11668 11668 I SPEED   : PAGE almorak before_fillContent at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:49.606 11668 11668 I SPEED   : PAGE almorak fill_after_texts at_ms=6 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.606 11668 11668 I SPEED   : PAGE almorak fill_after_images at_ms=7 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.606 11668 11668 I SPEED   : PAGE almorak fill_after_relics at_ms=7 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.606 11668 11668 I SPEED   : PAGE almorak fill_after_gharib at_ms=7 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.607 11668 11668 I SPEED   : PAGE almorak fill_after_names at_ms=7 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.607 11668 11668 I SPEED   : PAGE almorak after_fillContent at_ms=8 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.607 11668 11668 I SPEED   : PAGE almorak before_narrbar at_ms=8 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.608 11668 11668 I SPEED   : PAGE almorak after_narrbar at_ms=8 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.612 11668 11668 I SPEED   : PAGE almorak after_setContentView at_ms=13 textView_total_ms=2 log_ms=0 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:49.613 11668 11668 I SPEED   : PageActivity created->resumed ms=14
+12-04 19:04:49.803 11668 11668 I SPEED   : PageActivity created->firstdraw ms=204
+12-04 19:04:54.193 11668 11668 I SPEED   : PAGE almorak after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:54.201 11668 11668 I SPEED   : PAGE almorak before_fillContent at_ms=8 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak fill_after_texts at_ms=21 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak fill_after_images at_ms=21 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak fill_after_relics at_ms=21 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak fill_after_gharib at_ms=22 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak fill_after_names at_ms=22 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak after_fillContent at_ms=22 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.214 11668 11668 I SPEED   : PAGE almorak before_narrbar at_ms=22 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.217 11668 11668 I SPEED   : PAGE almorak after_narrbar at_ms=25 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.225 11668 11668 I SPEED   : PAGE almorak after_setContentView at_ms=32 textView_total_ms=13 log_ms=2 log_calls=13 read_ms=0 img_ms=0
+12-04 19:04:54.227 11668 11668 I SPEED   : PageActivity created->resumed ms=35
+12-04 19:04:54.340 11668 11668 I SPEED   : PageActivity created->firstdraw ms=147
+12-04 19:04:59.878 11761 11761 I SPEED   : Data.init ms=46
+12-04 19:04:59.906 11761 11761 I SPEED   : PAGE vvvvvv after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:59.913 11761 11761 I SPEED   : PAGE vvvvvv before_fillContent at_ms=11 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:04:59.919 11761 11761 I SPEED   : PAGE vvvvvv fill_after_texts at_ms=17 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.919 11761 11761 I SPEED   : PAGE vvvvvv fill_after_images at_ms=17 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.920 11761 11761 I SPEED   : PAGE vvvvvv fill_after_relics at_ms=17 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.920 11761 11761 I SPEED   : PAGE vvvvvv fill_after_gharib at_ms=18 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.920 11761 11761 I SPEED   : PAGE vvvvvv fill_after_names at_ms=18 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.920 11761 11761 I SPEED   : PAGE vvvvvv after_fillContent at_ms=18 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.921 11761 11761 I SPEED   : PAGE vvvvvv before_narrbar at_ms=19 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.922 11761 11761 I SPEED   : PAGE vvvvvv after_narrbar at_ms=20 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.929 11761 11761 I SPEED   : PAGE vvvvvv after_setContentView at_ms=27 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:04:59.929 11761 11761 I SPEED   : PageActivity created->resumed ms=27
+12-04 19:04:59.999 11761 11761 I SPEED   : PageActivity created->firstdraw ms=97
+12-04 19:05:07.222 11816 11816 I SPEED   : Data.init ms=13
+12-04 19:05:07.289 11816 11816 I SPEED   : PAGE vvvvvv after_bg_decode at_ms=15 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:07.306 11816 11816 I SPEED   : PAGE vvvvvv before_fillContent at_ms=31 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv fill_after_texts at_ms=37 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv fill_after_images at_ms=37 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv fill_after_relics at_ms=37 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv fill_after_gharib at_ms=37 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv fill_after_names at_ms=37 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv after_fillContent at_ms=37 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.312 11816 11816 I SPEED   : PAGE vvvvvv before_narrbar at_ms=38 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.313 11816 11816 I SPEED   : PAGE vvvvvv after_narrbar at_ms=39 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.321 11816 11816 I SPEED   : PAGE vvvvvv after_setContentView at_ms=47 textView_total_ms=5 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:07.322 11816 11816 I SPEED   : PageActivity created->resumed ms=47
+12-04 19:05:07.381 11816 11816 I SPEED   : PageActivity created->firstdraw ms=106
+12-04 19:05:14.673 11872 11872 I SPEED   : Data.init ms=32
+12-04 19:05:14.771 11872 11872 I SPEED   : PAGE vvvvvv after_bg_decode at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:14.780 11872 11872 I SPEED   : PAGE vvvvvv before_fillContent at_ms=12 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:14.787 11872 11872 I SPEED   : PAGE vvvvvv fill_after_texts at_ms=19 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.789 11872 11872 I SPEED   : PAGE vvvvvv fill_after_images at_ms=20 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.789 11872 11872 I SPEED   : PAGE vvvvvv fill_after_relics at_ms=20 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.789 11872 11872 I SPEED   : PAGE vvvvvv fill_after_gharib at_ms=21 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.789 11872 11872 I SPEED   : PAGE vvvvvv fill_after_names at_ms=21 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.790 11872 11872 I SPEED   : PAGE vvvvvv after_fillContent at_ms=21 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.790 11872 11872 I SPEED   : PAGE vvvvvv before_narrbar at_ms=21 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.791 11872 11872 I SPEED   : PAGE vvvvvv after_narrbar at_ms=23 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.813 11872 11872 I SPEED   : PAGE vvvvvv after_setContentView at_ms=45 textView_total_ms=6 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:14.817 11872 11872 I SPEED   : PageActivity created->resumed ms=49
+12-04 19:05:14.889 11872 11872 I SPEED   : PageActivity created->firstdraw ms=121
+12-04 19:05:20.951 11872 11872 I SPEED   : PAGE vvvvvv after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:20.957 11872 11872 I SPEED   : PAGE vvvvvv before_fillContent at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv fill_after_texts at_ms=6 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv fill_after_images at_ms=6 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv fill_after_relics at_ms=6 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv fill_after_gharib at_ms=6 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv fill_after_names at_ms=7 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv after_fillContent at_ms=7 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv before_narrbar at_ms=7 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:20.958 11872 11872 I SPEED   : PAGE vvvvvv after_narrbar at_ms=7 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:21.025 11872 11872 I SPEED   : PAGE vvvvvv after_setContentView at_ms=73 textView_total_ms=0 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:21.025 11872 11872 I SPEED   : PageActivity created->resumed ms=73
+12-04 19:05:21.073 11872 11872 I SPEED   : PageActivity created->firstdraw ms=122
+12-04 19:05:25.253 11872 11872 I SPEED   : PAGE vvvvvv after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:25.256 11872 11872 I SPEED   : PAGE vvvvvv before_fillContent at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:25.270 11872 11872 I SPEED   : PAGE vvvvvv fill_after_texts at_ms=16 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:25.270 11872 11872 I SPEED   : PAGE vvvvvv fill_after_images at_ms=16 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:25.270 11872 11872 I SPEED   : PAGE vvvvvv fill_after_relics at_ms=16 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:25.270 11872 11872 I SPEED   : PAGE vvvvvv fill_after_gharib at_ms=17 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=0 img_ms=0
+12-04 19:05:25.275 11872 11872 I SPEED   : PAGE vvvvvv fill_after_names at_ms=21 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=4 img_ms=0
+12-04 19:05:25.275 11872 11872 I SPEED   : PAGE vvvvvv after_fillContent at_ms=21 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=4 img_ms=0
+12-04 19:05:25.275 11872 11872 I SPEED   : PAGE vvvvvv before_narrbar at_ms=22 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=4 img_ms=0
+12-04 19:05:25.276 11872 11872 I SPEED   : PAGE vvvvvv after_narrbar at_ms=22 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=4 img_ms=0
+12-04 19:05:25.291 11872 11872 I SPEED   : PAGE vvvvvv after_setContentView at_ms=38 textView_total_ms=4 log_ms=0 log_calls=3 read_ms=4 img_ms=0
+12-04 19:05:25.292 11872 11872 I SPEED   : PageActivity created->resumed ms=38
+12-04 19:05:25.444 11872 11872 I SPEED   : PageActivity created->firstdraw ms=190
+12-04 19:05:31.048 11968 11968 I SPEED   : Data.init ms=12
+12-04 19:05:31.058 11968 11968 I SPEED   : PAGE wasl3 after_bg_decode at_ms=1 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:31.063 11968 11968 I SPEED   : PAGE wasl3 before_fillContent at_ms=6 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:31.068 11968 11968 I SPEED   : PAGE wasl3 fill_after_texts at_ms=11 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.068 11968 11968 I SPEED   : PAGE wasl3 fill_after_images at_ms=11 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.068 11968 11968 I SPEED   : PAGE wasl3 fill_after_relics at_ms=11 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.069 11968 11968 I SPEED   : PAGE wasl3 fill_after_gharib at_ms=12 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.069 11968 11968 I SPEED   : PAGE wasl3 fill_after_names at_ms=12 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.069 11968 11968 I SPEED   : PAGE wasl3 after_fillContent at_ms=12 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.069 11968 11968 I SPEED   : PAGE wasl3 before_narrbar at_ms=12 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.070 11968 11968 I SPEED   : PAGE wasl3 after_narrbar at_ms=13 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.084 11968 11968 I SPEED   : PAGE wasl3 after_setContentView at_ms=27 textView_total_ms=4 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:31.084 11968 11968 I SPEED   : PageActivity created->resumed ms=27
+12-04 19:05:31.126 11968 11968 I SPEED   : PageActivity created->firstdraw ms=69
+12-04 19:05:38.411 12027 12027 I SPEED   : Data.init ms=12
+12-04 19:05:38.464 12027 12027 I SPEED   : PAGE wasl3 after_bg_decode at_ms=2 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:38.471 12027 12027 I SPEED   : PAGE wasl3 before_fillContent at_ms=9 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:38.480 12027 12027 I SPEED   : PAGE wasl3 fill_after_texts at_ms=18 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.480 12027 12027 I SPEED   : PAGE wasl3 fill_after_images at_ms=18 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.480 12027 12027 I SPEED   : PAGE wasl3 fill_after_relics at_ms=18 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.480 12027 12027 I SPEED   : PAGE wasl3 fill_after_gharib at_ms=19 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.481 12027 12027 I SPEED   : PAGE wasl3 fill_after_names at_ms=19 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.481 12027 12027 I SPEED   : PAGE wasl3 after_fillContent at_ms=19 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.481 12027 12027 I SPEED   : PAGE wasl3 before_narrbar at_ms=19 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.482 12027 12027 I SPEED   : PAGE wasl3 after_narrbar at_ms=20 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.495 12027 12027 I SPEED   : PAGE wasl3 after_setContentView at_ms=33 textView_total_ms=9 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:38.495 12027 12027 I SPEED   : PageActivity created->resumed ms=34
+12-04 19:05:38.527 12027 12027 I SPEED   : PageActivity created->firstdraw ms=65
+12-04 19:05:45.736 12083 12083 I SPEED   : Data.init ms=33
+12-04 19:05:45.753 12083 12083 I SPEED   : PAGE wasl3 after_bg_decode at_ms=4 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:45.765 12083 12083 I SPEED   : PAGE wasl3 before_fillContent at_ms=16 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:45.778 12083 12083 I SPEED   : PAGE wasl3 fill_after_texts at_ms=29 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:45.778 12083 12083 I SPEED   : PAGE wasl3 fill_after_images at_ms=29 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:45.778 12083 12083 I SPEED   : PAGE wasl3 fill_after_relics at_ms=29 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:45.779 12083 12083 I SPEED   : PAGE wasl3 fill_after_gharib at_ms=30 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=1 img_ms=0
+12-04 19:05:45.779 12083 12083 I SPEED   : PAGE wasl3 fill_after_names at_ms=30 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=1 img_ms=0
+12-04 19:05:45.779 12083 12083 I SPEED   : PAGE wasl3 after_fillContent at_ms=30 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=1 img_ms=0
+12-04 19:05:45.780 12083 12083 I SPEED   : PAGE wasl3 before_narrbar at_ms=30 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=1 img_ms=0
+12-04 19:05:45.781 12083 12083 I SPEED   : PAGE wasl3 after_narrbar at_ms=31 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=1 img_ms=0
+12-04 19:05:45.791 12083 12083 I SPEED   : PAGE wasl3 after_setContentView at_ms=41 textView_total_ms=12 log_ms=0 log_calls=8 read_ms=1 img_ms=0
+12-04 19:05:45.792 12083 12083 I SPEED   : PageActivity created->resumed ms=42
+12-04 19:05:45.842 12083 12083 I SPEED   : PageActivity created->firstdraw ms=92
+12-04 19:05:51.854 12083 12083 I SPEED   : PAGE wasl3 after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:51.854 12083 12083 I SPEED   : PAGE wasl3 before_fillContent at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 fill_after_texts at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 fill_after_images at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 fill_after_relics at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 fill_after_gharib at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 fill_after_names at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 after_fillContent at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.856 12083 12083 I SPEED   : PAGE wasl3 before_narrbar at_ms=2 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.857 12083 12083 I SPEED   : PAGE wasl3 after_narrbar at_ms=3 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.859 12083 12083 I SPEED   : PAGE wasl3 after_setContentView at_ms=5 textView_total_ms=1 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:51.859 12083 12083 I SPEED   : PageActivity created->resumed ms=5
+12-04 19:05:51.888 12083 12083 I SPEED   : PageActivity created->firstdraw ms=34
+12-04 19:05:56.258 12083 12083 I SPEED   : PAGE wasl3 after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:56.259 12083 12083 I SPEED   : PAGE wasl3 before_fillContent at_ms=1 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 fill_after_texts at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 fill_after_images at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 fill_after_relics at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 fill_after_gharib at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 fill_after_names at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 after_fillContent at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.280 12083 12083 I SPEED   : PAGE wasl3 before_narrbar at_ms=22 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.281 12083 12083 I SPEED   : PAGE wasl3 after_narrbar at_ms=23 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.285 12083 12083 I SPEED   : PAGE wasl3 after_setContentView at_ms=27 textView_total_ms=20 log_ms=0 log_calls=8 read_ms=0 img_ms=0
+12-04 19:05:56.286 12083 12083 I SPEED   : PageActivity created->resumed ms=28
+12-04 19:05:56.422 12083 12083 I SPEED   : PageActivity created->firstdraw ms=165
+12-04 19:06:02.127 12173 12173 I SPEED   : Data.init ms=35
+12-04 19:06:02.186 12173 12173 I SPEED   : PAGE sahr after_bg_decode at_ms=19 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:02.193 12173 12173 I SPEED   : PAGE sahr before_fillContent at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:02.200 12173 12173 I SPEED   : PAGE sahr fill_after_texts at_ms=33 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.200 12173 12173 I SPEED   : PAGE sahr fill_after_images at_ms=33 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.200 12173 12173 I SPEED   : PAGE sahr fill_after_relics at_ms=33 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.201 12173 12173 I SPEED   : PAGE sahr fill_after_gharib at_ms=34 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.201 12173 12173 I SPEED   : PAGE sahr fill_after_names at_ms=34 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.201 12173 12173 I SPEED   : PAGE sahr after_fillContent at_ms=34 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.201 12173 12173 I SPEED   : PAGE sahr before_narrbar at_ms=35 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.203 12173 12173 I SPEED   : PAGE sahr after_narrbar at_ms=37 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.215 12173 12173 I SPEED   : PAGE sahr after_setContentView at_ms=48 textView_total_ms=6 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:02.216 12173 12173 I SPEED   : PageActivity created->resumed ms=49
+12-04 19:06:02.296 12173 12173 I SPEED   : PageActivity created->firstdraw ms=129
+12-04 19:06:09.593 12230 12230 I SPEED   : Data.init ms=16
+12-04 19:06:09.649 12230 12230 I SPEED   : PAGE sahr after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:09.665 12230 12230 I SPEED   : PAGE sahr before_fillContent at_ms=22 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:09.679 12230 12230 I SPEED   : PAGE sahr fill_after_texts at_ms=35 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.679 12230 12230 I SPEED   : PAGE sahr fill_after_images at_ms=36 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.680 12230 12230 I SPEED   : PAGE sahr fill_after_relics at_ms=36 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.680 12230 12230 I SPEED   : PAGE sahr fill_after_gharib at_ms=36 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.681 12230 12230 I SPEED   : PAGE sahr fill_after_names at_ms=37 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.681 12230 12230 I SPEED   : PAGE sahr after_fillContent at_ms=37 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.681 12230 12230 I SPEED   : PAGE sahr before_narrbar at_ms=37 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.684 12230 12230 I SPEED   : PAGE sahr after_narrbar at_ms=40 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.699 12230 12230 I SPEED   : PAGE sahr after_setContentView at_ms=55 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:09.699 12230 12230 I SPEED   : PageActivity created->resumed ms=56
+12-04 19:06:09.749 12230 12230 I SPEED   : PageActivity created->firstdraw ms=106
+12-04 19:06:17.039 12284 12284 I SPEED   : Data.init ms=36
+12-04 19:06:17.089 12284 12284 I SPEED   : PAGE sahr after_bg_decode at_ms=5 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:17.101 12284 12284 I SPEED   : PAGE sahr before_fillContent at_ms=17 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:17.118 12284 12284 I SPEED   : PAGE sahr fill_after_texts at_ms=34 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=2 img_ms=0
+12-04 19:06:17.118 12284 12284 I SPEED   : PAGE sahr fill_after_images at_ms=35 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=2 img_ms=0
+12-04 19:06:17.119 12284 12284 I SPEED   : PAGE sahr fill_after_relics at_ms=35 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=2 img_ms=0
+12-04 19:06:17.119 12284 12284 I SPEED   : PAGE sahr fill_after_gharib at_ms=35 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=3 img_ms=0
+12-04 19:06:17.119 12284 12284 I SPEED   : PAGE sahr fill_after_names at_ms=36 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=3 img_ms=0
+12-04 19:06:17.120 12284 12284 I SPEED   : PAGE sahr after_fillContent at_ms=36 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=3 img_ms=0
+12-04 19:06:17.123 12284 12284 I SPEED   : PAGE sahr before_narrbar at_ms=39 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=3 img_ms=0
+12-04 19:06:17.125 12284 12284 I SPEED   : PAGE sahr after_narrbar at_ms=41 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=3 img_ms=0
+12-04 19:06:17.139 12284 12284 I SPEED   : PAGE sahr after_setContentView at_ms=55 textView_total_ms=13 log_ms=0 log_calls=10 read_ms=3 img_ms=0
+12-04 19:06:17.140 12284 12284 I SPEED   : PageActivity created->resumed ms=56
+12-04 19:06:17.205 12284 12284 I SPEED   : PageActivity created->firstdraw ms=121
+12-04 19:06:23.209 12284 12284 I SPEED   : PAGE sahr after_bg_decode at_ms=0 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:23.212 12284 12284 I SPEED   : PAGE sahr before_fillContent at_ms=3 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr fill_after_texts at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr fill_after_images at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr fill_after_relics at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr fill_after_gharib at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr fill_after_names at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr after_fillContent at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.217 12284 12284 I SPEED   : PAGE sahr before_narrbar at_ms=8 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.218 12284 12284 I SPEED   : PAGE sahr after_narrbar at_ms=9 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.225 12284 12284 I SPEED   : PAGE sahr after_setContentView at_ms=16 textView_total_ms=4 log_ms=0 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:23.228 12284 12284 I SPEED   : PageActivity created->resumed ms=19
+12-04 19:06:23.274 12284 12284 I SPEED   : PageActivity created->firstdraw ms=65
+12-04 19:06:27.590 12284 12284 I SPEED   : PAGE sahr after_bg_decode at_ms=14 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:27.614 12284 12284 I SPEED   : PAGE sahr before_fillContent at_ms=38 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:06:27.628 12284 12284 I SPEED   : PAGE sahr fill_after_texts at_ms=52 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.628 12284 12284 I SPEED   : PAGE sahr fill_after_images at_ms=53 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.628 12284 12284 I SPEED   : PAGE sahr fill_after_relics at_ms=53 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.629 12284 12284 I SPEED   : PAGE sahr fill_after_gharib at_ms=53 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.629 12284 12284 I SPEED   : PAGE sahr fill_after_names at_ms=53 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.629 12284 12284 I SPEED   : PAGE sahr after_fillContent at_ms=53 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.629 12284 12284 I SPEED   : PAGE sahr before_narrbar at_ms=53 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.630 12284 12284 I SPEED   : PAGE sahr after_narrbar at_ms=54 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.658 12284 12284 I SPEED   : PAGE sahr after_setContentView at_ms=82 textView_total_ms=13 log_ms=5 log_calls=10 read_ms=0 img_ms=0
+12-04 19:06:27.658 12284 12284 I SPEED   : PageActivity created->resumed ms=83
+12-04 19:06:27.727 12284 12284 I SPEED   : PageActivity created->firstdraw ms=151
+12-04 19:06:33.178 12374 12374 I SPEED   : Data.init ms=45
+12-04 19:06:33.221 12374 12374 I SPEED   : MenuActivity created->resumed ms=33
+12-04 19:06:33.535 12374 12374 I SPEED   : MenuActivity created->firstdraw ms=347
+12-04 19:06:48.334 12529 12529 I SPEED   : Data.init ms=26
+12-04 19:06:48.385 12529 12529 I SPEED   : LibraryActivity created->resumed ms=19
+12-04 19:06:48.406 12529 12529 I SPEED   : LibraryActivity created->firstdraw ms=41
+12-04 19:07:06.919 12704 12704 I SPEED   : Data.init ms=42
+12-04 19:07:07.002 12704 12704 I SPEED   : SettingsActivity created->resumed ms=30
+12-04 19:07:07.057 12704 12704 I SPEED   : SettingsActivity created->firstdraw ms=85
+12-04 19:07:21.998 12830 12830 I SPEED   : Data.init ms=12
+12-04 19:07:22.175 12830 12830 I SPEED   : ToolsActivity created->resumed ms=124
+12-04 19:07:22.194 12830 12830 I SPEED   : ToolsActivity created->firstdraw ms=143
+12-04 19:07:37.560 13004 13004 I SPEED   : Data.init ms=17
+12-04 19:07:37.667 13004 13004 I SPEED   : PAGE wazefa after_bg_decode at_ms=17 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:07:37.683 13004 13004 I SPEED   : PAGE wazefa before_fillContent at_ms=33 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:07:37.719 13004 13004 I SPEED   : PAGE wazefa fill_after_texts at_ms=69 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.720 13004 13004 I SPEED   : PAGE wazefa fill_after_images at_ms=70 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.720 13004 13004 I SPEED   : PAGE wazefa fill_after_relics at_ms=70 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.721 13004 13004 I SPEED   : PAGE wazefa fill_after_gharib at_ms=71 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.722 13004 13004 I SPEED   : PAGE wazefa fill_after_names at_ms=71 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.722 13004 13004 I SPEED   : PAGE wazefa after_fillContent at_ms=71 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.723 13004 13004 I SPEED   : PAGE wazefa before_narrbar at_ms=73 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.724 13004 13004 I SPEED   : PAGE wazefa after_narrbar at_ms=74 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.730 13004 13004 I SPEED   : PAGE wazefa after_setContentView at_ms=80 textView_total_ms=26 log_ms=1 log_calls=88 read_ms=3 img_ms=0
+12-04 19:07:37.731 13004 13004 I SPEED   : PageActivity created->resumed ms=81
+12-04 19:07:37.808 13004 13004 I SPEED   : PageActivity created->firstdraw ms=158
+12-04 19:07:53.711 13134 13134 I SPEED   : Data.init ms=36
+12-04 19:07:53.770 13134 13134 I SPEED   : PAGE a2222 after_bg_decode at_ms=30 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:07:53.771 13134 13134 I SPEED   : PAGE a2222 before_fillContent at_ms=31 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:07:53.771 13134 13134 I SPEED   : PAGE a2222 fill_after_texts at_ms=31 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:07:53.808 13134 13134 I SPEED   : PAGE a2222 fill_after_images at_ms=67 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.808 13134 13134 I SPEED   : PAGE a2222 fill_after_relics at_ms=67 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.808 13134 13134 I SPEED   : PAGE a2222 fill_after_gharib at_ms=68 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.808 13134 13134 I SPEED   : PAGE a2222 fill_after_names at_ms=68 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.812 13134 13134 I SPEED   : PAGE a2222 after_fillContent at_ms=72 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.812 13134 13134 I SPEED   : PAGE a2222 before_narrbar at_ms=72 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.813 13134 13134 I SPEED   : PAGE a2222 after_narrbar at_ms=73 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.820 13134 13134 I SPEED   : PAGE a2222 after_setContentView at_ms=79 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=35
+12-04 19:07:53.820 13134 13134 I SPEED   : PageActivity created->resumed ms=80
+12-04 19:07:53.854 13134 13134 I SPEED   : PageActivity created->firstdraw ms=114
+12-04 19:08:09.976 13262 13262 I SPEED   : Data.init ms=10
+12-04 19:08:10.000 13262 13262 I SPEED   : PAGE ahkamfkhya after_bg_decode at_ms=6 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.020 13262 13262 I SPEED   : PAGE ahkamfkhya before_fillContent at_ms=26 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.021 13262 13262 I SPEED   : PAGE ahkamfkhya fill_after_texts at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.021 13262 13262 I SPEED   : PAGE ahkamfkhya fill_after_images at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.021 13262 13262 I SPEED   : PAGE ahkamfkhya fill_after_relics at_ms=27 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.022 13262 13262 I SPEED   : PAGE ahkamfkhya fill_after_gharib at_ms=28 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.022 13262 13262 I SPEED   : PAGE ahkamfkhya fill_after_names at_ms=28 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.026 13262 13262 I SPEED   : PAGE ahkamfkhya after_fillContent at_ms=33 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.027 13262 13262 I SPEED   : PAGE ahkamfkhya before_narrbar at_ms=33 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.027 13262 13262 I SPEED   : PAGE ahkamfkhya after_narrbar at_ms=34 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.033 13262 13262 I SPEED   : PAGE ahkamfkhya after_setContentView at_ms=39 textView_total_ms=0 log_ms=0 log_calls=0 read_ms=0 img_ms=0
+12-04 19:08:10.033 13262 13262 I SPEED   : PageActivity created->resumed ms=39
+12-04 19:08:10.061 13262 13262 I SPEED   : PageActivity created->firstdraw ms=67

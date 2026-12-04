@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.SettingsActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SettingsActivity
+TotalTime: 1275
+WaitTime: 1277
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SettingsActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SettingsActivity
+TotalTime: 1290
+WaitTime: 1295
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SettingsActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SettingsActivity
+TotalTime: 1314
+WaitTime: 1315
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SettingsActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.SettingsActivity
+TotalTime: 355
+WaitTime: 360
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SettingsActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.SettingsActivity
+TotalTime: 247
+WaitTime: 250
+Complete

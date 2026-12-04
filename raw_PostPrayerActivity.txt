@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.PostPrayerActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.PostPrayerActivity
+TotalTime: 848
+WaitTime: 849
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.PostPrayerActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.PostPrayerActivity
+TotalTime: 798
+WaitTime: 800
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.PostPrayerActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.PostPrayerActivity
+TotalTime: 799
+WaitTime: 802
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.PostPrayerActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.PostPrayerActivity
+TotalTime: 417
+WaitTime: 420
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.PostPrayerActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.PostPrayerActivity
+TotalTime: 305
+WaitTime: 313
+Complete

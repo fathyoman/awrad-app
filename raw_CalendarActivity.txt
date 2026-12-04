@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.CalendarActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.CalendarActivity
+TotalTime: 1372
+WaitTime: 1373
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.CalendarActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.CalendarActivity
+TotalTime: 1496
+WaitTime: 1497
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.CalendarActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.CalendarActivity
+TotalTime: 1596
+WaitTime: 1599
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.CalendarActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.CalendarActivity
+TotalTime: 307
+WaitTime: 309
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.CalendarActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.CalendarActivity
+TotalTime: 342
+WaitTime: 353
+Complete

@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.JihadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.JihadActivity
+TotalTime: 1307
+WaitTime: 1309
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.JihadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.JihadActivity
+TotalTime: 1412
+WaitTime: 1413
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.JihadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.JihadActivity
+TotalTime: 1449
+WaitTime: 1451
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.JihadActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.JihadActivity
+TotalTime: 0
+WaitTime: 1
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.JihadActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.JihadActivity
+TotalTime: 248
+WaitTime: 314
+Complete

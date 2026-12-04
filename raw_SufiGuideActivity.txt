@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.SufiGuideActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SufiGuideActivity
+TotalTime: 777
+WaitTime: 785
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SufiGuideActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SufiGuideActivity
+TotalTime: 711
+WaitTime: 736
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SufiGuideActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.SufiGuideActivity
+TotalTime: 810
+WaitTime: 811
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SufiGuideActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.SufiGuideActivity
+TotalTime: 907
+WaitTime: 912
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.SufiGuideActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.SufiGuideActivity
+TotalTime: 413
+WaitTime: 415
+Complete

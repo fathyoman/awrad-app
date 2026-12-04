@@ -1,0 +1,30 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.FeedbackActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.FeedbackActivity
+WaitTime: 277
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.FeedbackActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.FeedbackActivity
+WaitTime: 248
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.FeedbackActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.FeedbackActivity
+WaitTime: 371
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.FeedbackActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.FeedbackActivity
+WaitTime: 37
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.FeedbackActivity }
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.FeedbackActivity
+WaitTime: 22
+Complete

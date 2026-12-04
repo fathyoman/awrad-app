@@ -1,0 +1,35 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.QuranClassicActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.QuranClassicActivity
+TotalTime: 922
+WaitTime: 923
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.QuranClassicActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.QuranClassicActivity
+TotalTime: 995
+WaitTime: 997
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.QuranClassicActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.QuranClassicActivity
+TotalTime: 920
+WaitTime: 923
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.QuranClassicActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.QuranClassicActivity
+TotalTime: 286
+WaitTime: 289
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.QuranClassicActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.QuranClassicActivity
+TotalTime: 387
+WaitTime: 395
+Complete

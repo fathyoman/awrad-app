@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.IrshadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.IrshadActivity
+TotalTime: 1399
+WaitTime: 1402
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.IrshadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.IrshadActivity
+TotalTime: 1461
+WaitTime: 1462
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.IrshadActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.IrshadActivity
+TotalTime: 1292
+WaitTime: 1299
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.IrshadActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.IrshadActivity
+TotalTime: 0
+WaitTime: 2
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.IrshadActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.IrshadActivity
+TotalTime: 288
+WaitTime: 289
+Complete

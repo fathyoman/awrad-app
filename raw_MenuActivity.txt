@@ -1,0 +1,36 @@
+Starting: Intent { cmp=com.fathyoman.awrad/.MenuActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.MenuActivity
+TotalTime: 1580
+WaitTime: 1581
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.MenuActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.MenuActivity
+TotalTime: 2580
+WaitTime: 2581
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.MenuActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.fathyoman.awrad/.MenuActivity
+TotalTime: 1907
+WaitTime: 1945
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.MenuActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.fathyoman.awrad/.MenuActivity
+TotalTime: 0
+WaitTime: 3
+Complete
+Starting: Intent { cmp=com.fathyoman.awrad/.MenuActivity }
+Status: ok
+LaunchState: WARM
+Activity: com.fathyoman.awrad/.MenuActivity
+TotalTime: 581
+WaitTime: 585
+Complete

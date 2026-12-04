@@ -1,0 +1,360 @@
+12-04 18:45:15.390   798   798 I Choreographer: Skipped 106 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:16.783   798   798 I Choreographer: Skipped 81 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:18.612   798   798 I Choreographer: Skipped 109 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:19.800   555   574 I ActivityTaskManager: Displayed com.android.launcher3/.uioverrides.QuickstepLauncher: +2s50ms
+12-04 18:45:26.064   798   798 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:26.958  2237  2237 I Choreographer: Skipped 133 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:27.459   798   798 I Choreographer: Skipped 82 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:27.637   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +4s22ms
+12-04 18:45:28.339  2237  2237 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:29.588   798   798 I Choreographer: Skipped 89 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:41.453   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +1s580ms
+12-04 18:45:41.454  2490  2490 I Choreographer: Skipped 72 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:50.281   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +2s580ms
+12-04 18:45:50.393  2575  2575 I Choreographer: Skipped 126 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:58.194  2654  2654 I Choreographer: Skipped 80 frames!  The application may be doing too much work on its main thread.
+12-04 18:45:58.394   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +1s907ms
+12-04 18:46:08.305   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +581ms
+12-04 18:46:14.934   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LibraryActivity: +1s214ms
+12-04 18:46:22.255   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LibraryActivity: +1s212ms
+12-04 18:46:29.894   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LibraryActivity: +1s524ms
+12-04 18:46:35.417  3061  3061 I Choreographer: Skipped 293 frames!  The application may be doing too much work on its main thread.
+12-04 18:46:36.594  3061  3061 I Choreographer: Skipped 65 frames!  The application may be doing too much work on its main thread.
+12-04 18:46:37.461  3061  3061 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-04 18:46:38.110   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LibraryActivity: +399ms
+12-04 18:46:39.133  3061  3061 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-04 18:46:42.353  3061  3061 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-04 18:46:42.716   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LibraryActivity: +257ms
+12-04 18:46:49.301   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SettingsActivity: +1s275ms
+12-04 18:46:49.308  3215  3215 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 18:46:56.723   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SettingsActivity: +1s290ms
+12-04 18:46:56.772  3271  3271 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:04.137   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SettingsActivity: +1s314ms
+12-04 18:47:04.142  3328  3328 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:09.558   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SettingsActivity: +355ms
+12-04 18:47:13.895   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SettingsActivity: +247ms
+12-04 18:47:19.742   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.ToolsActivity: +644ms
+12-04 18:47:22.072  3434  3434 I Choreographer: Skipped 85 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:26.666   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.ToolsActivity: +731ms
+12-04 18:47:29.075  3540  3540 I Choreographer: Skipped 88 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:33.456   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.ToolsActivity: +672ms
+12-04 18:47:35.793  3644  3644 I Choreographer: Skipped 87 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:37.781  3644  3644 I Choreographer: Skipped 91 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:39.553  3644  3644 I Choreographer: Skipped 97 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:40.177   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.ToolsActivity: +1s103ms
+12-04 18:47:41.428  3644  3644 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:44.550   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.ToolsActivity: +241ms
+12-04 18:47:45.701  3644  3644 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:51.454  3787  3787 I Choreographer: Skipped 63 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:51.459   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.TasbeehActivity: +1s605ms
+12-04 18:47:59.139  3878  3878 I Choreographer: Skipped 64 frames!  The application may be doing too much work on its main thread.
+12-04 18:47:59.144   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.TasbeehActivity: +1s528ms
+12-04 18:48:06.865  3971  3971 I Choreographer: Skipped 64 frames!  The application may be doing too much work on its main thread.
+12-04 18:48:06.868   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.TasbeehActivity: +1s537ms
+12-04 18:48:12.338   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.TasbeehActivity: +385ms
+12-04 18:48:16.683   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.TasbeehActivity: +266ms
+12-04 18:48:23.252  4099  4099 I Choreographer: Skipped 65 frames!  The application may be doing too much work on its main thread.
+12-04 18:48:23.255   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CalendarActivity: +1s372ms
+12-04 18:48:30.841  4150  4150 I Choreographer: Skipped 69 frames!  The application may be doing too much work on its main thread.
+12-04 18:48:30.844   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CalendarActivity: +1s496ms
+12-04 18:48:38.580  4201  4201 I Choreographer: Skipped 69 frames!  The application may be doing too much work on its main thread.
+12-04 18:48:38.586   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CalendarActivity: +1s596ms
+12-04 18:48:43.966   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CalendarActivity: +307ms
+12-04 18:48:48.401   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CalendarActivity: +342ms
+12-04 18:48:55.041  4287  4287 I Choreographer: Skipped 70 frames!  The application may be doing too much work on its main thread.
+12-04 18:48:55.050   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CenterActivity: +1s431ms
+12-04 18:49:02.598  4339  4339 I Choreographer: Skipped 69 frames!  The application may be doing too much work on its main thread.
+12-04 18:49:02.607   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CenterActivity: +1s376ms
+12-04 18:49:10.278  4391  4391 I Choreographer: Skipped 72 frames!  The application may be doing too much work on its main thread.
+12-04 18:49:10.288   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CenterActivity: +1s578ms
+12-04 18:49:15.752   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CenterActivity: +350ms
+12-04 18:49:20.205   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CenterActivity: +359ms
+12-04 18:49:26.948  4477  4477 I Choreographer: Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-04 18:49:26.954   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.IrshadActivity: +1s399ms
+12-04 18:49:34.521  4529  4529 I Choreographer: Skipped 66 frames!  The application may be doing too much work on its main thread.
+12-04 18:49:34.536   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.IrshadActivity: +1s461ms
+12-04 18:49:41.944  4581  4581 I Choreographer: Skipped 61 frames!  The application may be doing too much work on its main thread.
+12-04 18:49:41.951   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.IrshadActivity: +1s292ms
+12-04 18:49:51.408   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.IrshadActivity: +288ms
+12-04 18:49:57.912  4666  4666 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-04 18:49:57.920   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JihadActivity: +1s307ms
+12-04 18:50:05.439  4718  4718 I Choreographer: Skipped 64 frames!  The application may be doing too much work on its main thread.
+12-04 18:50:05.452   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JihadActivity: +1s412ms
+12-04 18:50:13.017  4771  4771 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-04 18:50:13.022   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JihadActivity: +1s449ms
+12-04 18:50:22.393   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JihadActivity: +248ms
+12-04 18:50:29.314   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotificationActivity: +1s615ms
+12-04 18:50:29.320  4855  4855 I Choreographer: Skipped 71 frames!  The application may be doing too much work on its main thread.
+12-04 18:50:36.685  4906  4906 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-04 18:50:36.691   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotificationActivity: +1s251ms
+12-04 18:50:37.405  4906  4906 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-04 18:50:43.934   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotificationActivity: +1s121ms
+12-04 18:50:43.941  4958  4958 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-04 18:50:49.558   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotificationActivity: +540ms
+12-04 18:50:54.072   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotificationActivity: +448ms
+12-04 18:51:00.647  5046  5046 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:00.654   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotebookActivity: +1s400ms
+12-04 18:51:04.149  5046  5046 I Choreographer: Skipped 185 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:08.423  5151  5151 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:08.426   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotebookActivity: +1s509ms
+12-04 18:51:11.780  5151  5151 I Choreographer: Skipped 177 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:16.077   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotebookActivity: +1s490ms
+12-04 18:51:16.096  5253  5253 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:20.091  5253  5253 I Choreographer: Skipped 218 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:21.624  5253  5253 I Choreographer: Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:21.885   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotebookActivity: +480ms
+12-04 18:51:23.113  5253  5253 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:26.422   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.NotebookActivity: +455ms
+12-04 18:51:27.592  5253  5253 I Choreographer: Skipped 49 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:32.858  5390  5390 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:32.866   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MyAwradActivity: +1s233ms
+12-04 18:51:40.222  5442  5442 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:40.230   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MyAwradActivity: +1s252ms
+12-04 18:51:47.687  5494  5494 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:51:47.727   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MyAwradActivity: +1s300ms
+12-04 18:51:52.984   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MyAwradActivity: +149ms
+12-04 18:51:57.523   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MyAwradActivity: +378ms
+12-04 18:52:04.109  5583  5583 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-04 18:52:04.116   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CollectionsActivity: +1s421ms
+12-04 18:52:11.704  5634  5634 I Choreographer: Skipped 60 frames!  The application may be doing too much work on its main thread.
+12-04 18:52:11.706   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CollectionsActivity: +1s462ms
+12-04 18:52:19.334  5685  5685 I Choreographer: Skipped 61 frames!  The application may be doing too much work on its main thread.
+12-04 18:52:19.336   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CollectionsActivity: +1s511ms
+12-04 18:52:24.784   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CollectionsActivity: +361ms
+12-04 18:52:29.372   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.CollectionsActivity: +500ms
+12-04 18:52:36.066  5774  5774 I Choreographer: Skipped 69 frames!  The application may be doing too much work on its main thread.
+12-04 18:52:36.088   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AudioLibraryActivity: +1s508ms
+12-04 18:52:43.688  5826  5826 I Choreographer: Skipped 67 frames!  The application may be doing too much work on its main thread.
+12-04 18:52:43.691   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AudioLibraryActivity: +1s475ms
+12-04 18:52:51.366  5878  5878 I Choreographer: Skipped 71 frames!  The application may be doing too much work on its main thread.
+12-04 18:52:51.410   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AudioLibraryActivity: +1s568ms
+12-04 18:52:56.984   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AudioLibraryActivity: +468ms
+12-04 18:53:01.602   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AudioLibraryActivity: +513ms
+12-04 18:53:08.108  5966  5966 I Choreographer: Skipped 50 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:08.123   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AwliyaActivity: +1s338ms
+12-04 18:53:08.965  5966  5966 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:11.236  5966  5966 I Choreographer: Skipped 135 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:15.548   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AwliyaActivity: +1s308ms
+12-04 18:53:15.550  6070  6070 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:18.892  6070  6070 I Choreographer: Skipped 181 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:23.005  6172  6172 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:23.005   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AwliyaActivity: +1s330ms
+12-04 18:53:26.246  6172  6172 I Choreographer: Skipped 180 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:28.561   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AwliyaActivity: +456ms
+12-04 18:53:29.410  6172  6172 I Choreographer: Skipped 30 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:32.979   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.AwliyaActivity: +310ms
+12-04 18:53:38.924   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranActivity: +784ms
+12-04 18:53:41.614  6357  6357 I Choreographer: Skipped 128 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:45.737   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranActivity: +697ms
+12-04 18:53:48.132  6463  6463 I Choreographer: Skipped 111 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:52.686   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranActivity: +867ms
+12-04 18:53:55.248  6567  6567 I Choreographer: Skipped 130 frames!  The application may be doing too much work on its main thread.
+12-04 18:53:58.088   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranActivity: +314ms
+12-04 18:53:59.351  6567  6567 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:02.513   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranActivity: +319ms
+12-04 18:54:03.886  6567  6567 I Choreographer: Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:08.692   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranClassicActivity: +922ms
+12-04 18:54:08.707  6764  6764 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:15.854   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranClassicActivity: +995ms
+12-04 18:54:15.858  6815  6815 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:22.889   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranClassicActivity: +920ms
+12-04 18:54:22.892  6866  6866 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:28.249   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranClassicActivity: +286ms
+12-04 18:54:32.711   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.QuranClassicActivity: +387ms
+12-04 18:54:38.726   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JawahirActivity: +814ms
+12-04 18:54:41.531  6952  6952 I Choreographer: Skipped 108 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:45.716   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JawahirActivity: +876ms
+12-04 18:54:48.510  7053  7053 I Choreographer: Skipped 110 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:52.715   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JawahirActivity: +899ms
+12-04 18:54:56.028  7153  7153 I Choreographer: Skipped 121 frames!  The application may be doing too much work on its main thread.
+12-04 18:54:58.236   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JawahirActivity: +418ms
+12-04 18:54:59.640  7153  7153 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:02.688   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.JawahirActivity: +349ms
+12-04 18:55:03.654  7153  7153 I Choreographer: Skipped 37 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:08.702   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SufiGuideActivity: +777ms
+12-04 18:55:15.553   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SufiGuideActivity: +711ms
+12-04 18:55:22.546   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SufiGuideActivity: +810ms
+12-04 18:55:27.893  7536  7536 I Choreographer: Skipped 212 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:29.672  7536  7536 I Choreographer: Skipped 94 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:29.858   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SufiGuideActivity: +907ms
+12-04 18:55:32.166  7536  7536 I Choreographer: Skipped 48 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:34.423   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SufiGuideActivity: +413ms
+12-04 18:55:36.264  7536  7536 I Choreographer: Skipped 44 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:40.499   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PostPrayerActivity: +848ms
+12-04 18:55:40.503  7719  7719 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:47.370   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PostPrayerActivity: +798ms
+12-04 18:55:47.377  7771  7771 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:54.260   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PostPrayerActivity: +799ms
+12-04 18:55:54.278  7823  7823 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-04 18:55:59.774   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PostPrayerActivity: +417ms
+12-04 18:56:04.236   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PostPrayerActivity: +305ms
+12-04 18:56:10.224   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BackupActivity: +810ms
+12-04 18:56:10.231  7911  7911 I Choreographer: Skipped 34 frames!  The application may be doing too much work on its main thread.
+12-04 18:56:17.119   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BackupActivity: +794ms
+12-04 18:56:24.009   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BackupActivity: +812ms
+12-04 18:56:24.037  8013  8013 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-04 18:56:29.305   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BackupActivity: +205ms
+12-04 18:56:33.796   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BackupActivity: +330ms
+12-04 18:57:07.537  8273  8273 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-04 18:57:07.581   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LogActivity: +1s199ms
+12-04 18:57:14.893  8324  8324 I Choreographer: Skipped 52 frames!  The application may be doing too much work on its main thread.
+12-04 18:57:14.909   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LogActivity: +1s231ms
+12-04 18:57:22.271  8378  8378 I Choreographer: Skipped 51 frames!  The application may be doing too much work on its main thread.
+12-04 18:57:22.291   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LogActivity: +1s239ms
+12-04 18:57:27.664   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LogActivity: +274ms
+12-04 18:57:32.060   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LogActivity: +319ms
+12-04 18:57:38.496   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BoardActivity: +1s258ms
+12-04 18:57:38.497  8464  8464 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-04 18:57:46.017   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BoardActivity: +1s410ms
+12-04 18:57:46.022  8516  8516 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-04 18:57:53.425  8568  8568 I Choreographer: Skipped 41 frames!  The application may be doing too much work on its main thread.
+12-04 18:57:53.427   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BoardActivity: +1s303ms
+12-04 18:57:59.255   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BoardActivity: +706ms
+12-04 18:58:04.132   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.BoardActivity: +784ms
+12-04 18:58:10.749   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s347ms
+12-04 18:58:10.752  8658  8658 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:58:18.197  8713  8713 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:58:18.204   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s341ms
+12-04 18:58:25.690  8770  8770 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 18:58:25.692   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s399ms
+12-04 18:58:31.115   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +287ms
+12-04 18:58:35.666   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +446ms
+12-04 18:58:42.226  8861  8861 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 18:58:42.241   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s410ms
+12-04 18:58:49.680  8917  8917 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 18:58:49.686   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s334ms
+12-04 18:58:57.154  8970  8970 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-04 18:58:57.202   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s307ms
+12-04 18:59:02.755   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +411ms
+12-04 18:59:07.300   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +373ms
+12-04 18:59:14.022  9058  9058 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 18:59:14.037   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s424ms
+12-04 18:59:21.437  9111  9111 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 18:59:21.441   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s270ms
+12-04 18:59:29.042  9164  9164 I Choreographer: Skipped 66 frames!  The application may be doing too much work on its main thread.
+12-04 18:59:29.050   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s512ms
+12-04 18:59:34.635   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +466ms
+12-04 18:59:39.065   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +354ms
+12-04 18:59:45.915  9254  9254 I Choreographer: Skipped 74 frames!  The application may be doing too much work on its main thread.
+12-04 18:59:45.926   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s712ms
+12-04 18:59:53.668  9409  9409 I Choreographer: Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-04 18:59:53.674   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s623ms
+12-04 19:00:01.575  9561  9561 I Choreographer: Skipped 68 frames!  The application may be doing too much work on its main thread.
+12-04 19:00:01.596   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s803ms
+12-04 19:00:07.246   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +576ms
+12-04 19:00:11.708   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +389ms
+12-04 19:00:18.254  9940  9940 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 19:00:18.258   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s354ms
+12-04 19:00:25.848   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s422ms
+12-04 19:00:25.859  9995  9995 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 19:00:33.321 10049 10049 I Choreographer: Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-04 19:00:33.336   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s353ms
+12-04 19:00:38.764   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +344ms
+12-04 19:00:43.154   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +292ms
+12-04 19:00:49.736 10140 10140 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 19:00:49.739   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s310ms
+12-04 19:00:57.179 10195 10195 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:00:57.186   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s283ms
+12-04 19:01:04.557 10254 10254 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 19:01:04.589   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s290ms
+12-04 19:01:09.982   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +273ms
+12-04 19:01:14.426   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +363ms
+12-04 19:01:20.915 10346 10346 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 19:01:20.920   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s305ms
+12-04 19:01:28.204 10401 10401 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:01:28.238   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s205ms
+12-04 19:01:35.797 10456 10456 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-04 19:01:35.804   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s434ms
+12-04 19:01:41.237   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +341ms
+12-04 19:01:45.753   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +345ms
+12-04 19:01:52.557 10548 10548 I Choreographer: Skipped 63 frames!  The application may be doing too much work on its main thread.
+12-04 19:01:52.573   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s525ms
+12-04 19:02:00.360 10602 10602 I Choreographer: Skipped 67 frames!  The application may be doing too much work on its main thread.
+12-04 19:02:00.363   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s650ms
+12-04 19:02:08.006 10656 10656 I Choreographer: Skipped 63 frames!  The application may be doing too much work on its main thread.
+12-04 19:02:08.038   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s533ms
+12-04 19:02:13.508   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +395ms
+12-04 19:02:18.033   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +444ms
+12-04 19:02:24.514 10751 10751 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:02:24.522   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s339ms
+12-04 19:02:31.874 10805 10805 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:02:31.931   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s259ms
+12-04 19:02:39.450 10858 10858 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:02:39.454   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s415ms
+12-04 19:02:44.874   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +339ms
+12-04 19:02:49.363   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +371ms
+12-04 19:02:55.726 10948 10948 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 19:02:55.768   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s262ms
+12-04 19:03:03.166 11006 11006 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 19:03:03.170   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s312ms
+12-04 19:03:10.562 11061 11061 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:03:10.572   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s323ms
+12-04 19:03:15.860   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +191ms
+12-04 19:03:20.372   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +376ms
+12-04 19:03:26.910 11153 11153 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-04 19:03:26.914   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s375ms
+12-04 19:03:34.352 11209 11209 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 19:03:34.402   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s321ms
+12-04 19:03:41.820 11266 11266 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:03:41.827   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s319ms
+12-04 19:03:47.106   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +167ms
+12-04 19:03:51.492   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +264ms
+12-04 19:03:57.925 11356 11356 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:03:57.933   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s284ms
+12-04 19:04:05.257 11411 11411 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 19:04:05.265   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s211ms
+12-04 19:04:12.654 11465 11465 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 19:04:12.681   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s301ms
+12-04 19:04:18.074   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +309ms
+12-04 19:04:22.651   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +360ms
+12-04 19:04:29.436 11557 11557 I Choreographer: Skipped 72 frames!  The application may be doing too much work on its main thread.
+12-04 19:04:29.441   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s599ms
+12-04 19:04:36.984 11613 11613 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 19:04:36.988   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s411ms
+12-04 19:04:44.480 11668 11668 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:04:44.491   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s400ms
+12-04 19:04:50.009   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +413ms
+12-04 19:04:54.462   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +286ms
+12-04 19:05:00.995 11761 11761 I Choreographer: Skipped 62 frames!  The application may be doing too much work on its main thread.
+12-04 19:05:00.998   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s358ms
+12-04 19:05:08.318 11816 11816 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:05:08.325   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s236ms
+12-04 19:05:15.804 11872 11872 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:05:15.839   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s366ms
+12-04 19:05:21.157   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +216ms
+12-04 19:05:25.593   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +349ms
+12-04 19:05:32.043 11968 11968 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 19:05:32.055   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s170ms
+12-04 19:05:39.438 12027 12027 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-04 19:05:39.440   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s266ms
+12-04 19:05:46.730 12083 12083 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-04 19:05:46.758   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s183ms
+12-04 19:05:52.136   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +290ms
+12-04 19:05:56.630   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +407ms
+12-04 19:06:03.238 12173 12173 I Choreographer: Skipped 59 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:03.241   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s320ms
+12-04 19:06:10.694 12230 12230 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:10.700   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s314ms
+12-04 19:06:18.109 12284 12284 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:18.110   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s266ms
+12-04 19:06:23.419   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +221ms
+12-04 19:06:27.803   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +247ms
+12-04 19:06:34.637 12374 12374 I Choreographer: Skipped 79 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:34.641   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +1s643ms
+12-04 19:06:49.332   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.LibraryActivity: +1s222ms
+12-04 19:06:54.761 12529 12529 I Choreographer: Skipped 291 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:55.990 12529 12529 I Choreographer: Skipped 68 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:56.758 12529 12529 I Choreographer: Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-04 19:06:58.943 12529 12529 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:07.967   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.SettingsActivity: +1s251ms
+12-04 19:07:07.992 12704 12704 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:22.415   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.ToolsActivity: +671ms
+12-04 19:07:24.810 12830 12830 I Choreographer: Skipped 88 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:26.573 12830 12830 I Choreographer: Skipped 91 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:27.190 12830 12830 I Choreographer: Skipped 31 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:38.740 13004 13004 I Choreographer: Skipped 58 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:38.748   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s494ms
+12-04 19:07:54.804 13134 13134 I Choreographer: Skipped 57 frames!  The application may be doing too much work on its main thread.
+12-04 19:07:54.808   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s414ms
+12-04 19:08:11.001 13262 13262 I Choreographer: Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-04 19:08:11.009   555   574 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +1s248ms
