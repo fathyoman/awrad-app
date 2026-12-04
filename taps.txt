@@ -1,0 +1,3 @@
+img0 centre: 308 129999
+img1 centre: 460 281499
+admin img0 centre: 308 129999
