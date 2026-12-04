@@ -65,6 +65,7 @@ done
 for id in $(head -3 /tmp/pages.txt); do
   adb shell am force-stop $P; sleep 2
   adb shell am start -W -n $P/.PageActivity --es page "$id" >/dev/null 2>&1; sleep 6
+  adb exec-out screencap -p > "$S/shot_Page_$id.png" </dev/null
   adb shell dumpsys gfxinfo $P reset >/dev/null 2>&1
   scroll 12
   adb shell dumpsys gfxinfo $P > "$S/gfx_Page_$id.txt" 2>&1
