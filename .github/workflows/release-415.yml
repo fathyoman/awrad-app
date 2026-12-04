@@ -28,6 +28,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          test -d app/src/main/java/com/fathyoman/awrad
+
       - name: android sdk
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -98,12 +104,6 @@ jobs:
           if len(pages) < 250 or ntext < 230:
               sys.exit('asset bundle looks stale: %d pages, %d with text' % (len(pages), ntext))
           PY
-
-      - name: unpack source
-        run: |
-          python3 unpack.py
-          test -f app/src/main/AndroidManifest.xml
-          test -d app/src/main/java/com/fathyoman/awrad
 
       - name: no test hook in this tree
         run: |
