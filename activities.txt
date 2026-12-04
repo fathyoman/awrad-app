@@ -1,0 +1,20 @@
+topResumedActivity=ActivityRecord{c4fbea1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+  ^ part1_wird
+topResumedActivity=ActivityRecord{86e9130 u0 com.fathyoman.awrad/.PageActivity} t9}
+  ^ part1_page
+topResumedActivity=ActivityRecord{c4fbea1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+  ^ part1_back_to_wird
+topResumedActivity=ActivityRecord{c4fbea1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+  ^ part1_card_opened_page
+topResumedActivity=ActivityRecord{c4fbea1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+  ^ part1_back_from_card_page
+topResumedActivity=ActivityRecord{e6b5858 u0 com.fathyoman.awrad/.MenuActivity} t10}
+  ^ part2_wird_inline
+topResumedActivity=ActivityRecord{e6b5858 u0 com.fathyoman.awrad/.MenuActivity} t10}
+  ^ part2_page_from_card
+topResumedActivity=ActivityRecord{c4fbea1 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+  ^ part2_back_from_card_page
+topResumedActivity=ActivityRecord{e35a482 u0 com.fathyoman.awrad/.PageActivity} t11}
+  ^ part3_page_direct
+topResumedActivity=ActivityRecord{a3ed79d u0 com.fathyoman.awrad/.MenuActivity} t11}
+  ^ part3_back_from_direct_page
