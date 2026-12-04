@@ -1,0 +1,2 @@
+after_reopen version= result=
+V6 NOT FETCHED result=
