@@ -123,12 +123,9 @@ jobs:
             adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
             tapnode '^(Menu|Admin menu)$' > $O/star_na_xy.txt; sleep 2
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
-            # the star sits on the navigation-bar edge, so the node-centre tap can miss: retry a few points
-            for Y in 1975 1950 2000 2082 1900; do
-              if grep -q 'content-desc="تشخيص الصفحة"' $O/star_na_dump.xml 2>/dev/null; then break; fi
-              adb shell input tap 87 $Y; sleep 2
-              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
-            done
+            # the star sits on the navigation-bar edge; one tap on its own bounds, no blind retries
+            adb shell input tap 87 1975; sleep 3
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
             adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $O/star_menu_nonadmin.png >/dev/null 2>&1
             adb shell am force-stop $P; sleep 1
             # settings admin: set adminUntil
@@ -238,7 +235,7 @@ jobs:
             sleep 1
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o '\(text\|content-desc\)="[^"]*"' > $O/diag_dialog.txt
             adb shell screencap -p /sdcard/d.png; adb pull /sdcard/d.png $O/diag_dialog.png >/dev/null 2>&1
-            tapnode 'نسخ كود الصفحة' > $O/diag_copy_xy.txt; sleep 8
+            tapnode 'نسخ الملخص' > $O/diag_copy_xy.txt; sleep 6
             adb shell screencap -p /sdcard/d2.png; adb pull /sdcard/d2.png $O/diag_after_copy.png >/dev/null 2>&1
             adb logcat -d > $O/log_diag.txt
             adb shell am force-stop $P
