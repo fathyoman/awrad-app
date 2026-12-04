@@ -545,6 +545,12 @@ public class ToolsActivity extends Activity {
 
             @Override
             public boolean onConsoleMessage(ConsoleMessage m) {
+                try {
+                    if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                        Diag.jsError(m.message(), m.sourceId(), m.lineNumber());
+                    }
+                } catch (Throwable ignored) {
+                }
                 return true;
             }
 
