@@ -202,35 +202,22 @@ final class Diag {
         }
     }
 
-    /** Button "نسخ كود الصفحة": copies the whole page. A clipboard that refuses 4.5MB falls back to a file share. */
-    private static void copyPage(final Activity a) {
-        toast(a, "جارٍ تجهيز كود الصفحة...");
-        new Thread(new Runnable() {
+    /** Button "نسخ الملخص": the dialog summary only. The page code (4.5MB) cannot go through the clipboard. */
+    private static void copySummary(final Activity a, final String text) {
+        a.runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 try {
-                    final byte[] data = pageBytes(a);
-                    final String code = new String(data, "UTF-8");
-                    a.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
-                                cm.setPrimaryClip(ClipData.newPlainText("awrad-page", code));
-                                android.util.Log.i("AwDiag", "page copied chars=" + code.length());
-                                Toast.makeText(a, "تم نسخ كود الصفحة (" + code.length() + " حرف)", Toast.LENGTH_LONG).show();
-                            } catch (Throwable t) {
-                                // clipboard too small for the page: hand it over as a file instead
-                                android.util.Log.i("AwDiag", "clipboard refused " + t.getClass().getSimpleName() + ", sharing a file");
-                                shareFile(a, data);
-                            }
-                        }
-                    });
+                    ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("awrad-diag", text));
+                    android.util.Log.i("AwDiag", "summary copied chars=" + text.length());
+                    Toast.makeText(a, "تم نسخ الملخص (" + text.length() + " حرف)", Toast.LENGTH_LONG).show();
                 } catch (Throwable t) {
-                    toast(a, "تعذر قراءة الصفحة: " + t.getClass().getSimpleName());
+                    android.util.Log.i("AwDiag", "summary clipboard refused " + t.getClass().getSimpleName() + " size=" + text.length());
+                    toast(a, "تعذر النسخ: " + t.getClass().getSimpleName());
                 }
             }
-        }).start();
+        });
     }
 
     private static void shareFile(final Activity a, byte[] data) {
@@ -302,8 +289,8 @@ final class Diag {
         box.addView(sv, new android.widget.LinearLayout.LayoutParams(-1, Math.min(dm.heightPixels * 55 / 100, Ui.dp(a, 420))));
         final android.app.AlertDialog dlg = new AlertDialog.Builder(a)
                 .setView(box)
-                .setPositiveButton("نسخ كود الصفحة", null)
-                .setNeutralButton("حفظ كملف", null)
+                .setPositiveButton("مشاركة كود الصفحة (ملف)", null)
+                .setNeutralButton("نسخ الملخص", null)
                 .setNegativeButton("إغلاق", null)
                 .create();
         dlg.show();
@@ -315,13 +302,13 @@ final class Diag {
         dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                copyPage(a);
+                saveFile(a);
             }
         });
         dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                saveFile(a);
+                copySummary(a, text);
             }
         });
     }

@@ -28,6 +28,12 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          test -d app/src/main/java/com/fathyoman/awrad
+
       - name: android sdk
         run: |
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -51,6 +57,18 @@ jobs:
           mkdir -p app/src/main/assets/awliya
           python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya'); print(len(z.namelist()),'awliya files')"
           test -f app/src/main/assets/awliya/index.html
+
+      - name: awliya page carries the 1.415 home buttons (fails loudly if the pack step wrote an old page)
+        run: |
+          python3 - <<'PYG'
+          p='app/src/main/assets/awliya/index.html'
+          s=open(p,encoding='utf-8').read()
+          print('awliya page chars', len(s))
+          for k in ('AwlBridge.openMaqamat','AwlBridge.openGuide','AwlBridge.openChains'):
+              print(k, k in s)
+              if k not in s:
+                  raise SystemExit('awliya page is stale after the pack step: missing '+k)
+          PYG
 
       - name: awliya removed-data guard (stops the build if deleted cards or photos came back)
         run: python3 tools/check_awliya_removed.py app/src/main/assets/awliya
@@ -87,12 +105,6 @@ jobs:
               sys.exit('asset bundle looks stale: %d pages, %d with text' % (len(pages), ntext))
           PY
 
-      - name: unpack source
-        run: |
-          python3 unpack.py
-          test -f app/src/main/AndroidManifest.xml
-          test -d app/src/main/java/com/fathyoman/awrad
-
       - name: no test hook in this tree
         run: |
           test ! -e app/src/main/java/com/fathyoman/awrad/TestFlag.java
@@ -110,6 +122,16 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
           echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
           echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: awliya page still the 1.415 one right before the build
+        run: |
+          python3 - <<'PYG'
+          p='app/src/main/assets/awliya/index.html'
+          s=open(p,encoding='utf-8').read()
+          print('pre-build awliya page chars', len(s))
+          if 'AwlBridge.openMaqamat' not in s:
+              raise SystemExit('the awliya page was overwritten before the build')
+          PYG
 
       - name: build 1.415-test
         env:
