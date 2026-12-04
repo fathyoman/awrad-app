@@ -1,0 +1,7 @@
+status=success
+built sha=7bce27c805fe7ba880ebd742c68be4a8b4db8debee370574dad17c204f51dab1 size=61458674 versionCode=1418 versionName=1.418
+content kept=9 new= previous live=1417
+app-latest awrad.apk http=200 size=61458674 sha=7bce27c805fe7ba880ebd742c68be4a8b4db8debee370574dad17c204f51dab1
+app-latest apk.json http=200 body={  "versionCode": 1418,  "versionName": "1.418",  "sha256": "7bce27c805fe7ba880ebd742c68be4a8b4db8debee370574dad17c204f51dab1",  "size": 61458674,  "channel": true,  "ts": 1796416567898}
+apk-prev apk.json http=200 body={  "versionCode": 1417,  "versionName": "1.417-test",  "sha256": "a1b79dbbc21d84bbd656b2ca909b30208349f8d2a92f057a009bbdb48764a32d",  "size": 61396532,  "channel": true,  "ts": 1796408044666}
+content-latest content.json http=200 body={"version":9,"url":"https://github.com/fathyoman/awrad-updates/releases/download/content-latest/tools.zip","sha256":"dbe281702da66680566b7aa548aa92f07d7a7b2a37a6b152654a069a87f7a17e","size":2795405,"minVersionCode":1414}
