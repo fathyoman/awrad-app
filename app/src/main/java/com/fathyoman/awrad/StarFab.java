@@ -167,7 +167,7 @@ public final class StarFab {
             }, null));
         }
         // 1.413: seventh pill, after the six beads (the overflow goes to the side panel)
-        column.addView(pill(a, R.drawable.ic_search, "تشخيص الصفحة", false, new View.OnClickListener() {
+        column.addView(pill(a, R.drawable.ic_info, "تشخيص الصفحة", false, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Diag.show(a);
@@ -558,11 +558,13 @@ public final class StarFab {
         pp.bottomMargin = Ui.dp(a, 28);
         pp.gravity = Gravity.BOTTOM|Gravity.LEFT;
         wrap.addView(panel, pp);
-        final float[][] points = new float[6][2];
-        float[] ts = {.17f,.34f,.5f,.65f,.8f,.95f};
-        for(int i=0;i<6;i++) points[i] = beadPoint(ts[i], scale);
+        // 1.415: non-admin string carries 7 round beads (the diagnostics icon is the seventh); admin keeps its 6 slots
+        final int slots = Data.adminSessionActive() ? 6 : 7;
+        final float[][] points = new float[slots][2];
+        float[] ts = slots == 7 ? new float[]{.12f,.26f,.4f,.54f,.68f,.82f,.96f} : new float[]{.17f,.34f,.5f,.65f,.8f,.95f};
+        for(int i=0;i<slots;i++) points[i] = beadPoint(ts[i], scale);
         float minD = 999f;
-        for(int i=0;i<5;i++) minD = Math.min(minD, (float)Math.hypot(points[i][0]-points[i+1][0], points[i][1]-points[i+1][1]));
+        for(int i=0;i<slots-1;i++) minD = Math.min(minD, (float)Math.hypot(points[i][0]-points[i+1][0], points[i][1]-points[i+1][1]));
         final int bead = Math.max(38, Math.min(44, Math.round(minD) - 2));
         final int beadIn = Math.round(bead * .75f);
         View chain = new View(a) {
@@ -589,7 +591,7 @@ public final class StarFab {
         panel.addView(chain,new FrameLayout.LayoutParams(-1,-1));
         final java.util.ArrayList<View> beads = new java.util.ArrayList<View>();
         final View[] scrollChip = new View[1];
-        int n=Math.min(Data.adminSessionActive() ? 4 : 6,column.getChildCount());
+        int n=Math.min(Data.adminSessionActive() ? 4 : 7,column.getChildCount());
         for(int i=0;i<n;i++) {
             final View chip=column.getChildAt(0); column.removeViewAt(0);
             if(chip instanceof LinearLayout) {

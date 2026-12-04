@@ -153,34 +153,174 @@ final class Diag {
         }
     }
 
+    /** The tools page exactly as the app serves it (downloaded content when valid, else the APK copy). */
+    private static byte[] pageBytes(Activity a) throws java.io.IOException {
+        InputStream in = null;
+        try {
+            File base = ContentChannel.base(a.getFilesDir());
+            if (ContentChannel.usable(base)) {
+                in = new java.io.FileInputStream(new File(base, "tools/index.html"));
+            } else {
+                in = a.getAssets().open("tools/index.html");
+            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(5 * 1024 * 1024);
+            byte[] buf = new byte[65536];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static void toast(final Activity a, final String m) {
+        a.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(a, m, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    /** Writes the page code to the app cache and returns the file (null on failure). */
+    private static File savePageFile(Activity a, byte[] data) {
+        try {
+            File f = new File(a.getCacheDir(), "awrad-page.html");
+            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+            o.write(data);
+            o.close();
+            return f;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** Button "نسخ كود الصفحة": copies the whole page. A clipboard that refuses 4.5MB falls back to a file share. */
+    private static void copyPage(final Activity a) {
+        toast(a, "جارٍ تجهيز كود الصفحة...");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final byte[] data = pageBytes(a);
+                    final String code = new String(data, "UTF-8");
+                    a.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
+                                cm.setPrimaryClip(ClipData.newPlainText("awrad-page", code));
+                                Toast.makeText(a, "تم نسخ كود الصفحة (" + code.length() + " حرف)", Toast.LENGTH_LONG).show();
+                            } catch (Throwable t) {
+                                // clipboard too small for the page: hand it over as a file instead
+                                shareFile(a, data);
+                            }
+                        }
+                    });
+                } catch (Throwable t) {
+                    toast(a, "تعذر قراءة الصفحة: " + t.getClass().getSimpleName());
+                }
+            }
+        }).start();
+    }
+
+    private static void shareFile(final Activity a, byte[] data) {
+        try {
+            File f = savePageFile(a, data);
+            if (f == null) {
+                toast(a, "تعذر حفظ الملف");
+                return;
+            }
+            android.net.Uri u = android.net.Uri.parse("content://" + ApkProvider.AUTHORITY + "/" + f.getName());
+            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SEND);
+            i.setType("text/html");
+            i.putExtra(android.content.Intent.EXTRA_STREAM, u);
+            i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            a.startActivity(android.content.Intent.createChooser(i, "حفظ / مشاركة كود الصفحة"));
+        } catch (Throwable t) {
+            toast(a, "تم حفظ الملف لكن تعذرت المشاركة");
+        }
+    }
+
+    /** Button "حفظ كملف". */
+    private static void saveFile(final Activity a) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    final byte[] data = pageBytes(a);
+                    a.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            shareFile(a, data);
+                        }
+                    });
+                } catch (Throwable t) {
+                    toast(a, "تعذر قراءة الصفحة: " + t.getClass().getSimpleName());
+                }
+            }
+        }).start();
+    }
+
     private static void dialog(final Activity a, final String text) {
         if (a.isFinishing()) {
             return;
         }
-        TextView tv = new TextView(a);
         try{android.util.Log.i("AwDiag", text.replace("\n"," | "));}catch(Throwable ignored){}
+        android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+        final int w = Math.min(dm.widthPixels - Ui.dp(a, 24), Ui.dp(a, 460));
+        int p = Ui.dp(a, 14);
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setLayoutDirection(android.view.View.LAYOUT_DIRECTION_RTL);
+        box.setPadding(p, p, p, p);
+        TextView title = new TextView(a);
+        title.setText("تشخيص الصفحة");
+        title.setTextSize(20);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setGravity(Gravity.START);
+        title.setPadding(0, 0, 0, Ui.dp(a, 8));
+        box.addView(title, new android.widget.LinearLayout.LayoutParams(-1, -2));
+        TextView tv = new TextView(a);
         tv.setText(text);
         tv.setTextIsSelectable(true);
-        tv.setTypeface(Typeface.MONOSPACE);
-        tv.setTextSize(11);
+        tv.setTextSize(12);
         tv.setGravity(Gravity.START);
-        tv.setTextDirection(android.view.View.TEXT_DIRECTION_LTR);
-        int p = Ui.dp(a, 12);
-        tv.setPadding(p, p, p, p);
+        tv.setTextDirection(android.view.View.TEXT_DIRECTION_FIRST_STRONG_RTL);
+        tv.setHorizontallyScrolling(false);
         ScrollView sv = new ScrollView(a);
-        sv.addView(tv);
-        new AlertDialog.Builder(a)
-                .setTitle("تشخيص الصفحة")
-                .setView(sv)
-                .setPositiveButton("نسخ", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
-                        cm.setPrimaryClip(ClipData.newPlainText("diag", text));
-                        Toast.makeText(a, "تم النسخ", Toast.LENGTH_SHORT).show();
-                    }
-                })
+        sv.addView(tv, new ScrollView.LayoutParams(-1, -2));
+        box.addView(sv, new android.widget.LinearLayout.LayoutParams(-1, Math.min(dm.heightPixels * 55 / 100, Ui.dp(a, 420))));
+        final android.app.AlertDialog dlg = new AlertDialog.Builder(a)
+                .setView(box)
+                .setPositiveButton("نسخ كود الصفحة", null)
+                .setNeutralButton("حفظ كملف", null)
                 .setNegativeButton("إغلاق", null)
-                .show();
+                .create();
+        dlg.show();
+        try {
+            dlg.getWindow().setLayout(w, android.view.WindowManager.LayoutParams.WRAP_CONTENT);
+        } catch (Throwable ignored) {
+        }
+        // the page-copy buttons keep the dialog open (a 4.5MB copy runs in the background)
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                copyPage(a);
+            }
+        });
+        dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                saveFile(a);
+            }
+        });
     }
 }

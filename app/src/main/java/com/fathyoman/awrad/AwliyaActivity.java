@@ -84,6 +84,36 @@ public class AwliyaActivity extends Activity {
                 });
             }
             /** Admin-only card delete (edit A): ids kept in a local list that survives content packs and app updates. */
+            /** 1.415: the three Sufi buttons that used to sit in the chains page now live inside this page. */
+            @android.webkit.JavascriptInterface
+            public void openMaqamat() {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        startActivity(new Intent(AwliyaActivity.this, SufiGuideActivity.class).putExtra("p", "maqamat"));
+                    }
+                });
+            }
+
+            @android.webkit.JavascriptInterface
+            public void openGuide() {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        startActivity(new Intent(AwliyaActivity.this, SufiGuideActivity.class));
+                    }
+                });
+            }
+
+            @android.webkit.JavascriptInterface
+            public void openChains() {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        Intent i = new Intent(AwliyaActivity.this, ToolsActivity.class);
+                        i.putExtra(ToolsActivity.EXTRA_JS, "awOpenTool('awShowSufi')");
+                        startActivity(i);
+                    }
+                });
+            }
+
             @android.webkit.JavascriptInterface
             public boolean admin() {
                 return Data.adminSessionActive();

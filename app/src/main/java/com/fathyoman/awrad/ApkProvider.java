@@ -27,6 +27,10 @@ public class ApkProvider extends ContentProvider {
 
     @Override
     public String getType(Uri uri) {
+        String n = uri.getLastPathSegment();
+        if (n != null && n.endsWith(".html")) {
+            return "text/html";
+        }
         return "application/vnd.android.package-archive";
     }
 
