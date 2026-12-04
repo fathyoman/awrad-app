@@ -3568,6 +3568,10 @@ if(!state.settings) state.settings = { darkMode:false, fontScale:1 };
 /** أيام الأسبوع الميلادي: 0 أحد … 5 جمعة … 6 سبت */
 function wirdItemVisibleToday(it, d){
   if (!it) return false;
+  if (it.once) { /* 1.414: مرة واحدة: يظهر حتى يُتمّ مرة ثم لا يعود */
+    try { var _t = todayKey(); for (var _k in (state.log||{})) { if (_k !== _t && state.log[_k] && state.log[_k][it.id] && state.log[_k][it.id].done) return false; } } catch(_e){}
+    return true;
+  }
   if (!it.days || !Array.isArray(it.days) || !it.days.length) return true; /* بدون قيد = كل يوم */
   var day = (d instanceof Date) ? d.getDay() : new Date().getDay();
   return it.days.indexOf(day) >= 0;
@@ -3736,10 +3740,23 @@ function awEnsureV412(){
   var an = null;
   try { an = window.parent && window.parent.__awNames; } catch(e){}
   if (an && an.length && an[0] && an[0].n) {
-    var nm2 = 'اسمك بالتقسيم: ' + an[0].n, v = Math.max(1, +an[0].v || 1);
-    var d = state.items.find(function(x){ return x && x.id === 'w_name_div'; });
-    if (!d) { state.items.push({ id:'w_name_div', name:nm2, target:v, note:'' }); ch = true; }
-    else if (d.name !== nm2 || d.target !== v) { d.name = nm2; d.target = v; ch = true; }
+    /* 1.414: كل اسم من أسماء التقسيم له بطاقته وهدفه = وزنه (كان يؤخذ الاسم الأول فقط) */
+    for (var ni = 0; ni < an.length; ni++) {
+      if (!an[ni] || !an[ni].n) continue;
+      var nid = ni === 0 ? 'w_name_div' : 'w_name_div_' + ni;
+      var nmx = 'اسمك بالتقسيم: ' + an[ni].n, vx = Math.max(1, +an[ni].v || 1);
+      var dx = state.items.find(function(x){ return x && x.id === nid; });
+      if (!dx) { state.items.push({ id:nid, name:nmx, target:vx, note:'' }); ch = true; }
+      else if (dx.name !== nmx || dx.target !== vx) { dx.name = nmx; dx.target = vx; ch = true; }
+    }
+    var keepN = an.length;
+    var before = state.items.length;
+    state.items = state.items.filter(function(x){
+      if (!x || typeof x.id !== 'string') return true;
+      var m = /^w_name_div_(\d+)$/.exec(x.id);
+      return !(m && +m[1] >= keepN);
+    });
+    if (state.items.length !== before) ch = true;
   }
   return ch;
 }
@@ -4082,6 +4099,7 @@ function renderToday(opts){
                 </div>
                 ${item.note ? `<span class="note-badge">📝 ${escapeHtml(item.note)}</span>` : ''}
                 ${wirdTextHtml(item)}
+                ${item.img ? `<img class="aw-wimg" alt="" src="${item.img}" style="display:block;max-width:100%;max-height:220px;border-radius:12px;margin:8px auto 0;object-fit:contain">` : ''}
               </div>
             </div>
             <div class="actions">
@@ -4157,6 +4175,46 @@ function wirdTextHtml(item){
   if(!t) return '';
   return `<span class="note-badge aw-long-text" style="white-space:pre-wrap;line-height:1.85;margin-top:8px;border-style:solid;border-color:var(--primary-border);color:var(--text);font-size:calc(13.5px * var(--wird-scale))">${escapeHtml(t)}</span>`;
 }
+
+/* 1.414: القلم يعدّل الهدف مع النص في نفس الوضع: مربع الهدف يصير قابلاً للكتابة في مكانه */
+function awToLatinDigits(t){ return String(t||'').replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x660)}).replace(/[\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)-0x6F0)}); }
+function awGoalBegin(card, id){
+  try{
+    var pill = card.querySelector('.target-pill'); if(!pill) return;
+    var it = (state.items||[]).find(function(x){return x && x.id===id}); if(!it) return;
+    pill.textContent = String(Math.max(1, parseInt(it.target,10)||1));
+    pill.setAttribute('contenteditable','true'); pill.setAttribute('inputmode','numeric'); pill.setAttribute('spellcheck','false');
+    pill.setAttribute('data-aw-goal','1'); pill.classList.add('aw-text-edit');
+    pill.style.minWidth='44px';
+    var stop=function(ev){ev.stopPropagation()}; pill.addEventListener('click',stop); pill.addEventListener('touchstart',stop,{passive:true}); pill.addEventListener('touchend',stop,{passive:true});
+    pill.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); try{pill.blur()}catch(e){} } });
+  }catch(e){}
+}
+function awGoalCommit(card, id){
+  try{
+    var pill = card.querySelector('.target-pill[data-aw-goal]'); if(!pill) return;
+    var it = (state.items||[]).find(function(x){return x && x.id===id}); if(!it) return;
+    var t = parseInt(awToLatinDigits(pill.textContent).replace(/[^0-9]/g,''),10);
+    var oldT = Math.max(1, parseInt(it.target,10)||1);
+    if(!isFinite(t) || t<1) return;
+    if(t===oldT) return;
+    it.target = t;
+    try {
+      var mk=(typeof awMonthKey==='function')?awMonthKey():null, yk=(typeof awYearKey==='function')?awYearKey():null;
+      if(mk && typeof awLoadMonthProg==='function'){ var ms=awLoadMonthProg(); if(ms[mk]&&ms[mk].overrides&&ms[mk].overrides[id]){ delete ms[mk].overrides[id].daily; delete ms[mk].overrides[id].target; awSaveMonthProg(ms);} }
+      if(yk && typeof awLoadYearProg==='function'){ var ys=awLoadYearProg(); if(ys[yk]&&ys[yk].overrides&&ys[yk].overrides[id]){ delete ys[yk].overrides[id].daily; delete ys[yk].overrides[id].target; awSaveYearProg(ys);} }
+    } catch(e){}
+    try{ awInvalidateProgCache(); }catch(e){}
+    try{ save(); }catch(e){}
+  }catch(e){}
+}
+/* التعديل ينتهي فقط حين يغادر التركيز النص والهدف معاً */
+function awEditBlur(card, finish){
+  setTimeout(function(){
+    try{ var ae=document.activeElement; if(ae && card.contains(ae) && ae.isContentEditable) return; }catch(e){}
+    finish();
+  }, 140);
+}
 function startNameEdit(card, id, nm, it){
   const orig = it.name;
   nm.textContent = orig;
@@ -4169,10 +4227,12 @@ function startNameEdit(card, id, nm, it){
   nm.addEventListener('click', stop);
   nm.addEventListener('touchstart', stop, {passive:true});
   nm.addEventListener('touchend', stop, {passive:true});
+  awGoalBegin(card, id);
   let closed = false;
   const finish = function(){
     if(closed) return;
     closed = true;
+    awGoalCommit(card, id);
     const val = (nm.textContent || '').replace(/\u200b/g, '').trim();
     nm.removeAttribute('contenteditable');
     nm.classList.remove('aw-text-edit');
@@ -4187,7 +4247,8 @@ function startNameEdit(card, id, nm, it){
     try { renderToday({skipEnsure:true, soft:true}); } catch(e){ try{ renderToday(); }catch(e2){} }
     try { parent.postMessage({type:'wirdStateUpdated'}, '*'); } catch(e){}
   };
-  nm.addEventListener('blur', finish);
+  nm.addEventListener('blur', function(){ awEditBlur(card, finish); });
+  (function(){ var gp = card.querySelector('.target-pill[data-aw-goal]'); if(gp) gp.addEventListener('blur', function(){ awEditBlur(card, finish); }); })();
   try { nm.focus(); var r = document.createRange(); r.selectNodeContents(nm); r.collapse(false); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch(e){}
 }
 function startTextEdit(card, id){
@@ -4222,6 +4283,7 @@ function startTextEdit(card, id){
   block.addEventListener('click', stop);
   block.addEventListener('touchstart', stop, {passive:true});
   block.addEventListener('touchend', stop, {passive:true});
+  awGoalBegin(card, id);
   const readVal = function(){ return (block.textContent || '').replace(/\u200b/g, '').trim(); };
   /* يُحفظ أثناء الكتابة (بدون إعادة رسم) كي لا يضيع شيء لو لم يصل حدث blur */
   let typeT = null;
@@ -4257,6 +4319,7 @@ function startTextEdit(card, id){
   const finish = function(){
     if(closed) return;
     closed = true;
+    awGoalCommit(card, id);
     clearTimeout(typeT);
     const val = forceReset ? '' : readVal();
     try { if(resetEl && resetEl.parentNode) resetEl.parentNode.removeChild(resetEl); } catch(e){}
@@ -4283,7 +4346,8 @@ function startTextEdit(card, id){
     if(window.innerHeight >= baseH - 40 && closed === false){ try { block.blur(); } catch(e){} }
   };
   const onHide = function(){ if(document.hidden) finish(); };
-  block.addEventListener('blur', finish);
+  block.addEventListener('blur', function(){ awEditBlur(card, finish); });
+  (function(){ var gp = card.querySelector('.target-pill[data-aw-goal]'); if(gp) gp.addEventListener('blur', function(){ awEditBlur(card, finish); }); })();
   window.addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onHide);
   try { block.focus(); } catch(e){}
@@ -4475,6 +4539,7 @@ todayList.addEventListener('click', e => {
   }
   const act = actEl.dataset.act;
 
+  if(act === 'edit'){ return; } /* 1.414: نقر النص لا يفعل شيئاً، القلم هو طريق التعديل الوحيد */
   if(act === 'edtext'){ startTextEdit(card, id); return; }
   if(act === 'edreset'){
     try { e.stopPropagation(); } catch(_e){}
@@ -4501,7 +4566,8 @@ todayList.addEventListener('click', e => {
     return;
   }
 
-  if(act === 'edit' || act === 'target'){
+  if(act === 'target'){
+    if(card.querySelector('.aw-text-edit')) return; /* 1.414: أثناء التعديل الهدف يُحرَّر في مكانه */
     const item = state.items.find(i => i.id === id);
     if(!item) return;
     const field = document.getElementById('dlgField');
@@ -4657,6 +4723,7 @@ todayList.addEventListener('click', e => {
         var i2 = state.items.findIndex(function(x){ return x && x.id === id; });
         if (i2 < 0) { showToast('الورد غير موجود'); return; }
         const removed = state.items.splice(i2, 1)[0];
+        try { var _B = window.AwBridge || (window.parent && window.parent.AwBridge); if (_B && _B.wirdRemindClear) _B.wirdRemindClear(id); } catch(_e){}
         try {
           Object.keys(state.log || {}).forEach(function(dayK){
             try { if (state.log[dayK] && state.log[dayK][id] != null) delete state.log[dayK][id]; } catch(e1){}
@@ -4789,7 +4856,7 @@ toggleDone.addEventListener('click', () => {
   renderToday();
 });
 
-function addWirdItem(name, target, note, days){
+function addWirdItem(name, target, note, days, extra){
   if(!Array.isArray(state.items)) state.items = [];
   var item = {
     id: 'i' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
@@ -4801,18 +4868,67 @@ function addWirdItem(name, target, note, days){
     item.days = days.map(function(d){ return +d; }).filter(function(d){ return d>=0 && d<=6; });
     if (!item.days.length) delete item.days;
   }
+  if (extra) {
+    if (extra.once) { item.once = todayKey(); delete item.days; }
+    if (extra.img) item.img = extra.img;
+    if (extra.remind) item.remind = extra.remind;
+  }
   state.items.push(item);
   try { awInvalidateProgCache(); } catch(e){}
   save();
+  try { awSyncReminder(item); } catch(e){}
   renderToday({forceMaps:true});
   var hint = '';
   if (item.days && item.days.length) {
     var dn = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
     hint = ' · ' + item.days.map(function(d){ return dn[d]; }).join('، ');
-  } else hint = ' · كل يوم';
+  } else hint = item.once ? ' · مرة واحدة' : ' · كل يوم';
+  if (item.remind) hint += ' · تذكير ' + item.remind;
   showToast('✅ تمت إضافة الورد: ' + name + hint);
   try { awRenderMonthProgressBox(); } catch(e){}
   try { awRenderYearProgressBox(); } catch(e){}
+  return item;
+}
+
+/* 1.414: تذكير بإشعار في ساعة محددة لكل ورد (يمر عبر نظام التنبيهات الموجود في التطبيق) */
+function awSyncReminder(item){
+  var B = window.AwBridge || (window.parent && window.parent.AwBridge);
+  if (!B || !item) return;
+  try {
+    if (!item.remind) { if (B.wirdRemindClear) B.wirdRemindClear(item.id); return; }
+    var hm = String(item.remind).split(':'), h = parseInt(hm[0],10), m = parseInt(hm[1],10);
+    if (!(h>=0 && h<24 && m>=0 && m<60)) return;
+    var wd = (item.days && item.days.length) ? item.days.map(function(d){ return (+d)+1; }).join(',') : '';
+    var dt = item.once ? item.once : '';
+    var nm = String(item.name||'').replace(/\s+/g,' ').trim();
+    if (nm.length > 60) nm = nm.slice(0,60) + '…';
+    if (B.hjPerm) { try{ B.hjPerm(); }catch(e){} }
+    if (B.wirdRemind) B.wirdRemind(item.id, nm, h, m, wd, dt);
+  } catch(e){}
+}
+/* صورة الورد: تصغير إلى 640px كحد أقصى وحفظها داخل الورد */
+function awPickImage(cb){
+  var input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/*';
+  input.onchange = function(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(ev){
+      var im = new Image();
+      im.onload = function(){
+        try {
+          var sc = Math.min(1, 640 / Math.max(im.width, im.height));
+          var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width*sc)); c.height = Math.max(1, Math.round(im.height*sc));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          cb(c.toDataURL('image/jpeg', 0.72));
+        } catch(err){ cb(null); }
+      };
+      im.onerror = function(){ cb(null); };
+      im.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  };
+  input.click();
 }
 
 $('#addBtn').addEventListener('click', () => {
@@ -4822,11 +4938,12 @@ $('#addBtn').addEventListener('click', () => {
   msgEl.textContent = 'الاسم + الهدف + التكرار (كل يوم أو أيام محددة)';
   msgEl.style.display = 'block';
   field.innerHTML = '';
-  const nameInp = document.createElement('input');
+  const nameInp = document.createElement('textarea');
   nameInp.className = 'dlg-input';
-  nameInp.type = 'text';
+  nameInp.rows = 4;
   nameInp.placeholder = 'اسم الورد';
-  nameInp.style.marginBottom = '8px';
+  nameInp.style.cssText = 'margin-bottom:8px;min-height:120px;font-size:16px;line-height:1.7;resize:vertical';
+  nameInp.id = 'awAddName';
   const tgtInp = document.createElement('input');
   tgtInp.className = 'dlg-input';
   tgtInp.type = 'number';
@@ -4839,6 +4956,7 @@ $('#addBtn').addEventListener('click', () => {
   modeWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;font-size:12px';
   modeWrap.innerHTML =
     '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="awAddRepeat" value="daily" checked> كل يوم</label>'+
+    '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="awAddRepeat" value="once"> مرة واحدة</label>'+
     '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="radio" name="awAddRepeat" value="days"> يوم محدد</label>';
   const daysWrap = document.createElement('div');
   daysWrap.style.cssText = 'display:none;flex-wrap:wrap;gap:6px;margin:6px 0;font-size:11px';
@@ -4876,6 +4994,26 @@ $('#addBtn').addEventListener('click', () => {
   field.appendChild(tgtInp);
   field.appendChild(modeWrap);
   field.appendChild(daysWrap);
+  /* 1.414: تذكير بإشعار في ساعة محددة */
+  const remWrap = document.createElement('div');
+  remWrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px';
+  remWrap.innerHTML = '<label style="display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="awAddRemChk"> تذكير بإشعار</label><input type="time" id="awAddRemTime" value="08:00" class="dlg-input" style="width:auto;margin:0;padding:6px 10px;opacity:.5">';
+  const remChk = remWrap.querySelector('#awAddRemChk'), remTime = remWrap.querySelector('#awAddRemTime');
+  remChk.onchange = function(){ remTime.style.opacity = remChk.checked ? '1' : '.5'; };
+  remTime.onfocus = function(){ if(!remChk.checked){ remChk.checked = true; remTime.style.opacity = '1'; } };
+  field.appendChild(remWrap);
+  /* 1.414: إضافة صورة للورد */
+  var pickedImg = null;
+  const imgWrap = document.createElement('div');
+  imgWrap.style.cssText = 'display:flex;align-items:center;gap:10px;margin:6px 0';
+  const imgBtn = document.createElement('button');
+  imgBtn.type = 'button'; imgBtn.id = 'awAddImgBtn'; imgBtn.textContent = '＋ إضافة صورة';
+  imgBtn.style.cssText = 'border:1px solid var(--border);background:transparent;color:inherit;border-radius:12px;padding:6px 12px;font-size:13px;cursor:pointer';
+  const imgPrev = document.createElement('img');
+  imgPrev.style.cssText = 'display:none;width:44px;height:44px;object-fit:cover;border-radius:8px';
+  imgBtn.onclick = function(){ awPickImage(function(u){ if(u){ pickedImg = u; imgPrev.src = u; imgPrev.style.display = 'block'; imgBtn.textContent = 'تغيير الصورة'; } else showToast('تعذر قراءة الصورة'); }); };
+  imgWrap.appendChild(imgBtn); imgWrap.appendChild(imgPrev);
+  field.appendChild(imgWrap);
   dlgOkBtn.textContent = 'إضافة';
   dlgOkBtn.className = 'ok';
   dlgOnOk = () => {
@@ -4893,7 +5031,10 @@ $('#addBtn').addEventListener('click', () => {
       });
       if (!days.length) { showToast('اختر يومًا واحدًا على الأقل'); return; }
     }
-    addWirdItem(name, t, '', days);
+    var extra = { once: !!(sel && sel.value === 'once') };
+    if (remChk.checked && /^\d{1,2}:\d{2}$/.test(remTime.value || '')) extra.remind = remTime.value;
+    if (pickedImg) extra.img = pickedImg;
+    addWirdItem(name, t, '', days, extra);
   };
   dlgEl.classList.add('open');
   setTimeout(function(){ try{ nameInp.focus(); }catch(e){} }, 80);

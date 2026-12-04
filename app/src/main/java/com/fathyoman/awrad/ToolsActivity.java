@@ -836,6 +836,37 @@ public class ToolsActivity extends Activity {
             }
         }
 
+        /** 1.414: timed notification for one wird (id = wird id). weekdaysCsv uses Calendar days (1 = Sunday); empty = every day. */
+        @JavascriptInterface
+        public String wirdRemind(String id, String title, int hour, int minute, String weekdaysCsv, String date) {
+            try {
+                org.json.JSONObject o = Extras.makeNotif("wird:" + id, title == null ? "" : title,
+                        "حان وقت ورد: " + (title == null ? "" : title), "clock", 0, hour, minute, "");
+                if (weekdaysCsv != null && weekdaysCsv.trim().length() > 0) {
+                    org.json.JSONArray a = new org.json.JSONArray();
+                    for (String p : weekdaysCsv.split(",")) {
+                        a.put(Integer.parseInt(p.trim()));
+                    }
+                    o.put("weekdays", a);
+                }
+                if (date != null && date.length() > 0) {
+                    o.put("date", date);
+                }
+                Extras.putNotif(o);
+                return "ok";
+            } catch (Throwable e) {
+                return "error";
+            }
+        }
+
+        @JavascriptInterface
+        public void wirdRemindClear(String id) {
+            try {
+                Extras.removeNotif("wird:" + id);
+            } catch (Throwable ignored) {
+            }
+        }
+
         /** Asks for the notification permission (Android 13+). Returns granted / asked / denied. */
         @JavascriptInterface
         public String hjPerm() {
