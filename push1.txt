@@ -1,0 +1,1 @@
+/tmp/wird.jpg: 1 file pushed, 0 skipped. 242.2 MB/s (40294 bytes in 0.000s)
