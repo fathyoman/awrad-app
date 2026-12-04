@@ -217,9 +217,11 @@ final class Diag {
                             try {
                                 ClipboardManager cm = (ClipboardManager) a.getSystemService(Context.CLIPBOARD_SERVICE);
                                 cm.setPrimaryClip(ClipData.newPlainText("awrad-page", code));
+                                android.util.Log.i("AwDiag", "page copied chars=" + code.length());
                                 Toast.makeText(a, "تم نسخ كود الصفحة (" + code.length() + " حرف)", Toast.LENGTH_LONG).show();
                             } catch (Throwable t) {
                                 // clipboard too small for the page: hand it over as a file instead
+                                android.util.Log.i("AwDiag", "clipboard refused " + t.getClass().getSimpleName() + ", sharing a file");
                                 shareFile(a, data);
                             }
                         }
