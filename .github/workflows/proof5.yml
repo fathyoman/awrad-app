@@ -1,0 +1,224 @@
+name: proof5
+
+# Fifth proof pass: the exact gate-417 snooze-then-delete test, with a real 1.5s row hold.
+# Seed a reminder, arm its snooze with the same broadcast the gate uses, delete it from the
+# screen, then print the live alarm counts before/after and the cancelled entries in the history.
+# Publishes to proof5-results. Touches no update channel.
+on:
+  push:
+    branches: [proof5]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proof5
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: '1417'
+          VERSION_NAME: '1.417-next'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/p.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          fdump() {
+            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            for t in 1 2 3; do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
+                adb shell cat /sdcard/u.xml > "out/$1"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "dump $1 FAILED" >> out/dumps.txt
+            return 1
+          }
+          centre() {
+            grep -o "\(text\|content-desc\)=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$1" | head -1 \
+              | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]' \
+              | awk -F, '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          counts() {
+            echo "-- $1"
+            echo "app_alarms=$(grep -c 'Alarm{[a-f0-9]* type 0 origWhen [0-9]* whenElapsed [0-9]* com.fathyoman.awrad}' out/$1)"
+            echo "remind_live=$(grep -c 'tag=\*walarm\*:com.fathyoman.awrad.REMIND$' out/$1)"
+            echo "snooze_live=$(grep -c 'tag=\*walarm\*:com.fathyoman.awrad.REMIND_SNOOZE_FIRE' out/$1)"
+            echo "remind_cancelled=$(grep -c 'tag=\*walarm\*:com.fathyoman.awrad.REMIND reason=alarm_cancelled' out/$1)"
+            echo "snooze_cancelled=$(grep -c 'tag=\*walarm\*:com.fathyoman.awrad.REMIND_SNOOZE_FIRE reason=alarm_cancelled' out/$1)"
+          }
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 8
+          adb shell am force-stop $P; sleep 1
+          python3 - <<'PY'
+          import json
+          n=[{"id":"t2","title":"TESTSNOOZE","text":"snooze body","mode":"clock","offset":0,
+              "h":7,"m":37,"on":True,"page":""}]
+          body=json.dumps(n,ensure_ascii=False).replace('"','&quot;')
+          xml=("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+               "<string name=\"notifs\">"+body+"</string>\n</map>\n")
+          open('/tmp/awrad_extra.xml','w',encoding='utf-8').write(xml)
+          PY
+          adb push /tmp/awrad_extra.xml /data/local/tmp/awrad_extra.xml >/dev/null 2>&1
+          adb shell "cat /data/local/tmp/awrad_extra.xml > /data/data/$P/shared_prefs/awrad_extra.xml" > out/seed_reminder.txt 2>&1
+          adb shell "chown $(adb shell stat -c %u /data/data/$P | tr -d '\r'):$(adb shell stat -c %g /data/data/$P | tr -d '\r') /data/data/$P/shared_prefs/awrad_extra.xml" >/dev/null 2>&1
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 8
+          adb shell dumpsys alarm > out/alarm_1_seeded.txt 2>&1
+          adb shell am force-stop $P; sleep 1
+          adb shell am broadcast -a com.fathyoman.awrad.REMIND_SNOOZE -n $P/.ReminderReceiver --es id t2 --es title TESTSNOOZE --es text "snooze body" > out/snooze_arm.txt 2>&1
+          sleep 3
+          adb shell dumpsys alarm > out/alarm_2_snoozed.txt 2>&1
+          adb shell am start -n $P/.NotificationActivity >/dev/null 2>&1; sleep 7
+          shot snz_before.png
+          fdump snz_before.xml || true
+          XY=$(centre out/snz_before.xml 'TESTSNOOZE')
+          echo "row_xy=$XY" | tee out/steps.txt
+          if [ -n "${XY:-}" ]; then
+            LX=$(echo $XY | cut -d" " -f1); LY=$(echo $XY | cut -d" " -f2)
+            adb shell input swipe $LX $LY $LX $((LY+4)) 1500; sleep 3
+            shot snz_hold.png
+            fdump snz_hold.xml || true
+            if grep -q 'حذف التذكير' out/snz_hold.xml; then
+              echo "hold=ok" | tee -a out/steps.txt
+              DEL=$(centre out/snz_hold.xml 'حذف')
+              echo "del_xy=$DEL" | tee -a out/steps.txt
+              adb shell input tap $DEL; sleep 4
+            else
+              echo "hold=failed" | tee -a out/steps.txt
+            fi
+          fi
+          shot snz_after.png
+          fdump snz_after.xml || true
+          echo "entry_after=$(grep -c 'TESTSNOOZE' out/snz_after.xml)" | tee -a out/steps.txt
+          adb shell dumpsys alarm > out/alarm_3_deleted.txt 2>&1
+          adb shell cat /data/data/$P/shared_prefs/awrad_extra.xml > out/prefs_after.xml 2>&1
+          counts alarm_1_seeded.txt | tee out/counts.txt
+          counts alarm_2_snoozed.txt | tee -a out/counts.txt
+          counts alarm_3_deleted.txt | tee -a out/counts.txt
+          adb shell am force-stop $P
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/p.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof5-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b proof5-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "proof4 shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" proof5-results
