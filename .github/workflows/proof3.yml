@@ -1,0 +1,272 @@
+name: proof3
+
+# Third proof pass:
+#  A) edit 5: jump to the END of page a18 with the app's own find extra (--es find), then a short
+#     controlled scroll to the «معاني الكلمات» heading, a fresh dump, and the «إظهار المعاني» tap.
+#     Every dump is deleted first, so an identical or missing file means the dump itself failed
+#     instead of silently reusing an old one.
+#  B) delete proof: seed a reminder, arm it, hold the row with a real 1.5s press (input swipe with a
+#     4px drift, which stays inside touch slop), tap «حذف», then show the list xml before/after and
+#     dumpsys alarm after the delete.
+# Publishes to proof3-results. Touches no update channel.
+on:
+  push:
+    branches: [proof3]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proof3
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: '1417'
+          VERSION_NAME: '1.417-next'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/p.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          # fresh dump: delete the file first, so a failed dump leaves nothing to reuse
+          fdump() {
+            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            for t in 1 2 3; do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
+                adb shell cat /sdcard/u.xml > "out/$1"
+                echo "dump $1 ok try=$t" >> out/dumps.txt
+                return 0
+              fi
+              sleep 2
+            done
+            echo "dump $1 FAILED" >> out/dumps.txt
+            return 1
+          }
+          centre() {
+            grep -o "\(text\|content-desc\)=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$1" | head -1 \
+              | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]' \
+              | awk -F, '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 8
+          adb shell am force-stop $P; sleep 1
+
+          # ================= A) edit 5: the meanings section on a18
+          adb shell "sed -i 's#</map>#<long name=\"adminUntil\" value=\"9999999999999\" /></map>#' /data/data/$P/shared_prefs/awrad.xml" > out/admin_seed.txt 2>&1
+          adb shell "grep -o 'adminUntil[^/]*' /data/data/$P/shared_prefs/awrad.xml" >> out/admin_seed.txt 2>&1
+          # the app's own search extra scrolls to the matching line; this is the last line of the wird
+          adb shell am start -n $P/.PageActivity --es page a18 --es find 'تَسْلِيمًا' > out/start_find.txt 2>&1
+          sleep 10
+          shot edit5_at_lastline.png
+          # one short controlled scroll: the meanings heading sits right under the wird text
+          adb shell input swipe 540 1500 540 1100 500; sleep 3
+          shot edit5_section.png
+          fdump edit5_section.xml || true
+          XY=$(centre out/edit5_section.xml 'إظهار المعاني')
+          echo "show_button=$XY" | tee out/edit5_show_xy.txt
+          if [ -z "${XY:-}" ]; then
+            XY=$(centre out/edit5_section.xml 'إخفاء المعاني')
+            echo "hide_button=$XY" | tee -a out/edit5_show_xy.txt
+          fi
+          if [ -z "${XY:-}" ]; then
+            # second controlled scroll, then try again
+            adb shell input swipe 540 1500 540 1150 500; sleep 3
+            shot edit5_section2.png
+            fdump edit5_section2.xml || true
+            XY=$(centre out/edit5_section2.xml 'إظهار المعاني')
+            [ -z "${XY:-}" ] && XY=$(centre out/edit5_section2.xml 'إخفاء المعاني')
+            echo "show_button_try2=$XY" | tee -a out/edit5_show_xy.txt
+          fi
+          if [ -n "${XY:-}" ]; then
+            adb shell input tap $XY; sleep 5
+            shot edit5_after_show.png
+            fdump edit5_after_show.xml || true
+            adb shell cat /data/data/$P/files/overlay/overlay.json > out/overlay_after_show.json 2>&1
+          fi
+          adb shell am force-stop $P; sleep 1
+
+          # ================= B) delete proof: hold the row, confirm, then look at the list and the alarm
+          python3 - <<'PY'
+          import json
+          n=[{"id":"t1","title":"TESTSNOOZE","text":"snooze body","mode":"clock","offset":0,
+              "h":7,"m":37,"on":True,"page":""}]
+          body=json.dumps(n,ensure_ascii=False).replace('"','&quot;')
+          xml=("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n"
+               "<string name=\"notifs\">"+body+"</string>\n</map>\n")
+          open('/tmp/awrad_extra.xml','w',encoding='utf-8').write(xml)
+          PY
+          adb push /tmp/awrad_extra.xml /data/local/tmp/awrad_extra.xml >/dev/null 2>&1
+          adb shell "cat /data/local/tmp/awrad_extra.xml > /data/data/$P/shared_prefs/awrad_extra.xml" > out/seed_reminder.txt 2>&1
+          adb shell "chown $(adb shell stat -c %u /data/data/$P | tr -d '\r'):$(adb shell stat -c %g /data/data/$P | tr -d '\r') /data/data/$P/shared_prefs/awrad_extra.xml" >/dev/null 2>&1
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 8
+          adb shell dumpsys alarm > out/alarm_before.txt 2>&1
+          echo "remind_before=$(grep -c 'com.fathyoman.awrad.REMIND' out/alarm_before.txt)" | tee out/delete_steps.txt
+          adb shell am start -n $P/.NotificationActivity >/dev/null 2>&1; sleep 7
+          shot notif_before.png
+          fdump notif_before.xml || true
+          grep -c 'TESTSNOOZE' out/notif_before.xml >> out/delete_steps.txt 2>&1
+          XY=$(centre out/notif_before.xml 'TESTSNOOZE')
+          echo "row_xy=$XY" | tee -a out/delete_steps.txt
+          if [ -n "${XY:-}" ]; then
+            LX=$(echo $XY | cut -d" " -f1); LY=$(echo $XY | cut -d" " -f2)
+            # a hold: 1.5s with a 4px drift stays inside touch slop, so it is a long press, not a swipe
+            adb shell input swipe $LX $LY $LX $((LY+4)) 1500; sleep 3
+            shot notif_hold1.png
+            fdump notif_hold1.xml || true
+            if grep -q 'حذف التذكير' out/notif_hold1.xml; then
+              echo "hold=longpress_ok" >> out/delete_steps.txt
+              DEL=$(centre out/notif_hold1.xml 'حذف')
+              echo "del_xy=$DEL" >> out/delete_steps.txt
+            else
+              echo "hold=first_failed" >> out/delete_steps.txt
+              # second try: a 2.5s hold
+              adb shell input swipe $LX $LY $LX $((LY+4)) 2500; sleep 3
+              shot notif_hold2.png
+              fdump notif_hold2.xml || true
+              if grep -q 'حذف التذكير' out/notif_hold2.xml; then
+                echo "hold2=longpress_ok" >> out/delete_steps.txt
+                DEL=$(centre out/notif_hold2.xml 'حذف')
+                echo "del_xy=$DEL" >> out/delete_steps.txt
+              else
+                echo "hold2=failed" >> out/delete_steps.txt
+                DEL=""
+              fi
+            fi
+            if [ -n "${DEL:-}" ]; then
+              adb shell input tap $DEL; sleep 4
+              shot notif_after.png
+              fdump notif_after.xml || true
+              echo "entry_after=$(grep -c 'TESTSNOOZE' out/notif_after.xml)" >> out/delete_steps.txt
+              echo "empty_text=$(grep -c 'لا توجد تذكيرات' out/notif_after.xml)" >> out/delete_steps.txt
+            fi
+          fi
+          adb shell dumpsys alarm > out/alarm_after_delete.txt 2>&1
+          echo "remind_after=$(grep -c 'com.fathyoman.awrad.REMIND' out/alarm_after_delete.txt)" | tee -a out/delete_steps.txt
+          adb shell cat /data/data/$P/shared_prefs/awrad_extra.xml > out/prefs_after.xml 2>&1
+          adb logcat -d > out/log.txt 2>&1
+          adb shell am force-stop $P
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/p.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof3-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b proof3-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "proof3 shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" proof3-results
