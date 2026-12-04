@@ -9,7 +9,7 @@ permissions:
 
 env:
   UPDATES_REPO: fathyoman/awrad-updates
-  WANT_SHA: d241b90e08cb3eacd2f46bc301bf3916118e73ef22f48a929c71572e1e578127
+  WANT_SHA: 30e6badcb4a91a7613fed9c135dab0865bc2101fefd3c0b3ff6857c7df722ff2
   WANT_VC: "1415"
   WANT_VN: "1.415-test"
 
