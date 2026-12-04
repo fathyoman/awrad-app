@@ -38,7 +38,34 @@ public class AwradApp extends Application {
 
     @Override
     public void onCreate() {
+            }
+            public void onActivityPaused(android.app.Activity a) { }
+            public void onActivityStopped(android.app.Activity a) { }
+            public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
+            public void onActivityDestroyed(android.app.Activity a) { t0.remove(a); }
+        });
+
         super.onCreate();
+        registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            private final java.util.WeakHashMap<android.app.Activity, Long> t0 = new java.util.WeakHashMap<android.app.Activity, Long>();
+            public void onActivityPreCreated(android.app.Activity a, android.os.Bundle b) { }
+            public void onActivityCreated(android.app.Activity a, android.os.Bundle b) {
+                t0.put(a, System.nanoTime());
+            }
+            public void onActivityStarted(android.app.Activity a) { }
+            public void onActivityResumed(final android.app.Activity a) {
+                final Long s0 = t0.get(a);
+                if (s0 == null) { return; }
+                android.util.Log.i("SPEED", a.getClass().getSimpleName() + " created->resumed ms=" + (System.nanoTime() - s0) / 1000000);
+                final android.view.View d = a.getWindow().getDecorView();
+                d.getViewTreeObserver().addOnDrawListener(new android.view.ViewTreeObserver.OnDrawListener() {
+                    boolean done;
+                    public void onDraw() {
+                        if (done) { return; }
+                        done = true;
+                        android.util.Log.i("SPEED", a.getClass().getSimpleName() + " created->firstdraw ms=" + (System.nanoTime() - s0) / 1000000);
+                    }
+                });
         Skin.init(this);
         Publish.track(this);
         try { PrayerAlerts.schedule(this); } catch (Throwable ignored) { }

@@ -45,6 +45,15 @@ public final class Data {
         if (root != null) {
             return;
         }
+        long speedT0 = System.nanoTime();
+        try {
+            init0(c);
+        } finally {
+            android.util.Log.i("SPEED", "Data.init ms=" + (System.nanoTime() - speedT0) / 1000000);
+        }
+    }
+
+    private static synchronized void init0(Context c) {
         app = c.getApplicationContext();
         prefs = app.getSharedPreferences("awrad", Context.MODE_PRIVATE);
         // Fathy 46335023/46339285: wird pages open in the original look (black text on the original

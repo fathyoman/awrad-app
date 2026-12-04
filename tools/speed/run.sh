@@ -65,5 +65,6 @@ for id in $(head -3 /tmp/pages.txt); do
   adb shell dumpsys gfxinfo $P > "$S/gfx_Page_$id.txt" 2>&1
 done
 adb logcat -d > "$S/logcat_all.txt" 2>&1
+grep -E ' SPEED|SPEED ' "$S/logcat_all.txt" > "$S/speed_trace.txt"
 grep -E 'Displayed|Skipped [0-9]+ frames|Choreographer' "$S/logcat_all.txt" > "$S/displayed_and_skipped.txt"
 echo finished
