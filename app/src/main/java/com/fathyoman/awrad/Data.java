@@ -1544,13 +1544,30 @@ public final class Data {
                     LOG.removeLast();
                 }
             }
-            java.io.FileOutputStream out = new java.io.FileOutputStream(
-                    new java.io.File(app.getFilesDir(), "app-log.txt"), false);
-            out.write(logTail().getBytes("UTF-8"));
-            out.close();
+            // the file write is off the UI thread; writes are coalesced (only the latest tail is written)
+            if (LOG_PENDING.compareAndSet(false, true)) {
+                LOG_WRITER.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        LOG_PENDING.set(false);
+                        try {
+                            java.io.FileOutputStream out = new java.io.FileOutputStream(
+                                    new java.io.File(app.getFilesDir(), "app-log.txt"), false);
+                            out.write(logTail().getBytes("UTF-8"));
+                            out.close();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                });
+            }
         } catch (Throwable ignored) {
         }
     }
+
+    private static final java.util.concurrent.atomic.AtomicBoolean LOG_PENDING =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+    private static final java.util.concurrent.ExecutorService LOG_WRITER =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
 
     public static String logTail() {
         StringBuilder b = new StringBuilder();
