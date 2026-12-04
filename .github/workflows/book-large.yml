@@ -183,12 +183,15 @@ jobs:
             adb push /tmp/t.pdf /data/local/tmp/t.pdf >/dev/null 2>&1
             UIDN=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
             adb shell "mkdir -p /data/data/$P/files/library; cat /data/local/tmp/t.pdf > /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library/t.pdf; chmod 600 /data/data/$P/files/library/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/library; restorecon -R /data/data/$P/files/library" >/dev/null 2>&1
-            sed -e 's/testbook/bigbook/g' -e 's/&quot;pages&quot;:6/&quot;pages&quot;:400/' /tmp/awrad_library.xml > /tmp/awrad_library2.xml
+            sed -e 's/&quot;pages&quot;:6/&quot;pages&quot;:400/' /tmp/awrad_library.xml > /tmp/awrad_library2.xml
             adb push /tmp/awrad_library2.xml /data/local/tmp/awrad_library2.xml >/dev/null 2>&1
             adb shell "cat /data/local/tmp/awrad_library2.xml > /data/data/$P/shared_prefs/awrad_library.xml; chown $UIDN:$UIDN /data/data/$P/shared_prefs/awrad_library.xml; chmod 660 /data/data/$P/shared_prefs/awrad_library.xml; restorecon /data/data/$P/shared_prefs/awrad_library.xml" >/dev/null 2>&1
+            adb logcat -d > $O/log_book.txt
             adb logcat -c
+            adb push /tmp/t.pdf /data/local/tmp/t.pdf >/dev/null 2>&1
+            adb shell "mkdir -p /data/data/$P/files/books; cp /data/local/tmp/t.pdf /data/data/$P/files/books/t.pdf; chown $UIDN:$UIDN /data/data/$P/files/books/t.pdf; restorecon /data/data/$P/files/books/t.pdf" >/dev/null 2>&1
             adb shell am force-stop $P; sleep 1
-            adb shell am start -n $P/.BookReaderActivity --es book bigbook >/dev/null 2>&1; sleep 12
+            adb shell am start -n $P/.BookReaderActivity --es book testbook >/dev/null 2>&1; sleep 12
             adb shell screencap -p /sdcard/g1.png; adb pull /sdcard/g1.png $O/big_top.png >/dev/null 2>&1
             for i in $(seq 1 12); do adb shell input swipe 540 1700 540 300 60; done; sleep 3
             adb shell screencap -p /sdcard/g2.png; adb pull /sdcard/g2.png $O/big_fling.png >/dev/null 2>&1
