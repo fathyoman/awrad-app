@@ -39,9 +39,54 @@ pn=rd('out/new/pencil.txt')
 ran.append('pencil: '+pn.strip().splitlines()[-1] if pn.strip() else 'pencil: no output')
 if 'PENCIL PASS' not in pn: fails.append('pencil edits existing text in place: FAIL')
 dd=rd('out/new/diag_dialog.txt')+'\n'+'\n'.join(l for l in rd('out/new/log_diag.txt').splitlines() if 'AwDiag' in l); dm=dd  # pill opened the dialog = item exists
-ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.414' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
-for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.414','1.414' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
+ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.415' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
+for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.415','1.415' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
     if not v: fails.append('diagnostics: '+k+' missing')
+# 1.415 checks
+import re as _re
+dd_btn=('نسخ كود الصفحة' in dd, 'حفظ كملف' in dd)
+ran.append('diagnostics 1.415: copy-page-code button=%s save-file button=%s'%dd_btn)
+if not dd_btn[0]: fails.append('diagnostics: "نسخ كود الصفحة" button missing')
+if not dd_btn[1]: fails.append('diagnostics: "حفظ كملف" button missing')
+ld=rd('out/new/log_diag.txt')
+cp=[l for l in ld.splitlines() if 'AwDiag' in l and ('page copied' in l or 'clipboard refused' in l)]
+ran.append('diagnostics copy tap result: '+(cp[-1].split('AwDiag')[-1].strip() if cp else 'NO LOG'))
+if not cp: fails.append('diagnostics: tapping "نسخ كود الصفحة" produced neither a copy nor a file fallback')
+# star menu non-admin: the diagnostics button must be a small round bead
+sd=rd('out/new/star_na_dump.xml')
+bead=None
+for m in _re.finditer(r'<node [^>]*>',sd):
+    n=m.group(0)
+    if 'content-desc="تشخيص الصفحة"' in n:
+        b=_re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
+        if b: x1,y1,x2,y2=map(int,b.groups()); bead=(x2-x1,y2-y1)
+ran.append('star menu (non-admin) diagnostics node size: %s'%(bead,))
+if bead is None: fails.append('star menu (non-admin): diagnostics bead not found')
+elif bead[0]>250: fails.append('star menu (non-admin): diagnostics still a wide pill %s'%(bead,))
+# Awliya page: three Sufi buttons inside it
+at=rd('out/new/awliya_text.txt')
+labs=('مقامات الأولياء حول العالم','دليل الطرق الصوفية','سلاسلي وأوراد التصوف')
+have=[l in at for l in labs]
+ran.append('awliya page buttons present: '+str(have))
+for l,h in zip(labs,have):
+    if not h: fails.append('awliya page: button "%s" not found'%l)
+mt=rd('out/new/menu_text.txt'); mb=rd('out/base/menu_text.txt')
+ran.append('main menu lists chains entry: new=%s base=%s'%('سلاسل التصوف' in mt,'سلاسل التصوف' in mb))
+if 'سلاسل التصوف' in mt: fails.append('main menu still lists "سلاسل التصوف"')
+ct=rd('out/new/chains_text.txt'); lg=rd('out/new/log_awliya.txt')
+ran.append('chains page opened from awliya: %s fatal=%d'%(('طريقة / سلسلة جديدة' in ct or 'سلاسل وأوراد التصوف' in ct),lg.count('FATAL EXCEPTION')))
+if 'FATAL EXCEPTION' in lg: fails.append('awliya/chains: crash')
+# book reader
+lb2=rd('out/new/log_book.txt')
+pdfl=[l for l in lb2.splitlines() if 'PDFPAGE' in l]
+ran.append('book reader: PDFPAGE lines=%d fatal=%d'%(len(pdfl),lb2.count('FATAL EXCEPTION')))
+if 'FATAL EXCEPTION' in lb2: fails.append('book reader: crash')
+if not pdfl: fails.append('book reader: page never rendered (no PDFPAGE log)')
+# quran reader
+qt=rd('out/new/quran_text_top.txt')+rd('out/new/quran_text_bottom.txt'); lq=rd('out/new/log_quran.txt')
+ran.append('quran reader: fatal=%d listen-in-card text=%s bottom-pill text=%s'%(lq.count('FATAL EXCEPTION'),'استماع' in qt,'استمع للسورة' in qt))
+if 'FATAL EXCEPTION' in lq: fails.append('quran reader: crash')
+if 'استمع للسورة' in qt: fails.append('quran reader: bottom "استمع للسورة" pill still present')
 # 1.414 checks
 import html as _H, hashlib as _hl
 p4=rd('out/new/page414.txt')
