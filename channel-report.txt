@@ -1,0 +1,5 @@
+status=success
+app-latest awrad.apk http=200 size=61396532 sha=bf49eabf63008316e40e001b3ad4a107c5446f8d2021fbe16e44011d646a538b
+app-latest apk.json http=200 body={  "versionCode": 1415,  "versionName": "1.415-test",  "sha256": "bf49eabf63008316e40e001b3ad4a107c5446f8d2021fbe16e44011d646a538b",  "size": 61396532,  "channel": true,  "ts": 1796403221296}
+apk-prev apk.json http=200 body={  "versionCode": 1414,  "versionName": "1.414-test",  "sha256": "70d929bf83cd57cfa6a30dcfa3314b76403d3f95faa7f90dc44135ddeeeca082",  "size": 61392436,  "channel": true,  "ts": 1796392689241}
+apk-prev awrad.apk http=200 size=61392436 sha=70d929bf83cd57cfa6a30dcfa3314b76403d3f95faa7f90dc44135ddeeeca082
