@@ -34,6 +34,8 @@ jobs:
           if [ "$TAG" = new ]; then V=v1.415-test; else V=v1.414-test; fi
           curl -sSL --retry 3 -o apk/$TAG.apk "https://github.com/fathyoman/awrad-app/releases/download/$V/awrad.apk"
           sha256sum apk/$TAG.apk | tee out/$TAG/apk_sha.txt
+          unzip -p apk/$TAG.apk assets/awliya/index.html > out/$TAG/awliya_page.txt 2>/dev/null || true
+          wc -c out/$TAG/awliya_page.txt || true
       - name: pencil check (existing text edited in place, no new empty box)
         run: |
           unzip -p apk/$TAG.apk assets/tools/index.html > /tmp/index.html
@@ -121,6 +123,12 @@ jobs:
             adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
             tapnode '^(Menu|Admin menu)$' > $O/star_na_xy.txt; sleep 2
             adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
+            # the star sits on the navigation-bar edge, so the node-centre tap can miss: retry a few points
+            for Y in 1975 1950 2000 2082 1900; do
+              if grep -q 'content-desc="تشخيص الصفحة"' $O/star_na_dump.xml 2>/dev/null; then break; fi
+              adb shell input tap 87 $Y; sleep 2
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > $O/star_na_dump.xml
+            done
             adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png $O/star_menu_nonadmin.png >/dev/null 2>&1
             adb shell am force-stop $P; sleep 1
             # settings admin: set adminUntil

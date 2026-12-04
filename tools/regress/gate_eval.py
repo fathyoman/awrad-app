@@ -44,14 +44,15 @@ for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows
     if not v: fails.append('diagnostics: '+k+' missing')
 # 1.415 checks
 import re as _re
-dd_btn=('نسخ كود الصفحة' in dd, 'حفظ كملف' in dd)
-ran.append('diagnostics 1.415: copy-page-code button=%s save-file button=%s'%dd_btn)
-if not dd_btn[0]: fails.append('diagnostics: "نسخ كود الصفحة" button missing')
-if not dd_btn[1]: fails.append('diagnostics: "حفظ كملف" button missing')
+dd_btn=('مشاركة كود الصفحة (ملف)' in dd, 'نسخ الملخص' in dd)
+ran.append('diagnostics 1.415: share-file button=%s copy-summary button=%s'%dd_btn)
+if not dd_btn[0]: fails.append('diagnostics: share-file button missing')
+if not dd_btn[1]: fails.append('diagnostics: copy-summary button missing')
+if 'نسخ كود الصفحة' in dd: fails.append('diagnostics: the misleading full-copy button is still there')
 ld=rd('out/new/log_diag.txt')
-cp=[l for l in ld.splitlines() if 'AwDiag' in l and ('page copied' in l or 'clipboard refused' in l)]
+cp=[l for l in ld.splitlines() if 'AwDiag' in l and ('summary copied' in l or 'summary clipboard refused' in l or 'sharing a file' in l)]
 ran.append('diagnostics copy tap result: '+(cp[-1].split('AwDiag')[-1].strip() if cp else 'NO LOG'))
-if not cp: fails.append('diagnostics: tapping "نسخ كود الصفحة" produced neither a copy nor a file fallback')
+if not cp: fails.append('diagnostics: tapping the copy-summary button produced neither a copy nor a refusal log')
 # star menu non-admin: the diagnostics button must be a small round bead
 sd=rd('out/new/star_na_dump.xml')
 bead=None
@@ -67,7 +68,11 @@ elif bead[0]>250: fails.append('star menu (non-admin): diagnostics still a wide 
 at=rd('out/new/awliya_text.txt')
 labs=('مقامات الأولياء حول العالم','دليل الطرق الصوفية','سلاسلي وأوراد التصوف')
 have=[l in at for l in labs]
-ran.append('awliya page buttons present: '+str(have))
+ran.append('awliya page buttons visible to uiautomator: '+str(have)+' (WebView text is usually invisible; the APK asset check decides)')
+apk_idx=rd('out/new/awliya_page.txt')
+ok_all=[k in apk_idx for k in ('AwlBridge.openMaqamat','AwlBridge.openGuide','AwlBridge.openChains')]
+ran.append('awliya page inside the APK has the three 1.415 buttons: '+str(ok_all))
+if not all(ok_all): fails.append('awliya page inside the APK is missing the 1.415 buttons')
 for l,h in zip(labs,have):
     if not h: fails.append('awliya page: button "%s" not found'%l)
 mt=rd('out/new/menu_text.txt'); mb=rd('out/base/menu_text.txt')
