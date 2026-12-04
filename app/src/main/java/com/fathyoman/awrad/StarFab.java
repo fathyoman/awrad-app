@@ -150,6 +150,12 @@ public final class StarFab {
         // Fathy 42851834: in admin mode the buttons carry a reorder handle.
         if (admin) ordWrap(a, column, "الإعدادات", settingsPill);
         else column.addView(settingsPill);
+        column.addView(pill(a, R.drawable.ic_search, "تشخيص الصفحة", false, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Diag.show(a);
+            }
+        }, null));
         if (!admin) {
             column.addView(pill(a, R.drawable.ic_lock, "وضع المشرف", false, new View.OnClickListener() {
                 @Override

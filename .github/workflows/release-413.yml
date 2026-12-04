@@ -1,0 +1,215 @@
+name: release-413
+
+on:
+  push:
+    branches: [release-413]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  test-apk:
+    name: build 1.413-test and publish the release asset
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+          test -f app/src/main/assets/manifest.json
+
+      - name: awliya pack (people guide, text and webp photos)
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya'); print(len(z.namelist()),'awliya files')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: awliya removed-data guard (stops the build if deleted cards or photos came back)
+        run: python3 tools/check_awliya_removed.py app/src/main/assets/awliya
+
+      - name: verify assets are complete
+        run: |
+          python3 - <<'PY'
+          import json, os, hashlib, sys
+          a = 'app/src/main/assets'
+          pages = json.load(open(os.path.join(a, 'pages2.json')))['pages']
+          missing, badhash = [], []
+          for pid, p in pages.items():
+              for t in (p.get('texts') or []):
+                  f = t.get('file', '')
+                  fp = os.path.join(a, f)
+                  if not os.path.exists(fp):
+                      missing.append(f)
+                      continue
+                  want = t.get('sha256')
+                  if want and hashlib.sha256(open(fp, 'rb').read()).hexdigest() != want:
+                      badhash.append(f)
+              for im in (p.get('images') or []):
+                  if not os.path.exists(os.path.join(a, im)):
+                      missing.append(im)
+          ntext = sum(1 for p in pages.values() if p.get('texts'))
+          print('pages', len(pages), 'pages with text', ntext, 'missing', len(missing), 'bad hashes', len(badhash))
+          if missing:
+              print('MISSING', missing[:20])
+              sys.exit('asset bundle is missing page files')
+          if badhash:
+              print('BADHASH', badhash[:20])
+              sys.exit('asset bundle has wrong text hashes')
+          if len(pages) < 250 or ntext < 230:
+              sys.exit('asset bundle looks stale: %d pages, %d with text' % (len(pages), ntext))
+          PY
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          test -d app/src/main/java/com/fathyoman/awrad
+
+      - name: no test hook in this tree
+        run: |
+          test ! -e app/src/main/java/com/fathyoman/awrad/TestFlag.java
+          if grep -rn "TEST_HOOKS\|awJs" app/src/main/java/com/fathyoman/awrad; then
+            echo "test hook found in the source tree"; exit 1
+          fi
+          echo "source tree has no test hook (no TestFlag file, no TEST_HOOKS, no awJs)"
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build 1.413-test
+        env:
+          VERSION_CODE: '1413'
+          VERSION_NAME: '1.413-test'
+        run: |
+          export JAVA_HOME="$JAVA_HOME"
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          "$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:" | tee /tmp/badging.txt
+          grep -q "versionCode='1413'" /tmp/badging.txt
+          grep -q "versionName='1.413-test'" /tmp/badging.txt
+          "$BT/apksigner" verify --print-certs build/awrad.apk | grep -i "certificate SHA-256 digest" | tee /tmp/cert.txt
+          curl -sSL --retry 3 -o /tmp/v404.apk "https://github.com/${{ github.repository }}/releases/download/v1.404/awrad.apk"
+          "$BT/apksigner" verify --print-certs /tmp/v404.apk | grep -i "certificate SHA-256 digest" > /tmp/cert404.txt
+          diff /tmp/cert.txt /tmp/cert404.txt || { echo "signing certificate differs from the archived v1.404"; exit 1; }
+          echo "signing certificate matches the archived v1.404"
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - name: content channel guard (page unchanged, dex carries the new classes)
+        run: |
+          set -e
+          python3 - <<'PY'
+          import zipfile, hashlib, sys
+          WANT_PAGE = '34f6f4f4055664eb5555d44d9edfdf92500c32c5385c6eb5c99ff109b345725d'
+          tree = open('app/src/main/assets/tools/index.html', 'rb').read()
+          z = zipfile.ZipFile('build/awrad.apk')
+          page = z.read('assets/tools/index.html')
+          print('tree page', len(tree), hashlib.sha256(tree).hexdigest())
+          print('apk  page', len(page), hashlib.sha256(page).hexdigest())
+          if hashlib.sha256(page).hexdigest() != WANT_PAGE:
+              sys.exit('apk page differs from the staged page (34f6f4f4)')
+          if page != tree:
+              sys.exit('apk page is not the page in the tree (stale tools_html parts)')
+          dex = [n for n in z.namelist() if n.endswith('.dex')]
+          blob = b''.join(z.read(n) for n in dex)
+          for m in (b'ContentChannel', b'ContentUpdater', b'ContentAdminActivity'):
+              print('dex has', m.decode(), m in blob)
+              if m not in blob:
+                  sys.exit('dex is missing ' + m.decode())
+          for m in (b'TestFlag', b'TEST_HOOKS', b'awJs'):
+              if m in blob:
+                  sys.exit('test hook marker in dex: ' + m.decode())
+          print('guard ok: page c5b58b32..., content channel classes present, no test hook')
+          PY
+
+      - name: no test hook in the apk
+        run: |
+          python3 - <<'PY'
+          import zipfile, sys
+          z = zipfile.ZipFile('build/awrad.apk')
+          dex = [n for n in z.namelist() if n.endswith('.dex')]
+          hits = []
+          for n in dex:
+              b = z.read(n)
+              for marker in (b'TestFlag', b'TEST_HOOKS', b'awJs', b'AwTestHook'):
+                  if marker in b:
+                      hits.append((n, marker.decode()))
+          print('dex files:', len(dex), 'hook markers:', hits)
+          if hits:
+              sys.exit('test hook found in the apk')
+          print('clean: no test hook marker in any dex')
+          PY
+
+      - name: publish the release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          REPO="${{ github.repository }}"
+          SHA=$(sha256sum build/awrad.apk | cut -d' ' -f1)
+          SIZE=$(stat -c %s build/awrad.apk)
+          mkdir -p /tmp/rel
+          cp build/awrad.apk /tmp/rel/awrad.apk
+          python3 - "$SHA" "$SIZE" "$GITHUB_SHA" <<'PY'
+          import json, sys, datetime
+          sha, size, COMMIT = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+          data = {
+              "versionName": "1.413-test",
+              "versionCode": 1413,
+              "sha256": sha,
+              "size": size,
+              "commit": COMMIT,
+              "built": datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ'),
+              "channel": False,
+              "note": "test build for the phone; not on the update channel"
+          }
+          json.dump(data, open('/tmp/rel/apk.json', 'w'), indent=2, ensure_ascii=False)
+          print(json.dumps(data))
+          PY
+          cd /tmp/rel
+          sha256sum awrad.apk apk.json > SHA256SUMS
+          printf 'version=1.413-test\nversionCode=1413\napp_commit=%s\nsha256=%s\nbuilt=%s\n' "${GITHUB_SHA:0:7}" "$SHA" "$(date -u +%F)" > VERSION.txt
+          gh release view v1.413-test -R "$REPO" > /dev/null 2>&1 || \
+            gh release create v1.413-test -R "$REPO" \
+              --target "$GITHUB_SHA" \
+              --title "1.413-test" --prerelease \
+              --notes "نسخة تجريبية 1.413-test (versionCode 1413): صفحة content v4 (القلم) داخل الـAPK + السماح بتنزيل حزمة محتوى حتى 5MB على بيانات الموبايل. لا تغيير غيره."
+          gh release upload v1.413-test -R "$REPO" /tmp/rel/awrad.apk /tmp/rel/apk.json /tmp/rel/SHA256SUMS /tmp/rel/VERSION.txt --clobber
+          gh release view v1.413-test -R "$REPO" --json url,assets -q '.url, (.assets[] | .name + " " + (.size|tostring))'
