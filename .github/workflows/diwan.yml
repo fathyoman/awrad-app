@@ -1,0 +1,203 @@
+name: diwan
+
+# Diwan lesson delivery: 30 new pages (book 403-457) merged into pages2.json after m170 with
+# their texts and title images, manifest root recomputed. This run proves the merge inside the
+# built APK, times drs1 (20,301 chars) against a known page, and screenshots the drawer rows.
+on:
+  push:
+    branches: [diwan]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: diwan
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          git checkout -- app/src/main/assets/tools 2>/dev/null || true
+          echo "repo tools/index.html: $(md5sum app/src/main/assets/tools/index.html | cut -d' ' -f1) awWirdPullAdds=$(grep -c awWirdPullAdds app/src/main/assets/tools/index.html || true)"
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: '1419'
+          VERSION_NAME: '1.419-proof'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/t.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          FAIL=0
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          isact() { cur | grep -q "$1"; }
+
+          # the merge, read back out of the built APK
+          unzip -p apk/awrad.apk assets/pages2.json > out/apk_pages2.json 2>/dev/null || true
+          echo "apk_pages $(jq '.pages|length' out/apk_pages2.json)" >> out/steps.txt
+          echo "apk_menu $(jq '.menu|length' out/apk_pages2.json)" >> out/steps.txt
+          echo "has_drs1 $(jq '.pages.drs1.class' out/apk_pages2.json)" >> out/steps.txt
+          echo "m170_at $(jq -r '[.menu[].id]|index("m170")' out/apk_pages2.json)" >> out/steps.txt
+          echo "after_m170 $(jq -rc '[.menu[].id][98:101]' out/apk_pages2.json)" >> out/steps.txt
+          echo "diwan_img_in_apk $(unzip -l apk/awrad.apk | grep -c 'assets/img/diwan_')" >> out/steps.txt
+          echo "drs1_text_in_apk $(unzip -l apk/awrad.apk | grep -c 'assets/text/drs1/s0.txt')" >> out/steps.txt
+          if [ "$(jq '.pages.drs1.class' out/apk_pages2.json 2>/dev/null)" = "null" ]; then
+            echo "FAIL X0: drs1 is not in the built pages2.json" >> out/fails.txt
+            FAIL=1
+          fi
+          if [ "$(unzip -l apk/awrad.apk | grep -c 'assets/img/diwan_')" -lt 30 ]; then
+            echo "FAIL X1: fewer than 30 diwan title images in the APK" >> out/fails.txt
+            FAIL=1
+          fi
+
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb root >/dev/null 2>&1; sleep 3
+          adb logcat -c >/dev/null 2>&1
+
+          for pid in a18 drs1 qsd1 awd8; do
+            adb shell am force-stop $P; sleep 2
+            r=$(adb shell am start -W -n $P/.PageActivity --es page $pid 2>&1)
+            tot=$(echo "$r" | grep -o 'TotalTime: [0-9]*' | head -1)
+            echo "open_$pid ${tot:-TotalTime: none}" >> out/times.txt
+            sleep 4
+            shot "20_page_$pid.png"
+            if ! isact PageActivity; then
+              echo "FAIL open_$pid: PageActivity is not resumed" >> out/fails.txt
+              FAIL=1
+            fi
+          done
+          cat out/times.txt
+
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 14
+          shot 30_home.png
+          adb shell input tap 69 200; sleep 6
+          shot 31_drawer.png
+          for i in 1 2 3; do adb shell input swipe 540 1400 540 700 400; sleep 2; done
+          shot 32_drawer_scrolled.png
+
+          adb logcat -d -b crash | tail -60 > out/crash.txt 2>&1
+          adb logcat -d -s AWRTOOLS > out/logcat_all.txt 2>&1
+          adb shell am force-stop $P
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          if [ "$FAIL" != "0" ]; then exit 1; fi
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/t.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diwan-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b diwan-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "diwan shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" diwan-results

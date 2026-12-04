@@ -7,6 +7,11 @@ cd "$(dirname "$0")"
 echo "== manifest audit"
 python3 tools/check_manifest.py .
 
+if [ -f content_patch/pages2_patch.json ]; then
+  echo "== diwan content patch"
+  python3 tools/apply_diwan.py .
+fi
+
 export JAVA_HOME="${JAVA_HOME:-$HOME/android/jdk-17.0.21.1+2}"
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="${BT:-$HOME/android/build-tools/33.0.2}"

@@ -1,0 +1,422 @@
+{
+ "qsd1": [
+  {
+   "file": "text/qsd1/s0.txt",
+   "sha256": "9411cd28f76c01b445adc9f0250c0848bc5a2287672e154506ee0656f1ad1c2c",
+   "chars": 2676,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "qsd2": [
+  {
+   "file": "text/qsd2/s0.txt",
+   "sha256": "797f8a8eaa35bc65e199ed4649067b798f987d1df5fc7287f5bb26f6de3e2794",
+   "chars": 1103,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs1": [
+  {
+   "file": "text/drs1/s0.txt",
+   "sha256": "e82d0acf8289cda092682c8b9729b869b5ef8a5f346120299e7742ac012ee523",
+   "chars": 20301,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2": [
+  {
+   "file": "text/drs2/s0.txt",
+   "sha256": "2a05c67945b497ca54dcfffca13ef7982237f332d6b319885ddc9921e95c02aa",
+   "chars": 3500,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2w": [
+  {
+   "file": "text/drs2w/s0.txt",
+   "sha256": "27d5dd8c4dd1603a19fb6977fb899133a227cc2e4341d932978466e46fd40eaf",
+   "chars": 4192,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2x": [
+  {
+   "file": "text/drs2x/s0.txt",
+   "sha256": "8109cc3d97e236ebfdbbf6688fe132d6050f2ed243c69ca785e210cec013e928",
+   "chars": 4477,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2s": [
+  {
+   "file": "text/drs2s/s0.txt",
+   "sha256": "fdbcdd0423f2b1097ff9bf52520633c3440010f5d2eff7fca7a3bfbd5445136f",
+   "chars": 3057,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2n": [
+  {
+   "file": "text/drs2n/s0.txt",
+   "sha256": "e59b9cfb1aeda92d56658d655a98109985632c42d9f1c94907068cc2cee1a0d7",
+   "chars": 5761,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2t": [
+  {
+   "file": "text/drs2t/s0.txt",
+   "sha256": "f3dcd0f261313c065801bb6cd954f36712892089d1c8aa13ee01756d7cc88a7d",
+   "chars": 5104,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2a": [
+  {
+   "file": "text/drs2a/s0.txt",
+   "sha256": "9111bd13d8ef9487a64ed870678f6eba1343f8bb30d34380541268fdf4b29638",
+   "chars": 1016,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2o": [
+  {
+   "file": "text/drs2o/s0.txt",
+   "sha256": "f8e2c16bcfb91abaadcfa088fc9ce428cd8210f92a64fde4dc9600907e8cd4af",
+   "chars": 4609,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2r": [
+  {
+   "file": "text/drs2r/s0.txt",
+   "sha256": "9752ae338ff2b37bfbbb64cb16f42ed5d2e5b0cbb71fce46cf96c269be5cbd25",
+   "chars": 5256,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2j": [
+  {
+   "file": "text/drs2j/s0.txt",
+   "sha256": "1a136439d277f574baf15b65b823981f28c78939b9bd49c4b364edef2d293064",
+   "chars": 2467,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2m": [
+  {
+   "file": "text/drs2m/s0.txt",
+   "sha256": "97f57083305ed088f828dfd8fe80072b50ce49be2515507cd3b9d088573665d5",
+   "chars": 5298,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs2h": [
+  {
+   "file": "text/drs2h/s0.txt",
+   "sha256": "c21ac9e7ffb075175c7d453af0fddf630ca392a33c64301bb6a0a94d5f2a137e",
+   "chars": 2887,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs3": [
+  {
+   "file": "text/drs3/s0.txt",
+   "sha256": "35deefc5ec8ec0ac977f87007b6a65acbdda34d97e29f5b095a170c9d8308a26",
+   "chars": 3168,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs3q": [
+  {
+   "file": "text/drs3q/s0.txt",
+   "sha256": "2c9ac40d15d067ee0f354eaf93b1f7d41d0085c02acdecd3ba55bcd211f87382",
+   "chars": 3458,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs3f": [
+  {
+   "file": "text/drs3f/s0.txt",
+   "sha256": "4d8471d61b5a9562cd8d1e20f7b1cc518cc625439455806676d78135e90dc70c",
+   "chars": 2018,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "drs3d": [
+  {
+   "file": "text/drs3d/s0.txt",
+   "sha256": "b53ea4ba2981e9aca268b4ee6d75e1176f8cf5bbd0b7381a43e71ed0f3d5b41a",
+   "chars": 1667,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "mfh1": [
+  {
+   "file": "text/mfh1/s0.txt",
+   "sha256": "4ebf82a055b6a3be4648634e13aee6c8ac11fa9aec32dcaae7b22135b794b102",
+   "chars": 1930,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "mfh2": [
+  {
+   "file": "text/mfh2/s0.txt",
+   "sha256": "7efacf8a26f47b05afaad5ff15bc56ccc521e4821d6f2a1cf70401a2f56b9562",
+   "chars": 2796,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd": [
+  {
+   "file": "text/awd/s0.txt",
+   "sha256": "f7785b2e34395a66e7a888a7a2ff528dd105cb2b9d1cb7f064dc0cde5464fc7e",
+   "chars": 6120,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd1": [
+  {
+   "file": "text/awd1/s0.txt",
+   "sha256": "fc61e1131aa46fcd26e0a8b7d215cc2a5c1fd0f4d1c106bc55f8f306b089cee6",
+   "chars": 1159,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd2": [
+  {
+   "file": "text/awd2/s0.txt",
+   "sha256": "3df6e020f2f4dbad0726f24cab9acd03b5965b4da615c8b77d45086620c26749",
+   "chars": 1666,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd3": [
+  {
+   "file": "text/awd3/s0.txt",
+   "sha256": "7507634c79acef0d4677c2d194107da92b25775b860f08d0e8fe70304c7525a6",
+   "chars": 2155,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd4": [
+  {
+   "file": "text/awd4/s0.txt",
+   "sha256": "9c355736006dea9137c3e3e1ff4240c5668a94c56caaccdf26d403ec32328055",
+   "chars": 2148,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd5": [
+  {
+   "file": "text/awd5/s0.txt",
+   "sha256": "1c1edd2f7e39cadb4a2d31e3bbf3ded23d04ed4565aeed205a46356a85d4ac3e",
+   "chars": 2169,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd6": [
+  {
+   "file": "text/awd6/s0.txt",
+   "sha256": "23177d7cd9aca43bb4d1beb1ab50de02bb91e8b0dfbcfdaed93c46a5bdeaa6ca",
+   "chars": 3260,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd7": [
+  {
+   "file": "text/awd7/s0.txt",
+   "sha256": "ebd45f0a57172058dd5197c6d88b3cbed92a2733e21da1464199f2ef708da6b1",
+   "chars": 1776,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "awd8": [
+  {
+   "file": "text/awd8/s0.txt",
+   "sha256": "ac8fc0bd48465d40c191ddd0af5637c80c30389ec916b372b732c6484312bb12",
+   "chars": 3942,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ]
+}
