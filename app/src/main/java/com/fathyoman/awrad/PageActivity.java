@@ -103,7 +103,13 @@ public class PageActivity extends Activity {
         }
     }
 
+    private long spT0, spText;
+    private void spMark(String what) {
+        android.util.Log.i("SPEED", "PAGE " + pageId + " " + what + " at_ms=" + (System.nanoTime() - spT0) / 1000000 + " textView_total_ms=" + spText / 1000000);
+    }
+
     private void build() {
+        spT0 = System.nanoTime();
         Data.init(this);
         Extras.init(this);
         if (Data.keepScreen()) {
@@ -168,6 +174,7 @@ public class PageActivity extends Activity {
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         }
 
+        spMark("after_bg_decode");
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scrollView = scroll;
@@ -341,7 +348,9 @@ public class PageActivity extends Activity {
         }
 
         contentBox = content;
+        spMark("before_fillContent");
         fillContent();
+        spMark("after_fillContent");
         applyFind();
 
         // restore the saved reading position (feature-list: حفظ آخر موضع قراءة)
@@ -396,11 +405,14 @@ public class PageActivity extends Activity {
             root.addView(audioDock, blp);
         }
 
+        spMark("before_narrbar");
         buildNarrBar(root);
+        spMark("after_narrbar");
         fabRoot = root;
         StarFab.attach(this, root);
         fabShown = Data.adminSessionActive();
         setContentView(root);
+        spMark("after_setContentView");
         setTitle("");
     }
 
@@ -1056,6 +1068,15 @@ public class PageActivity extends Activity {
     }
 
     private View textView(JSONObject t, final int index) {
+        long sp0 = System.nanoTime();
+        try {
+            return textView0(t, index);
+        } finally {
+            spText += System.nanoTime() - sp0;
+        }
+    }
+
+    private View textView0(JSONObject t, final int index) {
         // A block appended by the on-device editor has no shipped style object, so t
         // (and style) can be null: every lookup below has to survive that.
         JSONObject style = null;
