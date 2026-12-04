@@ -1,8 +1,8 @@
-name: release-411
+name: release-412
 
 on:
   push:
-    branches: [release-411]
+    branches: [release-412]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ env:
 
 jobs:
   test-apk:
-    name: build 1.411-test and publish the release asset
+    name: build 1.412-test and publish the release asset
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -111,10 +111,10 @@ jobs:
           echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
           echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
 
-      - name: build 1.411-test
+      - name: build 1.412-test
         env:
-          VERSION_CODE: '1411'
-          VERSION_NAME: '1.411-test'
+          VERSION_CODE: '1412'
+          VERSION_NAME: '1.412-test'
         run: |
           export JAVA_HOME="$JAVA_HOME"
           export BT="$ANDROID_HOME/build-tools/33.0.2"
@@ -123,8 +123,8 @@ jobs:
           bash build.sh
           python3 tools/verify_apk.py build/awrad.apk
           "$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:" | tee /tmp/badging.txt
-          grep -q "versionCode='1411'" /tmp/badging.txt
-          grep -q "versionName='1.411-test'" /tmp/badging.txt
+          grep -q "versionCode='1412'" /tmp/badging.txt
+          grep -q "versionName='1.412-test'" /tmp/badging.txt
           "$BT/apksigner" verify --print-certs build/awrad.apk | grep -i "certificate SHA-256 digest" | tee /tmp/cert.txt
           curl -sSL --retry 3 -o /tmp/v404.apk "https://github.com/${{ github.repository }}/releases/download/v1.404/awrad.apk"
           "$BT/apksigner" verify --print-certs /tmp/v404.apk | grep -i "certificate SHA-256 digest" > /tmp/cert404.txt
@@ -137,14 +137,14 @@ jobs:
           set -e
           python3 - <<'PY'
           import zipfile, hashlib, sys
-          WANT_PAGE = 'c5b58b327adce1a2d5c802040c05a8858215c70752a386ab42674a6b0213c959'
+          WANT_PAGE = '152da4f1e53d4660a85ebf91198bd06bac043689dbf1437c00eaafb08a3f7786'
           tree = open('app/src/main/assets/tools/index.html', 'rb').read()
           z = zipfile.ZipFile('build/awrad.apk')
           page = z.read('assets/tools/index.html')
           print('tree page', len(tree), hashlib.sha256(tree).hexdigest())
           print('apk  page', len(page), hashlib.sha256(page).hexdigest())
           if hashlib.sha256(page).hexdigest() != WANT_PAGE:
-              sys.exit('apk page differs from the staged page (c5b58b32)')
+              sys.exit('apk page differs from the staged page (152da4f1)')
           if page != tree:
               sys.exit('apk page is not the page in the tree (stale tools_html parts)')
           dex = [n for n in z.namelist() if n.endswith('.dex')]
@@ -191,8 +191,8 @@ jobs:
           import json, sys, datetime
           sha, size, COMMIT = sys.argv[1], int(sys.argv[2]), sys.argv[3]
           data = {
-              "versionName": "1.411-test",
-              "versionCode": 1411,
+              "versionName": "1.412-test",
+              "versionCode": 1412,
               "sha256": sha,
               "size": size,
               "commit": COMMIT,
@@ -205,11 +205,11 @@ jobs:
           PY
           cd /tmp/rel
           sha256sum awrad.apk apk.json > SHA256SUMS
-          printf 'version=1.411-test\nversionCode=1411\napp_commit=%s\nsha256=%s\nbuilt=%s\n' "${GITHUB_SHA:0:7}" "$SHA" "$(date -u +%F)" > VERSION.txt
-          gh release view v1.411-test -R "$REPO" > /dev/null 2>&1 || \
-            gh release create v1.411-test -R "$REPO" \
+          printf 'version=1.412-test\nversionCode=1412\napp_commit=%s\nsha256=%s\nbuilt=%s\n' "${GITHUB_SHA:0:7}" "$SHA" "$(date -u +%F)" > VERSION.txt
+          gh release view v1.412-test -R "$REPO" > /dev/null 2>&1 || \
+            gh release create v1.412-test -R "$REPO" \
               --target "$GITHUB_SHA" \
-              --title "1.411-test" --prerelease \
-              --notes "نسخة تجريبية 1.411-test (versionCode 1411): صفحة content v4 (القلم) داخل الـAPK + السماح بتنزيل حزمة محتوى حتى 5MB على بيانات الموبايل. لا تغيير غيره."
-          gh release upload v1.411-test -R "$REPO" /tmp/rel/awrad.apk /tmp/rel/apk.json /tmp/rel/SHA256SUMS /tmp/rel/VERSION.txt --clobber
-          gh release view v1.411-test -R "$REPO" --json url,assets -q '.url, (.assets[] | .name + " " + (.size|tostring))'
+              --title "1.412-test" --prerelease \
+              --notes "نسخة تجريبية 1.412-test (versionCode 1412): صفحة content v4 (القلم) داخل الـAPK + السماح بتنزيل حزمة محتوى حتى 5MB على بيانات الموبايل. لا تغيير غيره."
+          gh release upload v1.412-test -R "$REPO" /tmp/rel/awrad.apk /tmp/rel/apk.json /tmp/rel/SHA256SUMS /tmp/rel/VERSION.txt --clobber
+          gh release view v1.412-test -R "$REPO" --json url,assets -q '.url, (.assets[] | .name + " " + (.size|tostring))'

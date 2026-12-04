@@ -2249,8 +2249,22 @@ public class SettingsActivity extends Activity {
         if (System.currentTimeMillis() - Update.lastCheckAt(this) > 60000) {
             checkUpdate(0);
         }
+        if (Data.adminSessionActive()) {
+            Data.startAdminSession(); // 1.412: الجلسة تتجدد ما دام فاتحًا الإعدادات
+        }
         if (box != null && Data.adminSessionActive() != adminShown) {
             recreate();
+        }
+    }
+
+    private long lastRenew;
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        if (Data.adminSessionActive() && System.currentTimeMillis() - lastRenew > 30000) {
+            lastRenew = System.currentTimeMillis();
+            Data.startAdminSession();
         }
     }
 

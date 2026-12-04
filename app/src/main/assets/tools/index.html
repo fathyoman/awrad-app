@@ -3162,6 +3162,7 @@ window.__awGo=function(code){
 .card .name{font-family:"Traditional Arabic","Noto Naskh Arabic","Times New Roman",serif;font-weight:500;font-size:calc(20px * var(--wird-scale,1));line-height:1.9;color:var(--text)}
 .card .box{border-color:var(--border);background:var(--card)}
 .card .box.checked{background:linear-gradient(145deg,#059669,#047857);border-color:#10b981;box-shadow:0 8px 20px rgba(16,185,129,.35)}
+.card .box{width:58px;height:58px;font-size:28px;border-radius:50%}
 .card .ord-num{border-color:var(--border);background:var(--card);color:var(--primary)}
 .card .counter{border-color:var(--border)}
 .card .cbtn{border-color:var(--border);background:var(--card);color:var(--primary)}
@@ -3702,9 +3703,47 @@ function ensureWeekdaySurahWirds(){
         if (sp.text && !found.text) { found.text = sp.text; changed = true; }
       }
     });
+    try{ if (awEnsureV412()) changed = true; }catch(_e){}
     if (changed) save();
   } catch(e){}
 }
+
+/* 1.412: خمسة صناديق افتراضية (تُزرع مرة واحدة ثم تُحذف وتُعدَّل بحرية)، الأسماء بالوزن،
+   واسم الله حسب التقسيم من اسم المستخدم (Java يضع window.parent.__awNames) */
+var AW_AB={'ا':1,'ب':2,'ج':3,'د':4,'ه':5,'و':6,'ز':7,'ح':8,'ط':9,'ي':10,'ك':20,'ل':30,'م':40,'ن':50,'س':60,'ع':70,'ف':80,'ص':90,'ق':100,'ر':200,'ش':300,'ت':400,'ث':500,'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000};
+function awAbjadWeight(t){
+  t = String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  var s = 0;
+  for (var i=0;i<t.length;i++){ var v = AW_AB[t[i]]; if (v) s += v; }
+  return s;
+}
+function awEnsureV412(){
+  var ch = false;
+  if (!Array.isArray(state.items)) state.items = [];
+  if (!AW_RESTRICTED && !state.v412Defaults) {
+    ['الوظيفة صباحا','الجوهرة','الذخيرة','الصلاة الأبجدية','الوظيفة مساء'].forEach(function(n, i){
+      if (!state.items.some(function(x){ return x && x.name === n; })) state.items.push({ id:'d412_'+i, name:n, target:1, note:'' });
+    });
+    state.v412Defaults = true; ch = true;
+  }
+  state.items.forEach(function(it){
+    if (it && /^w_ism_/.test(it.id) && !it.wtSet) {
+      var nm = String(it.name||'').split(':').slice(1).join(':');
+      var w = awAbjadWeight(nm.split(/\s+/).filter(function(x){ return x && x !== 'يا'; }).join(' '));
+      if (w > 0) { it.target = w; it.wtSet = true; ch = true; }
+    }
+  });
+  var an = null;
+  try { an = window.parent && window.parent.__awNames; } catch(e){}
+  if (an && an.length && an[0] && an[0].n) {
+    var nm2 = 'اسمك بالتقسيم: ' + an[0].n, v = Math.max(1, +an[0].v || 1);
+    var d = state.items.find(function(x){ return x && x.id === 'w_name_div'; });
+    if (!d) { state.items.push({ id:'w_name_div', name:nm2, target:v, note:'' }); ch = true; }
+    else if (d.name !== nm2 || d.target !== v) { d.name = nm2; d.target = v; ch = true; }
+  }
+  return ch;
+}
+setTimeout(function(){ try{ if (awEnsureV412()) { save(); renderToday({skipEnsure:true}); } }catch(e){} }, 2500);
 
 try{ ensureRotatingDayWird(); }catch(e){}
 try{ ensureWeekdaySurahWirds(); }catch(e){}
@@ -4783,6 +4822,16 @@ $('#addBtn').addEventListener('click', () => {
     };
   });
   field.appendChild(nameInp);
+  var pickWrap = document.createElement('div');
+  pickWrap.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px';
+  ['الوظيفة صباحا','الجوهرة','الذخيرة','الصلاة الأبجدية','الوظيفة مساء','الخاتمة'].forEach(function(n){
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = n;
+    b.style.cssText = 'border:1px solid var(--border);background:transparent;color:inherit;border-radius:12px;padding:4px 10px;font-size:12px;cursor:pointer';
+    b.onclick = function(){ nameInp.value = n; };
+    pickWrap.appendChild(b);
+  });
+  field.appendChild(pickWrap);
   field.appendChild(tgtInp);
   field.appendChild(modeWrap);
   field.appendChild(daysWrap);
@@ -6283,7 +6332,7 @@ window.awApplyTpl=function(i){var t=TEMPLATES[i];if(!t)return;if(!confirm('إض�
 var bc=null;
 window.awOpenBigCounter=function(sectionId,index){var cards=typeof getCards==='function'?getCards(sectionId):null;if(!cards||!cards[index])return;bc={sectionId:sectionId,index:index};var c=cards[index];document.getElementById('awBCText').textContent=c.text;document.getElementById('awBCNum').textContent=c.count||0;document.getElementById('awBCTarget').textContent='الهدف '+c.target+' · المتبقي '+Math.max(0,c.target-(c.count||0));document.getElementById('awSoundToggle').textContent=proRead().sound?'🔊':'🔇';document.getElementById('awBigCounter').classList.add('open');};
 window.awBCClose=function(){document.getElementById('awBigCounter').classList.remove('open');bc=null;};
-window.awBCTap=function(){if(!bc)return;incrementCard(bc.sectionId,bc.index);var c=getCards(bc.sectionId)[bc.index];document.getElementById('awBCNum').textContent=c.count||0;document.getElementById('awBCTarget').textContent='الهدف '+c.target+' · المتبقي '+Math.max(0,c.target-(c.count||0));beep();if(navigator.vibrate)navigator.vibrate(20);if((c.count||0)>=c.target)toast('اكتمل');awRenderTodayPath();};
+window.awBCTap=function(){if(!bc)return;incrementCard(bc.sectionId,bc.index);var c=getCards(bc.sectionId)[bc.index];document.getElementById('awBCNum').textContent=c.count||0;document.getElementById('awBCTarget').textContent='الهدف '+c.target+' · المتبقي '+Math.max(0,c.target-(c.count||0));beep();if(navigator.vibrate)navigator.vibrate(20);if((c.count||0)>=c.target&&navigator.vibrate)navigator.vibrate([30,40,30]);awRenderTodayPath();};
 window.awBCReset=function(){if(!bc)return;var c=getCards(bc.sectionId)[bc.index];c.count=0;saveData();renderAll();document.getElementById('awBCNum').textContent='0';awRenderTodayPath();};
 window.awBCComplete=function(){if(!bc)return;var c=getCards(bc.sectionId)[bc.index];c.count=Math.max(c.count||0,c.target||1);saveData();renderAll();document.getElementById('awBCNum').textContent=c.count;toast('تم');awRenderTodayPath();};
 window.awBCNext=function(){var path=buildTodayPath().items;if(!path.length){toast('لا يوجد تالي');return;}var idx=0;if(bc){var j=-1;for(var i=0;i<path.length;i++){if(path[i].sectionId===bc.sectionId&&path[i].index===bc.index){j=i;break;}}idx=(j>=0?j+1:0)%path.length;}var n=path[idx];awOpenBigCounter(n.sectionId,n.index);};
