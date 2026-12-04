@@ -1,0 +1,195 @@
+name: speed-measure
+
+on:
+  push:
+    branches: [speed-measure]
+    paths-ignore:
+      - 'MASTER.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  # read-only public links to the asset bundle, in three parts (Drive caps single uploads at 25 MB)
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  apk:
+    name: build apk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+          test -f app/src/main/assets/manifest.json
+
+      - name: awliya pack (people guide, text and webp photos)
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya'); print(len(z.namelist()),'awliya files')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: awliya removed-data guard (stops the build if deleted cards or photos came back)
+        run: python3 tools/check_awliya_removed.py app/src/main/assets/awliya
+
+      - name: verify assets are complete
+        run: |
+          python3 - <<'PY'
+          import json, os, hashlib, sys
+          a = 'app/src/main/assets'
+          pages = json.load(open(os.path.join(a, 'pages2.json')))['pages']
+          missing, badhash = [], []
+          for pid, p in pages.items():
+              for t in (p.get('texts') or []):
+                  f = t.get('file', '')
+                  fp = os.path.join(a, f)
+                  if not os.path.exists(fp):
+                      missing.append(f)
+                      continue
+                  want = t.get('sha256')
+                  if want and hashlib.sha256(open(fp, 'rb').read()).hexdigest() != want:
+                      badhash.append(f)
+              for im in (p.get('images') or []):
+                  if not os.path.exists(os.path.join(a, im)):
+                      missing.append(im)
+          ntext = sum(1 for p in pages.values() if p.get('texts'))
+          print('pages', len(pages), 'pages with text', ntext, 'missing', len(missing), 'bad hashes', len(badhash))
+          if missing:
+              print('MISSING', missing[:20])
+              sys.exit('asset bundle is missing page files')
+          if badhash:
+              print('BADHASH', badhash[:20])
+              sys.exit('asset bundle has wrong text hashes')
+          if len(pages) < 250 or ntext < 230:
+              sys.exit('asset bundle looks stale: %d pages, %d with text' % (len(pages), ntext))
+          PY
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          test -d app/src/main/java/com/fathyoman/awrad
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: "1.${{ github.run_number }}"
+        run: |
+          # local/manual builds reached 1375 (1.375); keep CI ahead of them
+          export VERSION_CODE=$(( VERSION_CODE + 1010 ))
+          export VERSION_NAME="1.$(( VERSION_CODE - 1000 ))"
+          export JAVA_HOME="$JAVA_HOME"
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk
+          "$ANDROID_HOME/build-tools/33.0.2/aapt2" dump xmltree --file AndroidManifest.xml build/awrad.apk | grep -c 'E: activity'
+
+      - name: upload apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Awrad-apk
+          path: build/awrad.apk
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: code fingerprint (decides if a content pack is enough)
+        run: |
+          python3 - <<'PY'
+          import hashlib, os
+          h = hashlib.sha256()
+          for root in ['app/src/main/java', 'app/src/main/res', 'app/src/main/AndroidManifest.xml']:
+              files = [root] if os.path.isfile(root) else sorted(
+                  os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs)
+              for f in files:
+                  h.update(f.encode()); h.update(open(f, 'rb').read())
+          open('app/src/main/assets/_code.sha', 'w').write(h.hexdigest())
+          PY
+
+      - name: keep assets for the content job
+        uses: actions/upload-artifact@v4
+        with:
+          name: Awrad-assets-snapshot
+          path: app/src/main/assets
+          retention-days: 5
+
+
+  shots:
+    name: speed-measure emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    needs: apk
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: apk
+        uses: actions/download-artifact@v4
+        with:
+          name: Awrad-apk
+          path: apk
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: run
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none -camera-front none
+          script: bash tools/speed/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speed-measure
+          path: shots
+      - name: publish results branch
+        if: always()
+        run: |
+          cd shots
+          git init -q
+          git checkout -q -b speed-measure-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm speed-measure-results
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" speed-measure-results
