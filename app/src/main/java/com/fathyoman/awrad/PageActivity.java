@@ -1554,6 +1554,11 @@ public class PageActivity extends Activity {
                 if (it == null) {
                     continue;
                 }
+                // 1.418: a card the reviewer has not cleared yet stays with the admin, even on a
+                // page whose meanings are already visible (per-card draft; the page keeps rv).
+                if (!admin && it.optInt("draft", 0) > 0) {
+                    continue;
+                }
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
