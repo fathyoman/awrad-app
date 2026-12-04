@@ -1,0 +1,5 @@
+menu_btn=36 307
+add_item=271 402
+card=
+card_btn=
+card_fallback=540 428

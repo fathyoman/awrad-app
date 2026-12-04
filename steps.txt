@@ -1,0 +1,12 @@
+step=A1_tools want=ToolsActivity got=topResumedActivity=ActivityRecord{94d862e u0 com.fathyoman.awrad/.ToolsActivity} t9}
+step=B1_page want=PageActivity got=topResumedActivity=ActivityRecord{a8a3096 u0 com.fathyoman.awrad/.PageActivity} t9}
+ok add_item_present
+ok prefs_has_a18
+ok prefs_has_label
+step=B2_back_to_tools want=ToolsActivity got=topResumedActivity=ActivityRecord{94d862e u0 com.fathyoman.awrad/.ToolsActivity} t9}
+step=C1_card_opens_page want=PageActivity got=topResumedActivity=ActivityRecord{94d862e u0 com.fathyoman.awrad/.ToolsActivity} t9}
+step=C2_back_from_card want=ToolsActivity got=topResumedActivity=ActivityRecord{7ad9454 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+step=D1_home want=MenuActivity got=topResumedActivity=ActivityRecord{8b974e4 u0 com.fathyoman.awrad/.MenuActivity} t10}
+drawer_row_found=0 after=15
+step=E1_page_direct want=PageActivity got=topResumedActivity=ActivityRecord{ed536f7 u0 com.fathyoman.awrad/.PageActivity} t11}
+step=E2_back_from_direct want=MenuActivity got=topResumedActivity=ActivityRecord{11f4a61 u0 com.fathyoman.awrad/.MenuActivity} t11}

@@ -1,0 +1,5 @@
+FAIL wird_tools_heading: 'وردي اليومي' not in wird_tools.xml
+FAIL card_text_present: 'حزب النصر' not in wird_after.xml
+FAIL C1_card_opens_page: want PageActivity got topResumedActivity=ActivityRecord{94d862e u0 com.fathyoman.awrad/.ToolsActivity} t9}
+FAIL C2_back_from_card: want ToolsActivity got topResumedActivity=ActivityRecord{7ad9454 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+FAIL D2: the wird row never appeared in the drawer after 15 swipes
