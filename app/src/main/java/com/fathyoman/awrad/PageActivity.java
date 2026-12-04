@@ -1626,8 +1626,56 @@ public class PageActivity extends Activity {
                 }
                 contentBox.addView(u);
             }
+            addGharibNotice(tf, base);
         } catch (Exception e) {
             Data.log("gharib " + pageId + ": " + e);
+        }
+    }
+
+    /**
+     * 1.414: Fathy's fixed notice "تنبيه وإيضاح", always the last thing under the word meanings of
+     * every page that has them. Not editable and not deletable. The text is the resource
+     * res/raw/gharib_notice.txt, copied from his message byte for byte.
+     */
+    private void addGharibNotice(Typeface tf, float base) {
+        try {
+            java.io.InputStream in = getResources().openRawResource(R.raw.gharib_notice);
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                bo.write(buf, 0, n);
+            }
+            in.close();
+            String body = bo.toString("UTF-8");
+            LinearLayout card = new LinearLayout(this);
+            card.setTag("gharibNotice");
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(0x14C6A35C);
+            bg.setCornerRadius(Ui.dp(this, 12));
+            bg.setStroke(Ui.dp(this, 1), 0x66C6A35C);
+            card.setBackground(bg);
+            card.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 12));
+            TextView h = Ui.text(this, "تنبيه وإيضاح", base, 0xFF8A5A00);
+            h.setTypeface(tf, Typeface.BOLD);
+            h.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            h.setTextDirection(View.TEXT_DIRECTION_RTL);
+            card.addView(h);
+            TextView t = Ui.text(this, body, Math.max(14f, base - 3f), 0xFF2B2721);
+            t.setTypeface(tf);
+            t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            t.setTextDirection(View.TEXT_DIRECTION_RTL);
+            t.setLineSpacing(0, 1.35f);
+            t.setPadding(0, Ui.dp(this, 6), 0, 0);
+            card.addView(t);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 24));
+            contentBox.addView(card, lp);
+        } catch (Throwable e) {
+            Data.log("gharib notice " + pageId + ": " + e);
         }
     }
 

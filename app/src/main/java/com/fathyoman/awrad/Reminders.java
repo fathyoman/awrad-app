@@ -217,6 +217,15 @@ public final class Reminders {
 
     /** Whether the reminder should actually notify when its alarm fires today. */
     public static boolean matchesToday(JSONObject o) {
+        String only = o.optString("date", "");
+        if (only.length() > 0) {
+            // 1.414: a one-time wird reminder fires on its own day only
+            String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                    .format(new java.util.Date());
+            if (!only.equals(today)) {
+                return false;
+            }
+        }
         return weekdayMatches(o) && hijriMatches(o);
     }
 
