@@ -1,0 +1,5 @@
+menu_btn=36 307
+add_item=271 402
+card_tap=540 1116
+card_tap=769 1555
+card_tap=540 1244

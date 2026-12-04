@@ -1,0 +1,1 @@
+FAIL C1_card_opens_page: want PageActivity got topResumedActivity=ActivityRecord{19a44d7 u0 com.fathyoman.awrad/.ToolsActivity} t9}
