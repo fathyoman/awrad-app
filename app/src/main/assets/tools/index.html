@@ -6350,15 +6350,17 @@ window.addEventListener('message', (e) => {
   } else if(d.type === 'wird:add'){
     const nm = (d.name || '').trim();
     const pg = d.page ? String(d.page) : '';
-    try { var _b = (window.parent && window.parent.AwBridge) || window.AwBridge; if(_b && _b.wirdLog) _b.wirdLog('frame add nm=' + nm + ' pg=' + pg + ' items=' + ((state.items || []).length)); } catch (e) {}
+    const ackAdd = function(){ if(pg){ try { parent.postMessage({type:'wird:addAck', page:pg}, '*'); } catch(e) {} } };
     if(pg){
       const ex = (state.items || []).filter(function(x){ return x && x.page === pg; })[0];
       if(ex){
         if(nm && ex.name !== nm){ ex.name = nm; save(); renderToday({soft:true}); }
+        ackAdd();
         return;
       }
     }
     if(nm) addWirdItem(nm, d.target || 1, d.note || '', null, pg ? {page: pg} : null);
+    ackAdd();
   }
 });
 
@@ -16681,18 +16683,16 @@ __PLANETARY_END__
            وهذا يسحبه إلى تطبيق الورد. لا نسحب قبل جاهزية الإطار حتى لا يضيع الطلب. */
         window.awWirdPullAdds = function () {
             try {
-                var b0 = window.AwBridge || (window.parent && window.parent.AwBridge);
-                var L = function (m) { try { if (b0 && b0.wirdLog) b0.wirdLog(m); } catch (e) {} };
-                if (!wirdFrameReady) { L('pull: frame not ready'); return; }
                 var b = window.AwBridge || (window.parent && window.parent.AwBridge);
-                if (!b || typeof b.wirdAdds !== 'function') { L('pull: no bridge'); return; }
+                if (!b || typeof b.wirdAdds !== 'function') return;
                 var raw = b.wirdAdds();
                 var arr = [];
                 try { arr = JSON.parse(raw || '[]') || []; } catch (e) { arr = []; }
-                L('pull: raw=' + String(raw).slice(0, 90) + ' n=' + arr.length);
                 for (var i = 0; i < arr.length; i++) {
                     var a = arr[i] || {};
                     if (!a.id) continue;
+                    /* wirdPost queues the message until the frame is ready, so an early pull is
+                       not lost; the frame acks the page it added, and only then is it dropped. */
                     wirdPost({type: 'wird:add', name: a.label || 'ورد', target: 1, page: String(a.id)});
                 }
             } catch (e) {}
@@ -17280,6 +17280,13 @@ __PLANETARY_END__
 
         var _awWirdUiTimer = null;
         window.addEventListener('message', (e) => {
+            if (e.data && e.data.type === 'wird:addAck' && e.data.page) {
+                try {
+                    var wbAck = window.AwBridge || (window.parent && window.parent.AwBridge);
+                    if (wbAck && typeof wbAck.wirdAddsAck === 'function') wbAck.wirdAddsAck(String(e.data.page));
+                } catch (errAck) {}
+                return;
+            }
             if (e.data && e.data.type === 'wird:openPage' && e.data.page) {
                 try {
                     var wb = window.AwBridge || (window.parent && window.parent.AwBridge);
