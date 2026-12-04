@@ -27,6 +27,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CSV_PATH = os.path.join(HERE, 'text_fixes.csv')
+OPEN_PATH = os.path.join(HERE, 'text_fixes_open.csv')
 META_PAGES = ('pages.json', 'pages2.json')
 META_MANIFEST = 'manifest.json'
 META_INTEGRITY = 'integrity.json'
@@ -69,7 +70,13 @@ def main():
     assets = a.assets
     texts = os.path.join(assets, 'text')
     rows = list(csv.DictReader(open(CSV_PATH, encoding='utf-8-sig')))
-    applied, failed, skipped = [], [], 0
+    # rows the owner decided to leave alone: their page text is not the text the row was built
+    # from, so they are reported as open items for a later review, never applied by approximation
+    open_keys = set()
+    if os.path.exists(OPEN_PATH):
+        for r in csv.DictReader(open(OPEN_PATH, encoding='utf-8-sig')):
+            open_keys.add(((r.get('page_id') or '').strip(), r.get('النص الغلط') or ''))
+    applied, failed, opened, skipped = [], [], [], 0
     changed = {}
 
     for n, r in enumerate(rows, 2):
@@ -102,7 +109,11 @@ def main():
             applied.append(hit)
             break
         if hit is None:
-            failed.append({'row': n, 'page': page, 'wrong': wrong, 'why': 'text not found in the page files'})
+            item = {'row': n, 'page': page, 'wrong': wrong, 'why': 'text not found in the page files'}
+            if (page, wrong) in open_keys:
+                opened.append(item)
+            else:
+                failed.append(item)
 
     # every applied row must now read back with the right text at that offset
     bad_readback = []
@@ -173,14 +184,18 @@ def main():
         'csv_rows': len(rows),
         'applied': len(applied),
         'failed': len(failed),
+        'open_for_later_review': len(opened),
         'skipped_needs_review': skipped,
         'text_files_changed': len(changed),
         'meta_updated': meta_updated,
         'check_only': bool(a.check),
         'failures': failed,
+        'open_items': opened,
     }
     write_text(a.report, json.dumps(report, ensure_ascii=False, indent=1) + '\n')
-    print(json.dumps({k: v for k, v in report.items() if k != 'failures'}, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in report.items() if k not in ('failures', 'open_items')}, ensure_ascii=False))
+    for f in opened:
+        print('open (not applied, by decision): row %(row)s %(page)s :: %(wrong)s' % f)
     if failed:
         print('FAILURES:')
         for f in failed:
