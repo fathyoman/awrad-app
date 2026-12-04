@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+<string name="notifs">[{&quot;id&quot;: &quot;t1&quot;, &quot;title&quot;: &quot;اختبار التذكير&quot;, &quot;text&quot;: &quot;نص الاختبار&quot;, &quot;mode&quot;: &quot;clock&quot;, &quot;offset&quot;: 0, &quot;h&quot;: 7, &quot;m&quot;: 37, &quot;on&quot;: true, &quot;page&quot;: &quot;&quot;}]</string>
+</map>
