@@ -4917,10 +4917,10 @@ function awPickImage(cb){
       var im = new Image();
       im.onload = function(){
         try {
-          var sc = Math.min(1, 640 / Math.max(im.width, im.height));
+          var sc = Math.min(1, 480 / Math.max(im.width, im.height));
           var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width*sc)); c.height = Math.max(1, Math.round(im.height*sc));
           c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-          cb(c.toDataURL('image/jpeg', 0.72));
+          cb(c.toDataURL('image/jpeg', 0.70));
         } catch(err){ cb(null); }
       };
       im.onerror = function(){ cb(null); };

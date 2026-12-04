@@ -31,10 +31,23 @@ public class ReminderReceiver extends BroadcastReceiver {
             // a snoozed reminder fires without re-checking its day filters
             boolean snoozed = ACTION_SNOOZE_FIRE.equals(action);
             if (ACTION_SNOOZE.equals(action)) {
-                snooze(context, id);
+                snooze(context, intent, id);
                 return;
             }
             JSONObject o = Extras.notif(id);
+            if (o == null && snoozed && intent.getStringExtra("title") != null) {
+                // 1.416: a one-time reminder deletes its entry once shown, but the notification it
+                // posted still offers snooze - the alarm carries the words so the snooze can fire
+                o = new JSONObject();
+                o.put("id", id);
+                o.put("title", intent.getStringExtra("title"));
+                o.put("text", intent.getStringExtra("text") == null ? "" : intent.getStringExtra("text"));
+                o.put("page", intent.getStringExtra("page") == null ? "" : intent.getStringExtra("page"));
+                String sndExtra = intent.getStringExtra("snd");
+                if (sndExtra != null) {
+                    o.put("snd", sndExtra);
+                }
+            }
             if (o == null || !o.optBoolean("on", true)) {
                 return;
             }
@@ -79,7 +92,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 vibrate.setSound(null, null);
                 nm.createNotificationChannel(vibrate);
             }
-            Notification n = buildFor(context, o, id, sndMode, title, text, channel, page);
+            Notification n = buildFor(context, o, id, sndMode, title, text, channel, page, false);
             if (n != null) {
                 nm.notify(id.hashCode(), n);
             }
@@ -143,7 +156,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 text = Reminders.personalize(text);
             }
             Notification n = buildFor(context, o, id, sndMode, title, text, channel,
-                    o.optString("page", ""));
+                    o.optString("page", ""), true);
             if (n != null) {
                 nm.notify(id.hashCode(), n);
             }
@@ -154,7 +167,8 @@ public class ReminderReceiver extends BroadcastReceiver {
 
     /** Builds one reminder notification; shared by the alarm receiver and by refreshIfShown. */
     private static Notification buildFor(Context context, JSONObject o, String id, int sndMode,
-                                         String title, String text, String channel, String page) {
+                                         String title, String text, String channel, String page,
+                                         boolean quiet) {
         Intent open;
         if (page != null && page.length() > 0) {
             open = new Intent(context, PageActivity.class);
@@ -172,6 +186,10 @@ public class ReminderReceiver extends BroadcastReceiver {
         Intent snooze = new Intent(context, ReminderReceiver.class);
         snooze.setAction(ACTION_SNOOZE);
         snooze.putExtra("id", id);
+        snooze.putExtra("title", title);
+        snooze.putExtra("text", text);
+        snooze.putExtra("page", page == null ? "" : page);
+        snooze.putExtra("snd", o.optString("snd", ""));
         PendingIntent snoozePi = PendingIntent.getBroadcast(context,
                 (id + "#snz").hashCode(), snooze, flags);
 
@@ -194,11 +212,13 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT < 26 && sndMode == 0) {
             b.setPriority(Notification.PRIORITY_HIGH);
         }
+        // 1.416: renaming a reminder re-posts the same notification; it must not buzz again
+        b.setOnlyAlertOnce(quiet);
         return b.build();
     }
 
     /** Re-arms the same reminder ten minutes from now, bypassing its day filters. */
-    private void snooze(Context context, String id) {
+    private void snooze(Context context, Intent from, String id) {
         try {
             android.app.NotificationManager nm = (android.app.NotificationManager)
                     context.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -208,6 +228,13 @@ public class ReminderReceiver extends BroadcastReceiver {
             Intent i = new Intent(context, ReminderReceiver.class);
             i.setAction(ACTION_SNOOZE_FIRE);
             i.putExtra("id", id);
+            // 1.416: carry the words forward so the snooze still works after a one-time entry is gone
+            if (from != null) {
+                i.putExtra("title", from.getStringExtra("title"));
+                i.putExtra("text", from.getStringExtra("text"));
+                i.putExtra("page", from.getStringExtra("page"));
+                i.putExtra("snd", from.getStringExtra("snd"));
+            }
             PendingIntent pi = PendingIntent.getBroadcast(context, (id + "#snzfire").hashCode(), i,
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             android.app.AlarmManager am =
