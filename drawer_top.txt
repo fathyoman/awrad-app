@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{b567fe2 u0 com.fathyoman.awrad/.MenuActivity} t11}

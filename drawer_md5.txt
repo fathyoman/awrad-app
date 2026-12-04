@@ -1,0 +1,5 @@
+def172ee5eaab2ec285f49d80d562a38  out/drawer_home.png
+f3caf40a4e223f388539e563a5f498c9  out/drawer_A.png
+f3caf40a4e223f388539e563a5f498c9  out/drawer_B.png
+73f66c819bcad0b641820a44d871acd6  out/drawer_C.png
+4769b57afb7a6f838527ff036f3b86ad  out/drawer_D_left.png
