@@ -28,6 +28,15 @@ jobs:
           curl -sSL --retry 3 -o apk/new.apk "https://github.com/fathyoman/awrad-app/releases/download/v1.412-test/awrad.apk"
           curl -sSL --retry 3 -o apk/base.apk "https://github.com/fathyoman/awrad-app/releases/download/v1.411-test/awrad.apk"
           sha256sum apk/*.apk | tee out/apk_sha.txt
+      - name: pencil check (existing text edited in place, no new empty box)
+        run: |
+          mkdir -p out/pencil_new out/pencil_base
+          unzip -p apk/new.apk assets/tools/index.html > /tmp/new_index.html
+          unzip -p apk/base.apk assets/tools/index.html > /tmp/base_index.html
+          set +e
+          python3 tools/regress/pencil_check.py /tmp/new_index.html out/pencil_new | tee out/pencil_new.txt
+          python3 tools/regress/pencil_check.py /tmp/base_index.html out/pencil_base | tee out/pencil_base.txt
+          true
       - name: script
         run: |
           cat > /tmp/r.sh <<'SH'
@@ -141,6 +150,9 @@ jobs:
           lt=rd('out/new/log_tools.txt'); lb=rd('out/base/log_tools.txt')
           ran.append(f'tools page: uncaught new={lt.count("Uncaught")} base={lb.count("Uncaught")} fatal new={lt.count("FATAL EXCEPTION")}')
           if lt.count('Uncaught')>lb.count('Uncaught') or 'FATAL EXCEPTION' in lt: fails.append('tools page: new JS error or crash')
+          pn=rd('out/pencil_new.txt')
+          ran.append('pencil: '+pn.strip().splitlines()[-1] if pn.strip() else 'pencil: no output')
+          if 'PENCIL PASS' not in pn: fails.append('pencil edits existing text in place: FAIL')
           print('CHECKS RAN:'); [print(' ',r) for r in ran]
           print('FAILS:',len(fails)); [print(' -',f) for f in fails]
           print('GATE','PASS' if not fails else 'FAIL')
