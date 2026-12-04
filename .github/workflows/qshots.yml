@@ -1,0 +1,81 @@
+name: qshots
+
+# Before/after screenshots of the Quran reader page on the published build.
+# Pulls the exact rendered page from the app cache as evidence of what the CSS is.
+on:
+  push:
+    branches: [qshots]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qshots
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: fetch the live apk
+        run: |
+          mkdir -p apk out
+          curl -sSL --retry 3 -o apk/live.apk "https://github.com/fathyoman/awrad-updates/releases/download/app-latest/awrad.apk"
+          sha256sum apk/live.apk | tee out/apk_sha.txt
+      - name: script
+        run: |
+          cat > /tmp/q.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          adb install -r -g apk/live.apk | tee out/install.txt
+          adb root >/dev/null 2>&1; sleep 2
+          adb shell wm size | tee out/wm_size.txt
+          adb shell wm density | tee out/wm_density.txt
+          adb shell settings get system font_scale | tee out/font_scale.txt
+          adb logcat -c
+          for S in 1 2 112; do
+            adb shell am force-stop $P; sleep 1
+            adb shell am start -n $P/.QuranActivity --ei surah $S > out/start_$S.txt 2>&1
+            sleep 14
+            adb shell screencap -p /sdcard/q$S.png; adb pull /sdcard/q$S.png out/quran_$S.png >/dev/null 2>&1
+            adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml > out/quran_$S.xml
+          done
+          adb shell "ls -la /data/data/$P/cache/" > out/cache_list.txt 2>&1
+          adb shell "cat /data/data/$P/cache/quran_reader_v4.html" > out/rendered_page.html 2>&1
+          wc -c out/rendered_page.html
+          adb logcat -d > out/log.txt 2>&1
+          adb shell am force-stop $P
+          SH
+          echo ok
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/q.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qshots
+          path: out
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b qshots-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "quran shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" qshots-results
