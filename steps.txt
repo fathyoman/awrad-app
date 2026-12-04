@@ -1,0 +1,17 @@
+apk_js_marker=3 apk_dex_marker=1
+step=A1_tools want=ToolsActivity got=topResumedActivity=ActivityRecord{699c5d u0 com.fathyoman.awrad/.ToolsActivity} t9}
+wird_rendered=1 tries=2
+ok wird_rendered_in_tools
+step=B1_page want=PageActivity got=topResumedActivity=ActivityRecord{225c29 u0 com.fathyoman.awrad/.PageActivity} t9}
+ok add_item_present
+ok prefs_has_a18
+ok prefs_has_label
+step=B2_back_to_tools want=ToolsActivity got=topResumedActivity=ActivityRecord{699c5d u0 com.fathyoman.awrad/.ToolsActivity} t9}
+card_found=0 tries=10
+step=D1_home_wird want=MenuActivity got=topResumedActivity=ActivityRecord{442658 u0 com.fathyoman.awrad/.MenuActivity} t10}
+wird_from_home_rendered=0 tries=6
+step=D2_home want=MenuActivity got=topResumedActivity=ActivityRecord{eed5dc u0 com.fathyoman.awrad/.MenuActivity} t11}
+drawer_row_found=0 attempts=3
+drawer_unproven: «وردي اليومي» did not appear after three slow right-edge swipes
+step=E1_page_direct want=PageActivity got=topResumedActivity=ActivityRecord{8dd7f6 u0 com.fathyoman.awrad/.PageActivity} t12}
+step=E2_back_from_direct want=MenuActivity got=topResumedActivity=ActivityRecord{8d3ab6b u0 com.fathyoman.awrad/.MenuActivity} t12}
