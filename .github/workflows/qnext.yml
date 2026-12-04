@@ -1,0 +1,202 @@
+name: qnext
+
+# Builds the next-release edits on branch next and screenshots them on the emulator:
+# the Quran reader page fill, the main screen pills, both drawers, and the Jawhara page
+# meanings gap. Captures the published 1.417 first (before) on the same device profile.
+# Nothing here touches the update channel: the apk is a workflow artifact only.
+on:
+  push:
+    branches: [next]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qnext
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          test -d app/src/main/java/com/fathyoman/awrad
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          test -f app/src/main/assets/pages.json
+          test -f app/src/main/assets/manifest.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya'); print(len(z.namelist()),'awliya files')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build the next-release edits
+        env:
+          VERSION_CODE: '1417'
+          VERSION_NAME: '1.417-next'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          "$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:" | tee /tmp/badging.txt
+          grep -q "versionCode='1417'" /tmp/badging.txt
+          grep -q "versionName='1.417-next'" /tmp/badging.txt
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/q.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          curl -sSL --retry 3 -o /tmp/live.apk "https://github.com/fathyoman/awrad-updates/releases/download/app-latest/awrad.apk"
+          sha256sum /tmp/live.apk | tee out/live_sha.txt
+          adb shell wm size | tee out/wm_size.txt
+          adb shell wm density | tee out/wm_density.txt
+          adb shell settings get system font_scale | tee out/font_scale.txt
+
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+
+          # ---- before: the published 1.417 on the same device profile
+          adb install -r -g /tmp/live.apk | tee out/install_before.txt
+          adb logcat -c
+          adb shell am start -n $P/.MenuActivity > out/start_home_before.txt 2>&1
+          sleep 10
+          shot before_home.png
+          adb shell input tap 86 144; sleep 3; shot before_left.png
+          adb shell input tap 1000 1400; sleep 2
+          adb shell input tap 994 144; sleep 3; shot before_right.png
+          adb shell input tap 100 1400; sleep 2
+          adb shell am force-stop $P; sleep 1
+          adb shell am start -n $P/.PageActivity --es page a444 > out/start_jawhara_before.txt 2>&1
+          sleep 10
+          for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 500 220; sleep 1; done
+          sleep 2
+          shot before_jawhara.png
+          adb shell am force-stop $P; sleep 1
+
+          # ---- after: the built apk
+          adb install -r -g apk/awrad.apk | tee out/install_after.txt
+          adb logcat -c
+          adb shell am start -n $P/.MenuActivity > out/start_home_after.txt 2>&1
+          sleep 10
+          shot after_home.png
+          adb shell input tap 86 144; sleep 3; shot after_left.png
+          adb shell input tap 1000 1400; sleep 2
+          adb shell input tap 994 144; sleep 3; shot after_right.png
+          adb shell input tap 100 1400; sleep 2
+          adb shell am force-stop $P; sleep 1
+          adb shell am start -n $P/.PageActivity --es page a444 > out/start_jawhara_after.txt 2>&1
+          sleep 10
+          for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 500 220; sleep 1; done
+          sleep 2
+          shot after_jawhara.png
+          adb shell am force-stop $P; sleep 1
+          for S in 1 2 112; do
+            adb shell am force-stop $P; sleep 1
+            adb shell am start -n $P/.QuranActivity --ei surah $S > out/start_q$S.txt 2>&1
+            sleep 12
+            shot after_quran_$S.png
+          done
+          adb logcat -d > out/log.txt 2>&1
+          adb shell am force-stop $P
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/q.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qnext-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b qnext-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "next edits shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" qnext-results

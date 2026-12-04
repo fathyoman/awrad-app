@@ -1202,14 +1202,16 @@ public final class Data {
         return pinned;
     }
 
-    /** Left drawer list: the visible top-level rows minus the two that live only on the home screen. */
+    /** Left drawer list: the visible top-level rows minus «احكام فقهية», which lives only on the home screen. */
     public static JSONArray leftChildren() {
         JSONArray all = visibleChildren(null);
         JSONArray out = new JSONArray();
         for (int i = 0; i < all.length(); i++) {
             JSONObject o = all.optJSONObject(i);
             String id = o == null ? "" : o.optString("id");
-            if (id.equals("m56") || id.equals("m83")) {
+            // Fathy 59925310: «أدعية اليوم والليلة الموصطفوية» (m56) back in the left drawer;
+            // «احكام فقهية» (m83) stays a home-screen button only.
+            if (id.equals("m83")) {
                 continue;
             }
             out.put(o);

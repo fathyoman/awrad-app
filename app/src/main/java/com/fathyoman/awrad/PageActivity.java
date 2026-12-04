@@ -1085,6 +1085,10 @@ public class PageActivity extends Activity {
         if (body == null) {
             body = "";
         }
+        // 189 of the 252 page texts end with 2..30 blank lines; drawn as they are they leave a
+        // tall empty band above «معاني الكلمات» (the gap on الجوهرة النورانية). Trim the trailing
+        // blank lines for display only: the stored text and the admin editor keep it as it is.
+        body = body.replaceAll("[ \\t\\u00A0\\r\\n]+$", "");
         renderedChars += body.length();
         Data.log("render " + pageId + " #" + index + " len=" + body.length() + " head="
                 + body.substring(0, Math.min(60, body.length())).replace('\n', '|'));

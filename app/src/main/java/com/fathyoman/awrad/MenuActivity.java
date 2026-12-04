@@ -76,7 +76,9 @@ public class MenuActivity extends Activity {
             "مزاج الروح", "القبلة الدقيقة", "ورد وقت الشغل", "عدّاد الختمة", "أذكار بعد الصلاة",
             "بحث متقدم", "برنامج الأوراد",
             // rows removed from the side menu; their pages and stored data stay
-            "متابعة الصلوات", "الأهداف والتحديات"};
+            "متابعة الصلوات", "الأهداف والتحديات",
+            // Fathy 59925310: «أذكار حسب الحالة» left the right drawer for the home screen
+            "أذكار حسب الحالة"};
 
     static String[][] visibleTools() {
         java.util.ArrayList<String[]> out = new java.util.ArrayList<String[]>();
@@ -442,9 +444,11 @@ public class MenuActivity extends Activity {
             // فتحي فقط (الخاتمة، الأبجدية، الجوهرة، الذخيرة، الورد اليومي)
             addRestrictedBoxes(photoFrame);
         } else {
-            buttons.addView(pillButton("أدعية اليوم والليلة\nالموصطفوية", R.drawable.ic_book, SECTION_ADIYA));
+            // Fathy 59925310: «أدعية اليوم والليلة الموصطفوية» رجعت إلى القائمة اليسرى،
+            // و«أذكار حسب الحالة» أخذت مكانها (زر أسفل اليمين).
+            buttons.addView(pillButtonTool("أذكار حسب الحالة", R.drawable.ic_dr_beads, "awOpenTool('awHubDhikr')"));
             buttons.addView(pillButton("احكام فقهية", R.drawable.ic_bookmark, SECTION_FIQH));
-            equalizePillFonts(photoFrame, "أدعية اليوم والليلة\nالموصطفوية", "احكام فقهية");
+            equalizePillFonts(photoFrame, "أذكار حسب الحالة", "احكام فقهية");
         }
         FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -1025,6 +1029,18 @@ public class MenuActivity extends Activity {
             }
         });
         return pill;
+    }
+
+    /** A home pill that runs a tools action instead of opening a menu section. */
+    private View pillButtonTool(String title, int icon, final String js) {
+        View v = pillButton(title, icon, null);
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View x) {
+                openToolInline(js);
+            }
+        });
+        return v;
     }
 
     /** 1.388: بعد أول قياس يُفرض على الزرّين أصغر حجم خط وصل إليه أيٌّ منهما، فيتساويان تمامًا. */
