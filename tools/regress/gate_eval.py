@@ -39,9 +39,30 @@ pn=rd('out/new/pencil.txt')
 ran.append('pencil: '+pn.strip().splitlines()[-1] if pn.strip() else 'pencil: no output')
 if 'PENCIL PASS' not in pn: fails.append('pencil edits existing text in place: FAIL')
 dd=rd('out/new/diag_dialog.txt')+'\n'+'\n'.join(l for l in rd('out/new/log_diag.txt').splitlines() if 'AwDiag' in l); dm=dd  # pill opened the dialog = item exists
-ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.413' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
-for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.413','1.413' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
+ran.append('diagnostics: menu_has_item=%s dialog_has_version=%s dialog_has_hash=%s dialog_has_copy=%s dialog_has_errors_section=%s'%('تشخيص الصفحة' in dm,'1.414' in dd,'هاش صفحة الأدوات' in dd,'نسخ' in dd,'أخطاء JS' in dd))
+for k,v in (('item in star menu','تشخيص الصفحة' in dm),('dialog shows app version 1.414','1.414' in dd),('dialog shows page hash','هاش صفحة الأدوات' in dd),('dialog has copy button','نسخ' in dd),('dialog has JS errors section','أخطاء JS' in dd)):
     if not v: fails.append('diagnostics: '+k+' missing')
+# 1.414 checks
+import html as _H, hashlib as _hl
+p4=rd('out/new/page414.txt')
+ran.append('page414 (names both cards, text tap, pencil goal saved, add dialog fields): '+(p4.strip().splitlines()[-1] if p4.strip() else 'no output'))
+if 'PAGE414 PASS' not in p4: fails.append('page414 checks: '+(p4.strip().splitlines()[-1] if p4.strip() else 'no output'))
+want=open('tools/regress/notice_expected.txt',encoding='utf-8').read()
+wsha=_hl.sha256(want.encode()).hexdigest()
+rs=rd('out/new/notice_res_sha.txt').strip()
+ran.append('notice resource sha in apk == source: %s'%(rs==wsha))
+if rs!=wsha: fails.append('notice resource in APK differs from his text (apk %s, want %s)'%(rs[:8],wsha[:8]))
+nt=[_H.unescape(x) for x in re.findall(r'text="([^"]*)"',rd('out/new/notice_text.txt'))]
+nt=[x for x in nt if x]
+full=[i for i,x in enumerate(nt) if x.replace('\r','')==want]
+head=[i for i,x in enumerate(nt) if x=='تنبيه وإيضاح']
+unc=[i for i,x in enumerate(nt) if x.startswith('غير مؤكد')]
+ran.append('notice on page a18: heading=%s body_equals_source=%s after_unconfirmed=%s'%(bool(head),bool(full),(not unc) or (bool(head) and head[-1]>unc[-1])))
+if not head: fails.append('notice heading not found at the bottom of the meanings (page a18)')
+if not full: fails.append('notice body text on screen differs from his text')
+if head and unc and head[-1]<unc[-1]: fails.append('notice is not the last block of the meanings section')
+obt=rd('out/base/notice_text.txt')
+ran.append('base (1.413) has notice: %s'%('تنبيه وإيضاح' in obt))
 print('CHECKS RAN:'); [print(' ',r) for r in ran]
 print('FAILS:',len(fails)); [print(' -',f) for f in fails]
 print('GATE','PASS' if not fails else 'FAIL')

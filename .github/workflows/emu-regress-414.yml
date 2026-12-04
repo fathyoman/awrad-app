@@ -1,11 +1,11 @@
-name: emu-regress-413
+name: emu-regress-414
 
 # Fixed regression checklist. Runs 1.412 (baseline) and 1.413 on the same emulator.
 # Fails if 1.412 has any failure that 1.411 does not, or any hard Settings check fails.
 # Publishes nothing.
 on:
   push:
-    branches: [emu-regress-413]
+    branches: [emu-regress-414]
   workflow_dispatch:
 
 permissions:
@@ -31,13 +31,19 @@ jobs:
       - name: fetch apk
         run: |
           mkdir -p apk out/$TAG
-          if [ "$TAG" = new ]; then V=v1.413-test; else V=v1.412-test; fi
+          if [ "$TAG" = new ]; then V=v1.414-test; else V=v1.413-test; fi
           curl -sSL --retry 3 -o apk/$TAG.apk "https://github.com/fathyoman/awrad-app/releases/download/$V/awrad.apk"
           sha256sum apk/$TAG.apk | tee out/$TAG/apk_sha.txt
       - name: pencil check (existing text edited in place, no new empty box)
         run: |
           unzip -p apk/$TAG.apk assets/tools/index.html > /tmp/index.html
           python3 tools/regress/pencil_check.py /tmp/index.html out/$TAG | tee out/$TAG/pencil.txt || true
+      - name: 1.414 page checks (headless Chrome on the page inside the APK)
+        if: matrix.tag == 'new'
+        run: |
+          unzip -p apk/$TAG.apk assets/tools/index.html > /tmp/index414.html
+          python3 tools/regress/page414_check.py /tmp/index414.html out/$TAG | tee out/$TAG/page414.txt || true
+          unzip -p apk/$TAG.apk res/raw/gharib_notice.txt 2>/dev/null | sha256sum | cut -d' ' -f1 > out/$TAG/notice_res_sha.txt || true
       - name: script
         run: |
           cat > /tmp/r.sh <<'SH'
@@ -119,6 +125,17 @@ jobs:
             adb shell screencap -p /sdcard/a1.png; adb pull /sdcard/a1.png $O/settings_admin_bottom.png >/dev/null 2>&1
             sleep 8
             adb logcat -d > $O/log_settings_admin.txt
+            adb shell am force-stop $P
+            # 1.414: fixed notice under the word meanings (admin session still active; page a18 has a meanings section)
+            adb logcat -c
+            adb shell am start -n $P/.PageActivity --es page a18 >/dev/null 2>&1; sleep 10
+            : > $O/notice_text.txt
+            for i in $(seq 1 24); do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -o 'text="[^"]*"' >> $O/notice_text.txt
+              adb shell input swipe 540 1500 540 700 600; sleep 0.7
+            done
+            adb shell screencap -p /sdcard/nt.png; adb pull /sdcard/nt.png $O/notice_bottom.png >/dev/null 2>&1
+            adb logcat -d > $O/log_notice.txt
             adb shell am force-stop $P
             # wird / counter / names live in the tools page
             adb logcat -c
