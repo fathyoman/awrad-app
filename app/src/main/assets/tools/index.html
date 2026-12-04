@@ -6350,6 +6350,7 @@ window.addEventListener('message', (e) => {
   } else if(d.type === 'wird:add'){
     const nm = (d.name || '').trim();
     const pg = d.page ? String(d.page) : '';
+    try { var _b = (window.parent && window.parent.AwBridge) || window.AwBridge; if(_b && _b.wirdLog) _b.wirdLog('frame add nm=' + nm + ' pg=' + pg + ' items=' + ((state.items || []).length)); } catch (e) {}
     if(pg){
       const ex = (state.items || []).filter(function(x){ return x && x.page === pg; })[0];
       if(ex){
@@ -16680,12 +16681,15 @@ __PLANETARY_END__
            وهذا يسحبه إلى تطبيق الورد. لا نسحب قبل جاهزية الإطار حتى لا يضيع الطلب. */
         window.awWirdPullAdds = function () {
             try {
-                if (!wirdFrameReady) return;
+                var b0 = window.AwBridge || (window.parent && window.parent.AwBridge);
+                var L = function (m) { try { if (b0 && b0.wirdLog) b0.wirdLog(m); } catch (e) {} };
+                if (!wirdFrameReady) { L('pull: frame not ready'); return; }
                 var b = window.AwBridge || (window.parent && window.parent.AwBridge);
-                if (!b || typeof b.wirdAdds !== 'function') return;
+                if (!b || typeof b.wirdAdds !== 'function') { L('pull: no bridge'); return; }
                 var raw = b.wirdAdds();
                 var arr = [];
                 try { arr = JSON.parse(raw || '[]') || []; } catch (e) { arr = []; }
+                L('pull: raw=' + String(raw).slice(0, 90) + ' n=' + arr.length);
                 for (var i = 0; i < arr.length; i++) {
                     var a = arr[i] || {};
                     if (!a.id) continue;

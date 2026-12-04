@@ -197,8 +197,11 @@ public class ToolsActivity extends Activity {
     static void pullWirdAdds() {
         try {
             if (sWeb != null && sReady) {
+                android.util.Log.i("AWRTOOLS", "pullWirdAdds eval");
                 sWeb.evaluateJavascript(
-                        "try{window.awWirdPullAdds&&window.awWirdPullAdds()}catch(e){}", null);
+                        "try{window.awWirdPullAdds&&window.awWirdPullAdds()}catch(e){try{window.AwBridge.wirdLog('pull threw '+e)}catch(x){}}", null);
+            } else {
+                android.util.Log.i("AWRTOOLS", "pullWirdAdds skip web=" + (sWeb != null) + " ready=" + sReady);
             }
         } catch (Throwable ignored) {
         }
@@ -751,6 +754,12 @@ public class ToolsActivity extends Activity {
             }
         }
 
+        /** Proof diagnostic: mirrors one line from the page into logcat. */
+        @JavascriptInterface
+        public void wirdLog(String s) {
+            android.util.Log.i("AWRTOOLS", "js " + s);
+        }
+
         /** Opens one page from a box on the daily-wird page; back returns to the wird page. */
         @JavascriptInterface
         public void wirdOpen(final String id) {
@@ -1108,6 +1117,13 @@ public class ToolsActivity extends Activity {
             sWeb.onResume();
         }
         pullWirdAdds();
+        // the page may still be finishing its load when the user comes back: pull once more
+        MAIN.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                pullWirdAdds();
+            }
+        }, 1500);
     }
 
     @Override
