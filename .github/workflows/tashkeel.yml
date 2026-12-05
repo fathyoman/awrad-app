@@ -1,0 +1,311 @@
+name: tashkeel
+
+# Batch 6 + 7: the merged meanings, and the page texts with the tashkeel stripped.
+# Strips the vowel marks at build time (the texts come from the assets pack, not the repo),
+# refreshes every hash the app checks, then opens real pages as a reader with no admin.
+on:
+  push:
+    branches: [tashkeel]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tashkeel
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          git checkout -- app/src/main/assets/tools 2>/dev/null || true
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: strip tashkeel
+        run: |
+          python3 tools/strip_tashkeel.py . --write --report out_strip.tsv | tee strip_out.txt
+          mkdir -p out
+          mv out_strip.tsv strip_out.txt out/ 2>/dev/null || true
+          python3 - <<'PY'
+          import glob, unicodedata
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          left = 0
+          for f in glob.glob('app/src/main/assets/text/*/*.txt'):
+              s = open(f, encoding='utf-8').read()
+              for ch in s:
+                  cp = ord(ch)
+                  if cp not in keep and any(lo <= cp <= hi for lo, hi in ranges):
+                      left += 1
+          print('marks_left_in_assets:', left)
+          if left:
+              raise SystemExit('::error::marks are still in the page texts')
+          PY
+
+      - name: build before (gharib dir as it is on next)
+        run: |
+          set -e
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          rm -rf app/src/main/assets/gharib
+          git checkout next -- app/src/main/assets/gharib
+          python3 tools/check_manifest.py .
+          VERSION_CODE=1419 VERSION_NAME=1.419-before bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          mkdir -p apk out
+          cp build/awrad.apk apk/before.apk
+          echo "before gharib files: $(unzip -l apk/before.apk | grep -c 'assets/gharib/.*json')"
+
+      - name: build after (merged gharib)
+        run: |
+          set -e
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          rm -rf app/src/main/assets/gharib
+          git checkout HEAD -- app/src/main/assets/gharib
+          python3 tools/check_manifest.py .
+          VERSION_CODE=1419 VERSION_NAME=1.419-after bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          cp build/awrad.apk apk/after.apk
+          echo "after gharib files: $(unzip -l apk/after.apk | grep -c 'assets/gharib/.*json')"
+          for pre in before after; do
+            mkdir -p out/gh_$pre
+            ( cd out/gh_$pre && unzip -o -q ../../apk/$pre.apk 'assets/gharib/*' )
+          done
+          python3 - <<'PY'
+          import json, glob, os
+          for pre in ('before', 'after'):
+              base = f'out/gh_{pre}/assets/gharib'
+              files = [f for f in glob.glob(base + '/*.json') if not f.endswith('index.json')]
+              ready = draft = un = 0
+              pages = 0
+              bad = []
+              for f in files:
+                  try:
+                      d = json.load(open(f, encoding='utf-8'))
+                  except Exception as e:
+                      bad.append((os.path.basename(f), str(e)))
+                      continue
+                  items = d.get('items') or []
+                  r = sum(1 for x in items if not x.get('draft') and x.get('m') and x.get('s'))
+                  ready += r
+                  draft += sum(1 for x in items if x.get('draft'))
+                  un += len(d.get('un') or [])
+                  if r:
+                      pages += 1
+              print(f'{pre}: files={len(files)} ready={ready} draft={draft} pages_with_card={pages} un={un} bad_json={len(bad)}')
+              open(f'out/counts_{pre}.txt', 'w').write(
+                  f'files={len(files)} ready={ready} draft={draft} pages_with_card={pages} un={un} bad_json={len(bad)}\n')
+              if bad:
+                  print('BAD JSON', bad[:5])
+                  raise SystemExit('::error::a gharib file in the APK does not parse')
+              if pre == 'after' and (ready < 13000 or pages < 250):
+                  raise SystemExit('::error::the merged meanings are not in the APK')
+          PY
+          sha256sum apk/before.apk apk/after.apk | tee out/apk_sha.txt
+
+      - name: verify the built apk texts and hashes
+        run: |
+          python3 - <<'PY'
+          import zipfile, json, hashlib
+          z = zipfile.ZipFile('apk/after.apk')
+          names = [n for n in z.namelist() if n.startswith('assets/text/') and n.endswith('.txt')]
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          left = 0
+          for n in names:
+              s = z.read(n).decode('utf-8')
+              left += sum(1 for ch in s if ord(ch) not in keep and any(lo <= ord(ch) <= hi for lo, hi in ranges))
+          q = hashlib.sha256(z.read('assets/quran/quran.txt.gz')).hexdigest()
+          man = json.loads(z.read('assets/manifest.json'))
+          lines = [f"{t['file']}  {t['sha256']}" for k, v in man.items() if not k.startswith('_') for t in v]
+          root = hashlib.sha256(("\n".join(sorted(lines)) + "\n").encode()).hexdigest()
+          bad = sum(1 for k, v in man.items() if not k.startswith('_') for t in v
+                    if hashlib.sha256(z.read('assets/' + t['file'])).hexdigest() != t['sha256'])
+          p2 = json.loads(z.read('assets/pages2.json'))
+          bad2 = sum(1 for pid, pg in p2['pages'].items() for t in (pg.get('texts') or [])
+                     if hashlib.sha256(z.read('assets/' + t['file'])).hexdigest() != t.get('sha256'))
+          print(f'text_files={len(names)} marks_left={left} quran={q[:16]} root_ok={root == man.get("_root")} '
+                f'manifest_bad={bad} pages2_bad={bad2}')
+          open('out/apk_text_check.txt', 'w').write(
+              f'files={len(names)} marks_left={left} quran={q} root_ok={root == man.get("_root")} '
+              f'manifest_bad={bad} pages2_bad={bad2}\n')
+          assert left == 0, 'marks are still in the apk texts'
+          assert q == '569d6234712b57b05a12cf5a5bdbf2b95651c685476909f61201c165a07a7678', 'the quran asset changed'
+          assert root == man.get('_root'), 'manifest _root does not match the shipped texts'
+          assert bad == 0 and bad2 == 0, 'a shipped hash does not match its file'
+          PY
+          mkdir -p out && cp out/apk_text_check.txt /tmp/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/t.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          dump() {
+            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            for t in 1 2 3; do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
+                adb shell cat /sdcard/u.xml > "out/$1"; return 0
+              fi
+              sleep 2
+            done
+            echo "dump $1 FAILED" >> out/dumps.txt
+            return 1
+          }
+          adb shell wm size | tee out/wm_size.txt
+          adb root >/dev/null 2>&1; sleep 3
+          for pre in before after; do
+            adb install -r -g "apk/$pre.apk" | tee -a out/install.txt
+            adb shell pm clear $P > /dev/null 2>&1
+            adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+            adb logcat -c >/dev/null 2>&1
+            for pg in vvhf nasb a2222 mok a18; do
+              adb shell am force-stop $P; sleep 1
+              adb shell am start -W -n $P/.PageActivity --es page $pg > out/start_${pre}_${pg}.txt 2>&1
+              sleep 8
+              shot "${pre}_${pg}_top.png"
+              dump "${pre}_${pg}_top.xml" || true
+              for s in $(seq 1 20); do adb shell input swipe 540 1500 540 400 200; sleep 1; done
+              sleep 2
+              shot "${pre}_${pg}_meanings.png"
+              dump "${pre}_${pg}_meanings.xml" || true
+            done
+          done
+          adb logcat -d -b crash | tail -80 > out/crash.txt 2>&1
+          adb shell am force-stop $P
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/t.sh
+
+      - name: judge the dumps
+        if: always()
+        run: |
+          set -u
+          FAIL=0
+          chk() { python3 tools/check_meanings_dump.py "$@" || FAIL=1; }
+          A=out/gh_after/assets/gharib
+          B=out/gh_before/assets/gharib
+          # a page that had no gharib file at all before the merge (one of the 38)
+          chk --xml out/before_vvhf_meanings.xml --gharib $A/vvhf.json --label before_vvhf --expect-title no
+          chk --xml out/after_vvhf_meanings.xml --gharib $A/vvhf.json --label after_vvhf \
+              --expect-title yes --min-any 0.2
+          # a merged page that already had cards
+          chk --xml out/after_nasb_meanings.xml --gharib $A/nasb.json --label after_nasb \
+              --expect-title yes --min-any 0.2
+          # a page whose only two rows are drafts: they show now (Fathy 61313551)
+          chk --xml out/before_a2222_meanings.xml --gharib $A/a2222.json --label before_a2222 --expect-title no
+          chk --xml out/after_a2222_meanings.xml --gharib $A/a2222.json --label after_a2222 \
+              --expect-title yes --min-any 0.5
+          # a page with no gharib file at all: nothing to show, and no bare title
+          chk --xml out/after_mok_meanings.xml --gharib $A/vvhf.json --label after_mok --expect-title no
+          # the page text itself still renders after the marks came off
+          python3 - <<'PY'
+          import zipfile, re
+          z = zipfile.ZipFile('apk/after.apk')
+          text = z.read('assets/text/a18/s0.txt').decode('utf-8')
+          words = sorted({w for w in text.split() if len(w) > 4}, key=len, reverse=True)[:40]
+          xml = open('out/after_a18_top.xml', encoding='utf-8', errors='replace').read() if __import__('os').path.exists('out/after_a18_top.xml') else ''
+          seen = [w for w in words if w in xml]
+          print(f'a18_text_words_visible={len(seen)}/{len(words)}')
+          if len(seen) < 3:
+              raise SystemExit('::error::the page text is not on screen')
+          PY
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          if [ "$FAIL" != "0" ]; then exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tashkeel-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          rm -rf gh_before gh_after
+          git init -q
+          git checkout -q -b gharib-full-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "gharibfull shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" gharib-full-results
