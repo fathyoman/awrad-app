@@ -54,28 +54,33 @@ jobs:
         run: |
           cat > /tmp/proof.js <<'JS'
           setTimeout(function(){
-            try { sidebarGo('wird'); } catch(e) {}
+            function go(){ try { sidebarGo('wird'); } catch(e) {} }
+            go(); setTimeout(go, 3000); setTimeout(go, 8000); setTimeout(go, 13000);
             try { awWirdPullAdds(); } catch(e) {}
             var n = 0;
             var iv = setInterval(function(){
               n++;
+              var wv = document.getElementById('wirdView');
+              var vis = !!(wv && !wv.classList.contains('hidden'));
               var f = document.getElementById('wirdFrame');
               var d = f && f.contentDocument;
-              if (d) {
-                /* the page card is the only card that renders the open-page button (index.html:4131) */
-                var b = d.querySelector('#todayList .card [data-act="open"]');
-                if (b) { clearInterval(iv); b.click(); return; }
-              }
-              if (n >= 18) {
+              var b = d ? d.querySelector('#todayList .card [data-act="open"]') : null;
+              /* click only once the daily wird is the view on screen, so the proof is a tap on a
+                 visible card; the page card is the only card that renders this button */
+              if (vis && b) {
                 clearInterval(iv);
-                var cards = d ? d.querySelectorAll('#todayList .card').length : -1;
+                setTimeout(function(){ try { b.click(); } catch(e) {} }, 6000);
+                return;
+              }
+              if (n >= 25) {
+                clearInterval(iv);
                 var el = document.createElement('div');
                 el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c00;color:#fff;font:16px sans-serif;padding:10px;direction:ltr';
-                el.textContent = 'NOCARD cards=' + cards + ' frame=' + (d ? 'yes' : 'no');
+                el.textContent = 'NOWIRD vis=' + (vis ? 1 : 0) + ' btn=' + (b ? 1 : 0);
                 document.body.appendChild(el);
               }
             }, 1000);
-          }, 5000);
+          }, 4000);
           JS
           B64=$(base64 -w0 /tmp/proof.js)
           test -n "$B64" || { echo "empty js"; exit 1; }
@@ -108,12 +113,15 @@ jobs:
           # the tap is a real click on the page card's own open button inside the wird frame:
           # same delegated handler a finger tap runs (index.html:4565), no uiautomator involved.
           adb shell "am start -n \$P/.ToolsActivity --es js \"eval(atob('\$B64'))\"" > out/start.txt 2>&1
-          sleep 8
+          for i in \$(seq 1 7); do
+            sleep 2
+            echo "t=\$((i * 2))s \$(cur)" >> out/steps.txt
+            shot "seq_\$i.png"
+          done
           echo "wird_activity=\$(cur)" >> out/steps.txt
-          shot 01_wird.png
           opened=0
           for i in \$(seq 1 20); do
-            if isact PageActivity; then opened=1; echo "opened_after=\$((8 + i * 2))s" >> out/steps.txt; break; fi
+            if isact PageActivity; then opened=1; echo "opened_after=\$((14 + i * 2))s" >> out/steps.txt; break; fi
             sleep 2
           done
           echo "page_opened=\$opened" >> out/steps.txt
