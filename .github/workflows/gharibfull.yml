@@ -173,7 +173,7 @@ jobs:
             adb shell pm clear $P > /dev/null 2>&1
             adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
             adb logcat -c >/dev/null 2>&1
-            for pg in vvhf nasb awalma a2222; do
+            for pg in vvhf nasb a2222 mok; do
               adb shell am force-stop $P; sleep 1
               adb shell am start -W -n $P/.PageActivity --es page $pg > out/start_${pre}_${pg}.txt 2>&1
               sleep 8
@@ -208,19 +208,19 @@ jobs:
           chk() { python3 tools/check_meanings_dump.py "$@" || FAIL=1; }
           A=out/gh_after/assets/gharib
           B=out/gh_before/assets/gharib
-          # a page that had no gharib file at all before the merge
+          # a page that had no gharib file at all before the merge (one of the 38)
           chk --xml out/before_vvhf_meanings.xml --gharib $A/vvhf.json --label before_vvhf --expect-title no
           chk --xml out/after_vvhf_meanings.xml --gharib $A/vvhf.json --label after_vvhf \
-              --expect-title yes --min-nondraft 0.2 --max-draft 0
-          # a merged page
+              --expect-title yes --min-any 0.2
+          # a merged page that already had cards
           chk --xml out/after_nasb_meanings.xml --gharib $A/nasb.json --label after_nasb \
-              --expect-title yes --min-nondraft 0.2 --max-draft 0
-          # the three pages that used to carry only the unconfirmed list
-          chk --xml out/before_awalma_meanings.xml --gharib $B/awalma.json --label before_awalma --expect-title no
-          chk --xml out/after_awalma_meanings.xml --gharib $A/awalma.json --label after_awalma \
-              --expect-title yes --min-nondraft 0.2 --max-draft 0
-          # a page whose only two rows are drafts: nothing for a reader
-          chk --xml out/after_a2222_meanings.xml --gharib $A/a2222.json --label after_a2222 --expect-title no
+              --expect-title yes --min-any 0.2
+          # a page whose only two rows are drafts: they show now (Fathy 61313551)
+          chk --xml out/before_a2222_meanings.xml --gharib $A/a2222.json --label before_a2222 --expect-title no
+          chk --xml out/after_a2222_meanings.xml --gharib $A/a2222.json --label after_a2222 \
+              --expect-title yes --min-any 0.5
+          # a page with no gharib file at all: nothing to show, and no bare title
+          chk --xml out/after_mok_meanings.xml --gharib $A/vvhf.json --label after_mok --expect-title no
           echo "FAIL=$FAIL" | tee out/verdict.txt
           if [ "$FAIL" != "0" ]; then exit 1; fi
 

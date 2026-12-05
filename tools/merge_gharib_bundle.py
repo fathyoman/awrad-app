@@ -10,9 +10,10 @@ Rules (Fathy 61290447, batch 6):
   * reviewer metadata rows (ملخص / SUMMARY / باحث <page>) are not words: dropped.
   * a page with no file gets a new one; an existing file keeps its order and its
     rv flag, and gains the new words at the end.
-  * a ready row (draft=0) replaces an existing card only when that card is a draft
-    or incomplete (no meaning or no source). When both are ready and the meaning
-    differs, the existing card stays and the clash is written to the conflict file.
+  * a ready row (draft=0) replaces an existing card when that card is a draft or
+    incomplete (no meaning or no source). When both are ready and the meaning differs,
+    the reviewed row wins (Fathy 61313551) and the old card is written to the
+    conflict file together with the new one.
 
 Usage: python3 tools/merge_gharib_bundle.py <bundle_dir> <assets_dir> [--write]
 Without --write it only reports what it would do.
@@ -140,9 +141,13 @@ def main():
                 counts["replaced"] += 1
             elif new_ready and old_ready:
                 if norm(old.get("m", "")) != norm(m):
+                    # Fathy 61313551: the reviewed table wins over the older card that came
+                    # out of the automatic dictionary pass; the old card is logged.
                     counts["conflict"] += 1
                     conflicts.append((page, w, old.get("m", ""), m, old.get("s", ""), s))
-                counts["kept_ready"] += 1
+                    items[hit] = new
+                else:
+                    counts["kept_ready"] += 1
             else:
                 counts["kept_ready"] += 1
 
@@ -170,7 +175,7 @@ def main():
         out = os.path.join(repo, "notes", "gharib_conflicts.tsv")
         os.makedirs(os.path.dirname(out), exist_ok=True)
         with open(out, "w", encoding="utf-8") as fh:
-            fh.write("page\tword\tkept_meaning\tnew_meaning\tkept_source\tnew_source\n")
+            fh.write("page\tword\told_meaning\tkept_meaning\told_source\tkept_source\n")
             for row in conflicts:
                 fh.write("\t".join(x.replace("\t", " ") for x in row) + "\n")
         print("conflicts written:", out, len(conflicts))

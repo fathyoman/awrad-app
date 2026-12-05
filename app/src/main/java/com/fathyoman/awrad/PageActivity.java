@@ -1546,14 +1546,12 @@ public class PageActivity extends Activity {
             }
             JSONArray its = d.optJSONArray("items");
             final JSONArray un = d.optJSONArray("un");
-            // Fathy 61290447: readers get the block only when there is at least one reviewed card.
-            // A page that carries only the "unconfirmed" word list shows nothing to a reader
-            // instead of a bare title (awalma, ekragelzakat, wasl5), and a page whose cards are
-            // all still drafts is treated the same way. Admins still see everything.
+            // Fathy 61290447 + 61313551: readers get the block when the page has at least one
+            // card, draft or not. A page that carries only the "unconfirmed" word list shows
+            // nothing to a reader instead of a bare title. Admins still see everything.
             boolean anyCard = false;
             for (int i = 0; its != null && i < its.length(); i++) {
-                org.json.JSONObject c = its.optJSONObject(i);
-                if (c != null && c.optInt("draft", 0) <= 0) {
+                if (its.optJSONObject(i) != null) {
                     anyCard = true;
                     break;
                 }
@@ -1617,11 +1615,7 @@ public class PageActivity extends Activity {
                 if (it == null) {
                     continue;
                 }
-                // 1.418: a card the reviewer has not cleared yet stays with the admin, even on a
-                // page whose meanings are already visible (per-card draft; the page keeps rv).
-                if (!admin && it.optInt("draft", 0) > 0) {
-                    continue;
-                }
+                // Fathy 61313551: every meaning shows to every reader, drafts included.
                 LinearLayout card = new LinearLayout(this);
                 card.setOrientation(LinearLayout.VERTICAL);
                 card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
