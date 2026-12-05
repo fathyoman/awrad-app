@@ -2,10 +2,12 @@
 """Check a PageActivity uiautomator dump against a gharib json file.
 
 Prints the counts and exits 1 when a check fails, so the workflow can fail the run.
-Checks: is the "معاني الكلمات" title in the dump, how many reviewed (non-draft) card
-words are visible, and how many draft words leaked into a reader's screen.
+Checks: is the "معاني الكلمات" title on screen, how many of the page's card words are
+visible, and (optionally) how many draft words are visible.
 """
-import argparse, json, sys
+import argparse
+import json
+import sys
 
 TITLE = "معاني الكلمات"
 
@@ -16,8 +18,9 @@ def main():
     ap.add_argument("--gharib", required=True)
     ap.add_argument("--label", default="")
     ap.add_argument("--expect-title", choices=["yes", "no"], required=True)
+    ap.add_argument("--min-any", type=float, default=0.0, help="share of all card words that must be visible")
     ap.add_argument("--min-nondraft", type=float, default=0.0, help="share of reviewed words that must be visible")
-    ap.add_argument("--max-draft", type=int, default=0, help="draft words allowed to be visible")
+    ap.add_argument("--max-draft", type=int, default=-1, help="draft words allowed to be visible (-1 = no check)")
     a = ap.parse_args()
 
     try:
@@ -31,17 +34,19 @@ def main():
 
     g = json.load(open(a.gharib, encoding="utf-8"))
     items = g.get("items") or []
-    nondraft = [x.get("w", "") for x in items if not x.get("draft")]
-    draft = [x.get("w", "") for x in items if x.get("draft")]
+    words = [x.get("w", "") for x in items if x.get("w")]
+    nondraft = [x.get("w", "") for x in items if not x.get("draft") and x.get("w")]
+    draft = [x.get("w", "") for x in items if x.get("draft") and x.get("w")]
 
     has_title = TITLE in xml
-    seen_nd = [w for w in nondraft if w and w in xml]
-    seen_dr = [w for w in draft if w and w in xml]
-    share = (len(seen_nd) / len(nondraft)) if nondraft else 0.0
+    seen = [w for w in words if w in xml]
+    seen_nd = [w for w in nondraft if w in xml]
+    seen_dr = [w for w in draft if w in xml]
+    share_any = (len(seen) / len(words)) if words else 0.0
+    share_nd = (len(seen_nd) / len(nondraft)) if nondraft else 0.0
 
-    print(f"{a.label}: title={'yes' if has_title else 'no'} "
-          f"reviewed_visible={len(seen_nd)}/{len(nondraft)} ({share:.0%}) "
-          f"draft_visible={len(seen_dr)}/{len(draft)}")
+    print(f"{a.label}: title={'yes' if has_title else 'no'} visible={len(seen)}/{len(words)} ({share_any:.0%}) "
+          f"reviewed_visible={len(seen_nd)}/{len(nondraft)} draft_visible={len(seen_dr)}/{len(draft)}")
 
     bad = 0
     if a.expect_title == "yes" and not has_title:
@@ -50,11 +55,14 @@ def main():
     if a.expect_title == "no" and has_title:
         print(f"{a.label}: FAIL the meanings block is showing but should be hidden")
         bad = 1
-    if len(seen_dr) > a.max_draft:
+    if a.max_draft >= 0 and len(seen_dr) > a.max_draft:
         print(f"{a.label}: FAIL {len(seen_dr)} draft cards are visible: {seen_dr[:5]}")
         bad = 1
-    if nondraft and share < a.min_nondraft:
-        print(f"{a.label}: FAIL only {share:.0%} of the reviewed words are visible")
+    if words and share_any < a.min_any:
+        print(f"{a.label}: FAIL only {share_any:.0%} of the card words are visible")
+        bad = 1
+    if nondraft and share_nd < a.min_nondraft:
+        print(f"{a.label}: FAIL only {share_nd:.0%} of the reviewed words are visible")
         bad = 1
     return bad
 
