@@ -92,35 +92,30 @@ jobs:
           echo "home=$(cur)" >> out/steps.txt
           shot 00_home.png
 
-          open_wird() {
+          # the card is added through the app's own wird:add message, in the same js extra that
+          # opens the wird tab; the wird dedupes by page id, so a repeat only re-acknowledges it.
+          # A second am start here put the page back on the drawer and changed the theme
+          # (run 47483630852), so the add travels with the first start.
+          JS="sidebarGo('wird');var n=0;var t=setInterval(function(){try{var f=document.getElementById('wirdFrame');if(f)f.contentWindow.postMessage({type:'wird:add',name:'الاخيار والأبدال والنجباء',page:'drs2x'},'*');}catch(e){}if(++n>12)clearInterval(t);},3000)"
+          up=0
+          for a in 1 2 3; do
             adb shell am force-stop $P; sleep 2
-            adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" >/dev/null 2>&1
+            adb shell "am start -n $P/.ToolsActivity --es js \"$JS\"" > out/start.txt 2>&1
             for k in $(seq 1 12); do
               sleep 4
               fdump w.xml || true
-              if grep -q 'متابعة الورد اليومي' out/w.xml 2>/dev/null; then return 0; fi
+              if grep -q 'متابعة الورد اليومي' out/w.xml 2>/dev/null; then up=1; break; fi
             done
-            return 1
-          }
-          up=0
-          for a in 1 2 3; do
-            if open_wird; then up=1; break; fi
+            [ "$up" = "1" ] && break
             echo "wird_attempt=$a failed" >> out/steps.txt
           done
           echo "wird_up=$up attempts=$a" >> out/steps.txt
           shot 01_wird.png
-
           if [ "$up" = "1" ]; then
-            # the card is added through the app's own wird:add message, repeated until the wird
-            # builds it; the wird dedupes by page id, so a repeat only re-acknowledges it
-            JS="sidebarGo('wird');var n=0;var t=setInterval(function(){try{var f=document.getElementById('wirdFrame');if(f)f.contentWindow.postMessage({type:'wird:add',name:'الاخيار والأبدال والنجباء',page:'drs2x'},'*');}catch(e){}if(++n>10)clearInterval(t);},3000)"
-            adb shell am force-stop $P; sleep 2
-            adb shell "am start -n $P/.ToolsActivity --es js \"$JS\"" > out/start.txt 2>&1
-            sleep 8
-            for i in $(seq 1 14); do
-              sleep 3
+            for i in $(seq 1 10); do
               fdump w.xml || true
               if grep -q 'تمت إضافة الورد' out/w.xml 2>/dev/null; then echo "add_toast=1 at=$i" >> out/steps.txt; break; fi
+              sleep 3
             done
           fi
 
