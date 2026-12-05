@@ -197,27 +197,34 @@ public final class Banners {
             }
         }
 
+        private static Typeface tfMenu;
+        private static String tfMenuStyle;
+
+        /* 1.423 perf (shadow team 5): one Typeface per style, created once - not per row draw. */
         private static Typeface face(Activity a, String style) {
-            String path = "menufonts/jazeera_bold.otf";
-            if ("v3".equals(style)) {
-                path = "menufonts/boutros.ttf";
+            if (tfMenu != null && style.equals(tfMenuStyle)) {
+                return tfMenu;
             }
+            String path = "v3".equals(style) ? "menufonts/boutros.ttf" : "menufonts/jazeera_bold.otf";
+            Typeface t;
             try {
-                return Typeface.createFromAsset(a.getAssets(), path);
+                t = Typeface.createFromAsset(a.getAssets(), path);
             } catch (Throwable e) {
-                return Data.typeface();
+                t = Data.typeface();
             }
+            tfMenu = t;
+            tfMenuStyle = style;
+            return t;
         }
 
-        static Bitmap build(Activity a, String title, boolean section, int w, int h) {
-            if (cache == null) {
-                cache = new android.util.LruCache<String, Bitmap>(64);
-            }
-            final String style = menuStyle;
-            String key = style + "|" + section + "|" + title + "|" + w + "x" + h + "@" + Skin.version();
-            Bitmap hit = cache.get(key);
-            if (hit != null) {
-                return hit;
+        /* One plank background per row size, shared by every row: the pattern fill and the two
+           gradients are identical for all rows of the same height. */
+        private static Bitmap bgBmp;
+        private static int bgW, bgH, bgSkin = -1;
+
+        private static Bitmap bg(Activity a, int w, int h) {
+            if (bgBmp != null && bgW == w && bgH == h && bgSkin == Skin.version()) {
+                return bgBmp;
             }
             Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             Canvas cv = new Canvas(out);
@@ -241,53 +248,108 @@ public final class Banners {
             edge.setColor(0x660A1A12);
             cv.drawRect(0, 0, w, Math.max(2, Ui.dp(a, 2)), edge);
             cv.drawRect(0, h - Math.max(2, Ui.dp(a, 2)), w, h, edge);
-            if (title.length() > 0) {
-                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                p.setTypeface(face(a, style));
-                p.setTextAlign(Paint.Align.CENTER);
-                p.setColor(0xFFD5DCD8);
-                float d = a.getResources().getDisplayMetrics().density;
-                /* 1.423: sizes measured off Fathy's reference (63666330) - glyph body 109px for a
-                   section title and ~80px for a page title on a 1080-wide screen. */
-                float size = (section ? 68f : 50f) * d;
-                if ("v2".equals(style)) {
-                    p.setColor(0xFFE6EBE7);
-                    size = (section ? 72f : 54f) * d;
-                } else if ("v3".equals(style)) {
-                    p.setColor(0xFFD5DCD8);
-                }
-                p.setShadowLayer(("v2".equals(style) ? 4f : 2f) * d, 0f, 1.5f * d, 0xCC000000);
-                p.setSubpixelText(true);
-                float pad = 10f * d;
-                int maxLines = 2;
-                java.util.List<String> lines = null;
-                final float floor = size * 0.55f;
-                for (int k = 0; k < 30; k++) {
-                    p.setTextSize(size);
-                    lines = wrap(p, title, w - 2 * pad);
-                    boolean over = false;
-                    if (lines != null) {
-                        for (String ln : lines) {
-                            if (p.measureText(ln) > w - 2 * pad) {
-                                over = true;
-                                break;
-                            }
+            bgBmp = out;
+            bgW = w;
+            bgH = h;
+            bgSkin = Skin.version();
+            return out;
+        }
+
+        /* Fitted text layout: the shrink loop runs once per title, not on every draw. */
+        static class Lay {
+            float size;
+            java.util.List<String> lines;
+        }
+
+        private static final java.util.HashMap<String, Lay> layCache = new java.util.HashMap<String, Lay>();
+
+        private static Lay layout(Activity a, String style, boolean section, String title, int w) {
+            float d = a.getResources().getDisplayMetrics().density;
+            String lk = style + "|" + section + "|" + title + "|" + w + "|" + d;
+            Lay hit = layCache.get(lk);
+            if (hit != null) {
+                return hit;
+            }
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setTypeface(face(a, style));
+            /* 1.423: sizes measured off Fathy's reference (63666330). */
+            float size = (section ? 68f : 50f) * d;
+            if ("v2".equals(style)) {
+                size = (section ? 72f : 54f) * d;
+            }
+            float pad = 10f * d;
+            int maxLines = 2;
+            java.util.List<String> lines = null;
+            final float floor = size * 0.55f;
+            for (int k = 0; k < 30; k++) {
+                p.setTextSize(size);
+                lines = wrap(p, title, w - 2 * pad);
+                boolean over = false;
+                if (lines != null) {
+                    for (String ln : lines) {
+                        if (p.measureText(ln) > w - 2 * pad) {
+                            over = true;
+                            break;
                         }
                     }
-                    if ((lines.size() <= maxLines && !over) || size <= floor) {
-                        break;
+                }
+                if ((lines.size() <= maxLines && !over) || size <= floor) {
+                    break;
+                }
+                size -= 1f * d;
+            }
+            if (lines != null && lines.size() > maxLines) {
+                lines = lines.subList(0, maxLines);
+            }
+            Lay out = new Lay();
+            out.size = size;
+            out.lines = lines;
+            if (layCache.size() > 400) {
+                layCache.clear();
+            }
+            layCache.put(lk, out);
+            return out;
+        }
+
+        static Bitmap build(Activity a, String title, boolean section, int w, int h) {
+            if (cache == null) {
+                /* 12MB cap measured in bytes - the old cache counted entries only, so 64 rows of
+                   777x295 bitmaps could hold ~60MB and still thrash while scrolling. */
+                cache = new android.util.LruCache<String, Bitmap>(12 * 1024 * 1024) {
+                    @Override
+                    protected int sizeOf(String k, Bitmap b) {
+                        return b.getByteCount();
                     }
-                    size -= 1f * d;
-                }
-                if (lines != null && lines.size() > maxLines) {
-                    lines = lines.subList(0, maxLines);
-                }
-                if (lines != null) {
+                };
+            }
+            final String style = menuStyle;
+            String key = style + "|" + section + "|" + title + "|" + w + "x" + h + "@" + Skin.version();
+            Bitmap hit = cache.get(key);
+            if (hit != null) {
+                return hit;
+            }
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(out);
+            cv.drawBitmap(bg(a, w, h), 0, 0, null);
+            if (title.length() > 0) {
+                Lay lay = layout(a, style, section, title, w);
+                if (lay.lines != null) {
+                    float d = a.getResources().getDisplayMetrics().density;
+                    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    p.setTypeface(face(a, style));
+                    p.setTextAlign(Paint.Align.CENTER);
+                    p.setColor(0xFFD5DCD8);
+                    if ("v2".equals(style)) {
+                        p.setColor(0xFFE6EBE7);
+                    }
+                    p.setShadowLayer(("v2".equals(style) ? 4f : 2f) * d, 0f, 1.5f * d, 0xCC000000);
+                    p.setSubpixelText(true);
+                    p.setTextSize(lay.size);
                     Paint.FontMetrics fm = p.getFontMetrics();
                     float lh = (fm.descent - fm.ascent) * 0.98f;
-                    float total = lh * lines.size();
+                    float total = lh * lay.lines.size();
                     float y = (h - total) / 2f - fm.ascent;
-                    for (String ln : lines) {
+                    for (String ln : lay.lines) {
                         cv.drawText(ln, w / 2f, y, p);
                         y += lh;
                     }
