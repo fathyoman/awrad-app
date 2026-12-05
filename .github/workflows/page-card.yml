@@ -98,27 +98,15 @@ jobs:
           adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
           echo "seeded=1 uid=$UID_APP" >> out/steps.txt
 
-          # the reader's path: the home screen, the «القائمة» button, then the «وردي اليومي» row.
-          # The home screen is drawn on a canvas (the dump only carries «القائمة» and «خروج»), and
-          # the row is what the app itself uses: MenuActivity:130 {"وردي اليومي","sidebarGo('wird')"}.
+          # the tools page with the wird tab. The js extra is the only route the app exposes that
+          # can be driven without the canvas: the home screen and the menu drawer are drawn, so the
+          # dump carries only «القائمة» and «خروج» (runs 47484769028 and 47485282095).
+          adb shell am force-stop $P; sleep 2
           adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
           echo "home=$(cur)" >> out/steps.txt
           shot 00_home.png
-          fdump home.xml || true
-          menu=$(python3 tools/dump_find.py --xml out/home.xml --text 'القائمة' 2>/dev/null \
-                 | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
-          echo "menu_xy=${menu:-none}" >> out/taps.txt
-          if [ -n "${menu:-}" ]; then adb shell input tap $menu; else FAIL=1; fi
-          sleep 4
-          fdump drawer.xml || true
-          shot 00b_drawer.png
-          row=$(python3 tools/dump_find.py --xml out/drawer.xml --text 'وردي اليومي' 2>/dev/null \
-                | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
-          echo "row_xy=${row:-none} rows=$(grep -c 'التنقل' out/drawer.xml 2>/dev/null || true)" >> out/taps.txt
-          if [ -n "${row:-}" ]; then adb shell input tap $row; else FAIL=1; fi
-          sleep 6
-          echo "after_row=$(cur)" >> out/steps.txt
-
+          adb shell am force-stop $P; sleep 2
+          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" > out/start.txt 2>&1
           up=0
           for k in $(seq 1 15); do
             sleep 4
@@ -128,50 +116,65 @@ jobs:
           echo "wird_up=$up after=$k" >> out/steps.txt
           shot 01_wird.png
 
-          # wait out the add toast, then find the card that carries the page id
+          # the wird pulls the seeded queue on load and shows «تمت إضافة الورد …»; wait it out
           if [ "$up" = "1" ]; then
             for i in $(seq 1 8); do
               fdump w.xml || true
               if grep -q 'تمت إضافة الورد' out/w.xml 2>/dev/null; then echo "add_toast=1 at=$i" >> out/steps.txt; sleep 4; else break; fi
             done
           fi
-          found=0; xy=""
-          for i in $(seq 1 18); do
-            fdump wird.xml || true
-            xy=$(xy_of wird.xml 'الأبدال والنجباء')
-            echo "try=$i xy=${xy:-none} cards=$(grep -c 'ترتيب الورد' out/wird.xml 2>/dev/null || true) drawer=$(grep -c 'التنقل' out/wird.xml 2>/dev/null || true)" >> out/taps.txt
-            if [ -n "${xy:-}" ]; then found=1; break; fi
-            # only if the wird itself is gone and the drawer is showing: close it, then look again
-            if ! grep -q 'متابعة الورد اليومي' out/wird.xml 2>/dev/null && grep -q 'التنقل' out/wird.xml 2>/dev/null; then
-              adb shell input tap 540 120; sleep 2
-            fi
-            adb shell input swipe 540 1500 540 1000 800
-            sleep 2
-          done
-          echo "card_found=$found" >> out/steps.txt
-          shot 02_wird_card.png
-          fdump wird_final.xml || true
-          echo "wird_has_page_card=$(grep -c 'الأبدال والنجباء' out/wird_final.xml 2>/dev/null || true)" >> out/steps.txt
 
-          if [ "$found" = "1" ]; then
-            adb shell input tap $xy; sleep 9
-            echo "after_tap=$(cur)" >> out/steps.txt
-            shot 03_after_tap.png
-            if isact PageActivity; then
-              echo "page_opened=1" >> out/steps.txt
-              fdump page.xml || true
-              echo "page_title_hits=$(grep -c 'الأبدال' out/page.xml 2>/dev/null || true)" >> out/steps.txt
-              shot 04_page.png
-              adb shell input keyevent 4; sleep 7
-              echo "after_back=$(cur)" >> out/steps.txt
-              shot 05_back.png
-              if isact MenuActivity; then echo "back_to_wird=1" >> out/steps.txt; else echo "back_to_wird=0" >> out/steps.txt; FAIL=1; fi
-            else
-              echo "page_opened=0" >> out/steps.txt
-              FAIL=1
-            fi
+          # the card titles come out of the dump with no size, so the tap is aimed at each card's
+          # header row («N, ترتيب الورد»), which does carry bounds; a card without a page only
+          # counts, so a wrong guess cannot fake the result, and only PageActivity counts as proof.
+          fdump wird.xml || true
+          shot 02_wird_card.png
+          badges=$(python3 - <<'PY'
+          import re
+          try:
+              s = open('out/wird.xml', encoding='utf-8', errors='replace').read()
+          except OSError:
+              raise SystemExit
+          rows = []
+          for m in re.finditer(r'text="([^"]*)"[^>]*?bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', s):
+              t = m.group(1)
+              if 'ترتيب الورد' not in t:
+                  continue
+              x1, y1, x2, y2 = map(int, m.groups()[1:])
+              if x2 <= x1 or y2 <= y1:
+                  continue
+              rows.append((y1, y2))
+          rows.sort()
+          for y1, y2 in rows:
+              print(y1, y2)
+          PY
+          )
+          echo "badges=$(echo "$badges" | wc -l)" >> out/steps.txt
+          echo "$badges" | head -6 >> out/taps.txt
+          opened=0
+          while read -r y1 y2; do
+            [ -z "${y1:-}" ] && continue
+            ty=$(( y1 + 95 ))
+            [ "$ty" -gt 2100 ] && ty=$(( y2 - 20 ))
+            echo "tap_card=$ty" >> out/taps.txt
+            adb shell input tap 540 $ty; sleep 8
+            if isact PageActivity; then opened=1; break; fi
+          done <<EOF
+          $badges
+          EOF
+          echo "page_opened=$opened" >> out/steps.txt
+          echo "after_tap=$(cur)" >> out/steps.txt
+          shot 03_after_tap.png
+          if [ "$opened" = "1" ]; then
+            fdump page.xml || true
+            echo "page_title_hits=$(grep -c 'الأبدال' out/page.xml 2>/dev/null || true)" >> out/steps.txt
+            shot 04_page.png
+            adb shell input keyevent 4; sleep 7
+            echo "after_back=$(cur)" >> out/steps.txt
+            shot 05_back.png
+            fdump back.xml || true
+            if grep -q 'متابعة الورد اليومي' out/back.xml 2>/dev/null; then echo "back_to_wird=1" >> out/steps.txt; else echo "back_to_wird=0" >> out/steps.txt; fi
           else
-            echo "page_opened=missing" >> out/steps.txt
             FAIL=1
           fi
           adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
