@@ -27,6 +27,7 @@ import csv
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +44,21 @@ def dump(path, data):
         f.write(json.dumps(data, ensure_ascii=False, indent=1) + '\n')
 
 
+MARKS = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
+
+
+def bare(t):
+    """The word without tashkeel or spelling variants, so a row whose word only
+    differs in diacritics still finds its card. It is used for matching only:
+    the meaning that gets written is the csv cell, untouched."""
+    t = MARKS.sub('', t or '')
+    for a, b in (('\u0623', '\u0627'), ('\u0625', '\u0627'), ('\u0622', '\u0627'),
+                 ('\u0671', '\u0627'), ('\u0649', '\u064a'), ('\u0629', '\u0647')):
+        t = t.replace(a, b)
+    t = re.sub(r'[^\w\s]', ' ', t)
+    return re.sub(r'\s+', ' ', t).strip()
+
+
 def find_card(items, word):
     w = (word or '').strip()
     hits = []
@@ -56,6 +72,16 @@ def find_card(items, word):
             if (f or '').strip() == w:
                 hits.append(i)
                 break
+    if hits:
+        return hits
+    # second pass: same letters, different diacritics, against the card's own keys only
+    nw = bare(w)
+    for i, it in enumerate(items):
+        if not isinstance(it, dict):
+            continue
+        keys = [it.get('w')] + list(it.get('f') or [])
+        if any(bare(k) == nw for k in keys if k):
+            hits.append(i)
     return hits
 
 
@@ -66,18 +92,22 @@ def main():
     ap.add_argument('--gharib', default=GHARIB)
     a = ap.parse_args()
 
-    with open(a.csv, encoding='utf-8-sig', newline='') as f:
+    with open(a.csv, encoding='utf-8-sig', newline='') as f:  # utf-8-sig drops the BOM
         rows = list(csv.DictReader(f))
     if not rows:
         print('the csv is empty')
         return 1
 
+    def norm(k):
+        # the researcher's header carries a BOM on the first column and uses
+        # source_name / source_url with underscores, so both spellings are accepted
+        return (k or '').strip().lstrip('\ufeff').lower().replace(' ', '_')
+
     def cell(row, *names):
-        for n in names:
-            for k in row:
-                if k and k.strip().lower() == n:
-                    v = row[k]
-                    return (v or '').strip()
+        want = set(n.replace(' ', '_') for n in names)
+        for k, v in row.items():
+            if norm(k) in want:
+                return (v or '').strip()
         return ''
 
     touched = {}          # file -> (parsed data, set of item indexes)
@@ -91,8 +121,8 @@ def main():
         page = cell(row, 'page', 'الصفحة', 'id')
         word = cell(row, 'word', 'الكلمة')
         meaning = cell(row, 'meaning', 'المعنى')
-        src = cell(row, 'source name', 'source', 'المصدر')
-        url = cell(row, 'source url', 'url', 'رابط المصدر')
+        src = cell(row, 'source_name', 'source', 'المصدر')
+        url = cell(row, 'source_url', 'url', 'رابط المصدر')
         if not page or not word:
             missing_word.append((page, word))
             continue
