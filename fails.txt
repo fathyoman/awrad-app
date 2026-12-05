@@ -1,0 +1,1 @@
+FAIL P2: «وردي اليومي» did not appear in the drawer

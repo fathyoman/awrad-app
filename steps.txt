@@ -1,0 +1,10 @@
+apk_js_marker=3 apk_dex_marker=1
+step=P1_home want=MenuActivity got=topResumedActivity=ActivityRecord{c74ccfc u0 com.fathyoman.awrad/.MenuActivity} t9}
+drawer_swipe_left_app=2
+drawer_swipe_left_app=4
+drawer_swipe_left_app=6
+drawer_swipe_no_row_after=6
+drawer_row_found=0 via=none attempts=6
+missing out/06_back.png
+missing out/04_card.png
+missing out/03_wird_from_drawer.png
