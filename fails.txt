@@ -1,0 +1,2 @@
+FAIL back_screen: the back screen is not the wird (no wird text in the dump)
+FAIL daily card: tapping it did not count (before=0 after=0)

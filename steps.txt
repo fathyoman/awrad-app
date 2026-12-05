@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<ma
+step=A1_home want=MenuActivity got=topResumedActivity=ActivityRecord{8e6dbdd u0 com.fathyoman.awrad/.MenuActivity} t9}
+wird_add_seeded=1 uid=10126
+wird_ready=1 after=2
+wird_dump_text=1
+page_card_activity=topResumedActivity=ActivityRecord{c7946d5 u0 com.fathyoman.awrad/.ToolsActivity} t10}
+page_back_activity=topResumedActivity=ActivityRecord{a1c3409 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+page_card_tapped=0
+wird_daily_ready=1 after=2
+daily_counter_zero_before=0 daily_counter_zero_after=0
+step=B1_diwan_page want=PageActivity got=topResumedActivity=ActivityRecord{78d308e u0 com.fathyoman.awrad/.PageActivity} t12}
+diwan_title_in_dump=1
+vvhf_place_steps=18 vvhf_cards_in_place=1
+a18_place_steps=12 a18_cards_in_place=1
+notice_header=1 notice_header_y=2111
+notice_body_closed=0
+notice_body_open=1
+a18_bottom_notice=1 notice_bottom_y=529
+kkk_marks_in_dump=0
+back_vs_wird=2586468 back_vs_home=2586569
+ok diwan_title_on_screen
+v1419_vvhf_shown: title=yes card=yes visible=14/38 (37%) reviewed_visible=13/35 draft_visible=1/3
+v1419_a18_shown: title=yes card=yes visible=22/101 (22%) reviewed_visible=12/41 draft_visible=10/60
+notice_check header=1 closed_body=0 open_body=1
+ok notice_collapsed_then_opens
+card_check counter_before=0 counter_after=0 page_card_tapped=0
+note card page: tapping a page-linked wird card did not open its page (page_card_tapped=0); proof only, it does not block
+kkk_marks=0

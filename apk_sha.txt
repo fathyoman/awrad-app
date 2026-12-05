@@ -1,0 +1,2 @@
+e36ad5d713d4f4dc60e0890ed66d63abc198d2709c41622a621d53f8a51270d7  apk/awrad.apk
+-rw-r--r-- 1 runner runner 62347478 Dec  5 04:58 apk/awrad.apk

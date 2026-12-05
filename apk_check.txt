@@ -1,0 +1,1 @@
+text_files=285 marks_outside=0 marks_inside=11540 quran=569d6234712b57b0 root_ok=True manifest_bad=0 pages2_bad=0 pages=284 menu=210 gharib_files=269 ready=13946 draft=2028 cards=15974 pages_with_items=269 pages_with_ready=268 un=3864 diwan_files=30 diwan_quote_or_quotechar_bad=0 diwan_with_marks=0 diwan_imgs=30

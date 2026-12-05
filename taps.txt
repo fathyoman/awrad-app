@@ -1,0 +1,8 @@
+page_card_try=1 xy=none
+page_card_try=2 xy=none
+page_card_try=3 xy=none
+page_card_try=4 xy=none
+page_card_try=5 xy=none
+page_card_try=6 xy=none
+daily_card_xy=none
+notice_tap=906 2128
