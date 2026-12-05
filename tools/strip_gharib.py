@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Remove the Arabic vowel marks (tashkeel) from the meanings shipped in assets/gharib.
+
+Fathy's rule: zero tashkeel everywhere except the Quran pages. The page texts are handled by
+tools/strip_tashkeel.py; the meanings block draws straight from assets/gharib/*.json, so the
+same rule has to be applied here or the cards still show marks.
+
+What is stripped: the meaning text only (the "m" field). The headword ("w"), the search forms
+("f"), the source ("s"), the url and the draft flag are left exactly as the researcher sent
+them; the headword is a dictionary entry and dropping its marks is a separate decision.
+
+Marks inside a quoted Quran verse (between the ornate brackets U+FD3F ... U+FD3E) stay, the
+same rule the page texts follow. U+0654 HAMZA ABOVE and U+0655 HAMZA BELOW are kept because in
+decomposed text they carry the letter (ا + hamza = أ).
+
+Usage: python3 tools/strip_gharib.py <project_root> [--write] [--report FILE]
+"""
+import argparse
+import glob
+import json
+import os
+
+KEEP = {0x0654, 0x0655}
+RANGES = [(0x0610, 0x061A), (0x064B, 0x0653), (0x0656, 0x065F), (0x0670, 0x0670),
+          (0x06D6, 0x06DC), (0x06DF, 0x06E4), (0x06E7, 0x06E8), (0x06EA, 0x06ED)]
+VOPEN = "\uFD3F"
+VCLOSE = "\uFD3E"
+
+
+def is_mark(cp):
+    if cp in KEEP:
+        return False
+    return any(lo <= cp <= hi for lo, hi in RANGES)
+
+
+def strip(text):
+    """Strip the marks outside every matched pair of ornate brackets. Returns (new, removed)."""
+    out = []
+    inside = False
+    removed = 0
+    for ch in text:
+        if ch == VOPEN:
+            inside = True
+        elif ch == VCLOSE:
+            inside = False
+        elif not inside and is_mark(ord(ch)):
+            removed += 1
+            continue
+        out.append(ch)
+    return "".join(out), removed
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--report")
+    a = ap.parse_args()
+    files = sorted(glob.glob(os.path.join(a.root, "app/src/main/assets/gharib/*.json")))
+    files = [f for f in files if not f.endswith("index.json")]
+    rows = []
+    cards = changed_cards = marks = 0
+    for f in files:
+        d = json.load(open(f, encoding="utf-8"))
+        dirty = False
+        for it in d.get("items") or []:
+            cards += 1
+            m = it.get("m")
+            if not m:
+                continue
+            new, n = strip(m)
+            if n:
+                marks += n
+                changed_cards += 1
+                rows.append((os.path.basename(f)[:-5], it.get("w", ""), n))
+                if a.write:
+                    it["m"] = new
+                    dirty = True
+        if dirty:
+            with open(f, "w", encoding="utf-8") as fh:
+                json.dump(d, fh, ensure_ascii=False, indent=1)
+                fh.write("\n")
+    print("files=%d cards=%d cards_with_marks=%d marks_removed=%d written=%s"
+          % (len(files), cards, changed_cards, marks, a.write))
+    if a.report:
+        with open(a.report, "w", encoding="utf-8") as fh:
+            fh.write("page\tword\tmarks_removed\n")
+            for r in rows:
+                fh.write("%s\t%s\t%d\n" % r)
+
+
+if __name__ == "__main__":
+    main()

@@ -96,6 +96,29 @@ jobs:
           assert p2['pages']['drs2x']['banner'] == 'img/diwan_6.webp', 'drs2x banner is wrong'
           PY
 
+      - name: strip tashkeel in the meanings
+        run: |
+          python3 tools/strip_gharib.py . --write --report out/gharib_strip_report.tsv | tee out/gharib_strip_out.txt
+          python3 - <<'PY'
+          import glob, json, re
+          M = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
+          left = cards = verses = 0
+          for f in sorted(glob.glob('app/src/main/assets/gharib/*.json')):
+              if f.endswith('index.json'):
+                  continue
+              d = json.load(open(f, encoding='utf-8'))
+              for it in d.get('items') or []:
+                  cards += 1
+                  m = it.get('m') or ''
+                  if '\uFD3F' in m:
+                      verses += 1
+                  if M.search(m):
+                      left += 1
+          print('gharib cards', cards, 'verses_kept', verses, 'still_with_marks', left)
+          assert cards > 15000, 'card count looks wrong: %d' % cards
+          assert left == 0, 'tashkeel left in %d meanings' % left
+          PY
+
       - name: strip tashkeel
         run: |
           cp -a app/src/main/assets/text /tmp/text_orig
