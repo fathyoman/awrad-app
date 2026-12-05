@@ -277,3 +277,19 @@ tail -3 "$RES/logcat-leg9b.txt" 2>/dev/null
 
 echo "=== done ==="
 ls -l "$RES"
+
+echo "=== leg10: verified book pages on a real page (mn01, mn10, mn16, mn17, mw24, mw27, mw28) ==="
+adb root >/dev/null 2>&1
+sleep 2
+adb shell am force-stop $PKG >/dev/null 2>&1
+for pid in mn01 mn10 mn16 mn17 mw24 mw27 mw28; do
+  adb shell am start -n $PKG/com.fathyoman.awrad.PageActivity --es page $pid >/dev/null 2>&1
+  sleep 9
+  shot "bk-$pid-top"
+  adb shell input swipe 540 1700 540 800 300 >/dev/null 2>&1
+  sleep 3
+  shot "bk-$pid-mid"
+  adb shell am force-stop $PKG >/dev/null 2>&1
+  sleep 1
+done
+adb logcat -d > "$RES/logcat-leg10.txt" 2>/dev/null
