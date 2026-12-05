@@ -1,0 +1,17 @@
+step=P1_home want=MenuActivity got=topResumedActivity=ActivityRecord{df08f55 u0 com.fathyoman.awrad/.MenuActivity} t9}
+png=x pixels=0
+burger_centre_dump=69 200
+dump_width=1080 png_width=
+menu_tap=69,200 scale=1 diff=7
+drawer_opened=1 tap_space_scale=1.0
+drawer_scroll=1 no_row
+drawer_scroll=2 no_row
+drawer_scroll=3 no_row
+drawer_scroll=4 no_row
+drawer_scroll=5 no_row
+drawer_scroll=6 no_row
+drawer_scroll=7 no_row
+drawer_scroll=8 no_row
+wird_row_centre_dump= row_found=0
+missing out/06_back.png
+missing out/04_card.png
