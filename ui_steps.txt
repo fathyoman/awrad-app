@@ -4,27 +4,14 @@ sleep 15
 stop
 pack
 sh dumpsys gfxinfo com.fathyoman.awrad reset
-sh am start -W -n com.fathyoman.awrad/.MenuActivity --es menu_style v1
+sh am start -W -n com.fathyoman.awrad/.MenuActivity
 sleep 12
 swipe 2 1100 800 1100
 sleep 3
-shot v1_menu
+shot final_menu
+dumpbounds final_menu
 swipe 540 2000 540 400
 sleep 2
-swipe 540 400 540 2000
-sleep 2
-swipe 540 2000 540 400
-sleep 2
-swipe 540 400 540 2000
-sleep 2
+shot final_menu_scroll
 sh dumpsys gfxinfo com.fathyoman.awrad
-dumpbounds menu_v1
-stop
-sh am start -W -n com.fathyoman.awrad/.MenuActivity --es menu_style v2
-sleep 12
-shot v2_menu
-stop
-start com.fathyoman.awrad/.MenuActivity --es menu_style v3
-sleep 12
-shot v3_menu
 stop
