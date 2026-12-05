@@ -73,23 +73,25 @@ jobs:
           adb shell wm size | tee out/wm_size.txt
           adb logcat -c >/dev/null 2>&1
           N=0
-          while IFS= read -r line; do
+          # adb eats stdin, so the step list is loaded up front
+          mapfile -t LINES < /tmp/steps.txt
+          for line in "${LINES[@]}"; do
             [ -z "$line" ] && continue
             set -- $line
             cmd="$1"; shift || true
             case "$cmd" in
               start)
-                adb shell am start -n "$*" > out/start_$N.txt 2>&1
+                adb shell am start -n "$*" > out/start_$N.txt 2>&1 < /dev/null
                 echo "start $* -> $(cur)" >> out/steps.txt
                 ;;
               tap)
-                adb shell input tap "$1" "$2"
+                adb shell input tap "$1" "$2" < /dev/null
                 sleep 3
                 shot "t${N}_$1x$2.png"
                 echo "tap $1 $2 -> $(cur)" >> out/steps.txt
                 ;;
               key)
-                adb shell input keyevent "$1"
+                adb shell input keyevent "$1" < /dev/null
                 sleep 3
                 shot "k${N}_$1.png"
                 echo "key $1 -> $(cur)" >> out/steps.txt
@@ -99,7 +101,7 @@ jobs:
               *) echo "skip: $line" >> out/steps.txt ;;
             esac
             N=$((N+1))
-          done < /tmp/steps.txt
+          done
           echo "final $(cur)" >> out/steps.txt
           adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
           adb shell am force-stop $P
