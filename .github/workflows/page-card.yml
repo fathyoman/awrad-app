@@ -1,13 +1,16 @@
 name: page-card
 
-# The one proof that was still missing from 1.419: a wird card that carries a page id opens
-# that page when it is tapped, and back comes back to the daily wird.
+# The one proof still missing from 1.419: a wird card that carries a page id opens that page when
+# it is tapped, and back comes back to the daily wird.
 #
-# It runs on the apk that is live on the channel, not on a fresh build: the first step downloads
-# app-latest, checks its sha256 against apk.json, and the emulator installs exactly those bytes.
-# The card is added through the app's own wird:add message (index.html), so nothing depends on a
-# seeded preferences file, and the list is scrolled until the card is really on screen before the
-# tap, because a card below the fold has no bounds in the dump.
+# It runs on the apk that is live on the channel: the first step downloads app-latest and checks
+# its sha256 against apk.json, and the emulator installs exactly those bytes.
+#
+# It walks the reader's own path, MenuActivity -> the «الورد اليومي» plank -> the wird, because the
+# `js` extra route closes the tool again: window.__awGo watches for a closed popup and calls
+# AwBridge.close(), which is what left the drawer on screen in runs 47483630852 and 47484180531.
+# The page-linked card comes from the app's own queue file (the one the page menu writes when
+# Fathy taps «إضافة إلى الورد اليومي»), seeded before the app starts, so the wird pulls it on load.
 on:
   push:
     branches: [page-card]
@@ -84,48 +87,54 @@ jobs:
           adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
           adb logcat -c >/dev/null 2>&1
 
-          # a first run of the app, the way a reader meets it: the tools page is a webview and on a
-          # cold install it needs this before the wird tab answers (run 47483086132: the extra was
-          # evaluated before sidebarGo existed and the page stayed on the tools home)
+          # the queue the page menu writes, in place before the app starts
           adb shell am force-stop $P; sleep 2
+          UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+          GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
+          adb shell "mkdir -p /data/data/$P/shared_prefs"
+          adb push tools/page_card_seed.xml /data/local/tmp/wird_add.xml >/dev/null 2>&1
+          adb shell "cat /data/local/tmp/wird_add.xml > /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          echo "seeded=1 uid=$UID_APP" >> out/steps.txt
+
+          # the reader's path: the home screen, then the «الورد اليومي» plank
           adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
           echo "home=$(cur)" >> out/steps.txt
           shot 00_home.png
+          fdump home.xml || true
+          plank=$(python3 tools/dump_find.py --xml out/home.xml --exact 'الورد اليومي' 2>/dev/null \
+                  | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+          echo "plank_xy=${plank:-none}" >> out/taps.txt
+          if [ -n "${plank:-}" ]; then adb shell input tap $plank; else FAIL=1; fi
+          sleep 6
+          echo "after_plank=$(cur)" >> out/steps.txt
 
-          # the card is added through the app's own wird:add message, in the same js extra that
-          # opens the wird tab; the wird dedupes by page id, so a repeat only re-acknowledges it.
-          # A second am start here put the page back on the drawer and changed the theme
-          # (run 47483630852), so the add travels with the first start.
-          JS="sidebarGo('wird');var n=0;var t=setInterval(function(){try{var f=document.getElementById('wirdFrame');if(f)f.contentWindow.postMessage({type:'wird:add',name:'الاخيار والأبدال والنجباء',page:'drs2x'},'*');}catch(e){}if(++n>12)clearInterval(t);},3000)"
           up=0
-          for a in 1 2 3; do
-            adb shell am force-stop $P; sleep 2
-            adb shell "am start -n $P/.ToolsActivity --es js \"$JS\"" > out/start.txt 2>&1
-            for k in $(seq 1 12); do
-              sleep 4
-              fdump w.xml || true
-              if grep -q 'متابعة الورد اليومي' out/w.xml 2>/dev/null; then up=1; break; fi
-            done
-            [ "$up" = "1" ] && break
-            echo "wird_attempt=$a failed" >> out/steps.txt
+          for k in $(seq 1 15); do
+            sleep 4
+            fdump w.xml || true
+            if grep -q 'متابعة الورد اليومي' out/w.xml 2>/dev/null; then up=1; break; fi
           done
-          echo "wird_up=$up attempts=$a" >> out/steps.txt
+          echo "wird_up=$up after=$k" >> out/steps.txt
           shot 01_wird.png
+
+          # wait out the add toast, then find the card that carries the page id
           if [ "$up" = "1" ]; then
-            for i in $(seq 1 10); do
+            for i in $(seq 1 8); do
               fdump w.xml || true
-              if grep -q 'تمت إضافة الورد' out/w.xml 2>/dev/null; then echo "add_toast=1 at=$i" >> out/steps.txt; break; fi
-              sleep 3
+              if grep -q 'تمت إضافة الورد' out/w.xml 2>/dev/null; then echo "add_toast=1 at=$i" >> out/steps.txt; sleep 4; else break; fi
             done
           fi
-
           found=0; xy=""
-          for i in $(seq 1 24); do
+          for i in $(seq 1 18); do
             fdump wird.xml || true
             xy=$(xy_of wird.xml 'الأبدال والنجباء')
-            echo "try=$i xy=${xy:-none} cards=$(grep -c 'ترتيب الورد' out/wird.xml 2>/dev/null || true)" >> out/taps.txt
+            echo "try=$i xy=${xy:-none} cards=$(grep -c 'ترتيب الورد' out/wird.xml 2>/dev/null || true) drawer=$(grep -c 'التنقل' out/wird.xml 2>/dev/null || true)" >> out/taps.txt
             if [ -n "${xy:-}" ]; then found=1; break; fi
-            adb shell input swipe 540 1800 540 1000 400
+            # the drawer is the app going back to the menu: close it before touching the list
+            if grep -q 'التنقل' out/wird.xml 2>/dev/null; then adb shell input tap 540 120; sleep 2; fi
+            adb shell input swipe 540 1500 540 1000 800
             sleep 2
           done
           echo "card_found=$found" >> out/steps.txt
@@ -145,7 +154,7 @@ jobs:
               adb shell input keyevent 4; sleep 7
               echo "after_back=$(cur)" >> out/steps.txt
               shot 05_back.png
-              if isact ToolsActivity; then echo "back_to_wird=1" >> out/steps.txt; else echo "back_to_wird=0" >> out/steps.txt; FAIL=1; fi
+              if isact MenuActivity; then echo "back_to_wird=1" >> out/steps.txt; else echo "back_to_wird=0" >> out/steps.txt; FAIL=1; fi
             else
               echo "page_opened=0" >> out/steps.txt
               FAIL=1
