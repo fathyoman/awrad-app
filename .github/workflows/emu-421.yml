@@ -131,6 +131,7 @@ jobs:
                 )
                 if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; shot "tt${N}_$1.png"; echo "tapt $1 at $XY -> $(cur)" >> out/steps.txt; else echo "tapt $1: not in dump" >> out/steps.txt; shot "tt${N}_miss.png"; fi
                 ;;
+              text) adb shell input text "$1" < /dev/null; sleep 1; shot "x${N}_text.png" ;;
               sleep) sleep "$1" ;;
               shot) shot "$1.png" ;;
               *) echo "skip: $line" >> out/steps.txt ;;
