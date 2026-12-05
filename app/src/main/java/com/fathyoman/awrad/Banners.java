@@ -318,31 +318,10 @@ public final class Banners {
                pixel size, so a phone with the system font scaled to the maximum shows it unchanged -
                but every row now has the same plank size, the same Amiri face and the same text size,
                and a long title wraps inside the image instead of shrinking or being cut. */
-            String pg = item == null ? "" : item.optString("page", "");
-            String id = item == null ? "" : item.optString("id", "");
-            String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
-            row.addView(new TextPlank(a, t), lp);
-        } else {
-                plank.setBackgroundColor(Skin.c(0xFF1B3A2A));
-            }
-            row.addView(plank, lp);
-            String pg = item == null ? "" : item.optString("page", "");
-            String id = item == null ? "" : item.optString("id", "");
-            String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
-            TextView tv = new TextView(a);
-            tv.setText(t);
-            tv.setTextColor(Skin.c(0xFFF5F0E1));
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-            tv.setTypeface(Data.typeface(), Typeface.BOLD);
-            tv.setGravity(Gravity.CENTER);
-            /* 1.422 (فتحي): كل الأزرار نفس الحجم ونفس الخط، والعنوان الطويل ينزل سطرين ولا يصغر ولا يتقطع. */
-            tv.setSingleLine(false);
-            tv.setMaxLines(3);
-            tv.setLineSpacing(0f, 0.95f);
-            tv.setTextDirection(View.TEXT_DIRECTION_RTL);
-            int hp = Ui.dp(a, 16);
-            tv.setPadding(hp, 0, hp, 0);
-            row.addView(tv, lp);
+            String pgc = item == null ? "" : item.optString("page", "");
+            String idc = item == null ? "" : item.optString("id", "");
+            String tc = pgc.length() > 0 ? Data.pageTitle(pgc) : Data.sectionTitle(idc);
+            row.addView(new TextPlank(a, tc), lp);
         } else {
             // themed plank: original lettering mask tinted over a code-drawn
             // muted dark base, so the boxes follow the active look (43089404)
