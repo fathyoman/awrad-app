@@ -472,6 +472,11 @@ public class MenuActivity extends Activity {
             }
         });
 
+        // 1.423: which of the three menu looks to draw (Fathy picks one)
+        String mstyle = getIntent() == null ? null : getIntent().getStringExtra("menu_style");
+        if (mstyle != null && mstyle.length() > 0) {
+            Banners.menuStyle = mstyle;
+        }
         buildDrawer();
 
         toolsLayer = new FrameLayout(this);
@@ -1934,7 +1939,7 @@ public class MenuActivity extends Activity {
                 closeDrawer();
                 openEntry(item);
             }
-        }, null, true, 0.104f, true));
+        }, null, true, 0.132f, true));
         panel.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,
