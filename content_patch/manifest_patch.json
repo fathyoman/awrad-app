@@ -30,8 +30,8 @@
  "drs1": [
   {
    "file": "text/drs1/s0.txt",
-   "sha256": "14d0d350a60825a05e1c6656e0e0813cfb23e3751b57b819fa3a51fb65ae2033",
-   "chars": 20293,
+   "sha256": "908bafd418773fa785b2c598c5b33c62fe4dd830806d5153bf3108ac07c149a8",
+   "chars": 20261,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -44,8 +44,8 @@
  "drs2": [
   {
    "file": "text/drs2/s0.txt",
-   "sha256": "9da5b70d90a2270676d30753cd38a856caa76bf19e7bfd64cf2e6a036693c91c",
-   "chars": 3497,
+   "sha256": "d41c060758437c0a9e3123235bbf30d8efa59e9da25b3ff7de54be79e3f410b3",
+   "chars": 3495,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -72,8 +72,8 @@
  "drs2x": [
   {
    "file": "text/drs2x/s0.txt",
-   "sha256": "a0f8b403f1d5d91ac6ab832cc301d7686e90da4f930cef9f26552365fef9e88d",
-   "chars": 4443,
+   "sha256": "6c95f310e141a74e1abb03d570917ae5d565b9075380cb6ee0b5eb7b2b5ca3c0",
+   "chars": 4431,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -86,8 +86,8 @@
  "drs2s": [
   {
    "file": "text/drs2s/s0.txt",
-   "sha256": "ed7a408d94c5ab55f111a17b1a4e1ed7907a3a599feb23ef1de104fd8cdcdc76",
-   "chars": 3063,
+   "sha256": "8a00c08791eb12fbc639301f6716a75c4bc1c9c3201cc0b2c559fd8afb418b40",
+   "chars": 3061,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -100,8 +100,8 @@
  "drs2n": [
   {
    "file": "text/drs2n/s0.txt",
-   "sha256": "932fdfe275f10f79b1f1ea6c9a998b05c1ee9404accd68d093684e9a16d0c455",
-   "chars": 5746,
+   "sha256": "8e35c9e5c16ad5f579de7b3f844d899cc2c6d6952d20f62b2556c0422e90fc96",
+   "chars": 5742,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -114,8 +114,8 @@
  "drs2t": [
   {
    "file": "text/drs2t/s0.txt",
-   "sha256": "c36117551b1ef7e4bf7244781f08b63ef8944fe136a1e7698db4febd380f4e09",
-   "chars": 5099,
+   "sha256": "1b0e3f2244b097f0b8e93590c9286f874120e798febd932585053376f6b199b9",
+   "chars": 5095,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -128,8 +128,8 @@
  "drs2a": [
   {
    "file": "text/drs2a/s0.txt",
-   "sha256": "19df3c951b971414736a899258309e85007a49a2a0658cf31d2076551bb68bdb",
-   "chars": 1014,
+   "sha256": "156cebb92bc45a0bf3ac5426f5df6c1ecb73544abfa9ab8892070a8e596c0cc5",
+   "chars": 1012,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -156,8 +156,8 @@
  "drs2r": [
   {
    "file": "text/drs2r/s0.txt",
-   "sha256": "42828caca1293108278bb42fdf18f1e31e0699266b956def4d92c2dbb4db0c00",
-   "chars": 5245,
+   "sha256": "1b40319cc9717d5dbaf6f9b60f4a57d7fd901cb82f6457b093490d3bd358f3db",
+   "chars": 5243,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -296,8 +296,8 @@
  "awd": [
   {
    "file": "text/awd/s0.txt",
-   "sha256": "58fb587967915bb27ad1c688615bf1c94172ce61eee45b793109121953e49ad9",
-   "chars": 6120,
+   "sha256": "3cdc9645cb490b99573e503b05edb6493b3f25f8804b6a5a47b42b0ed0998121",
+   "chars": 6118,
    "style": {
     "size": 12.0,
     "color": "#000000",
