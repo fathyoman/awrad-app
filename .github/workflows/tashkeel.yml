@@ -76,24 +76,53 @@ jobs:
 
       - name: strip tashkeel
         run: |
+          cp -a app/src/main/assets/text /tmp/text_orig
           python3 tools/strip_tashkeel.py . --write --report out_strip.tsv | tee strip_out.txt
           mkdir -p out
           mv out_strip.tsv strip_out.txt out/ 2>/dev/null || true
           python3 - <<'PY'
-          import glob, unicodedata
+          import glob, os
+          O = '\uFD3F'; C = '\uFD3E'
           keep = {0x0654, 0x0655}
           ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
                     (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
-          left = 0
-          for f in glob.glob('app/src/main/assets/text/*/*.txt'):
-              s = open(f, encoding='utf-8').read()
-              for ch in s:
-                  cp = ord(ch)
-                  if cp not in keep and any(lo <= cp <= hi for lo, hi in ranges):
-                      left += 1
-          print('marks_left_in_assets:', left)
-          if left:
-              raise SystemExit('::error::marks are still in the page texts')
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          def spans(s):
+              out = []; i = 0
+              while True:
+                  a = s.find(O, i)
+                  if a < 0: break
+                  b = s.find(C, a + 1)
+                  if b < 0: break
+                  out.append((a, b + 1)); i = b + 1
+              return out
+          def counts(s):
+              sp = spans(s); mask = bytearray(len(s))
+              for a, b in sp:
+                  for k in range(a, b): mask[k] = 1
+              out_ = sum(1 for i, ch in enumerate(s) if is_mark(ord(ch)) and not mask[i])
+              ins = sum(1 for i, ch in enumerate(s) if is_mark(ord(ch)) and mask[i])
+              return out_, ins, sp
+          outside = inside = 0; pages = 0; bad = []
+          for f in sorted(glob.glob('app/src/main/assets/text/*/*.txt')):
+              new = open(f, encoding='utf-8').read()
+              rel = os.path.relpath(f, 'app/src/main/assets/text')
+              orig = open('/tmp/text_orig/' + rel, encoding='utf-8').read()
+              o_, i_, sp = counts(new)
+              outside += o_; inside += i_
+              if sp: pages += 1
+              if [orig[a:b] for a, b in spans(orig)] != [new[a:b] for a, b in sp]:
+                  bad.append(rel)
+          print(f'marks_outside_verses={outside} marks_inside_verses={inside} pages_with_verses={pages} verse_text_changed={len(bad)}')
+          open('out/verse_check.txt', 'w').write(
+              f'outside={outside} inside={inside} pages={pages} changed={len(bad)} bad={bad[:5]}\n')
+          if outside:
+              raise SystemExit('::error::marks are still outside the verses')
+          if inside == 0:
+              raise SystemExit('::error::the verse marks were not kept')
+          if bad:
+              raise SystemExit('::error::a verse text changed')
           PY
 
       - name: build before (gharib dir as it is on next)
@@ -167,10 +196,29 @@ jobs:
           keep = {0x0654, 0x0655}
           ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
                     (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          O = '\uFD3F'; C = '\uFD3E'
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          def counts(s):
+              sp = []; i = 0
+              while True:
+                  a = s.find(O, i)
+                  if a < 0: break
+                  b = s.find(C, a + 1)
+                  if b < 0: break
+                  sp.append((a, b + 1)); i = b + 1
+              mask = bytearray(len(s))
+              for a, b in sp:
+                  for k in range(a, b): mask[k] = 1
+              out_ = sum(1 for i, ch in enumerate(s) if is_mark(ord(ch)) and not mask[i])
+              ins = sum(1 for i, ch in enumerate(s) if is_mark(ord(ch)) and mask[i])
+              return out_, ins
           left = 0
+          kept = 0
           for n in names:
-              s = z.read(n).decode('utf-8')
-              left += sum(1 for ch in s if ord(ch) not in keep and any(lo <= ord(ch) <= hi for lo, hi in ranges))
+              a_, b_ = counts(z.read(n).decode('utf-8'))
+              left += a_
+              kept += b_
           q = hashlib.sha256(z.read('assets/quran/quran.txt.gz')).hexdigest()
           man = json.loads(z.read('assets/manifest.json'))
           lines = [f"{t['file']}  {t['sha256']}" for k, v in man.items() if not k.startswith('_') for t in v]
@@ -180,12 +228,13 @@ jobs:
           p2 = json.loads(z.read('assets/pages2.json'))
           bad2 = sum(1 for pid, pg in p2['pages'].items() for t in (pg.get('texts') or [])
                      if hashlib.sha256(z.read('assets/' + t['file'])).hexdigest() != t.get('sha256'))
-          print(f'text_files={len(names)} marks_left={left} quran={q[:16]} root_ok={root == man.get("_root")} '
-                f'manifest_bad={bad} pages2_bad={bad2}')
+          print(f'text_files={len(names)} marks_outside_verses={left} marks_in_verses={kept} quran={q[:16]} '
+                f'root_ok={root == man.get("_root")} manifest_bad={bad} pages2_bad={bad2}')
           open('out/apk_text_check.txt', 'w').write(
-              f'files={len(names)} marks_left={left} quran={q} root_ok={root == man.get("_root")} '
-              f'manifest_bad={bad} pages2_bad={bad2}\n')
-          assert left == 0, 'marks are still in the apk texts'
+              f'files={len(names)} marks_outside_verses={left} marks_in_verses={kept} quran={q} '
+              f'root_ok={root == man.get("_root")} manifest_bad={bad} pages2_bad={bad2}\n')
+          assert left == 0, 'marks are still outside the verses in the apk texts'
+          assert kept > 0, 'the verse marks are not in the apk texts'
           assert q == '569d6234712b57b05a12cf5a5bdbf2b95651c685476909f61201c165a07a7678', 'the quran asset changed'
           assert root == man.get('_root'), 'manifest _root does not match the shipped texts'
           assert bad == 0 and bad2 == 0, 'a shipped hash does not match its file'
@@ -305,7 +354,7 @@ jobs:
           cd out
           rm -rf gh_before gh_after
           git init -q
-          git checkout -q -b gharib-full-results
+          git checkout -q -b tashkeel-results
           git add -A
-          git -c user.email=ci@example.com -c user.name=ci commit -qm "gharibfull shots [skip ci]" || true
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" gharib-full-results
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "tashkeel shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" tashkeel-results
