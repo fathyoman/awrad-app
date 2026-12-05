@@ -317,15 +317,16 @@ jobs:
           }
           fdump() {
             adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            dmsg=none
             for t in 1 2 3; do
-              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+              dmsg=$(adb shell uiautomator dump /sdcard/u.xml 2>&1 | tr -d '\r')
               if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
                 adb shell cat /sdcard/u.xml > "out/$1"
                 return 0
               fi
               sleep 2
             done
-            echo "dump $1 FAILED" >> out/dumps.txt
+            echo "dump $1 FAILED: $dmsg" >> out/dumps.txt
             return 1
           }
           centre() {
@@ -383,6 +384,11 @@ jobs:
           adb install -r -g apk/awrad.apk | tee out/install.txt
           adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
           adb root >/dev/null 2>&1; sleep 3
+          # uiautomator dump waits for the window to go idle, so the system animations are off:
+          # a running countdown or a looping transition is enough to fail every dump.
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
           adb logcat -c >/dev/null 2>&1
 
           # ---------- A) the drawer row, the card, the page, and back
@@ -390,25 +396,37 @@ jobs:
           adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
           expect A1_home MenuActivity
           shot 01_home.png
-          # the tools drawer is the right one: proof14 opened it with a slow swipe in from the right
-          # edge and the row «وردي اليومي» came out of the dump at (690,1747). Same recipe, three tries.
           rawshot 01_home.raw
-          PIX=$(python3 -c "import struct;d=open('out/01_home.raw','rb').read(12);w,h,_=struct.unpack('<III',d);print(w*h)")
-          # the daily wird is a section inside ToolsActivity. Starting it directly is the stable
-          # route: the drawer swipe is a system back-gesture as often as a drawer (run 47473792655
-          # swiped the app away twice and the row never appeared).
+          # ---------- A2) the daily wird, opened the way the app opens it
+          # The drawer row «وردي اليومي» and the home card both run sidebarGo('wird')
+          # (MenuActivity:130 and :995), and the app hands that same string to ToolsActivity as
+          # its `js` extra, which runPending() evaluates through window.__awGo. So the harness
+          # starts the activity with that extra instead of swiping a drawer the system takes for
+          # a back gesture: run 47473792655 swiped the app away twice. Starting ToolsActivity
+          # bare (run 47475554706) landed on the «حكم يومية» home tab, where the running countdown
+          # keeps the window from going idle and all 36 uiautomator dumps failed.
+          # The queue the page menu writes when Fathy taps «إضافة إلى الورد اليومي» is seeded
+          # before the page loads, so the page-linked card is there when the wird pulls it.
           adb shell am force-stop $P; sleep 2
-          adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 8
+          UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+          GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
+          adb shell "mkdir -p /data/data/$P/shared_prefs"
+          adb push out/wird_add.xml /data/local/tmp/wird_add.xml >/dev/null 2>&1
+          adb shell "cat /data/local/tmp/wird_add.xml > /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          echo "wird_add_seeded=1 uid=$UID_APP" >> out/steps.txt
+          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" > out/start_wird.txt 2>&1
           ready=0
           for i in $(seq 1 18); do
+            sleep 4
             fdump wird_drawer.xml || true
             if grep -q 'متابعة الورد اليومي' out/wird_drawer.xml 2>/dev/null; then ready=1; break; fi
-            sleep 4
           done
           echo "wird_ready=$ready after=$i" >> out/steps.txt
+          echo "wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
           shot 03_wird_from_drawer.png
           rawshot 03_wird_from_drawer.raw
-          echo "wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
           if [ "$ready" = "1" ]; then
             # the wird opens with its first card in view: tap the card title, no long scroll
             sleep 2
@@ -427,35 +445,8 @@ jobs:
             fdump wird_after_tap.xml || true
             cnt_after=$(grep -c 'text="0, العدد"' out/wird_after_tap.xml 2>/dev/null || true)
             echo "daily_counter_zero_before=$cnt_before daily_counter_zero_after=$cnt_after" >> out/steps.txt
-          fi
-            # 2) a card that IS linked to a page: the queue above is the app's own, the wird page
-            #    pulls it on load and makes a card that carries the page id, and tapping that
-            #    card must open the page and back must come back to the wird.
-            adb shell am force-stop $P; sleep 2
-            UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-            GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
-            adb shell "mkdir -p /data/data/$P/shared_prefs"
-            adb push out/wird_add.xml /data/local/tmp/wird_add.xml >/dev/null 2>&1
-            adb shell "cat /data/local/tmp/wird_add.xml > /data/data/$P/shared_prefs/awrad_wird_add.xml"
-            adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
-            adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
-            echo "wird_add_seeded=1 uid=$UID_APP" >> out/steps.txt
-            # the daily wird lives in ToolsActivity (the drawer's «وردي اليومي» row and the
-            # home card both land there). Starting it directly skips the drawer, whose row sits
-            # on top of the card's ✎ button: run 47468814393 tapped ✎ and opened the title
-            # dialog instead of the card.
-            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 8
-            # the wird is an iframe inside the tools webview: on a cold start it takes a while, and
-            # run 47470096452 dumped a blank page after 14s. Wait until the wird text is really up.
-            ready=0
-            for i in $(seq 1 18); do
-              fdump wird2.xml || true
-              if grep -q 'متابعة الورد اليومي' out/wird2.xml 2>/dev/null; then ready=1; break; fi
-              sleep 4
-            done
-            echo "wird_ready=$ready after=$i" >> out/steps.txt
-            # the wird app shows «تمت إضافة الورد …» as a toast right after it pulls the queue;
-            # wait it out so the toast, which quotes the label, is never taken for the card
+            # 2) a card that IS linked to a page: the seeded queue makes the wird build a card
+            #    that carries the page id, and tapping that card must open the page.
             for i in 1 2 3 4 5 6; do
               fdump wird2.xml || true
               if grep -q 'تمت إضافة الورد' out/wird2.xml 2>/dev/null; then sleep 4; else break; fi
