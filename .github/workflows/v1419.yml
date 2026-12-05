@@ -450,30 +450,31 @@ jobs:
             adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
             adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
             echo "wird_add_seeded=1 uid=$UID_APP" >> out/steps.txt
-            adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 13
-            row2=0
-            for b in 1 2 3; do
-              adb shell input swipe 1078 1200 360 1200 600; sleep 5
-              fdump drawer2.xml || true
-              if grep -q 'وردي اليومي' out/drawer2.xml 2>/dev/null; then row2=1; break; fi
-              adb shell input keyevent 4; sleep 3
-            done
-            echo "drawer2_row=$row2 attempts=$b" >> out/steps.txt
-            tapped=0
-            if [ "$row2" = "1" ]; then
-              tapText drawer2.xml 'وردي اليومي' wird_row2 || true
-              sleep 20
+            # the daily wird lives in ToolsActivity (the drawer's «وردي اليومي» row and the
+            # home card both land there). Starting it directly skips the drawer, whose row sits
+            # on top of the card's ✎ button: run 47468814393 tapped ✎ and opened the title
+            # dialog instead of the card.
+            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
+            # the wird app shows «تمت إضافة الورد …» as a toast right after it pulls the queue;
+            # wait it out so the toast, which quotes the label, is never taken for the card
+            for i in 1 2 3 4 5 6; do
               fdump wird2.xml || true
-              shot 04b_wird_before_tap.png
-              rawshot 04b_wird_before_tap.raw
-              ctr2=$(python3 tools/dump_find.py --xml out/wird2.xml --text 'الأبدال' 2>/dev/null \
+              if grep -q 'تمت إضافة الورد' out/wird2.xml 2>/dev/null; then sleep 4; else break; fi
+            done
+            shot 04b_wird_before_tap.png
+            rawshot 04b_wird_before_tap.raw
+            tapped=0
+            for s in 1 2 3 4 5; do
+              ctr2=$(python3 tools/dump_find.py --xml out/wird2.xml --exact 'الاخيار والأبدال والنجباء' 2>/dev/null \
                      | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
-              echo "page_card_xy=${ctr2:-none}" >> out/taps.txt
+              echo "page_card_try=$s xy=${ctr2:-none}" >> out/taps.txt
               if [ -n "${ctr2:-}" ]; then
-                adb shell input tap $ctr2; sleep 11
-                if isact PageActivity; then tapped=1; fi
+                adb shell input tap $ctr2; sleep 10
+                if isact PageActivity; then tapped=1; break; fi
               fi
-            fi
+              adb shell input swipe 540 1800 540 900 500; sleep 3
+              fdump wird2.xml || true
+            done
             echo "page_card_tapped=$tapped" >> out/steps.txt
             sleep 2
             shot 05_page_from_card.png
@@ -509,12 +510,20 @@ jobs:
           fdump a18.xml || true
 
           # ---------- C2) the notice: one closed line under the cards, and it opens on a tap
-          nf=0
-          for i in $(seq 1 12); do
+          # a18 carries 101 cards, so the notice sits far below the first screen: scroll until it
+          # is on screen or the page stops moving (two identical dumps = the end of the page)
+          nf=0; prevsig=none
+          for i in $(seq 1 60); do
             fdump notice.xml || true
             set -- $(python3 tools/dump_find.py --xml out/notice.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
             nf=$1
             if [ "$nf" = "1" ] && [ "$2" -ge 200 ]; then break; fi
+            sig=$(grep -o 'text="[^"]*"' out/notice.xml 2>/dev/null | md5sum | cut -d' ' -f1)
+            if [ "$sig" = "$prevsig" ]; then
+              echo "notice_scroll_stopped_at=$i" >> out/steps.txt
+              break
+            fi
+            prevsig=$sig
             adb shell input swipe 540 1800 540 600 400; sleep 1
           done
           sleep 1
@@ -535,7 +544,14 @@ jobs:
 
           # the last card and the folded notice must clear the floating star at the very end of
           # the page (Fathy: the «قيوم» card was ending under the button)
-          for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+          prevsig=none
+          for i in $(seq 1 40); do
+            fdump a18_bottom_probe.xml || true
+            sig=$(grep -o 'text="[^"]*"' out/a18_bottom_probe.xml 2>/dev/null | md5sum | cut -d' ' -f1)
+            if [ "$sig" = "$prevsig" ]; then break; fi
+            prevsig=$sig
+            adb shell input swipe 540 1800 540 600 400; sleep 1
+          done
           sleep 1
           shot 17_a18_bottom.png
           fdump a18_bottom.xml || true
