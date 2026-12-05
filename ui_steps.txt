@@ -7,14 +7,6 @@ tap 300 406
 sleep 1
 key 4
 sleep 4
-tap 70 200
-sleep 4
-tap 70 200
-sleep 4
-shot e_drawer_tap2
-start com.fathyoman.awrad/.ToolsActivity
+start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
 sleep 12
-shot f_tools
-tap 1020 190
-sleep 3
-shot g_tools_drawer
+shot w1_wird
