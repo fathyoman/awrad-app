@@ -377,9 +377,17 @@ jobs:
           shot 11_vvhf_top.png
           # the page is long poetry: keep scrolling until the meanings block itself is on screen
           vv=0
-          # gharib/index.json says publish=false and vvhf has rv=0, so a reader must NOT see the
-          # meanings block here: scroll the whole page and record that it stays hidden
-          for s in $(seq 1 30); do adb shell input swipe 540 1500 540 400 200; sleep 1; done
+          # publish=true now (Fathy: every page shows its meanings to readers, drafts too):
+          # the block must show on vvhf, so scroll until it is on screen
+          vv=0
+          for s in $(seq 1 40); do
+            adb shell input swipe 540 1500 540 400 200; sleep 1
+            if [ $((s % 5)) -eq 0 ]; then
+              fdump vvhf.xml || true
+              if grep -q 'معاني الكلمات' out/vvhf.xml 2>/dev/null; then vv=$s; break; fi
+            fi
+          done
+          echo "vvhf_title_after_swipes=$vv" >> out/steps.txt
           sleep 2
           shot 12_vvhf_meanings.png
           fdump vvhf.xml || true
@@ -478,9 +486,9 @@ jobs:
             FAIL=1
           fi
           # the meanings show on a page that had no file before the merge
-          # publish=false and vvhf rv=0: a reader must not see the block
-          python3 tools/check_meanings_dump.py --xml out/vvhf.xml --gharib $A/vvhf.json --label v1419_vvhf_hidden \
-              --expect-title no >> out/steps.txt 2>&1 || FAIL=1
+          # publish=true: every page with a card shows the block to a reader
+          python3 tools/check_meanings_dump.py --xml out/vvhf.xml --gharib $A/vvhf.json --label v1419_vvhf_shown \
+              --expect-title yes --min-any 0.1 >> out/steps.txt 2>&1 || FAIL=1
           # a18 is marked rv=1: the block must show
           python3 tools/check_meanings_dump.py --xml out/a18.xml --gharib $A/a18.json --label v1419_a18_shown \
               --expect-title yes --min-any 0.2 >> out/steps.txt 2>&1 || FAIL=1

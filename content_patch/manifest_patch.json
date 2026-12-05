@@ -72,8 +72,8 @@
  "drs2x": [
   {
    "file": "text/drs2x/s0.txt",
-   "sha256": "00935202929ed4c9a1c431a580e54e3df123f894a922805bb65a5a093a2ab803",
-   "chars": 4445,
+   "sha256": "a0f8b403f1d5d91ac6ab832cc301d7686e90da4f930cef9f26552365fef9e88d",
+   "chars": 4443,
    "style": {
     "size": 12.0,
     "color": "#000000",
