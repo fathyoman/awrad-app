@@ -75,6 +75,13 @@ jobs:
           echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
           echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
 
+      - name: merged meanings
+        run: |
+          # the asset pack still carries the old gharib dir and it overwrites the merged one
+          rm -rf app/src/main/assets/gharib
+          git checkout HEAD -- app/src/main/assets/gharib
+          echo "gharib files after restore: $(ls app/src/main/assets/gharib/*.json | wc -l)"
+
       - name: diwan pages
         run: |
           mkdir -p out
@@ -166,7 +173,8 @@ jobs:
                     (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
           def is_mark(cp):
               return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
-          names = [n for n in z.namelist() if n.startswith('assets/text/') and n.endswith('.txt')]
+          names = [n for n in z.namelist() if n.startswith('assets/text/') and n.endswith('.txt')
+                   and len(n.split('/')) == 4]   # text/<page>/<file>.txt; absence_notice.txt is not a page
           outside = inside = 0
           for n in names:
               s = z.read(n).decode('utf-8')
@@ -241,12 +249,14 @@ jobs:
           path: apk
 
       - name: kvm
+        if: always()
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
       - name: script
+        if: always()
         run: |
           mkdir -p out
           cat > /tmp/s.sh <<'SH'
@@ -404,6 +414,7 @@ jobs:
           echo ok
 
       - name: run emulator
+        if: always()
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
