@@ -167,7 +167,10 @@ public final class Banners {
         return out;
     }
 
-    /** A side-menu row drawn as a bitmap: ornamental plank + one Arabic title, wrapped to fit. */
+    /** 1.423: side-menu look, Fathy's reference (63666330): heavy Arabic face, light grey, soft shadow,
+     *  one tall green ornamental plank per row, title wrapped to two lines. Three near variants to pick from. */
+    public static String menuStyle = "v1";
+
     static class TextPlank extends View {
         private final String title;
         private Bitmap bmp;
@@ -192,11 +195,26 @@ public final class Banners {
             }
         }
 
+        private static Typeface face(Activity a, String style) {
+            String path = "menufonts/jazeera_bold.otf";
+            if ("v2".equals(style)) {
+                path = "menufonts/boutros.ttf";
+            } else if ("v3".equals(style)) {
+                path = "menufonts/arefruqaa.ttf";
+            }
+            try {
+                return Typeface.createFromAsset(a.getAssets(), path);
+            } catch (Throwable e) {
+                return Data.typeface();
+            }
+        }
+
         static Bitmap build(Activity a, String title, int w, int h) {
             if (cache == null) {
                 cache = new android.util.LruCache<String, Bitmap>(64);
             }
-            String key = title + "|" + w + "x" + h + "@" + Skin.version();
+            final String style = menuStyle;
+            String key = style + "|" + title + "|" + w + "x" + h + "@" + Skin.version();
             Bitmap hit = cache.get(key);
             if (hit != null) {
                 return hit;
@@ -216,27 +234,35 @@ public final class Banners {
             }
             Paint sh = new Paint();
             sh.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
-                    new int[]{0x2A000000, 0x00000000, 0x33000000}, null,
+                    new int[]{0x33000000, 0x00000000, 0x44000000}, null,
                     android.graphics.Shader.TileMode.CLAMP));
             cv.drawRect(0, 0, w, h, sh);
             Paint edge = new Paint();
-            edge.setColor(0x336FA98C);
-            cv.drawRect(0, 0, w, Math.max(1, Ui.dp(a, 1)), edge);
-            cv.drawRect(0, h - Math.max(1, Ui.dp(a, 1)), w, h, edge);
+            edge.setColor(0x660A1A12);
+            cv.drawRect(0, 0, w, Math.max(2, Ui.dp(a, 2)), edge);
+            cv.drawRect(0, h - Math.max(2, Ui.dp(a, 2)), w, h, edge);
             if (title.length() > 0) {
                 Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                p.setTypeface(Typeface.create(Data.typeface(), Typeface.BOLD));
+                p.setTypeface(face(a, style));
                 p.setTextAlign(Paint.Align.CENTER);
-                p.setColor(0xFFF5F0E1);
+                p.setColor(0xFFD5DCD8);
                 float d = a.getResources().getDisplayMetrics().density;
+                float size = 26f * d;
+                if ("v2".equals(style)) {
+                    p.setColor(0xFFE3E9E5);
+                } else if ("v3".equals(style)) {
+                    p.setColor(0xFFCFD6D2);
+                    size = 28f * d;
+                }
+                p.setShadowLayer(("v2".equals(style) ? 4f : 2f) * d, 0f, 1.5f * d, 0xCC000000);
+                p.setSubpixelText(true);
                 float pad = 10f * d;
-                float size = 19f * d;
-                int maxLines = 3;
+                int maxLines = 2;
                 java.util.List<String> lines = null;
-                for (int k = 0; k < 8; k++) {
+                for (int k = 0; k < 10; k++) {
                     p.setTextSize(size);
                     lines = wrap(p, title, w - 2 * pad);
-                    if (lines.size() <= maxLines || size <= 12f * d) {
+                    if (lines.size() <= maxLines || size <= 13f * d) {
                         break;
                     }
                     size -= 1f * d;
@@ -246,7 +272,7 @@ public final class Banners {
                 }
                 if (lines != null) {
                     Paint.FontMetrics fm = p.getFontMetrics();
-                    float lh = (fm.descent - fm.ascent) * 0.96f;
+                    float lh = (fm.descent - fm.ascent) * 0.98f;
                     float total = lh * lines.size();
                     float y = (h - total) / 2f - fm.ascent;
                     for (String ln : lines) {

@@ -3,21 +3,32 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 15
 stop
 pack
-start com.fathyoman.awrad/.MenuActivity
+start com.fathyoman.awrad/.MenuActivity --es menu_style v1
 sleep 12
 swipe 2 1100 800 1100
 sleep 3
-shot n1_menu_normal
+shot v1_menu
 swipe 540 2000 540 400
 sleep 2
-shot n2_menu_scrolled
+shot v1_menu_scroll
 stop
-sh settings put system font_scale 1.3
-sleep 2
-start com.fathyoman.awrad/.MenuActivity
+start com.fathyoman.awrad/.MenuActivity --es menu_style v2
 sleep 12
 swipe 2 1100 800 1100
 sleep 3
-shot n3_menu_fontmax
+shot v2_menu
+stop
+start com.fathyoman.awrad/.MenuActivity --es menu_style v3
+sleep 12
+swipe 2 1100 800 1100
+sleep 3
+shot v3_menu
+stop
+sh settings put system font_scale 1.3
+start com.fathyoman.awrad/.MenuActivity --es menu_style v1
+sleep 12
+swipe 2 1100 800 1100
+sleep 3
+shot v1_menu_fontmax
 stop
 sh settings put system font_scale 1.0
