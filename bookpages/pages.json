@@ -257,9 +257,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1716,
+    "chars": 1040,
     "file": "text/mn15/s0.txt",
-    "sha256": "1ab0a2e29224fadfc51ee094fee108a45ae8be9c392951972f422cdde2ac835f",
+    "sha256": "26a55bb49627b4b3a37322fe98ad0f4aac09b2c73931f73c494f087550bcdc77",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -275,9 +275,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1685,
+    "chars": 1009,
     "file": "text/mn16/s0.txt",
-    "sha256": "6af66aa8e2e42cf13dfc6347e157cdae2933fd8260d58bd5eae312a8e27bf8f3",
+    "sha256": "2926667ab7ba956181ef4d090ce6afffda29e45448a54369cf076aff53d6c146",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -293,9 +293,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1548,
+    "chars": 924,
     "file": "text/mn17/s0.txt",
-    "sha256": "3e13165b0c03ae3249f4a97f14d52f3b1f23d0f3f7dcf61b77a79490008ea64c",
+    "sha256": "2b8e19e1565d7c827b90e641e70076fbb24cdada395cb55d43fcd799867492b9",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -509,9 +509,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1490,
+    "chars": 1074,
     "file": "text/mw07/s0.txt",
-    "sha256": "417ecadf619d24d122f2468c1c6e8e553461e0e9655ac6fd57d79715a74b0c98",
+    "sha256": "94debc3b0e3214f08a18ab7c5a3b750e4f8e89d80ce6c0a1ddd5dee10d9d714b",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -635,9 +635,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 966,
+    "chars": 862,
     "file": "text/mw17/s0.txt",
-    "sha256": "64a2aee683937c27a1217cf5b1770b51ff5c9a414a7fc7311918e8829b3d92a8",
+    "sha256": "15b1df130c79a5d1952df4b3538f9d8b52a71ad70a7ad2c70fe15ec562f9caae",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -653,9 +653,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 936,
+    "chars": 806,
     "file": "text/mw18/s0.txt",
-    "sha256": "bb0f05b4415aba8e9b9da73c11dcc69ec1a730e80484754be79d826b016a865a",
+    "sha256": "096a05395898fd28f0ad3130b7d2be8109581acadeff00017cf999a3fe4d8a98",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -689,9 +689,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1665,
+    "chars": 1379,
     "file": "text/mw20/s0.txt",
-    "sha256": "06f9b41d928f1bc899284653f68cb465a2161006e6a1b6bd794d5c6e7b580dc9",
+    "sha256": "5382a783fdba9e7997772d36bfd660260a6f7b3b9026802156ba780b65ccd2b9",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -707,9 +707,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1998,
+    "chars": 1322,
     "file": "text/mw21/s0.txt",
-    "sha256": "eb011db0c606237e9a1c53fb75596a13aac6fb2e8129399958ad5cded3f728eb",
+    "sha256": "a2669019bbb6f4eb987805d04600483ac0381e5d52957934ca9622a6f4aeb86e",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -725,9 +725,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1365,
+    "chars": 923,
     "file": "text/mw22/s0.txt",
-    "sha256": "f9705c5ed594f617281dd4077b9b930c590dc6ac671bcf7114448e25f6d422d0",
+    "sha256": "da63db9ad03db72747c222fb9a3a2a10ed7cc00b46fac2202fe4431c3a8ecf7b",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -743,9 +743,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1892,
+    "chars": 1268,
     "file": "text/mw23/s0.txt",
-    "sha256": "43dc70bcb36fa3e8750c198cf12f8f24ae910492554a47d156d89a68d16021d6",
+    "sha256": "5f6cc0b0c58404f00c7a00ef72e05f48f691e2a68893e722c0385d0b5e6535f6",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -761,9 +761,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 2040,
+    "chars": 1364,
     "file": "text/mw24/s0.txt",
-    "sha256": "7d67fc0abdda11b5f0bbc4b2ebac44ca0a0fbbe019238ca954b7f0a142dc6dc5",
+    "sha256": "a5027215bcfb0b11269bee7c1f7511cefff834010480b1ce35f4101a18b25f96",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -779,9 +779,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 2076,
+    "chars": 1400,
     "file": "text/mw25/s0.txt",
-    "sha256": "b81bc2a26e89c66ebe117b00d61e68a94069801ab1aa292198dde3ef0d06794a",
+    "sha256": "39ab701896175b8f0b363b5f4531de9ef6c2fb3fa0c81975ea56bca1dd480561",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -797,9 +797,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1857,
+    "chars": 1233,
     "file": "text/mw26/s0.txt",
-    "sha256": "3e9907674bc0a85a41e5275524708253c7d9c0cadab1696ec8822b26dda0d013",
+    "sha256": "a3ea4ff7fb1e2d8bd412b1cd64466481e6592691d5703db0de2d82ddf3b8ab78",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -815,9 +815,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1854,
+    "chars": 1230,
     "file": "text/mw27/s0.txt",
-    "sha256": "2fe78218b09d67178f0727282a427bc51a127d042d6e79522a9c64d9a9100ce3",
+    "sha256": "370460c4ce1f40c36bfd4c70added4692c4d12cdcd62434c29fd061121610d11",
     "style": {
      "bold": true,
      "color": "#FF000000",
@@ -833,9 +833,9 @@
   "images": [],
   "texts": [
    {
-    "chars": 1987,
+    "chars": 1311,
     "file": "text/mw28/s0.txt",
-    "sha256": "1072c493b267ca992a3e787afb2237db7b2be3ffe06049de29bfc21ff0b4806d",
+    "sha256": "6f12acfe863ac863813d96ad1d3000f346c92b4ad5ebdc42cdf7d40df8acdfac",
     "style": {
      "bold": true,
      "color": "#FF000000",

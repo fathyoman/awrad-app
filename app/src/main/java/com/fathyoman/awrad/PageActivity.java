@@ -1135,6 +1135,73 @@ public class PageActivity extends Activity {
                     to = br + 1;
                 }
             }
+            if (piece.substring(from, to).indexOf('\t') >= 0) {
+                // bayt rows: sadr and ajuz side by side, one row per line (the book poems)
+                int baseOff = pieceStarts.get(pi) + from;
+                int lo = 0;
+                String chunkText = piece.substring(from, to);
+                while (lo <= chunkText.length()) {
+                    int nl = chunkText.indexOf('\n', lo);
+                    String lineTxt = nl < 0 ? chunkText.substring(lo) : chunkText.substring(lo, nl);
+                    int lineOff = baseOff + lo;
+                    int t = lineTxt.indexOf('\t');
+                    if (t < 0) {
+                        TextView tv1 = readerText(lineTxt, bold, size, center);
+                        Seg sg1 = new Seg();
+                        sg1.block = index;
+                        sg1.off = lineOff;
+                        sg1.len = lineTxt.length();
+                        sg1.tv = tv1;
+                        sg1.orig = tv1.getText();
+                        segs.add(sg1);
+                        attachReaderTouch(tv1, sg1, index);
+                        box.addView(tv1);
+                    } else {
+                        String sadr = lineTxt.substring(0, t);
+                        String ajuz = lineTxt.substring(t + 1);
+                        LinearLayout row = new LinearLayout(this);
+                        row.setOrientation(LinearLayout.HORIZONTAL);
+                        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+                        TextView tv1 = readerText(sadr, bold, size, center);
+                        TextView tv2 = readerText(ajuz, bold, size, center);
+                        tv1.setGravity(Gravity.RIGHT | Gravity.TOP);
+                        tv2.setGravity(Gravity.LEFT | Gravity.TOP);
+                        Seg sg1 = new Seg();
+                        sg1.block = index;
+                        sg1.off = lineOff;
+                        sg1.len = sadr.length();
+                        sg1.tv = tv1;
+                        sg1.orig = tv1.getText();
+                        segs.add(sg1);
+                        Seg sg2 = new Seg();
+                        sg2.block = index;
+                        sg2.off = lineOff + t + 1;
+                        sg2.len = ajuz.length();
+                        sg2.tv = tv2;
+                        sg2.orig = tv2.getText();
+                        segs.add(sg2);
+                        attachReaderTouch(tv1, sg1, index);
+                        attachReaderTouch(tv2, sg2, index);
+                        row.addView(tv1, new LinearLayout.LayoutParams(0,
+                                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                        row.addView(tv2, new LinearLayout.LayoutParams(0,
+                                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                        box.addView(row);
+                    }
+                    if (nl < 0) {
+                        break;
+                    }
+                    lo = nl + 1;
+                }
+                if (pageId.equals("a22") && index == 0 && piece.indexOf("450 مره") >= 0) {
+                    box.addView(inlineCounter(0, 450));
+                }
+                if (to >= piece.length()) {
+                    break;
+                }
+                from = to;
+                continue;
+            }
             TextView tv = new TextView(this);
             tv.setTag("awrad_block"); // lets the spell checker (admin) scan + persist this block
             tv.setText(pageId.equals("anfas") ? styleAnfas(piece.substring(from, to)) : piece.substring(from, to));
@@ -1211,6 +1278,61 @@ public class PageActivity extends Activity {
     }
 
     // ------------------------------------------------------------- page content
+
+    /** One styled reader text view (used by the bayt rows as well as the plain blocks). */
+    private TextView readerText(String s, boolean bold, float size, boolean center) {
+        TextView tv = new TextView(this);
+        tv.setTag("awrad_block");
+        tv.setText(s);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
+        tv.setTextColor(readerTextColor());
+        tv.setTypeface(Data.typeface(), bold ? Typeface.BOLD : Typeface.NORMAL);
+        tv.setTextDirection(View.TEXT_DIRECTION_RTL);
+        int al = Data.textAlign();
+        tv.setGravity(center ? Gravity.CENTER
+                : (al == 2 ? (Gravity.LEFT | Gravity.TOP) : (Gravity.RIGHT | Gravity.TOP)));
+        if (al == 3 && android.os.Build.VERSION.SDK_INT >= 26) {
+            tv.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
+        }
+        tv.setLineSpacing(0f, Data.lineSpacing());
+        tv.setTextIsSelectable(!Data.adminSessionActive());
+        int p = Ui.dp(this, padDp);
+        tv.setPadding(p, p, p, p);
+        return tv;
+    }
+
+    /** Tap-to-narrate / admin inline edit wiring for a reader text view. */
+    private void attachReaderTouch(TextView tv, final Seg seg, final int blockIndex) {
+        final float[] lastTouch = new float[2];
+        tv.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                lastTouch[0] = e.getX();
+                lastTouch[1] = e.getY();
+                return false;
+            }
+        });
+        tv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (Data.adminSessionActive()) {
+                    startInlineEdit(blockIndex);
+                } else {
+                    narrJump(seg, lastTouch[0], lastTouch[1]);
+                }
+            }
+        });
+        tv.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if (Data.adminSessionActive()) {
+                    startInlineEdit(blockIndex);
+                    return true;
+                }
+                return false;
+            }
+        });
+    }
 
     /** Renders every text block (with any images inserted after it) and the photo list. */
     private void fillContent() {
