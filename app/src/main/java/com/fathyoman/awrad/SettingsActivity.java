@@ -185,16 +185,37 @@ public class SettingsActivity extends Activity {
         if (pendingY > 0) {
             final int y = pendingY;
             pendingY = 0;
+            /* 1.422 (Fathy 63164742): after a switch the page is rebuilt and its cards keep growing
+               for a moment, so a scrollTo at the first layout clamps to the still-short content and
+               the page lands somewhere else - he saw it jump up when he tapped «الأذان عند دخول الوقت».
+               Re-apply the saved position on every layout pass for a short window until it sticks. */
+            final long until = android.os.SystemClock.uptimeMillis() + 2500;
             scroll.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
-                int tries = 0;
                 @Override
                 public void onGlobalLayout() {
-                    scroll.scrollTo(0, y);
-                    if (++tries >= 3 || scroll.getScrollY() == y) {
+                    if (isFinishing()) {
+                        scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                        return;
+                    }
+                    if (scroll.getScrollY() != y) {
+                        scroll.scrollTo(0, y);
+                    }
+                    if (scroll.getScrollY() == y || android.os.SystemClock.uptimeMillis() > until) {
                         scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     }
                 }
             });
+            final android.os.Handler rh = new android.os.Handler(getMainLooper());
+            for (int d : new int[]{400, 900, 1600}) {
+                rh.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing() && scroll.getScrollY() != y) {
+                            scroll.scrollTo(0, y);
+                        }
+                    }
+                }, d);
+            }
         }
     }
 
