@@ -1,16 +1,16 @@
 sh settings put system font_scale 1.0
 start com.fathyoman.awrad/.MenuActivity
 sleep 15
-shot menu_1423
+shot menu_1424
 start com.fathyoman.awrad/.PageActivity --es page mn16
 sleep 12
-shot book_mn16_top
-start com.fathyoman.awrad/.PageActivity --es page mn17
+shot book_mn16_bar
+start com.fathyoman.awrad/.PageActivity --es page mn25
 sleep 12
-shot book_mn17_top
-start com.fathyoman.awrad/.PageActivity --es page mw24
-sleep 12
-shot book_mw24_top
+shot book_mn25_bar
 start com.fathyoman.awrad/.PageActivity --es page mw27
 sleep 12
-shot book_mw27_top
+shot book_mw27_bar
+start com.fathyoman.awrad/.PageActivity --es page mw24
+sleep 12
+shot book_mw24_bar
