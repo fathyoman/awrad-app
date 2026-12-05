@@ -1,0 +1,31 @@
+status=success
+built sha=c66c83a50fe1042f27b56aafa241173806223149cf5942aed4d825f87177ccb5 size=62344419 versionCode=1420 versionName=1.420
+content kept= new=11 previous live=1419
+app-latest awrad.apk http=200 size=62344419 sha=c66c83a50fe1042f27b56aafa241173806223149cf5942aed4d825f87177ccb5
+app-latest apk.json http=200 body={  "versionCode": 1420,  "versionName": "1.420",  "sha256": "c66c83a50fe1042f27b56aafa241173806223149cf5942aed4d825f87177ccb5",  "size": 62344419,  "channel": true,  "ts": 1796457252448}
+apk-prev apk.json http=200 body={  "versionCode": 1419,  "versionName": "1.419",  "sha256": "9fc8831b7f07f0ad55cde34ee79df0856085b58e680d7c1b02c03c2196656ae1",  "size": 62347478,  "channel": true,  "ts": 1796446343654}
+content-latest content.json http=200 body={"version":11,"url":"https://github.com/fathyoman/awrad-updates/releases/download/content-latest/tools.zip","sha256":"78cf1ff36eed1972651badaa92e5b7933b2f23874b11a320284043022f4e745b","size":2835202,"minVersionCode":1420}
+--- strip out
+awliya: removed=14315 kept_in_verses=16 files=85
+sufi: removed=716 kept_in_verses=0 files=1
+maqamat: removed=470 kept_in_verses=0 files=1
+relics: removed=81 kept_in_verses=0 files=1
+books_catalog.json: removed=253 kept_in_verses=0 files=1
+library: removed=10 kept_in_verses=0 files=1
+titles.json: removed=2 kept_in_verses=0 files=1
+text/absence_notice.txt: removed=18 kept_in_verses=0 files=1
+text/irshad/irshad.json: removed=4924 kept_in_verses=14 files=1
+text/jihad/additions.json: removed=281 kept_in_verses=103 files=1
+total removed=21070 kept_in_verses=133 files_changed=94
+--- gate out
+left outside verses: awliya                       7111
+left outside verses: sufi                         732
+left outside verses: maqamat                      3277
+left outside verses: relics                       2119
+left outside verses: books_catalog.json           0
+left outside verses: library                      104
+left outside verses: titles.json                  0
+left outside verses: text/absence_notice.txt      0
+left outside verses: text/irshad/irshad.json      0
+left outside verses: text/jihad/additions.json    0
+tashkeel left in 5 targets
