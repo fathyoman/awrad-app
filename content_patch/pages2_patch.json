@@ -113,8 +113,8 @@
    "texts": [
     {
      "file": "text/drs2x/s0.txt",
-     "sha256": "8109cc3d97e236ebfdbbf6688fe132d6050f2ed243c69ca785e210cec013e928",
-     "chars": 4477,
+     "sha256": "14d4fc2a0479ae923632f88ca326c027c87f303cec655daec8980d52b94670c4",
+     "chars": 4475,
      "style": {
       "size": 12.0,
       "color": "#FF000000",
