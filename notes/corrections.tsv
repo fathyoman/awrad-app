@@ -1,0 +1,45 @@
+file	kind	offset	line	letters_to_period	note
+text/a22/s0.txt	close_without_open	956	11	-1	left as it is; a closing bracket with no opening bracket
+text/aa18/s0.txt	close_without_open	3653	67	-1	left as it is; a closing bracket with no opening bracket
+text/aa18/s0.txt	close_without_open	3766	69	-1	left as it is; a closing bracket with no opening bracket
+text/aa18/s0.txt	close_without_open	3879	71	-1	left as it is; a closing bracket with no opening bracket
+text/alfkr/s0.txt	added_close	80	3	29	closing bracket is not in the original; the first period after the open bracket is 29 letters away
+text/alfna/s0.txt	added_close	1332	16	24	closing bracket is not in the original; the first period after the open bracket is 24 letters away
+text/alfna/s0.txt	open_without_close	1107	15	112	left as it is; the first period after the open bracket is 112 letters away
+text/almarfa/s0.txt	open_without_close	25	3	198	left as it is; the first period after the open bracket is 198 letters away
+text/almorak/s0.txt	open_without_close	28	4	414	left as it is; the first period after the open bracket is 414 letters away
+text/alrya/s0.txt	added_close	136	3	52	closing bracket is not in the original; the first period after the open bracket is 52 letters away
+text/alrya/s0.txt	added_close	7813	165	42	closing bracket is not in the original; the first period after the open bracket is 42 letters away
+text/alsedek/s0.txt	open_without_close	27	3	97	left as it is; the first period after the open bracket is 97 letters away
+text/alwlya/s0.txt	added_close	136	3	58	closing bracket is not in the original; the first period after the open bracket is 58 letters away
+text/babfe/s0.txt	open_without_close	6900	25	1157	left as it is; the first period after the open bracket is 1157 letters away
+text/babfrd/s0.txt	open_without_close	6723	32	5597	left as it is; the first period after the open bracket is 5597 letters away
+text/babfrd/s0.txt	open_without_close	9562	38	4161	left as it is; the first period after the open bracket is 4161 letters away
+text/babfrd/s0.txt	open_without_close	16800	75	503	left as it is; the first period after the open bracket is 503 letters away
+text/babfrd/s0.txt	open_without_close	20664	97	288	left as it is; the first period after the open bracket is 288 letters away
+text/babzermatkdm/s0.txt	open_without_close	5668	9	334	left as it is; the first period after the open bracket is 334 letters away
+text/babzermatkdm/s0.txt	open_without_close	9197	14	2035	left as it is; the first period after the open bracket is 2035 letters away
+text/babzermatkdm/s0.txt	open_without_close	14242	16	-1	left as it is; the first period after the open bracket is nowhere letters away
+text/bcxt/s0.txt	open_without_close	22	3	530	left as it is; the first period after the open bracket is 530 letters away
+text/bcxt/s0.txt	open_without_close	89	3	495	left as it is; the first period after the open bracket is 495 letters away
+text/ddo/s0.txt	close_without_open	2928	28	-1	left as it is; a closing bracket with no opening bracket
+text/doo/s0.txt	added_close	68	3	21	closing bracket is not in the original; the first period after the open bracket is 21 letters away
+text/gfg/s0.txt	added_close	116	4	42	closing bracket is not in the original; the first period after the open bracket is 42 letters away
+text/gfg/s0.txt	open_without_close	1876	27	255	left as it is; the first period after the open bracket is 255 letters away
+text/gggg/s0.txt	open_without_close	4114	21	380	left as it is; the first period after the open bracket is 380 letters away
+text/goma5/s0.txt	open_without_close	4528	3	264	left as it is; the first period after the open bracket is 264 letters away
+text/jjjelslah100/s0.txt	open_without_close	35	3	658	left as it is; the first period after the open bracket is 658 letters away
+text/kosof3/s0.txt	added_close	551	3	22	closing bracket is not in the original; the first period after the open bracket is 22 letters away
+text/laekals/s0.txt	open_without_close	27	3	133	left as it is; the first period after the open bracket is 133 letters away
+text/nnh/s0.txt	open_without_close	2341	9	-1	left as it is; the first period after the open bracket is nowhere letters away
+text/shrat/s0.txt	open_without_close	3993	26	168	left as it is; the first period after the open bracket is 168 letters away
+text/slahk/s0.txt	open_without_close	4012	14	168	left as it is; the first period after the open bracket is 168 letters away
+text/slahk/s0.txt	close_without_open	2968	10	-1	left as it is; a closing bracket with no opening bracket
+text/thar/s0.txt	close_without_open	1206	8	-1	left as it is; a closing bracket with no opening bracket
+text/vggf/s0.txt	close_without_open	241	3	-1	left as it is; a closing bracket with no opening bracket
+text/wasl3/s0.txt	open_without_close	1856	7	433	left as it is; the first period after the open bracket is 433 letters away
+text/wasl7/s0.txt	close_without_open	4391	11	-1	left as it is; a closing bracket with no opening bracket
+text/wlyakasa/s0.txt	open_without_close	17338	191	986	left as it is; the first period after the open bracket is 986 letters away
+text/bnng/s0.txt	quran_text_no_brackets	-1	-1	-1	left as it is; quran wording with no brackets at all
+text/faedh/s0.txt	quran_text_no_brackets	-1	-1	-1	left as it is; quran wording with no brackets at all
+text/tabak/s0.txt	quran_text_no_brackets	-1	-1	-1	left as it is; quran wording with no brackets at all
