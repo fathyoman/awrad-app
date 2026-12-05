@@ -1,0 +1,1490 @@
+--------- beginning of main
+12-05 21:34:24.212  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:24.219  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:34:24.219  4874  4874 W Gralloc3: mapper 3.x is not supported
+12-05 21:34:24.222  4874  4874 D HostConnection: createUnique: call
+12-05 21:34:24.223  4874  4874 D HostConnection: HostConnection::get() New Host Connection established 0x767f3a23f5a0, tid 4874
+12-05 21:34:24.224  4874  4874 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:24.225  4874  4874 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:34:24.225  4874  4874 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:34:24.227  4874  4874 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:34:24.227  4874  4874 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fff2c000 size 0xca000
+--------- beginning of system
+12-05 21:34:24.297  1903  2706 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 4881
+12-05 21:34:24.303  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:34:33.045  1773  1773 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-05 21:34:33.046  1758  1758 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-05 21:34:38.352  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:38.359  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:34:38.360  4890  4890 W Gralloc3: mapper 3.x is not supported
+12-05 21:34:38.363  4890  4890 D HostConnection: createUnique: call
+12-05 21:34:38.364  4890  4890 D HostConnection: HostConnection::get() New Host Connection established 0x76fa3581e5a0, tid 4890
+12-05 21:34:38.365  4890  4890 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:38.366  4890  4890 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:34:38.366  4890  4890 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:34:38.368  4890  4890 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:34:38.368  4890  4890 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fff2c000 size 0xca000
+12-05 21:34:40.443  1903  2706 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 4898
+12-05 21:34:40.445  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:34:40.445  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:34:40.446  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:34:40.460  1903  2706 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PageActivity (has extras)} from uid 0
+12-05 21:34:40.475  1903  1924 E system_server: Invalid ID 0x00000000.
+12-05 21:34:40.478  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:40.478  1903  2706 I chatty  : uid=1000(system) Binder:1903_D identical 8 lines
+12-05 21:34:40.478  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:40.490  1664  1664 D Zygote  : Forked child process 4906
+12-05 21:34:40.492  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:40.495  1903  1930 I ActivityManager: Start proc 4906:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.PageActivity}
+12-05 21:34:40.497  4906  4906 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:34:40.511  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:40.515  1903  2706 I chatty  : uid=1000(system) Binder:1903_D identical 28 lines
+12-05 21:34:40.515  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:40.525  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:40.525  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:34:40.525  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:40.535  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:40.567  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:34:40.577  1736  2274 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:34:40.577  1736  2274 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:34:40.578  4906  4933 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:34:40.570  4906  4906 W RenderThread: type=1400 audit(0.0:21): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:34:40.578  4906  4933 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:34:40.583  4906  4933 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:34:40.583  4906  4933 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:34:40.584  4906  4933 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:34:40.614  4906  4935 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:34:40.627  1663  4939 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:34:40.679  4906  4931 D HostConnection: HostConnection::get() New Host Connection established 0x74137faa2f20, tid 4931
+12-05 21:34:40.689  4906  4931 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:40.691  4906  4931 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:34:40.691  4906  4931 D EGL_emulation: eglCreateContext: 0x74137faa3100: maj 3 min 1 rcv 4
+12-05 21:34:40.692  4906  4931 D EGL_emulation: eglMakeCurrent: 0x74137faa3100: ver 3 1 (tinfo 0x74137f8dc240)
+12-05 21:34:40.693  4906  4931 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:34:40.693  4906  4931 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:34:40.707  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:40.708  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:34:40.708  4906  4931 W Gralloc3: mapper 3.x is not supported
+12-05 21:34:40.709  4906  4931 D HostConnection: createUnique: call
+12-05 21:34:40.709  4906  4931 D HostConnection: HostConnection::get() New Host Connection established 0x741334aa71e0, tid 4931
+12-05 21:34:40.710  4906  4931 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:40.710  4906  4931 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:34:40.710  4906  4931 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:34:40.711  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:40.711  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:40.713  4906  4931 D EGL_emulation: eglMakeCurrent: 0x74137faa3100: ver 3 1 (tinfo 0x74137f8dc240)
+12-05 21:34:40.742  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +275ms
+12-05 21:34:40.882  1663  4943 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:34:44.585  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:34:49.511  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:49.516  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:34:49.516  4947  4947 W Gralloc3: mapper 3.x is not supported
+12-05 21:34:49.519  4947  4947 D HostConnection: createUnique: call
+12-05 21:34:49.520  4947  4947 D HostConnection: HostConnection::get() New Host Connection established 0x789d080a65a0, tid 4947
+12-05 21:34:49.521  4947  4947 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:49.521  4947  4947 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:34:49.521  4947  4947 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:34:49.523  4947  4947 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:34:49.523  4947  4947 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:34:49.598  4949  4949 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:34:49.600  4949  4949 I AndroidRuntime: Using default boot image
+12-05 21:34:49.600  4949  4949 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:34:49.601  4949  4949 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:34:49.629  4949  4949 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:34:49.632  4949  4949 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:34:49.634  4949  4949 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:34:49.640  4949  4949 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:34:49.643  4949  4949 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-05 21:34:49.947  1903  3814 W ActivityManager: Ignoring remove of inactive process: ProcessRecord{10b877c 0:com.fathyoman.awrad/u0a116}
+12-05 21:34:49.948  4949  4949 D AndroidRuntime: Shutting down VM
+12-05 21:34:49.964  1903  2706 E InputDispatcher: Window handle Window{c4e4635 u0 Application Error: com.fathyoman.awrad} has no registered input channel
+12-05 21:34:49.966  1903  1921 W InputEventReceiver: Attempted to finish an input event but the input event receiver has already been disposed.
+12-05 21:34:52.990  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:52.993  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:34:52.993  4963  4963 W Gralloc3: mapper 3.x is not supported
+12-05 21:34:52.997  4963  4963 D HostConnection: createUnique: call
+12-05 21:34:52.997  4963  4963 D HostConnection: HostConnection::get() New Host Connection established 0x708d2b45e5a0, tid 4963
+12-05 21:34:52.999  4963  4963 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:53.000  4963  4963 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:34:53.000  4963  4963 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:34:53.002  4963  4963 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:34:53.002  4963  4963 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:34:53.038  1903  4944 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 4967
+12-05 21:34:53.039  1903  4944 I ActivityManager: Killing 4906:com.fathyoman.awrad/u0a116 (adj 0): stop com.fathyoman.awrad
+12-05 21:34:53.040  1903  4944 W ActivityTaskManager: Force removing ActivityRecord{e512ea2 u0 com.fathyoman.awrad/.PageActivity t13 f}: app died, no saved state
+12-05 21:34:53.052  1903  4944 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:53.056  1903  4944 I chatty  : uid=1000(system) Binder:1903_1D identical 18 lines
+12-05 21:34:53.056  1903  4944 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:53.071  1664  1664 I Zygote  : Process 4906 exited due to signal 9 (Killed)
+12-05 21:34:53.076  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 4906
+12-05 21:34:53.082  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 4906 in 42ms
+12-05 21:34:53.083  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:34:53.086  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:53.088  1700  1700 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-05 21:34:53.089  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:53.089  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:34:54.090  1903  4944 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PageActivity (has extras)} from uid 0
+12-05 21:34:54.101  1903  2004 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:54.101  1903  2004 I chatty  : uid=1000(system) Binder:1903_3 identical 8 lines
+12-05 21:34:54.101  1903  2004 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:54.107  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:54.110  1664  1664 D Zygote  : Forked child process 4975
+12-05 21:34:54.114  1903  1930 I ActivityManager: Start proc 4975:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.PageActivity}
+12-05 21:34:54.125  4975  4975 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:34:54.135  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:54.143  1903  4944 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:54.146  1903  4944 I chatty  : uid=1000(system) Binder:1903_1D identical 28 lines
+12-05 21:34:54.146  1903  4944 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:54.154  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:54.154  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:34:54.154  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:34:54.187  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:34:54.205  1736  1760 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:34:54.205  1736  2418 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:34:54.208  4975  5002 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:34:54.200  4975  4975 W RenderThread: type=1400 audit(0.0:22): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:34:54.208  4975  5002 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:34:54.216  4975  5002 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:34:54.217  4975  5002 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:34:54.218  4975  5002 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:34:54.252  4975  5004 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:34:54.258  1663  5008 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:34:54.294  4975  5000 D HostConnection: HostConnection::get() New Host Connection established 0x74137fe63b80, tid 5000
+12-05 21:34:54.295  4975  5000 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:54.303  4975  5000 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:34:54.303  4975  5000 D EGL_emulation: eglCreateContext: 0x74137fe63d60: maj 3 min 1 rcv 4
+12-05 21:34:54.304  4975  5000 D EGL_emulation: eglMakeCurrent: 0x74137fe63d60: ver 3 1 (tinfo 0x74137fe18e20)
+12-05 21:34:54.305  4975  5000 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:34:54.306  4975  5000 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:34:54.311  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:54.312  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:34:54.312  4975  5000 W Gralloc3: mapper 3.x is not supported
+12-05 21:34:54.314  4975  5000 D HostConnection: createUnique: call
+12-05 21:34:54.314  4975  5000 D HostConnection: HostConnection::get() New Host Connection established 0x74137fe64440, tid 5000
+12-05 21:34:54.314  4975  5000 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:34:54.315  4975  5000 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:34:54.315  4975  5000 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:34:54.318  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:54.320  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:34:54.321  4975  5000 D EGL_emulation: eglMakeCurrent: 0x74137fe63d60: ver 3 1 (tinfo 0x74137fe18e20)
+12-05 21:34:54.347  1663  5011 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:34:54.354  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +264ms
+12-05 21:34:57.688  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:34:59.646  3047  3388 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-05 21:34:59.647  3047  3047 I Dialer  : RetryPolicy - discarding deferred status: configuration_state=4
+12-05 21:34:59.647  3047  3047 I Dialer  : VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-05 21:34:59.648  3047  3047 I Dialer  : VvmTaskReceiver - task received
+12-05 21:34:59.649  3047  3047 I Dialer  : VvmTaskReceiver - TaskExecutor already running
+12-05 21:34:59.649  3047  3047 I Dialer  : Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-05 21:34:59.649  3047  3047 I Dialer  : RetryPolicy - retry #4 for com.android.voicemail.impl.ActivationTask@472e5b2 queued, executing in 5000
+12-05 21:34:59.649  3047  3047 I Dialer  : VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@472e5b2 added
+12-05 21:34:59.649  3047  3047 I Dialer  : VvmTaskExecutor - minimal wait time:5000
+12-05 21:34:59.649  3047  3047 I Dialer  : VvmTaskExecutor - sleep for 5000 millis
+12-05 21:35:00.002  2049  2049 D KeyguardClockSwitch: Updating clock: 935
+12-05 21:35:03.155  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:03.159  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:03.160  5015  5015 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:03.163  5015  5015 D HostConnection: createUnique: call
+12-05 21:35:03.163  5015  5015 D HostConnection: HostConnection::get() New Host Connection established 0x79d6345905a0, tid 5015
+12-05 21:35:03.164  5015  5015 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:03.165  5015  5015 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:03.165  5015  5015 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:03.167  5015  5015 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:03.167  5015  5015 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:03.237  5017  5017 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:35:03.238  5017  5017 I AndroidRuntime: Using default boot image
+12-05 21:35:03.238  5017  5017 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:35:03.239  5017  5017 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:35:03.267  5017  5017 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:35:03.269  5017  5017 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:03.271  5017  5017 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:35:03.277  5017  5017 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:35:03.279  5017  5017 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-05 21:35:03.281  1903  1994 I InputDispatcher: Dropping event because there is no touchable window or gesture monitor at (540, 1700) in display 0.
+12-05 21:35:03.282  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.312  1903  5012 I chatty  : uid=1000(system) Binder:1903_1E identical 157 lines
+12-05 21:35:03.312  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.312  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.328  1903  4624 I chatty  : uid=1000(system) Binder:1903_1B identical 83 lines
+12-05 21:35:03.329  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.329  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.412  1903  5012 I chatty  : uid=1000(system) Binder:1903_1E identical 243 lines
+12-05 21:35:03.413  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.413  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.433  1903  4624 I chatty  : uid=1000(system) Binder:1903_1B identical 104 lines
+12-05 21:35:03.433  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.434  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.440  1903  5012 I chatty  : uid=1000(system) Binder:1903_1E identical 22 lines
+12-05 21:35:03.441  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.441  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.444  1903  4624 I chatty  : uid=1000(system) Binder:1903_1B identical 17 lines
+12-05 21:35:03.445  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.445  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.479  1903  5012 I chatty  : uid=1000(system) Binder:1903_1E identical 107 lines
+12-05 21:35:03.479  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.480  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.503  1903  4624 I chatty  : uid=1000(system) Binder:1903_1B identical 123 lines
+12-05 21:35:03.503  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.503  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.530  1903  5012 I chatty  : uid=1000(system) Binder:1903_1E identical 86 lines
+12-05 21:35:03.531  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.531  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.546  1903  4624 I chatty  : uid=1000(system) Binder:1903_1B identical 75 lines
+12-05 21:35:03.546  1903  4624 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.546  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:03.579  5017  5017 D AndroidRuntime: Shutting down VM
+12-05 21:35:04.679  3047  3388 I Dialer  : VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@472e5b2
+12-05 21:35:04.679  3047  3388 I Dialer  : PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, ***, UserHandle{0} already migrated
+12-05 21:35:04.691  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:35:04.691  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:35:04.701  2850  3393 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-05 21:35:04.703  3047  3388 I Dialer  : VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-05 21:35:04.703  3047  3388 I Dialer  : OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-05 21:35:04.710  2850  3393 I VoicemailNotifier: receivers for android.intent.action.PROVIDER_CHANGED :[]
+12-05 21:35:04.714  2297  2915 I LocationAccessPolicy: Allowing com.android.dialer fine because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+12-05 21:35:04.715  2297  2915 I LocationAccessPolicy: Allowing com.android.dialer coarse because it doesn't target API 29 yet. Please fix this app. Called from getServiceStateForSubscriber
+12-05 21:35:06.622  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:06.626  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:06.626  5031  5031 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:06.629  5031  5031 D HostConnection: createUnique: call
+12-05 21:35:06.630  5031  5031 D HostConnection: HostConnection::get() New Host Connection established 0x7a216ce145a0, tid 5031
+12-05 21:35:06.631  5031  5031 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:06.631  5031  5031 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:06.632  5031  5031 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:06.634  5031  5031 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:06.634  5031  5031 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:03.579  1903  5012 I chatty  : uid=1000(system) Binder:1903_1E identical 114 lines
+12-05 21:35:03.579  1903  5012 W InputManager: Input event injection from pid 5017 failed.
+12-05 21:35:06.669  1903  4624 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 5035
+12-05 21:35:06.670  1903  4624 I ActivityManager: Killing 4975:com.fathyoman.awrad/u0a116 (adj 0): stop com.fathyoman.awrad
+12-05 21:35:06.671  1903  4624 W ActivityTaskManager: Force removing ActivityRecord{72124c2 u0 com.fathyoman.awrad/.PageActivity t14 f}: app died, no saved state
+12-05 21:35:06.681  1903  4624 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:06.686  1903  4624 I chatty  : uid=1000(system) Binder:1903_1B identical 18 lines
+12-05 21:35:06.686  1903  4624 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:06.701  1664  1664 I Zygote  : Process 4975 exited due to signal 9 (Killed)
+12-05 21:35:06.707  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 4975
+12-05 21:35:06.710  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:35:06.712  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 4975 in 41ms
+12-05 21:35:06.715  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:06.718  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:06.718  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:06.721  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:07.715  1903  4775 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PageActivity (has extras)} from uid 0
+12-05 21:35:07.720  1903  4054 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:07.720  1903  4054 I chatty  : uid=1000(system) Binder:1903_17 identical 8 lines
+12-05 21:35:07.720  1903  4054 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:07.726  1664  1664 D Zygote  : Forked child process 5043
+12-05 21:35:07.728  5043  5043 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:07.736  1903  1930 I ActivityManager: Start proc 5043:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.PageActivity}
+12-05 21:35:07.741  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:07.741  1903  4775 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:07.757  1903  4775 I chatty  : uid=1000(system) Binder:1903_1C identical 28 lines
+12-05 21:35:07.757  1903  4775 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:07.760  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:07.760  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:35:07.760  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:07.766  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:07.785  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:07.828  1736  1760 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:07.828  1736  1760 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:07.820  5043  5043 W RenderThread: type=1400 audit(0.0:23): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:35:07.830  5043  5070 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:35:07.834  5043  5070 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:35:07.844  5043  5070 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:35:07.845  5043  5070 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:35:07.848  5043  5070 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:35:07.874  5043  5072 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:35:07.882  1663  5076 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:07.914  5043  5068 D HostConnection: HostConnection::get() New Host Connection established 0x741334e1ab20, tid 5068
+12-05 21:35:07.920  5043  5068 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:07.921  5043  5068 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:35:07.922  5043  5068 D EGL_emulation: eglCreateContext: 0x741334e1ad00: maj 3 min 1 rcv 4
+12-05 21:35:07.923  5043  5068 D EGL_emulation: eglMakeCurrent: 0x741334e1ad00: ver 3 1 (tinfo 0x74137f991400)
+12-05 21:35:07.923  5043  5068 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:07.923  5043  5068 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:07.929  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:07.930  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:07.931  5043  5068 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:07.936  5043  5068 D HostConnection: createUnique: call
+12-05 21:35:07.937  5043  5068 D HostConnection: HostConnection::get() New Host Connection established 0x741334e1aee0, tid 5068
+12-05 21:35:07.937  5043  5068 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:07.937  5043  5068 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:07.937  5043  5068 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:35:07.940  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:07.940  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:07.940  5043  5068 D EGL_emulation: eglMakeCurrent: 0x741334e1ad00: ver 3 1 (tinfo 0x74137f991400)
+12-05 21:35:07.986  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +257ms
+12-05 21:35:08.004  1663  5079 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:10.746  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:35:16.782  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:16.786  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:16.786  5083  5083 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:16.790  5083  5083 D HostConnection: createUnique: call
+12-05 21:35:16.790  5083  5083 D HostConnection: HostConnection::get() New Host Connection established 0x7e7a6aa465a0, tid 5083
+12-05 21:35:16.791  5083  5083 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:16.792  5083  5083 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:16.792  5083  5083 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:16.794  5083  5083 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:16.794  5083  5083 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:16.866  5085  5085 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:35:16.867  5085  5085 I AndroidRuntime: Using default boot image
+12-05 21:35:16.867  5085  5085 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:35:16.868  5085  5085 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:35:16.898  5085  5085 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:35:16.900  5085  5085 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:16.904  5085  5085 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:35:16.910  5085  5085 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:35:16.912  5085  5085 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-05 21:35:16.915  1903  1994 I InputDispatcher: Dropping event because there is no touchable window or gesture monitor at (540, 1700) in display 0.
+12-05 21:35:16.916  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.925  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 23 lines
+12-05 21:35:16.925  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.926  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.932  1903  4775 I chatty  : uid=1000(system) Binder:1903_1C identical 17 lines
+12-05 21:35:16.933  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.933  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.933  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:16.934  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.934  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.934  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.935  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.935  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.936  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.936  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.937  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.937  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.942  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 17 lines
+12-05 21:35:16.943  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.943  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.943  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.944  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.944  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.945  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.945  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.946  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.946  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.946  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.946  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.947  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:16.947  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.947  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.948  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.948  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.948  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.948  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.949  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.949  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.949  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.950  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.955  1903  3861 I chatty  : uid=1000(system) Binder:1903_14 identical 17 lines
+12-05 21:35:16.956  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.956  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.956  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.957  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.957  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.957  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.957  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.958  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.958  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.958  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.958  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.959  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.959  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.959  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.960  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.960  1903  4775 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.960  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.961  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 2 lines
+12-05 21:35:16.961  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.961  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.962  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.962  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.962  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.963  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.963  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.963  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.963  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.964  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.964  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.964  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.965  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.965  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.965  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.966  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.966  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.966  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.967  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.967  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.967  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.968  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.968  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.968  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.969  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.969  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.969  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.970  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.970  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.971  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.971  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.971  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.972  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.972  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.972  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.973  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.973  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.973  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.974  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.974  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.974  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.975  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.975  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.975  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.976  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.976  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.976  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.977  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.977  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.977  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.978  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.978  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.978  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.979  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.979  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.979  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.980  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.980  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.980  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.981  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.981  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.982  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.982  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.982  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.982  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.983  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.985  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 8 lines
+12-05 21:35:16.985  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.986  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.986  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.986  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.987  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.987  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.987  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.988  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.988  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.988  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.988  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.989  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.989  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.989  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.989  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.990  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.990  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.990  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.991  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.991  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.991  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.991  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.992  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.992  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 2 lines
+12-05 21:35:16.993  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.993  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.993  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.994  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.994  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.994  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.994  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.995  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.995  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.996  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.996  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.996  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.997  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.997  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.997  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.997  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.998  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.998  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.998  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.999  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.999  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:16.999  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.000  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.000  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.000  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.001  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.001  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.001  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.002  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.002  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.002  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.003  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.003  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.003  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.003  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.004  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.004  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.004  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.005  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.005  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.005  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.005  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.006  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.006  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.006  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.007  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.007  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.007  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.008  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.008  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.008  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.008  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.009  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.009  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.009  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.009  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.010  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.010  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.011  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.011  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.012  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.012  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.012  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.013  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.013  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.018  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.019  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.019  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.019  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.019  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.020  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.020  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.020  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.021  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.021  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.022  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.022  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.022  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.022  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.023  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.023  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.023  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.023  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.024  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.024  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.024  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.025  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.026  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 6 lines
+12-05 21:35:17.027  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.027  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.027  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.028  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.028  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.028  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.028  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.029  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.029  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.029  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.030  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.030  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.030  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.031  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.031  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.031  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.032  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.032  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.032  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.033  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 4 lines
+12-05 21:35:17.034  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.034  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.034  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.035  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.035  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.035  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.035  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.036  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.036  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.037  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.037  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.037  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.038  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 2 lines
+12-05 21:35:17.038  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.038  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.039  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.039  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.039  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.040  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.040  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.040  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.040  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.041  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.041  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.041  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.041  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.042  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.042  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.042  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.043  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.043  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.044  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.044  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.044  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.044  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 2 lines
+12-05 21:35:17.045  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.045  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.046  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.046  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.046  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.046  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.047  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:17.047  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.047  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.048  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.048  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.048  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.048  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.049  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.049  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.049  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.049  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.050  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.050  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.050  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.051  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.052  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 3 lines
+12-05 21:35:17.052  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.052  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.053  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.053  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.053  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.054  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.054  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.054  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.055  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.055  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.055  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.056  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.056  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.056  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.056  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.057  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.057  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 1 line
+12-05 21:35:17.057  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.058  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.058  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.058  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.059  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.059  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.059  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.060  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.060  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.060  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.060  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.061  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.061  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.061  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.062  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 1 line
+12-05 21:35:17.062  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.063  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.063  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.063  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.064  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.064  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.064  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.064  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.065  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.065  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.065  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.066  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.066  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.066  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.067  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.067  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.067  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.068  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.068  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.068  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.069  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.069  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.069  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:17.070  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.070  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.070  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.071  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.071  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.071  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.072  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.072  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.073  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 2 lines
+12-05 21:35:17.073  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.073  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.074  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.074  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.074  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.075  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.075  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.075  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.076  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.076  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.077  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.077  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.078  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.078  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.078  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 1 line
+12-05 21:35:17.078  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.079  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.079  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.079  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.080  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.080  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.080  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.080  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.081  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.081  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.081  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.082  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.082  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.082  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.083  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.083  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.083  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.084  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.084  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.084  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.085  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.085  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.085  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.085  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:17.086  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.086  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.086  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.087  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.087  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.087  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.088  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.088  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.088  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.089  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.089  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.089  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.089  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.090  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.090  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.090  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.090  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.091  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.091  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.091  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.092  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.092  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.092  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.093  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 3 lines
+12-05 21:35:17.093  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.094  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.094  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.094  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.095  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.095  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.095  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.096  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.096  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.096  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.097  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 3 lines
+12-05 21:35:17.097  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.098  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.098  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.098  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.099  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.099  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.099  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.100  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.100  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.100  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.101  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.101  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:17.101  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.102  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.102  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.102  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.103  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.103  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.103  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.103  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.104  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.104  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.104  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.105  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.105  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.105  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.106  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.106  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.106  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.106  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.107  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.107  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.107  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.108  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.108  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.108  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.108  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.109  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.109  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.109  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.110  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.110  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.110  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.111  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.111  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 3 lines
+12-05 21:35:17.112  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.112  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.112  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.113  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.113  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.118  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.119  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.119  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.119  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.119  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.120  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.120  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.121  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.121  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.121  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.122  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.122  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 1 line
+12-05 21:35:17.122  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.122  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.123  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.123  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.123  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.124  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.124  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.124  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.124  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.125  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.125  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 1 line
+12-05 21:35:17.125  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.125  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.126  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.126  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.126  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.127  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.127  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.127  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.128  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.128  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.128  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.129  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.129  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.129  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.130  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.130  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.130  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.131  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.131  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.131  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.131  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.132  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.132  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.132  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.132  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.133  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.133  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.133  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.134  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.134  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.134  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.134  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.136  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 7 lines
+12-05 21:35:17.137  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.137  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.137  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.138  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.138  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.138  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.138  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.139  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.139  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.139  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.140  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.140  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.140  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.140  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.141  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.141  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.142  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.142  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.142  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.143  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.143  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.143  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.144  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.144  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.144  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.145  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.145  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.145  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.146  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.146  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.146  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.146  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.147  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.147  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.147  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.148  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.148  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 2 lines
+12-05 21:35:17.148  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.149  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.149  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.149  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.150  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.150  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.150  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.151  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.151  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.151  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.152  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.152  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.152  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.152  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.153  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.153  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.153  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.154  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.154  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.154  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.155  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.155  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.155  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.155  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.156  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.156  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.156  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.157  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.157  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.157  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.157  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.158  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.158  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.158  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.159  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.159  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.159  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.160  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.160  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.160  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.160  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.161  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.161  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.161  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.162  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.162  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.162  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.163  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.163  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.163  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.164  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.164  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.164  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.165  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.166  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 4 lines
+12-05 21:35:17.167  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.167  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.167  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.168  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.168  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.168  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.169  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.169  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.169  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.170  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.170  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.170  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.171  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.171  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.172  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.172  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.172  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.173  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.173  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.173  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.174  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 1 line
+12-05 21:35:17.174  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.174  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.175  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.175  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.176  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.176  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.176  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.176  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.177  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.177  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.177  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.178  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.178  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.179  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.179  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.179  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.180  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 2 lines
+12-05 21:35:17.180  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.181  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.181  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.182  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.182  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.182  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.183  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.183  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.183  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.184  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.184  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.185  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.185  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.185  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.186  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.186  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.186  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.186  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.187  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.187  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.187  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.189  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 6 lines
+12-05 21:35:17.190  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.190  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.191  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.191  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.191  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.192  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.192  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.192  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.192  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.193  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.193  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 2 lines
+12-05 21:35:17.194  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.194  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.194  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.194  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.195  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.195  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.196  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.196  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.196  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.196  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.197  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 2 lines
+12-05 21:35:17.197  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.197  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.198  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.198  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.198  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.199  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.199  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.199  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.200  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.200  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.200  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.200  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.201  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.201  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.201  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.202  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.202  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.202  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.203  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.203  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.203  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.204  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.204  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.204  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.204  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.205  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.205  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.205  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.206  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.206  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 3 lines
+12-05 21:35:17.207  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.207  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.207  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.208  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.208  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.209  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.209  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.209  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.210  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.210  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.210  1903  3232 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.211  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.211  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.211  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.212  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.212  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.213  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.213  1903  5080 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.216  1903  3861 W InputManager: Input event injection from pid 5085 failed.
+12-05 21:35:17.217  5085  5085 D AndroidRuntime: Shutting down VM
+12-05 21:35:20.257  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:20.262  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:20.262  5099  5099 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:20.265  5099  5099 D HostConnection: createUnique: call
+12-05 21:35:20.266  5099  5099 D HostConnection: HostConnection::get() New Host Connection established 0x780b8ea815a0, tid 5099
+12-05 21:35:20.266  5099  5099 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:20.267  5099  5099 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:20.267  5099  5099 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:20.269  5099  5099 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:20.269  5099  5099 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:20.305  1903  5080 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 5103
+12-05 21:35:20.306  1903  5080 I ActivityManager: Killing 5043:com.fathyoman.awrad/u0a116 (adj 0): stop com.fathyoman.awrad
+12-05 21:35:20.307  1903  5080 W ActivityTaskManager: Force removing ActivityRecord{a66753d u0 com.fathyoman.awrad/.PageActivity t15 f}: app died, no saved state
+12-05 21:35:20.309  1903  5080 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:20.314  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 18 lines
+12-05 21:35:20.314  1903  5080 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:20.324  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:35:20.335  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:20.337  1700  1700 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-05 21:35:20.337  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:20.338  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:20.353  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 5043
+12-05 21:35:20.356  1664  1664 I Zygote  : Process 5043 exited due to signal 9 (Killed)
+12-05 21:35:20.396  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 5043 in 89ms
+12-05 21:35:21.346  1903  4033 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PageActivity (has extras)} from uid 0
+12-05 21:35:21.352  1903  4033 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:21.352  1903  4033 I chatty  : uid=1000(system) Binder:1903_16 identical 8 lines
+12-05 21:35:21.352  1903  4033 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:21.360  1664  1664 D Zygote  : Forked child process 5111
+12-05 21:35:21.362  5111  5111 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:21.365  1903  1930 I ActivityManager: Start proc 5111:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.PageActivity}
+12-05 21:35:21.366  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:21.388  1903  3232 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:21.391  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 28 lines
+12-05 21:35:21.391  1903  3232 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:21.396  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:21.396  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:35:21.396  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:21.436  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:21.457  1736  1940 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:21.457  1736  1940 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:21.458  5111  5138 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:35:21.450  5111  5111 W RenderThread: type=1400 audit(0.0:24): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:35:21.458  5111  5138 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:35:21.470  5111  5138 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:35:21.475  5111  5138 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:35:21.484  5111  5138 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:35:21.494  5111  5141 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:35:21.496  1663  5144 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:21.543  5111  5136 D HostConnection: HostConnection::get() New Host Connection established 0x74137fa8db60, tid 5136
+12-05 21:35:21.544  5111  5136 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:21.545  5111  5136 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:35:21.546  5111  5136 D EGL_emulation: eglCreateContext: 0x74137fa8dd40: maj 3 min 1 rcv 4
+12-05 21:35:21.552  5111  5136 D EGL_emulation: eglMakeCurrent: 0x74137fa8dd40: ver 3 1 (tinfo 0x74137fa77400)
+12-05 21:35:21.553  5111  5136 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:21.553  5111  5136 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:21.558  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:21.559  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:21.559  5111  5136 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:21.560  5111  5136 D HostConnection: createUnique: call
+12-05 21:35:21.560  5111  5136 D HostConnection: HostConnection::get() New Host Connection established 0x74137fa8df20, tid 5136
+12-05 21:35:21.560  5111  5136 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:21.561  5111  5136 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:21.561  5111  5136 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:35:21.563  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:21.567  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:21.567  5111  5136 D EGL_emulation: eglMakeCurrent: 0x74137fa8dd40: ver 3 1 (tinfo 0x74137fa77400)
+12-05 21:35:21.576  1663  5147 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:21.608  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +256ms
+12-05 21:35:24.423  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:35:30.385  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:30.388  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:30.388  5151  5151 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:30.392  5151  5151 D HostConnection: createUnique: call
+12-05 21:35:30.392  5151  5151 D HostConnection: HostConnection::get() New Host Connection established 0x795ee65af5a0, tid 5151
+12-05 21:35:30.393  5151  5151 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:30.393  5151  5151 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:30.394  5151  5151 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:30.396  5151  5151 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:30.397  5151  5151 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:30.474  5153  5153 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:35:30.477  5153  5153 I AndroidRuntime: Using default boot image
+12-05 21:35:30.477  5153  5153 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:35:30.477  5153  5153 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:35:30.505  5153  5153 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:35:30.507  5153  5153 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:30.510  5153  5153 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:35:30.517  5153  5153 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:35:30.519  5153  5153 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-05 21:35:30.523  1903  1994 I InputDispatcher: Dropping event because there is no touchable window or gesture monitor at (540, 1700) in display 0.
+12-05 21:35:30.523  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.530  1903  5148 I chatty  : uid=1000(system) Binder:1903_20 identical 16 lines
+12-05 21:35:30.530  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.531  1903  3861 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.628  1903  3861 I chatty  : uid=1000(system) Binder:1903_14 identical 328 lines
+12-05 21:35:30.628  1903  3861 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.629  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.638  1903  5148 I chatty  : uid=1000(system) Binder:1903_20 identical 26 lines
+12-05 21:35:30.638  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.638  1903  3861 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.711  1903  3861 I chatty  : uid=1000(system) Binder:1903_14 identical 246 lines
+12-05 21:35:30.712  1903  3861 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.712  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.721  1903  5148 I chatty  : uid=1000(system) Binder:1903_20 identical 27 lines
+12-05 21:35:30.722  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.722  1903  3861 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.811  1903  3861 I chatty  : uid=1000(system) Binder:1903_14 identical 311 lines
+12-05 21:35:30.812  1903  3861 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.812  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:30.820  5153  5153 D AndroidRuntime: Shutting down VM
+12-05 21:35:33.106  1773  1773 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-05 21:35:33.106  1758  1758 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-05 21:35:33.866  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:33.869  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:33.869  5167  5167 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:33.873  5167  5167 D HostConnection: createUnique: call
+12-05 21:35:33.873  5167  5167 D HostConnection: HostConnection::get() New Host Connection established 0x78a9964975a0, tid 5167
+12-05 21:35:33.874  5167  5167 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:33.875  5167  5167 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:33.875  5167  5167 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:33.877  5167  5167 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:33.877  5167  5167 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:30.819  1903  5148 I chatty  : uid=1000(system) Binder:1903_20 identical 20 lines
+12-05 21:35:30.819  1903  5148 W InputManager: Input event injection from pid 5153 failed.
+12-05 21:35:33.920  1903  3861 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 5171
+12-05 21:35:33.921  1903  3861 I ActivityManager: Killing 5111:com.fathyoman.awrad/u0a116 (adj 0): stop com.fathyoman.awrad
+12-05 21:35:33.922  1903  3861 W ActivityTaskManager: Force removing ActivityRecord{67438b5 u0 com.fathyoman.awrad/.PageActivity t16 f}: app died, no saved state
+12-05 21:35:33.927  1903  3861 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:33.933  1903  3861 I chatty  : uid=1000(system) Binder:1903_14 identical 18 lines
+12-05 21:35:33.933  1903  3861 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:33.945  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:35:33.958  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 5111
+12-05 21:35:33.961  1664  1664 I Zygote  : Process 5111 exited due to signal 9 (Killed)
+12-05 21:35:33.968  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:33.969  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:33.971  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:33.974  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:33.975  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 5111 in 52ms
+12-05 21:35:34.957  1903  4775 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PageActivity (has extras)} from uid 0
+12-05 21:35:34.961  1903  4775 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:34.962  1903  4775 I chatty  : uid=1000(system) Binder:1903_1C identical 8 lines
+12-05 21:35:34.962  1903  4775 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:34.967  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:34.991  1664  1664 D Zygote  : Forked child process 5179
+12-05 21:35:34.992  1903  1930 I ActivityManager: Start proc 5179:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.PageActivity}
+12-05 21:35:34.993  5179  5179 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:35.001  1903  3237 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:35.004  1903  3237 I chatty  : uid=1000(system) Binder:1903_F identical 28 lines
+12-05 21:35:35.004  1903  3237 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:35.007  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:35.007  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:35:35.007  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:35.035  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:35.075  1736  1760 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:35.075  1736  1760 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:35.070  5179  5179 W RenderThread: type=1400 audit(0.0:25): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:35:35.076  5179  5206 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:35:35.076  5179  5206 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:35:35.084  5179  5206 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:35:35.085  5179  5206 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:35:35.085  5179  5206 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:35:35.125  5179  5209 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:35:35.134  1663  5212 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:35.172  5179  5204 D HostConnection: HostConnection::get() New Host Connection established 0x74137fad3760, tid 5204
+12-05 21:35:35.173  5179  5204 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:35.175  5179  5204 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:35:35.175  5179  5204 D EGL_emulation: eglCreateContext: 0x74137fad3940: maj 3 min 1 rcv 4
+12-05 21:35:35.176  5179  5204 D EGL_emulation: eglMakeCurrent: 0x74137fad3940: ver 3 1 (tinfo 0x74137f89c5a0)
+12-05 21:35:35.177  5179  5204 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:35.177  5179  5204 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:35.189  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:35.192  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:35.192  5179  5204 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:35.193  5179  5204 D HostConnection: createUnique: call
+12-05 21:35:35.193  5179  5204 D HostConnection: HostConnection::get() New Host Connection established 0x74137fad42a0, tid 5204
+12-05 21:35:35.193  5179  5204 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:35.194  5179  5204 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:35.194  5179  5204 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:35:35.198  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:35.203  5179  5204 D EGL_emulation: eglMakeCurrent: 0x74137fad3940: ver 3 1 (tinfo 0x74137f89c5a0)
+12-05 21:35:35.212  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:35.240  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +276ms
+12-05 21:35:35.260  1663  5215 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:37.981  1903  3232 E memtrack: Couldn't load memtrack module
+12-05 21:35:37.981  1903  3232 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:35:38.044  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:35:44.007  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:44.010  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:44.011  5218  5218 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:44.015  5218  5218 D HostConnection: createUnique: call
+12-05 21:35:44.015  5218  5218 D HostConnection: HostConnection::get() New Host Connection established 0x771b5578e5a0, tid 5218
+12-05 21:35:44.016  5218  5218 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:44.017  5218  5218 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:44.017  5218  5218 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:44.019  5218  5218 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:44.019  5218  5218 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:44.103  5220  5220 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:35:44.105  5220  5220 I AndroidRuntime: Using default boot image
+12-05 21:35:44.105  5220  5220 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:35:44.105  5220  5220 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:35:44.134  5220  5220 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:35:44.136  5220  5220 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:44.137  5220  5220 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:35:44.144  5220  5220 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:35:44.146  5220  5220 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-05 21:35:44.148  1903  1994 I InputDispatcher: Dropping event because there is no touchable window or gesture monitor at (540, 1700) in display 0.
+12-05 21:35:44.149  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.177  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 131 lines
+12-05 21:35:44.178  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.178  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.191  1903  2004 I chatty  : uid=1000(system) Binder:1903_3 identical 51 lines
+12-05 21:35:44.192  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.192  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.197  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 19 lines
+12-05 21:35:44.197  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.198  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.199  1903  2004 I chatty  : uid=1000(system) Binder:1903_3 identical 6 lines
+12-05 21:35:44.199  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.200  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.200  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 1 line
+12-05 21:35:44.200  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.200  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.201  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.201  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.202  1903  3544 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.215  1903  3544 I chatty  : uid=1000(system) Binder:1903_11 identical 61 lines
+12-05 21:35:44.215  1903  3544 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.215  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.218  1903  2004 I chatty  : uid=1000(system) Binder:1903_3 identical 16 lines
+12-05 21:35:44.218  1903  2004 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.218  1903  3544 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.219  1903  3544 I chatty  : uid=1000(system) Binder:1903_11 identical 2 lines
+12-05 21:35:44.219  1903  3544 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.219  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.234  1903  3232 I chatty  : uid=1000(system) Binder:1903_E identical 35 lines
+12-05 21:35:44.234  1903  3232 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.234  1903  3544 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:44.448  5220  5220 D AndroidRuntime: Shutting down VM
+12-05 21:35:47.490  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:47.494  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:47.494  5234  5234 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:47.498  5234  5234 D HostConnection: createUnique: call
+12-05 21:35:47.498  5234  5234 D HostConnection: HostConnection::get() New Host Connection established 0x7c65437605a0, tid 5234
+12-05 21:35:47.499  5234  5234 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:47.499  5234  5234 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:47.499  5234  5234 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:47.501  5234  5234 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:47.502  5234  5234 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:44.447  1903  3544 I chatty  : uid=1000(system) Binder:1903_11 identical 634 lines
+12-05 21:35:44.447  1903  3544 W InputManager: Input event injection from pid 5220 failed.
+12-05 21:35:47.549  1903  3544 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 5238
+12-05 21:35:47.550  1903  3544 I ActivityManager: Killing 5179:com.fathyoman.awrad/u0a116 (adj 0): stop com.fathyoman.awrad
+12-05 21:35:47.554  1903  3544 W ActivityTaskManager: Force removing ActivityRecord{f932b2d u0 com.fathyoman.awrad/.PageActivity t17 f}: app died, no saved state
+12-05 21:35:47.559  1903  3544 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:47.563  1903  3544 I chatty  : uid=1000(system) Binder:1903_11 identical 18 lines
+12-05 21:35:47.563  1903  3544 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:47.587  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:47.588  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 5179
+12-05 21:35:47.588  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:35:47.589  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:47.589  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:47.590  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:47.604  1664  1664 I Zygote  : Process 5179 exited due to signal 9 (Killed)
+12-05 21:35:47.632  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 5179 in 78ms
+12-05 21:35:48.628  1903  5080 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.PageActivity (has extras)} from uid 0
+12-05 21:35:48.637  1903  5080 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:48.637  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 8 lines
+12-05 21:35:48.637  1903  5080 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:48.647  1664  1664 D Zygote  : Forked child process 5247
+12-05 21:35:48.653  1903  1930 I ActivityManager: Start proc 5247:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.PageActivity}
+12-05 21:35:48.653  5247  5247 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:48.654  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:48.672  1903  5080 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:48.684  1903  5080 I chatty  : uid=1000(system) Binder:1903_1F identical 28 lines
+12-05 21:35:48.684  1903  5080 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:48.696  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:48.696  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:35:48.696  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:35:48.735  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:35:48.740  1736  2274 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:48.740  1736  2274 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:35:48.740  5247  5274 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:35:48.730  5247  5247 W RenderThread: type=1400 audit(0.0:26): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:35:48.741  5247  5274 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:35:48.746  5247  5274 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:35:48.746  5247  5274 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:35:48.749  5247  5274 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:35:48.794  5247  5277 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:35:48.802  1663  5280 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:48.830  5247  5272 D HostConnection: HostConnection::get() New Host Connection established 0x741334a7e0e0, tid 5272
+12-05 21:35:48.832  5247  5272 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:48.836  5247  5272 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:35:48.837  5247  5272 D EGL_emulation: eglCreateContext: 0x741334a7e2c0: maj 3 min 1 rcv 4
+12-05 21:35:48.837  5247  5272 D EGL_emulation: eglMakeCurrent: 0x741334a7e2c0: ver 3 1 (tinfo 0x74137fa7bc80)
+12-05 21:35:48.838  5247  5272 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:48.838  5247  5272 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:35:48.843  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:48.844  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:48.844  5247  5272 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:48.844  5247  5272 D HostConnection: createUnique: call
+12-05 21:35:48.844  5247  5272 D HostConnection: HostConnection::get() New Host Connection established 0x741334a7e4a0, tid 5272
+12-05 21:35:48.845  5247  5272 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:48.845  5247  5272 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:48.845  5247  5272 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:35:48.846  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:48.847  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:48.853  5247  5272 D EGL_emulation: eglMakeCurrent: 0x741334a7e2c0: ver 3 1 (tinfo 0x74137fa7bc80)
+12-05 21:35:48.890  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.PageActivity: +253ms
+12-05 21:35:48.927  1663  5283 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:35:51.674  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:35:57.670  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:35:57.674  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:35:57.674  5286  5286 W Gralloc3: mapper 3.x is not supported
+12-05 21:35:57.677  5286  5286 D HostConnection: createUnique: call
+12-05 21:35:57.677  5286  5286 D HostConnection: HostConnection::get() New Host Connection established 0x7bf69af3d5a0, tid 5286
+12-05 21:35:57.679  5286  5286 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:35:57.679  5286  5286 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:35:57.680  5286  5286 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:35:57.681  5286  5286 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:35:57.682  5286  5286 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:57.761  5288  5288 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:35:57.762  5288  5288 I AndroidRuntime: Using default boot image
+12-05 21:35:57.762  5288  5288 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:35:57.763  5288  5288 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:35:57.790  5288  5288 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:35:57.792  5288  5288 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:35:57.794  5288  5288 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:35:57.800  5288  5288 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:35:57.802  5288  5288 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-05 21:35:57.805  1903  1994 I InputDispatcher: Dropping event because there is no touchable window or gesture monitor at (540, 1700) in display 0.
+12-05 21:35:57.805  1903  3666 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:57.826  1903  3666 I chatty  : uid=1000(system) Binder:1903_12 identical 109 lines
+12-05 21:35:57.826  1903  3666 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:57.826  1903  1919 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:57.838  1903  1919 I chatty  : uid=1000(system) Binder:1903_2 identical 55 lines
+12-05 21:35:57.838  1903  1919 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:57.838  1903  3666 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:57.841  1903  3666 I chatty  : uid=1000(system) Binder:1903_12 identical 15 lines
+12-05 21:35:57.841  1903  3666 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:57.842  1903  1919 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:35:58.103  5288  5288 D AndroidRuntime: Shutting down VM
+12-05 21:36:00.003  2049  2049 D KeyguardClockSwitch: Updating clock: 936
+12-05 21:36:01.146  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:36:01.149  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:36:01.150  5302  5302 W Gralloc3: mapper 3.x is not supported
+12-05 21:36:01.153  5302  5302 D HostConnection: createUnique: call
+12-05 21:36:01.154  5302  5302 D HostConnection: HostConnection::get() New Host Connection established 0x7850093145a0, tid 5302
+12-05 21:36:01.155  5302  5302 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:36:01.155  5302  5302 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:36:01.155  5302  5302 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff2000 size 0x2000
+12-05 21:36:01.157  5302  5302 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:36:01.157  5302  5302 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffb3e000 size 0xca000
+12-05 21:35:58.103  1903  1919 I chatty  : uid=1000(system) Binder:1903_2 identical 811 lines
+12-05 21:35:58.103  1903  1919 W InputManager: Input event injection from pid 5288 failed.
+12-05 21:36:01.207  1903  1919 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: from pid 5306
+12-05 21:36:01.207  1903  1919 I ActivityManager: Killing 5247:com.fathyoman.awrad/u0a116 (adj 0): stop com.fathyoman.awrad
+12-05 21:36:01.208  1903  1919 W ActivityTaskManager: Force removing ActivityRecord{375bbda u0 com.fathyoman.awrad/.PageActivity t18 f}: app died, no saved state
+12-05 21:36:01.210  1903  1919 W InputReader: Device has associated, but no associated display id.
+12-05 21:36:01.214  1903  1919 I chatty  : uid=1000(system) Binder:1903_2 identical 18 lines
+12-05 21:36:01.214  1903  1919 W InputReader: Device has associated, but no associated display id.
+12-05 21:36:01.228  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:36:01.236  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:36:01.238  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:36:01.239  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:36:01.240  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:36:01.256  1903  2666 W InputMethodManagerService: Got RemoteException sending setActive(false) notification to pid 5247 uid 10116
+12-05 21:36:01.260  1664  1664 I Zygote  : Process 5247 exited due to signal 9 (Killed)
+12-05 21:36:01.261  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 5247
+12-05 21:36:01.296  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 5247 in 87ms

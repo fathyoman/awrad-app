@@ -1,0 +1,455 @@
+--------- beginning of main
+12-05 21:32:06.845  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3280896
+12-05 21:32:06.870  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:32:06.871  4040  4040 W Gralloc3: mapper 3.x is not supported
+12-05 21:32:06.874  4040  4040 D HostConnection: createUnique: call
+12-05 21:32:06.875  4040  4040 D HostConnection: HostConnection::get() New Host Connection established 0x7c9dd321e5a0, tid 4040
+12-05 21:32:06.877  4040  4040 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:32:06.877  4040  4040 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:32:06.877  4040  4040 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:32:06.881  4040  4040 D eglCodecCommon: allocate: Ask for block of size 0x321000
+12-05 21:32:06.881  4040  4040 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff8e6000 size 0x322000
+--------- beginning of system
+12-05 21:32:07.005  1903  2706 I WindowManager: Using new display size: 320x640
+12-05 21:32:07.006  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.006  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.008  2575  2673 D ConfigMonitor: Display size changed from Point(640, 1280) to Point(320, 640)
+12-05 21:32:07.006  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.008  1903  2706 I chatty  : uid=1000(system) Binder:1903_D identical 6 lines
+12-05 21:32:07.008  1903  2706 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.018  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3280896
+12-05 21:32:07.053  1903  1903 V SettingsProvider: Notifying for 0: content://settings/global/display_size_forced
+12-05 21:32:07.062  1903  1923 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.062  1903  1923 I ActivityTaskManager: Config changes=20000d00 {1.0 310mcc260mnc [en_US] ldltr sw160dp w160dp h296dp 320dpi smll port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.117}
+12-05 21:32:07.062  1903  1923 I chatty  : uid=1000(system) android.display identical 8 lines
+12-05 21:32:07.062  1903  1923 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.065  2575  2669 D GridBackupTable: Backup table found
+12-05 21:32:07.085  1903  1923 I ActivityTaskManager: Override config changes=20000d00 {1.0 310mcc260mnc [en_US] ldltr sw160dp w160dp h296dp 320dpi smll port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.117} for displayId=0
+12-05 21:32:07.093  1903  1923 I InputManager-JNI: Viewport [0] to add: local:0
+12-05 21:32:07.093  1903  1995 I InputReader: Reconfiguring input devices.  changes=0x00000004
+12-05 21:32:07.093  1903  1995 I InputReader: Device reconfigured: id=1, name='virtio_input_multi_touch_1', size 320x640, orientation 0, mode 1, display id 0
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.093  1903  1995 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-05 21:32:07.101  1903  1914 I system_server: ThreadFlipBegin blocked for 5.023ms
+12-05 21:32:07.102  1903  4033 I system_server: IncrementDisableThreadFlip blocked for 6.066ms
+12-05 21:32:07.102  1903  2706 I system_server: IncrementDisableThreadFlip blocked for 5.210ms
+12-05 21:32:07.103  1903  1922 I system_server: IncrementDisableThreadFlip blocked for 5.894ms
+12-05 21:32:07.104  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.110  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:32:07.115  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:07.121  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:32:07.123  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:07.138  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:07.153  1903  4033 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.154  1903  1903 V SettingsProvider: Notifying for 0: content://settings/secure/display_density_forced
+12-05 21:32:07.154  1903  4033 I chatty  : uid=1000(system) Binder:1903_16 identical 8 lines
+12-05 21:32:07.154  1903  4033 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.155  1903  1923 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.156  1903  1923 I ActivityTaskManager: Config changes=1d00 {1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h592dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.146}
+12-05 21:32:07.155  1903  1923 I chatty  : uid=1000(system) android.display identical 8 lines
+12-05 21:32:07.155  1903  1923 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:07.164  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1003520
+12-05 21:32:07.172  1903  1923 I ActivityTaskManager: Override config changes=1d00 {1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h592dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.146} for displayId=0
+12-05 21:32:07.192  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:32:07.204  1903  1914 I system_server: Background young concurrent copying GC freed 49239(2932KB) AllocSpace objects, 25(2004KB) LOS objects, 34% free, 8086KB/12MB, paused 623us total 109.917ms
+12-05 21:32:07.208  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.212  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1003520
+12-05 21:32:07.220  1903  1921 W Looper  : Slow dispatch took 120ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@d63322b m=0
+12-05 21:32:07.244  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.245  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1138688
+12-05 21:32:07.252  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.261  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1138688
+12-05 21:32:07.271  2049  2269 D EGL_emulation: eglMakeCurrent: 0x74137fe62fa0: ver 3 1 (tinfo 0x74137fe18d80)
+12-05 21:32:07.274  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 65536
+12-05 21:32:07.285  2575  2669 D GridSizeMigrationTask: Removing items: 3
+12-05 21:32:07.286  2575  2669 D GridSizeMigrationTask: Migrating 0
+12-05 21:32:07.287  2575  2669 D GridSizeMigrationTask: Removing row 3, column 2 on screen 0
+12-05 21:32:07.288  2575  2575 D ConfigMonitor: Configuration changed.
+12-05 21:32:07.289  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:32:07.289  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:32:07.298  2575  2669 V GridSizeMigrationTask: Workspace migration completed in 238
+12-05 21:32:07.298  2575  2669 D LoaderTask: loadWorkspace: loading default favorites
+12-05 21:32:07.305  2575  2669 D GridBackupTable: Backup table found
+12-05 21:32:07.318  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 389120
+12-05 21:32:07.322  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:07.323  1700  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:07.324  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:07.326  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:32:07.331  2049  2269 D EGL_emulation: eglMakeCurrent: 0x74137fe62fa0: ver 3 1 (tinfo 0x74137fe18d80)
+12-05 21:32:07.342  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 65536
+12-05 21:32:07.357  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:32:07.357  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:32:07.360  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:32:07.360  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:32:07.362  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:32:07.362  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:32:07.363  1903  1928 E memtrack: Couldn't load memtrack module
+12-05 21:32:07.363  1903  1928 W android.os.Debug: failed to get memory consumption info: -1
+12-05 21:32:07.372  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.375  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 389120
+12-05 21:32:07.395  1903  1921 W Looper  : Slow dispatch took 154ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@d63322b m=0
+12-05 21:32:07.399  2575  2669 V GridSizeMigrationTask: Workspace migration completed in 97
+12-05 21:32:07.399  2575  2669 D LoaderTask: loadWorkspace: loading default favorites
+12-05 21:32:07.399  1903  1921 W Looper  : Slow delivery took 227ms android.ui h=com.android.server.wm.AppWarnings$UiHandler c=null m=2
+12-05 21:32:07.405  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.410  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1138688
+12-05 21:32:07.414  2575  2669 D LoaderTask: loadWorkspace: loading default favorites
+12-05 21:32:07.420  1903  1924 I WindowManager: Screen frozen for +410ms due to Window{752a99f u0 Application Error: com.fathyoman.awrad}
+12-05 21:32:07.424  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.444  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 389120
+12-05 21:32:07.470  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.490  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:07.504  2575  2575 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-05 21:32:07.508  2575  2575 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-05 21:32:07.510  2049  2269 D EGL_emulation: eglMakeCurrent: 0x74137fe62fa0: ver 3 1 (tinfo 0x74137fe18d80)
+12-05 21:32:07.514  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 32768
+12-05 21:32:07.520  2049  2049 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{21773ed V.E...... ......ID 3,0-18,22 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+12-05 21:32:07.520  2049  2049 W View    : requestLayout() improperly called by com.android.keyguard.AlphaOptimizedLinearLayout{f9cc222 V.E...... ......ID 3,0-18,22 #7f0a03ef app:id/wifi_group} during layout: running second layout pass
+12-05 21:32:07.535  2049  2269 D EGL_emulation: eglMakeCurrent: 0x74137fe62fa0: ver 3 1 (tinfo 0x74137fe18d80)
+12-05 21:32:07.544  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 32768
+12-05 21:32:07.570  1903  1921 W Looper  : Drained
+12-05 21:32:07.570  1903  1921 W Looper  : Slow dispatch took 105ms android.ui h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@d63322b m=0
+12-05 21:32:07.792  1903  1922 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-05 21:32:07.801  1903  1922 I chatty  : uid=1000(system) android.io identical 3 lines
+12-05 21:32:07.803  1903  1922 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-05 21:32:09.190  1903  3543 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=0: clear data
+12-05 21:32:09.190  1903  3543 I ActivityManager: Killing 4006:com.fathyoman.awrad/u0a116 (adj 200): stop com.fathyoman.awrad
+12-05 21:32:09.193  1903  3543 W ActivityManager: Scheduling restart of crashed service com.fathyoman.awrad/.PrayerNotifService in 4000ms
+12-05 21:32:09.193  1903  3543 I ActivityManager:   Force stopping service ServiceRecord{7d44a22 u0 com.fathyoman.awrad/.PrayerNotifService}
+12-05 21:32:09.198  1903  1929 I ActivityManager: Force stopping com.fathyoman.awrad appid=10116 user=-1: clearApplicationUserData
+12-05 21:32:09.200  1903  3543 I ConditionProviders: Disallowing condition provider com.fathyoman.awrad
+12-05 21:32:09.201  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:32:07.618  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 32768
+12-05 21:32:09.203  1791  1791 I keystore: clear_uid 10116
+12-05 21:32:09.208  2297  2297 D CarrierSvcBindHelper: No carrier app for: 0
+12-05 21:32:09.229  3483  4071 I MediaProvider: Begin Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fathyoman.awrad flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-05 21:32:09.241  1664  1664 I Zygote  : Process 4006 exited due to signal 9 (Killed)
+12-05 21:32:09.242  3483  4071 I MediaProvider: End Intent { act=android.intent.action.PACKAGE_DATA_CLEARED dat=package:com.fathyoman.awrad flg=0x1000010 cmp=com.android.providers.media/.MediaService (has extras) }
+12-05 21:32:09.259  1903  3543 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.fathyoman.awrad/.MenuActivity} from uid 0
+12-05 21:32:09.271  1903  3865 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:09.272  1903  3865 I chatty  : uid=1000(system) Binder:1903_15 identical 8 lines
+12-05 21:32:09.272  1903  3865 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:09.272  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 4006 in 81ms
+12-05 21:32:09.295  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:09.305  1903  3865 I ActivityTaskManager: Config changes=400 {1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.175}
+12-05 21:32:09.312  1903  3865 I ActivityTaskManager: Override config changes=400 {1.0 310mcc260mnc [en_US] ldltr sw320dp w320dp h616dp 160dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 320, 640) mAppBounds=Rect(0, 0 - 320, 640) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.175} for displayId=0
+12-05 21:32:09.324  1903  1924 E system_server: Invalid ID 0x00000000.
+12-05 21:32:09.326  1903  1923 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done creating new process record
+12-05 21:32:09.326  1903  1923 W ActivityManager: Slow operation: 53ms so far, now at startProcess: stepping in to startProcess
+12-05 21:32:09.326  1903  1923 W ActivityManager: Slow operation: 53ms so far, now at startProcess: done starting proc!
+12-05 21:32:09.327  2575  2673 D ConfigMonitor: Available size changed from [Point(320, 272), Point(640, 592)] to [Point(320, 296), Point(640, 616)]
+12-05 21:32:09.337  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:09.337  1664  1664 D Zygote  : Forked child process 4077
+12-05 21:32:09.337  1903  1930 I ActivityManager: Start proc 4077:com.fathyoman.awrad/u0a116 for activity {com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity}
+12-05 21:32:09.343  4077  4077 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:32:09.353  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:09.353  1903  1924 I chatty  : uid=1000(system) android.anim identical 8 lines
+12-05 21:32:09.353  1903  1924 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:09.355  1903  3816 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:09.355  1903  3816 I chatty  : uid=1000(system) Binder:1903_13 identical 8 lines
+12-05 21:32:09.355  1903  3816 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:09.367  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:09.379  2575  2669 D LoaderTask: loadWorkspace: loading default favorites
+12-05 21:32:09.379  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:32:09.417  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:09.468  2575  2575 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-05 21:32:09.469  1903  1924 I WindowManager: Screen frozen for +197ms due to Window{e484803 u0 StatusBar}
+12-05 21:32:09.474  1736  2418 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:32:09.474  1736  2418 E SurfaceFlinger: ro.sf.lcd_density must be defined as a build property
+12-05 21:32:09.470  4077  4077 W RenderThread: type=1400 audit(0.0:16): avc: denied { write } for name="property_service" dev="tmpfs" ino=7787 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.fathyoman.awrad
+12-05 21:32:09.475  4077  4106 D libEGL  : Emulator has host GPU support, qemu.gles is set to 1.
+12-05 21:32:09.475  4077  4106 W libc    : Unable to set property "qemu.gles" to "1": connection failed; errno=13 (Permission denied)
+12-05 21:32:09.478  4077  4106 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-05 21:32:09.479  4077  4106 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-05 21:32:09.479  4077  4106 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-05 21:32:09.556  4077  4110 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:32:09.577  1663  4114 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.585  1663  4116 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.586  1663  4121 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.594  1663  4120 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.614  4077  4104 D HostConnection: HostConnection::get() New Host Connection established 0x741334df3660, tid 4104
+12-05 21:32:09.624  4077  4104 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:32:09.626  4077  4104 W OpenGLRenderer: Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+12-05 21:32:09.627  4077  4104 D EGL_emulation: eglCreateContext: 0x741334df3840: maj 3 min 1 rcv 4
+12-05 21:32:09.628  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:09.629  4077  4104 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:32:09.629  4077  4104 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:32:09.652  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:09.655  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:32:09.655  4077  4104 W Gralloc3: mapper 3.x is not supported
+12-05 21:32:09.711  4077  4104 D HostConnection: createUnique: call
+12-05 21:32:09.711  4077  4104 D HostConnection: HostConnection::get() New Host Connection established 0x741334df4ba0, tid 4104
+12-05 21:32:09.711  4077  4104 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:32:09.712  4077  4104 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:32:09.712  4077  4104 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:32:09.712  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:09.713  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:09.717  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:09.770  1903  1928 I ActivityTaskManager: Displayed com.fathyoman.awrad/.MenuActivity: +498ms
+12-05 21:32:09.933  1663  4128 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.933  1663  4127 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.933  1663  4129 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:09.938  1663  4130 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:10.012  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 192512
+12-05 21:32:10.027  1700  1700 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-05 21:32:10.028  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 192512
+12-05 21:32:10.028  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:10.051  1663  4131 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:10.056  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 192512
+12-05 21:32:10.058  1700  1700 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-05 21:32:10.059  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 192512
+12-05 21:32:10.059  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:10.090  4077  4104 I chatty  : uid=10116(com.fathyoman.awrad) identical 2 lines
+12-05 21:32:10.112  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:10.131  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 16384
+12-05 21:32:10.138  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 16384
+12-05 21:32:10.138  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:10.138  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 16384
+12-05 21:32:10.424  4077  4125 I AwradUpd: dm enqueued id=1
+12-05 21:32:10.434  3483  4133 D DownloadManager: [1] Starting
+12-05 21:32:10.439  3483  4133 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:32:10.443  3483  4133 I chatty  : uid=10049(com.android.providers.media) android.process.media identical 1 line
+12-05 21:32:10.449  3483  4133 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-05 21:32:10.449  1663  4134 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:10.611  1663  4137 E ResolverController: No valid NAT64 prefix (101, <unspecified>/0)
+12-05 21:32:10.681  3483  4133 W StorageManager: fallocate() not supported; falling back to ftruncate()
+12-05 21:32:11.364  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:11.528  1903  1923 I system_server: Explicit concurrent copying GC freed 50374(3239KB) AllocSpace objects, 21(868KB) LOS objects, 42% free, 7179KB/12MB, paused 644us total 53.267ms
+12-05 21:32:11.715  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:11.950  4077  4104 I chatty  : uid=10116(com.fathyoman.awrad) identical 15 lines
+12-05 21:32:11.953  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:12.111  4077  4077 I WebViewFactory: Loading com.android.webview version 74.0.3729.185 (code 373018565)
+12-05 21:32:12.112  4077  4077 I fathyoman.awra: The ClassLoaderContext is a special shared library.
+12-05 21:32:12.122  4077  4077 I cr_LibraryLoader: Time to load native libraries: 2 ms (timestamps 6379-6381)
+12-05 21:32:12.134  4077  4077 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-05 21:32:12.134  4077  4077 I cr_LibraryLoader: Expected native library version number "74.0.3729.185", actual native library version number "74.0.3729.185"
+12-05 21:32:12.146  4077  4146 W cr_ChildProcLH: Create a new ChildConnectionAllocator with package name = com.android.webview, sandboxed = true
+12-05 21:32:12.148  4077  4077 I cr_BrowserStartup: Initializing chromium process, singleProcess=false
+12-05 21:32:12.153  4077  4077 E chromium: [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.fathyoman.awrad/cache/WebView/Crashpad: No such file or directory (2)
+12-05 21:32:12.153  4077  4077 E chromium: [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.fathyoman.awrad/cache/WebView/Crashpad: No such file or directory (2)
+12-05 21:32:12.156  2256  2256 D Zygote  : Forked child process 4150
+12-05 21:32:12.159  1903  1930 I ActivityManager: Start proc 4150:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0i3 for  {com.fathyoman.awrad/org.chromium.content.app.SandboxedProcessService0}
+12-05 21:32:12.168  4150  4150 W ProcessService: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:32:12.184  1903  2132 D ConnectivityService: requestNetwork for uid/pid:10116/4077 NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ]
+12-05 21:32:12.185  1903  2010 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] with score 60 and serial -1
+12-05 21:32:12.185  1903  2010 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] with score 60 and serial -1
+12-05 21:32:12.186  2297  2297 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] with score 60 and serial -1
+12-05 21:32:12.202  4150  4150 I LoadedApk: No resource references to update in package com.android.webview
+12-05 21:32:12.203  4150  4150 I cr_ChildProcessService: Creating new ChildProcessService pid=4150
+12-05 21:32:12.214  4077  4157 W cr_media: Requires BLUETOOTH permission
+12-05 21:32:12.241  4077  4177 D HostConnection: HostConnection::get() New Host Connection established 0x74133175bfc0, tid 4177
+12-05 21:32:12.243  4077  4177 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:32:12.244  4077  4177 D EGL_emulation: eglCreateContext: 0x74133175c060: maj 3 min 1 rcv 4
+12-05 21:32:12.244  4077  4177 D EGL_emulation: eglMakeCurrent: 0x74133175c060: ver 3 1 (tinfo 0x74137ff93960)
+12-05 21:32:12.246  4077  4177 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:32:12.263  1903  2132 D ConnectivityService: requestNetwork for uid/pid:10116/4077 NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ]
+12-05 21:32:12.246  4077  4177 E eglCodecCommon: glUtilsParamSize: unknow param 0x000082da
+12-05 21:32:12.263  1903  2010 D UntrustedWifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] with score 60 and serial -1
+12-05 21:32:12.263  1903  2010 D WifiNetworkFactory: got request NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] with score 60 and serial -1
+12-05 21:32:12.263  2297  2297 D PhoneSwitcherNetworkRequstListener: got request NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] with score 60 and serial -1
+12-05 21:32:12.280  4077  4104 D EGL_emulation: eglMakeCurrent: 0x741334df3840: ver 3 1 (tinfo 0x74137f9906a0)
+12-05 21:32:12.291  4150  4175 I cr_LibraryLoader: Time to load native libraries: 0 ms (timestamps 6550-6550)
+12-05 21:32:12.292  4150  4175 I chromium: [INFO:library_loader_hooks.cc(50)] Chromium logging enabled: level = 0, default verbosity = 0
+12-05 21:32:12.292  4150  4175 I cr_LibraryLoader: Expected native library version number "74.0.3729.185", actual native library version number "74.0.3729.185"
+12-05 21:32:12.295  4077  4177 I VideoCapabilities: Unsupported profile 4 for video/mp4v-es
+12-05 21:32:12.296  4077  4177 W cr_MediaCodecUtil: HW encoder for video/avc is not available on this device.
+12-05 21:32:12.344  4077  4177 D EGL_emulation: eglCreateContext: 0x74132ffe6d00: maj 3 min 0 rcv 3
+12-05 21:32:12.345  4077  4177 D EGL_emulation: eglMakeCurrent: 0x74132ffe6d00: ver 3 0 (tinfo 0x74137ff93960)
+12-05 21:32:12.350  4077  4177 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-05 21:32:12.522  4077  4177 I chatty  : uid=10116(com.fathyoman.awrad) identical 6 lines
+12-05 21:32:12.522  4077  4177 E eglCodecCommon: glUtilsParamSize: unknow param 0x000088ef
+12-05 21:32:12.526  4077  4177 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xe0197300]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-05 21:32:12.584  4077  4177 E chromium: [ERROR:raster_decoder.cc(2126)] [.RenderWorker-0xe0197300]GL ERROR :GL_INVALID_VALUE : glRasterCHROMIUM: Invalid font buffer.
+12-05 21:32:12.625  4077  4177 I chromium: [INFO:SkGlyph.cpp(48)] ../../third_party/skia/src/core/SkGlyph.cpp:48: fatal error: "Unknown mask format."
+12-05 21:32:12.625  4077  4177 I chromium: 
+--------- beginning of crash
+12-05 21:32:12.625  4077  4177 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4177 (Chrome_InProcGp), pid 4077 (fathyoman.awrad)
+12-05 21:32:12.666  4193  4193 I crash_dump64: obtaining output fd from tombstoned, type: kDebuggerdTombstone
+12-05 21:32:12.667  1825  1825 I /system/bin/tombstoned: received crash request for pid 4177
+12-05 21:32:12.667  4193  4193 I crash_dump64: performing dump of process 4077 (target tid = 4177)
+12-05 21:32:12.672  4193  4193 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-05 21:32:12.672  4193  4193 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86_64/generic_x86_64:10/QSR1.210820.001/7663313:userdebug/test-keys'
+12-05 21:32:12.672  4193  4193 F DEBUG   : Revision: '0'
+12-05 21:32:12.672  4193  4193 F DEBUG   : ABI: 'x86_64'
+12-05 21:32:12.672  4193  4193 F DEBUG   : Timestamp: 2026-12-05 21:32:12+0000
+12-05 21:32:12.672  4193  4193 F DEBUG   : pid: 4077, tid: 4177, name: Chrome_InProcGp  >>> com.fathyoman.awrad <<<
+12-05 21:32:12.673  4193  4193 F DEBUG   : uid: 10116
+12-05 21:32:12.673  4193  4193 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-05 21:32:12.673  4193  4193 F DEBUG   :     rax 0000000000000000  rbx 0000000000000fed  rcx 000074140bb953f8  rdx 0000000000000006
+12-05 21:32:12.673  4193  4193 F DEBUG   :     r8  0000000000001002  r9  0000000000000000  r10 00007413305b4b40  r11 0000000000000246
+12-05 21:32:12.673  4193  4193 F DEBUG   :     r12 000074132fff36e0  r13 0000000000000001  r14 00007413305b4bc8  r15 0000000000001051
+12-05 21:32:12.673  4193  4193 F DEBUG   :     rdi 0000000000000fed  rsi 0000000000001051
+12-05 21:32:12.673  4193  4193 F DEBUG   :     rbp 0000000000000000  rsp 00007413305b4b38  rip 000074140bb953f8
+12-05 21:32:12.675  4193  4193 F DEBUG   : 
+12-05 21:32:12.675  4193  4193 F DEBUG   : backtrace:
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #00 pc 00000000000943f8  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #01 pc 0000000000097146  /apex/com.android.runtime/lib64/bionic/libc.so (abort+182) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #02 pc 00000000034ffcc1  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #03 pc 0000000001e9797c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #04 pc 0000000001e979d8  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #05 pc 0000000001ee337c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.676  4193  4193 F DEBUG   :       #06 pc 0000000003bec1a7  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #07 pc 0000000003bec044  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #08 pc 0000000003be8bb2  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #09 pc 0000000003be4e52  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #10 pc 0000000003be6c9a  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #11 pc 00000000039ed717  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #12 pc 0000000003c5d15d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #13 pc 0000000003c5c821  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #14 pc 0000000003c61d91  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #15 pc 0000000003c60a89  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #16 pc 00000000039f033c  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #17 pc 0000000002e732c3  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #18 pc 0000000002e81a2b  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #19 pc 0000000002e81827  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #20 pc 0000000002e4e453  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #21 pc 0000000002e823a0  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #22 pc 0000000002e61088  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #23 pc 0000000002e9828d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #24 pc 0000000002ec058d  /system/product/app/webview/webview.apk!libwebviewchromium.so (offset 0x534e000) (BuildId: 815956a188765ff5a3a2c98a73b3f508d0ebfeaa)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #25 pc 0000000000100fce  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+30) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-05 21:32:12.677  4193  4193 F DEBUG   :       #26 pc 0000000000098fe7  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+55) (BuildId: b5c6019a3b4ea61b5e9a2f56319b584e)
+12-05 21:32:12.869  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:32:12.898  1825  1825 E /system/bin/tombstoned: Tombstone written to: /data/tombstones/tombstone_03
+12-05 21:32:12.899  1903  1935 I BootReceiver: Copying /data/tombstones/tombstone_03 to DropBox (SYSTEM_TOMBSTONE)
+12-05 21:32:12.899  1903  1935 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x2
+12-05 21:32:12.912  1903  4200 W ActivityTaskManager:   Force finishing activity com.fathyoman.awrad/.MenuActivity
+12-05 21:32:12.914  1903  4200 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:12.918  1903  1921 I ActivityManager: Showing crash dialog for package com.fathyoman.awrad u0
+12-05 21:32:12.914  1903  4200 I chatty  : uid=1000(system) NativeCrashRepo identical 8 lines
+12-05 21:32:12.914  1903  4200 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:12.918  1903  1921 E system_server: Invalid ID 0x00000000.
+12-05 21:32:12.921  1903  4201 I DropBoxManagerService: add tag=data_app_native_crash isTagEnabled=true flags=0x2
+12-05 21:32:12.944  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 389120
+12-05 21:32:12.956  1700  1700 I chatty  : uid=1000(system) allocator@2.0-s identical 1 line
+12-05 21:32:12.957  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 389120
+12-05 21:32:12.958  1903  3636 D EGL_emulation: eglMakeCurrent: 0x74132a0b22c0: ver 3 1 (tinfo 0x74132b201ac0)
+12-05 21:32:12.984  1903  1994 W InputDispatcher: channel 'eb3854 Toast (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-05 21:32:12.984  1903  1994 E InputDispatcher: channel 'eb3854 Toast (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-05 21:32:12.985  1903  1994 W InputDispatcher: channel '6962cde com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-05 21:32:12.985  1903  1994 E InputDispatcher: channel '6962cde com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-05 21:32:12.985  1903  1994 W InputDispatcher: channel 'dead890 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-05 21:32:12.985  1903  1994 E InputDispatcher: channel 'dead890 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-05 21:32:12.989  1903  1994 W InputDispatcher: channel '50efb42 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-05 21:32:12.989  1903  1994 E InputDispatcher: channel '50efb42 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-05 21:32:12.992  1903  3543 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ], android.os.BinderProxy@1303107)
+12-05 21:32:12.994  1903  1919 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=29, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10116] ], android.os.BinderProxy@2df3234)
+12-05 21:32:12.994  1903  3543 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=31, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND Uid: 10116] ], android.os.BinderProxy@28c685d)
+12-05 21:32:12.994  1903  3543 D ConnectivityService: ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ], android.os.BinderProxy@282f5d2)
+12-05 21:32:12.994  1903  2013 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=28, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] (release request)
+12-05 21:32:12.995  1903  2013 D ConnectivityService: releasing NetworkRequest [ TRACK_DEFAULT id=30, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10116] ] (release request)
+12-05 21:32:12.996  1903  2295 I ActivityManager: Process com.fathyoman.awrad (pid 4077) has died: fore TOP 
+12-05 21:32:13.006  1664  1664 I Zygote  : Process 4077 exited due to signal 6 (Aborted)
+12-05 21:32:13.006  1903  2132 I WindowManager: WIN DEATH: Window{eb3854 u0 Toast}
+12-05 21:32:13.006  1903  2132 W InputDispatcher: Attempted to unregister already unregistered input channel 'eb3854 Toast (server)'
+12-05 21:32:13.009  2256  2256 I Zygote  : Process 4150 exited cleanly (0)
+12-05 21:32:13.010  1903  3544 I WindowManager: WIN DEATH: Window{dead890 u0 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity}
+12-05 21:32:13.011  1903  3544 W InputDispatcher: Attempted to unregister already unregistered input channel 'dead890 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)'
+12-05 21:32:13.025  1903  3543 I WindowManager: WIN DEATH: Window{6962cde u0 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity}
+12-05 21:32:13.025  1903  3543 W InputDispatcher: Attempted to unregister already unregistered input channel '6962cde com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)'
+12-05 21:32:13.028  1903  3865 I WindowManager: WIN DEATH: Window{50efb42 u0 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity}
+12-05 21:32:13.028  1903  3865 W InputDispatcher: Attempted to unregister already unregistered input channel '50efb42 com.fathyoman.awrad/com.fathyoman.awrad.MenuActivity (server)'
+12-05 21:32:13.043  1903  2295 W ActivityManager: Exception when unbinding service com.fathyoman.awrad/org.chromium.content.app.SandboxedProcessService0
+12-05 21:32:13.043  1903  2295 W ActivityManager: android.os.DeadObjectException
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at android.os.BinderProxy.transact(BinderProxy.java:510)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1612)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:3146)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:3547)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:13694)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3596)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3748)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1504)
+12-05 21:32:13.043  1903  2295 W ActivityManager: 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:620)
+12-05 21:32:13.043  1734  1734 W lowmemorykiller: Failed to open /proc/4150/oom_score_adj; errno=2: process 4150 might have been killed
+12-05 21:32:13.045  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 10116 pid 4077 in 41ms
+12-05 21:32:13.052  1903  2295 W ActivityManager: Scheduling restart of crashed service com.fathyoman.awrad/.PrayerNotifService in 1000ms
+12-05 21:32:13.062  1903  2295 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:13.078  1903  2295 I ActivityManager: Killing 4150:com.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0a116i3 (adj 900): isolated not needed
+12-05 21:32:13.075  1903  2295 I chatty  : uid=1000(system) Binder:1903_9 identical 18 lines
+12-05 21:32:13.075  1903  2295 W InputReader: Device has associated, but no associated display id.
+12-05 21:32:13.078  1903  1931 I libprocessgroup: Successfully killed process cgroup uid 99003 pid 4150 in 0ms
+12-05 21:32:13.082  1903  1923 W ActivityManager: setHasOverlayUi called on unknown pid: 4077
+12-05 21:32:13.104  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:13.115  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:13.128  2575  2715 D EGL_emulation: eglMakeCurrent: 0x7413347f9160: ver 3 1 (tinfo 0x74137f93f2a0)
+12-05 21:32:13.143  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:13.155  2575  2575 E libprocessgroup: set_timerslack_ns write failed: Operation not permitted
+12-05 21:32:13.414  1903  1923 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{17d5ece u0 com.fathyoman.awrad/.MenuActivity t-1 f}
+12-05 21:32:13.542  1903  1922 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-05 21:32:13.545  1903  1922 I chatty  : uid=1000(system) android.io identical 3 lines
+12-05 21:32:13.547  1903  1922 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-05 21:32:13.589  1903  1903 W NotificationService: Object died trying to hide notification android.app.ITransientNotification$Stub$Proxy@4194971 in package com.fathyoman.awrad
+12-05 21:32:13.593  1903  1923 W WindowManager: Unable to start animation, surface is null or no children.
+12-05 21:32:14.068  1664  1664 D Zygote  : Forked child process 4204
+12-05 21:32:14.068  1903  1930 I ActivityManager: Start proc 4204:com.fathyoman.awrad/u0a116 for service {com.fathyoman.awrad/com.fathyoman.awrad.PrayerNotifService}
+12-05 21:32:14.073  4204  4204 W fathyoman.awra: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:32:15.629  3483  4133 D DownloadManager: [1] Finished with status SUCCESS
+12-05 21:32:15.835  4204  4204 V ActivityThread: Recovering failed rename /storage/emulated/0/Android/data/com.fathyoman.awrad/files/Download/awrad-update.dl to /data/user/0/com.fathyoman.awrad/cache/awrad-update.apk
+12-05 21:32:15.880  4204  4204 W fathyoman.awrad: type=1400 audit(0.0:17): avc: denied { relabelfrom } for name="awrad-update.apk" dev="vdc" ino=123488 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:app_data_file:s0:c116,c256,c512,c768 tclass=file permissive=0 app=com.fathyoman.awrad
+12-05 21:32:16.113  1903  2484 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-05 21:32:19.213  1903  1922 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-05 21:32:22.401  1903  4232 D WificondControl: Scan result ready event
+12-05 21:32:19.218  1903  1922 I chatty  : uid=1000(system) android.io identical 6 lines
+12-05 21:32:19.219  1903  1922 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-05 21:32:24.592  1903  1903 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@a5a4589
+12-05 21:32:32.946  1773  1773 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-05 21:32:32.946  1758  1758 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-05 21:32:37.348  4238  4238 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:32:37.350  4238  4238 I AndroidRuntime: Using default boot image
+12-05 21:32:37.350  4238  4238 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:32:37.351  4238  4238 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:32:37.377  4238  4238 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:32:37.380  4238  4238 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:32:37.382  4238  4238 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:32:37.383  4238  4238 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:32:37.389  4238  4238 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:32:37.392  4238  4238 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 21:32:37.397  1903  1903 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-05 21:32:38.414  4238  4238 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-05 21:32:38.416  1903  3544 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@9eb369
+12-05 21:32:38.417  1903  1903 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-05 21:32:38.422  4238  4238 D AndroidRuntime: Shutting down VM
+12-05 21:32:40.529  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:40.538  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:32:40.538  4258  4258 W Gralloc3: mapper 3.x is not supported
+12-05 21:32:40.541  4258  4258 D HostConnection: createUnique: call
+12-05 21:32:40.542  4258  4258 D HostConnection: HostConnection::get() New Host Connection established 0x7fc5a1de65a0, tid 4258
+12-05 21:32:40.544  4258  4258 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:32:40.544  4258  4258 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:32:40.544  4258  4258 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:32:40.547  4258  4258 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:32:40.547  4258  4258 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fff2c000 size 0xca000
+12-05 21:32:40.636  4260  4260 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-05 21:32:40.637  4260  4260 I AndroidRuntime: Using default boot image
+12-05 21:32:40.637  4260  4260 I AndroidRuntime: Leaving lock profiling enabled
+12-05 21:32:40.639  4260  4260 I app_process: Core platform API reporting enabled, enforcing=false
+12-05 21:32:40.667  4260  4260 D ICU     : Time zone APEX file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-05 21:32:40.669  4260  4260 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-05 21:32:40.672  4260  4260 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:32:40.672  4260  4260 I app_process: The ClassLoaderContext is a special shared library.
+12-05 21:32:40.680  4260  4260 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-05 21:32:40.682  4260  4260 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-05 21:32:41.698  4260  4260 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-05 21:32:40.688  1903  1903 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-05 21:32:41.699  1903  3544 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@bdc817f
+12-05 21:32:41.701  1903  1903 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-05 21:32:41.706  4260  4260 D AndroidRuntime: Shutting down VM
+12-05 21:32:41.797  1700  1700 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 823296
+12-05 21:32:41.806  1566  1566 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-05 21:32:41.806  4280  4280 W Gralloc3: mapper 3.x is not supported
+12-05 21:32:41.810  4280  4280 D HostConnection: createUnique: call
+12-05 21:32:41.810  4280  4280 D HostConnection: HostConnection::get() New Host Connection established 0x7971657845a0, tid 4280
+12-05 21:32:41.812  4280  4280 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_1 
+12-05 21:32:41.812  4280  4280 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-05 21:32:41.812  4280  4280 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ffff4000 size 0x2000
+12-05 21:32:41.814  4280  4280 D eglCodecCommon: allocate: Ask for block of size 0xc9000
+12-05 21:32:41.814  4280  4280 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3fff2c000 size 0xca000
