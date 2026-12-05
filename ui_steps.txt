@@ -1,24 +1,21 @@
 sh settings put system font_scale 1.0
 stop
-start com.fathyoman.awrad/.AwliyaActivity
-sleep 14
-shot awl_home
-swipe 540 1900 540 700
-sleep 3
-shot awl_home_list
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(4)'
-sleep 14
-shot awl_maqamat
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es id badawi
-sleep 14
-shot awl_badawi
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(9)'
-sleep 14
-shot awl_notes
-stop
 start com.fathyoman.awrad/.AwliyaActivity --es id wq31
 sleep 14
-shot awl_badge
+shot p2_badge_card
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es js "awlSearch('البدوي')"
+sleep 14
+shot p2_search_badawi
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(5)'
+sleep 14
+shot p2_turuq
+stop
+start com.fathyoman.awrad/.PageActivity --es page mn16
+sleep 14
+shot p2_book_bar
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es id nb_q6016435
+sleep 14
+shot p2_note_card
