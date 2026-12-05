@@ -1,17 +1,22 @@
 sh settings put system font_scale 1.0
 stop
-start AwliyaActivity --es id wq31
+start com.fathyoman.awrad/.AwliyaActivity --es id wq31
 sleep 16
-shot f_wq31
+shot f2_wq31
 stop
-start AwliyaActivity --es js "awlOpenSec(4)" --es js2 "document.querySelectorAll('.gt')[2].scrollIntoView()"
-sleep 20
-shot f_misr
+start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(4)'
+sleep 16
+shot f2_misr_top
+swipe 540 1900 540 900
+sleep 2
+swipe 540 1900 540 900
+sleep 3
+shot f2_sham
 stop
-start AwliyaActivity --es js "awlOpenSec(9)"
+start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(9)'
+sleep 15
+shot f2_notes
+stop
+start com.fathyoman.awrad/.PageActivity --es page mn16
 sleep 14
-shot f_notes
-stop
-start PageActivity --es page mn16
-sleep 13
-shot f_book
+shot f2_book
