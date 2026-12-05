@@ -100,6 +100,11 @@ jobs:
           adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+          # a denser screen so both wird cards fit in one frame: the daily card fills the
+          # viewport and the seeded page card's own row sat below the fold
+          adb shell wm size | tee out/wm_size.txt
+          adb shell wm density | tee out/wm_density_before.txt
+          adb shell wm density 280
           adb shell am force-stop \$P; sleep 2
           UID_APP=\$(adb shell stat -c %u /data/data/\$P | tr -d '\r')
           GID_APP=\$(adb shell stat -c %g /data/data/\$P | tr -d '\r')
@@ -118,8 +123,6 @@ jobs:
             echo "t=\$((i * 2))s \$(cur)" >> out/steps.txt
             shot "seq_\$i.png"
           done
-          # scroll the wird so the seeded page card's own row is in the frame, not just its number
-          adb shell input swipe 540 1900 540 1000 300
           for i in 8 9 10; do
             sleep 2
             echo "t=\$((i * 2))s after swipe \$(cur)" >> out/steps.txt
@@ -144,6 +147,7 @@ jobs:
             FAIL=1
           fi
           adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
+          adb shell wm density reset
           adb shell am force-stop \$P
           echo "FAIL=\$FAIL" | tee out/verdict.txt
           if [ "\$FAIL" != "0" ]; then exit 1; fi
