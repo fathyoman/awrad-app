@@ -173,12 +173,14 @@ public final class Banners {
 
     static class TextPlank extends View {
         private final String title;
+        private final boolean section;
         private Bitmap bmp;
         private static android.util.LruCache<String, Bitmap> cache;
 
-        TextPlank(Activity a, String t) {
+        TextPlank(Activity a, String t, boolean isSection) {
             super(a);
             title = t == null ? "" : t;
+            section = isSection;
         }
 
         @Override
@@ -188,7 +190,7 @@ public final class Banners {
                 return;
             }
             if (bmp == null || bmp.getWidth() != w || bmp.getHeight() != h) {
-                bmp = build((Activity) getContext(), title, w, h);
+                bmp = build((Activity) getContext(), title, section, w, h);
             }
             if (bmp != null) {
                 c.drawBitmap(bmp, 0, 0, null);
@@ -209,12 +211,12 @@ public final class Banners {
             }
         }
 
-        static Bitmap build(Activity a, String title, int w, int h) {
+        static Bitmap build(Activity a, String title, boolean section, int w, int h) {
             if (cache == null) {
                 cache = new android.util.LruCache<String, Bitmap>(64);
             }
             final String style = menuStyle;
-            String key = style + "|" + title + "|" + w + "x" + h + "@" + Skin.version();
+            String key = style + "|" + section + "|" + title + "|" + w + "x" + h + "@" + Skin.version();
             Bitmap hit = cache.get(key);
             if (hit != null) {
                 return hit;
@@ -247,12 +249,12 @@ public final class Banners {
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setColor(0xFFD5DCD8);
                 float d = a.getResources().getDisplayMetrics().density;
-                float size = 26f * d;
+                float size = (section ? 30f : 25f) * d;
                 if ("v2".equals(style)) {
                     p.setColor(0xFFE3E9E5);
                 } else if ("v3".equals(style)) {
                     p.setColor(0xFFCFD6D2);
-                    size = 28f * d;
+                    size = (section ? 32f : 27f) * d;
                 }
                 p.setShadowLayer(("v2".equals(style) ? 4f : 2f) * d, 0f, 1.5f * d, 0xCC000000);
                 p.setSubpixelText(true);
@@ -347,7 +349,9 @@ public final class Banners {
             String pgc = item == null ? "" : item.optString("page", "");
             String idc = item == null ? "" : item.optString("id", "");
             String tc = pgc.length() > 0 ? Data.pageTitle(pgc) : Data.sectionTitle(idc);
-            row.addView(new TextPlank(a, tc), lp);
+            boolean isSec = item != null && item.optJSONArray("children") != null
+                    && item.optJSONArray("children").length() > 0;
+            row.addView(new TextPlank(a, tc, isSec), lp);
         } else {
             // themed plank: original lettering mask tinted over a code-drawn
             // muted dark base, so the boxes follow the active look (43089404)
