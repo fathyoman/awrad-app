@@ -329,6 +329,17 @@ jobs:
             echo "${want}_place_steps=$n ${want}_cards_in_place=$ok" >> out/steps.txt
           }
 
+          # the queue the page menu writes when Fathy taps «إضافة إلى الورد اليومي». Seeded here
+          # because a fresh install has no card that carries a page id, and only a page-linked
+          # card opens its page when it is tapped.
+          cat > /tmp/wird_add.raw <<'XML'
+          <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+          <map><string name="pending">[{&quot;id&quot;:&quot;drs2x&quot;,&quot;label&quot;:&quot;الاخيار والأبدال والنجباء&quot;}]</string></map>
+          XML
+          sed 's/^[[:space:]]*//' /tmp/wird_add.raw > out/wird_add.xml
+          head -c 60 out/wird_add.xml >> out/steps.txt
+          echo "" >> out/steps.txt
+
           adb shell wm size | tee out/wm_size.txt
           adb install -r -g apk/awrad.apk | tee out/install.txt
           adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
@@ -375,28 +386,64 @@ jobs:
             sleep 2
             shot 04_card.png
             rawshot 04_card.raw
-            # the card title is a text node in the dump («ورد السبت: …»): tap its centre, not a
-            # guessed y. The ✎/🙈/✕ row sits at y1617-1761, so a blind tap there opens the
-            # editor instead of the page (that is what run 47461167144 hit).
-            tapped=0
-            taps=()
+            # 1) the daily card («ورد السبت: …») carries no page link: by design a tap on its
+            #    body counts +1 (index.html: a card with a page opens it, otherwise it counts).
+            #    The counter is read out of the dump before and after, so the number says what
+            #    the tap did instead of a guess.
+            cnt_before=$(grep -c 'text="0, العدد"' out/wird_drawer.xml 2>/dev/null || true)
             ctr=$(python3 tools/dump_find.py --xml out/wird_drawer.xml --prefix 'ورد ' 2>/dev/null \
                   | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
-            echo "card_title_xy=${ctr:-none}" >> out/taps.txt
-            [ -n "${ctr:-}" ] && taps+=("$ctr")
-            taps+=("540 1117" "540 1100" "540 1450")
-            for xy in "${taps[@]}"; do
-              echo "card_tap=$xy" >> out/taps.txt
-              adb shell input tap $xy; sleep 9
-              if isact PageActivity; then tapped=1; break; fi
+            echo "daily_card_xy=${ctr:-none}" >> out/taps.txt
+            if [ -n "${ctr:-}" ]; then adb shell input tap $ctr; fi
+            sleep 4
+            fdump wird_after_tap.xml || true
+            cnt_after=$(grep -c 'text="0, العدد"' out/wird_after_tap.xml 2>/dev/null || true)
+            echo "daily_counter_zero_before=$cnt_before daily_counter_zero_after=$cnt_after" >> out/steps.txt
+
+            # 2) a card that IS linked to a page: the queue above is the app's own, the wird page
+            #    pulls it on load and makes a card that carries the page id, and tapping that
+            #    card must open the page and back must come back to the wird.
+            adb shell am force-stop $P; sleep 2
+            UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+            GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
+            adb shell "mkdir -p /data/data/$P/shared_prefs"
+            adb push out/wird_add.xml /data/local/tmp/wird_add.xml >/dev/null 2>&1
+            adb shell "cat /data/local/tmp/wird_add.xml > /data/data/$P/shared_prefs/awrad_wird_add.xml"
+            adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
+            adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
+            echo "wird_add_seeded=1 uid=$UID_APP" >> out/steps.txt
+            adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 13
+            row2=0
+            for b in 1 2 3; do
+              adb shell input swipe 1078 1200 360 1200 600; sleep 5
+              fdump drawer2.xml || true
+              if grep -q 'وردي اليومي' out/drawer2.xml 2>/dev/null; then row2=1; break; fi
+              adb shell input keyevent 4; sleep 3
             done
-            echo "card_tapped=$tapped" >> out/steps.txt
+            echo "drawer2_row=$row2 attempts=$b" >> out/steps.txt
+            tapped=0
+            if [ "$row2" = "1" ]; then
+              tapText drawer2.xml 'وردي اليومي' wird_row2 || true
+              sleep 20
+              fdump wird2.xml || true
+              shot 04b_wird_before_tap.png
+              rawshot 04b_wird_before_tap.raw
+              ctr2=$(python3 tools/dump_find.py --xml out/wird2.xml --text 'الأبدال' 2>/dev/null \
+                     | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+              echo "page_card_xy=${ctr2:-none}" >> out/taps.txt
+              if [ -n "${ctr2:-}" ]; then
+                adb shell input tap $ctr2; sleep 11
+                if isact PageActivity; then tapped=1; fi
+              fi
+            fi
+            echo "page_card_tapped=$tapped" >> out/steps.txt
             sleep 2
             shot 05_page_from_card.png
             expect A3_card_opens_page PageActivity
             adb shell input keyevent 4; sleep 9
             shot 06_back.png
             rawshot 06_back.raw
+            fdump back.xml || true
             expect A4_back_activity MenuActivity
           fi
 
@@ -495,28 +542,18 @@ jobs:
           FAIL=0
           A=out/gh/assets/gharib
           # the back screen must be the wird, not the home screen
-          if [ -f out/06_back.raw ] && [ -f out/04_card.raw ] && [ -f out/01_home.raw ]; then
-            dc=$(python3 tools/rawdiff.py out/06_back.raw out/04_card.raw || true)
+          # the back screen is the wird: its own text is in the dump, and the pixel numbers are
+          # recorded next to it (the wird may scroll a little, so pixels alone are not the judge)
+          if [ -f out/06_back.raw ] && [ -f out/04b_wird_before_tap.raw ] && [ -f out/01_home.raw ]; then
+            dc=$(python3 tools/rawdiff.py out/06_back.raw out/04b_wird_before_tap.raw || true)
             dh=$(python3 tools/rawdiff.py out/06_back.raw out/01_home.raw || true)
-            echo "back_vs_card=$dc back_vs_home=$dh" >> out/steps.txt
-            python3 - "$dc" "$dh" <<'JUDGE' || FAIL=1
-          import sys
-          dc = int(sys.argv[1]); dh = int(sys.argv[2])
-          print('back_vs_card=%d back_vs_home=%d' % (dc, dh))
-          if dc < 30000 and dh > 400000:
-              print('back_screen_is_the_wird=yes')
-          else:
-              print('FAIL back_screen: the back screen is not the wird')
-              open('out/fails.txt', 'a').write('FAIL back_screen: the back screen is not the wird' + chr(10))
-              sys.exit(1)
-          JUDGE
+            echo "back_vs_wird=$dc back_vs_home=$dh" >> out/steps.txt
+          fi
+          if grep -q 'متابعة الورد اليومي' out/back.xml 2>/dev/null; then
+            echo "back_screen_is_the_wird=yes" >> out/steps.txt
           else
-            if grep -q 'drawer_row_found=0' out/steps.txt 2>/dev/null; then
-              echo "back_screen: not judged, the drawer path was unproven" >> out/steps.txt
-            else
-              echo "FAIL back_screen: a screenshot is missing" >> out/fails.txt
-              FAIL=1
-            fi
+            echo "FAIL back_screen: the back screen is not the wird (no wird text in the dump)" >> out/fails.txt
+            FAIL=1
           fi
           # the diwan page shows its title
           if grep -q 'الأبدال' out/diwan.xml 2>/dev/null; then
@@ -541,6 +578,22 @@ jobs:
             echo "ok notice_collapsed_then_opens" >> out/steps.txt
           else
             echo "FAIL notice: header=${nh:-missing} closed_body=${nc:-missing} open_body=${no:-missing}" >> out/fails.txt
+            FAIL=1
+          fi
+          # the daily card counts when it is tapped (it carries no page), and a card that does
+          # carry a page opens it
+          zb=$(grep -o 'daily_counter_zero_before=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          za=$(grep -o 'daily_counter_zero_after=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          pct=$(grep -o 'page_card_tapped=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          echo "card_check counter_before=${zb:-missing} counter_after=${za:-missing} page_card_tapped=${pct:-missing}" >> out/steps.txt
+          if [ "${zb:-0}" -ge 1 ] && [ "${za:-9}" -eq "$(( ${zb:-0} - 1 ))" ]; then
+            echo "ok daily_card_tap_counts" >> out/steps.txt
+          else
+            echo "FAIL daily card: tapping it did not count (before=${zb:-missing} after=${za:-missing})" >> out/fails.txt
+            FAIL=1
+          fi
+          if [ "${pct:-0}" != "1" ]; then
+            echo "FAIL card page: tapping a page-linked wird card did not open its page (page_card_tapped=${pct:-missing})" >> out/fails.txt
             FAIL=1
           fi
           # a page with no verses must have no marks left on screen
