@@ -108,6 +108,43 @@ def unpack():
         with open(out, 'wb') as fh:
             fh.write(lzma.decompress(base64.b64decode(raw)))
         print('unpacked tools html from', len(parts), 'parts')
+    inject_book_pages()
+
+
+def inject_book_pages():
+    """Proof-only: merge bookpages/pages.json into the app asset set.
+
+    Runs only when the branch carries bookpages/ (the book page proof branch), so a normal
+    build is untouched. The assets themselves still come from the ASSETS_URL packs.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, 'bookpages', 'pages.json')
+    if not os.path.exists(src):
+        return
+    import hashlib
+    import shutil
+    pages = json.load(open(src, encoding='utf-8'))
+    p2p = os.path.join(here, 'app/src/main/assets/pages2.json')
+    p2 = json.load(open(p2p, encoding='utf-8'))
+    n = 0
+    for pid, pg in pages.items():
+        rel = 'text/%s/s0.txt' % pid
+        dst = os.path.join(here, 'app/src/main/assets', rel)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(os.path.join(here, 'bookpages', 'text', pid + '.txt'), dst)
+        raw = open(dst, 'rb').read()
+        pg['texts'][0]['file'] = rel
+        pg['texts'][0]['sha256'] = hashlib.sha256(raw).hexdigest()
+        pg['texts'][0]['chars'] = len(raw.decode('utf-8'))
+        p2['pages'][pid] = pg
+        n += 1
+    with open(p2p, 'w', encoding='utf-8') as fh:
+        json.dump(p2, fh, ensure_ascii=False)
+    print('book pages injected:', n, 'total pages now', len(p2['pages']))
+
+
+if __name__ == '__main__' and '--unpack' in sys.argv:
+    inject_book_pages()
 
 
 if __name__ == '__main__':
@@ -115,3 +152,4 @@ if __name__ == '__main__':
         unpack()
     else:
         pack()
+
