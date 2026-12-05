@@ -1,18 +1,28 @@
 sh settings put system font_scale 1.0
 stop
-start com.fathyoman.awrad/.AwliyaActivity --es js 'awlSearch("الشافعي")'
-sleep 17
-shot g_search_shafii
-stop
 start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(4)'
 sleep 15
-swipe 540 600 540 2000
+swipe 540 1900 540 700
 sleep 2
-swipe 540 600 540 2000
-sleep 3
-shot g_misr_a
-swipe 540 600 540 2000
+swipe 540 1900 540 700
 sleep 2
-swipe 540 600 540 2000
-sleep 3
-shot g_misr_b
+swipe 540 1900 540 700
+sleep 2
+swipe 540 1900 540 700
+sleep 2
+swipe 540 1900 540 700
+sleep 2
+sleep 2
+shot h_misr_1
+swipe 540 1900 540 700
+sleep 2
+swipe 540 1900 540 700
+sleep 2
+sleep 2
+shot h_misr_2
+swipe 540 1900 540 700
+sleep 2
+swipe 540 1900 540 700
+sleep 2
+sleep 2
+shot h_misr_3
