@@ -282,7 +282,7 @@ echo "=== leg10: verified book pages on a real page (mn01, mn10, mn16, mn17, mw2
 adb root >/dev/null 2>&1
 sleep 2
 adb shell am force-stop $PKG >/dev/null 2>&1
-for pid in mn01 mn10 mn16 mn17 mw24 mw27 mw28; do
+for pid in mn16 mn17 mw24 bbhg aba aekodsya; do
   adb shell am start -n $PKG/com.fathyoman.awrad.PageActivity --es page $pid >/dev/null 2>&1
   sleep 9
   shot "bk-$pid-top"
