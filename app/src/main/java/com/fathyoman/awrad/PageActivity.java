@@ -1752,18 +1752,41 @@ public class PageActivity extends Activity {
             bg.setStroke(Ui.dp(this, 1), 0x66C6A35C);
             card.setBackground(bg);
             card.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 12));
+            // Fathy: the notice is not eight legal lines standing open at the bottom of every
+            // page; it is one closed line that opens on a tap. The text itself is unchanged
+            // (res/raw/gharib_notice.txt, his words byte for byte).
+            final LinearLayout head = new LinearLayout(this);
+            head.setOrientation(LinearLayout.HORIZONTAL);
+            head.setGravity(Gravity.CENTER_VERTICAL);
+            head.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            head.setMinimumHeight(Ui.dp(this, 44));
+            final TextView arrow = Ui.text(this, "▾", Math.max(14f, base - 4f), 0xFF8A5A00);
+            arrow.setPadding(0, 0, Ui.dp(this, 8), 0);
+            head.addView(arrow);
             TextView h = Ui.text(this, "تنبيه وإيضاح", base, 0xFF8A5A00);
             h.setTypeface(tf, Typeface.BOLD);
             h.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             h.setTextDirection(View.TEXT_DIRECTION_RTL);
-            card.addView(h);
-            TextView t = Ui.text(this, body, Math.max(14f, base - 3f), 0xFF2B2721);
+            head.addView(h);
+            card.addView(head);
+            final TextView t = Ui.text(this, body, Math.max(14f, base - 3f), 0xFF2B2721);
             t.setTypeface(tf);
             t.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             t.setTextDirection(View.TEXT_DIRECTION_RTL);
             t.setLineSpacing(0, 1.35f);
             t.setPadding(0, Ui.dp(this, 6), 0, 0);
+            t.setVisibility(View.GONE);
             card.addView(t);
+            View.OnClickListener noticeFold = new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    boolean show = t.getVisibility() != View.VISIBLE;
+                    t.setVisibility(show ? View.VISIBLE : View.GONE);
+                    arrow.setText(show ? "▴" : "▾");
+                }
+            };
+            head.setOnClickListener(noticeFold);
+            card.setOnClickListener(noticeFold);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.setMargins(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 24));

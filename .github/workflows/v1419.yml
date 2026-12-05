@@ -300,6 +300,34 @@ jobs:
             if [ -n "${XY:-}" ]; then adb shell input tap $XY; return 0; fi
             return 1
           }
+          # Put the meanings cards themselves on screen. The anchor is the top «المصدر:» line of
+          # the block: it is driven to y≈1000 with swipes measured from the dump, so the card it
+          # belongs to (and the cards above it) sit in the middle of the screen. Blind page
+          # swipes landed on the notice box at the very bottom (run 47461167144).
+          place_scroll() {
+            xf=$1; want=$2; n=0; ok=0; prev=-1
+            for s in $(seq 1 20); do
+              fdump "$xf" || true
+              set -- $(python3 tools/dump_find.py --xml "out/$xf" --text 'المصدر' 2>/dev/null || echo "0 0 0 0 0")
+              f=$1; y1=$2; y2=$3; n=$s
+              if [ "$f" = "1" ] && [ "$y1" -ge 850 ] && [ "$y2" -le 1400 ]; then ok=1; break; fi
+              if [ "$f" = "1" ] && [ "$y1" -eq "$prev" ]; then ok=2; break; fi
+              if [ "$f" = "1" ] && [ "$y1" -lt 850 ]; then
+                prev=$y1
+                d=$((1000 - y1)); [ "$d" -gt 900 ] && d=900
+                adb shell input swipe 540 500 540 $((500 + d)) 600
+              elif [ "$f" = "1" ]; then
+                prev=$y1
+                d=$((y1 - 1000)); [ "$d" -gt 900 ] && d=900
+                adb shell input swipe 540 1900 540 $((1900 - d)) 600
+              else
+                prev=-1
+                adb shell input swipe 540 1800 540 700 400
+              fi
+              sleep 1
+            done
+            echo "${want}_place_steps=$n ${want}_cards_in_place=$ok" >> out/steps.txt
+          }
 
           adb shell wm size | tee out/wm_size.txt
           adb install -r -g apk/awrad.apk | tee out/install.txt
@@ -347,8 +375,17 @@ jobs:
             sleep 2
             shot 04_card.png
             rawshot 04_card.raw
+            # the card title is a text node in the dump («ورد السبت: …»): tap its centre, not a
+            # guessed y. The ✎/🙈/✕ row sits at y1617-1761, so a blind tap there opens the
+            # editor instead of the page (that is what run 47461167144 hit).
             tapped=0
-            for xy in "690 1692" "540 1128" "540 1600" "540 1000" "540 900" "690 1700" "540 1450"; do
+            taps=()
+            ctr=$(python3 tools/dump_find.py --xml out/wird_drawer.xml --prefix 'ورد ' 2>/dev/null \
+                  | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+            echo "card_title_xy=${ctr:-none}" >> out/taps.txt
+            [ -n "${ctr:-}" ] && taps+=("$ctr")
+            taps+=("540 1117" "540 1100" "540 1450")
+            for xy in "${taps[@]}"; do
               echo "card_tap=$xy" >> out/taps.txt
               adb shell input tap $xy; sleep 9
               if isact PageActivity; then tapped=1; break; fi
@@ -371,45 +408,45 @@ jobs:
           fdump diwan.xml || true
           echo "diwan_title_in_dump=$(grep -c 'الأبدال' out/diwan.xml 2>/dev/null || true)" >> out/steps.txt
 
-          # ---------- C) a meanings page, scrolled to the cards
+          # ---------- C) a meanings page, put on the cards themselves
           adb shell am force-stop $P; sleep 2
           adb shell am start -W -n $P/.PageActivity --es page vvhf > out/start_vvhf.txt 2>&1; sleep 8
           shot 11_vvhf_top.png
-          # the page is long poetry: keep scrolling until the meanings block itself is on screen
-          vv=0
-          # publish=true now (Fathy: every page shows its meanings to readers, drafts too):
-          # the block must show on vvhf, so scroll until it is on screen
-          vv=0
-          for s in $(seq 1 40); do
-            adb shell input swipe 540 1500 540 400 200; sleep 1
-            if [ $((s % 3)) -eq 0 ]; then
-              fdump vvhf.xml || true
-              if grep -q 'المصدر:' out/vvhf.xml 2>/dev/null; then vv=$s; break; fi
-            fi
-          done
-          # back up so the heading and the first cards are both on screen
-          adb shell input swipe 540 500 540 1500 200; sleep 1
-          adb shell input swipe 540 500 540 1500 200; sleep 2
-          echo "vvhf_block_at_swipe=$vv" >> out/steps.txt
+          place_scroll vvhf.xml vvhf
           shot 12_vvhf_meanings.png
           fdump vvhf.xml || true
 
           # a page marked rv=1 must show the block to a reader
           adb shell am force-stop $P; sleep 2
           adb shell am start -W -n $P/.PageActivity --es page a18 > out/start_a18.txt 2>&1; sleep 8
-          a18=0
-          for s in $(seq 1 40); do
-            adb shell input swipe 540 1500 540 400 200; sleep 1
-            if [ $((s % 3)) -eq 0 ]; then
-              fdump a18.xml || true
-              if grep -q 'المصدر:' out/a18.xml 2>/dev/null; then a18=$s; break; fi
-            fi
-          done
-          adb shell input swipe 540 500 540 1500 200; sleep 1
-          adb shell input swipe 540 500 540 1500 200; sleep 2
-          echo "a18_block_at_swipe=$a18" >> out/steps.txt
+          place_scroll a18.xml a18
           shot 14_a18_meanings.png
           fdump a18.xml || true
+
+          # ---------- C2) the notice: one closed line under the cards, and it opens on a tap
+          nf=0
+          for i in $(seq 1 12); do
+            fdump notice.xml || true
+            set -- $(python3 tools/dump_find.py --xml out/notice.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
+            nf=$1
+            if [ "$nf" = "1" ] && [ "$2" -ge 200 ]; then break; fi
+            adb shell input swipe 540 1800 540 600 400; sleep 1
+          done
+          sleep 1
+          fdump notice.xml || true
+          shot 15_notice_closed.png
+          set -- $(python3 tools/dump_find.py --xml out/notice.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
+          nf=$1; ny1=$2; ny2=$3; nx1=$4; nx2=$5
+          echo "notice_header=$nf notice_header_y=$ny1" >> out/steps.txt
+          echo "notice_body_closed=$(grep -c 'ثمرة بحث' out/notice.xml 2>/dev/null || true)" >> out/steps.txt
+          if [ "$nf" = "1" ] && [ "$ny1" -ge 200 ]; then
+            adb shell input tap $(( (nx1 + nx2) / 2 )) $(( (ny1 + ny2) / 2 ))
+            echo "notice_tap=$(( (nx1 + nx2) / 2 )) $(( (ny1 + ny2) / 2 ))" >> out/taps.txt
+          fi
+          sleep 2
+          fdump notice_open.xml || true
+          shot 16_notice_open.png
+          echo "notice_body_open=$(grep -c 'ثمرة بحث' out/notice_open.xml 2>/dev/null || true)" >> out/steps.txt
 
           # ---------- D) a page with no verse brackets: no marks may be left
           adb shell am force-stop $P; sleep 2
@@ -495,6 +532,17 @@ jobs:
           # a18 is marked rv=1: the block must show
           python3 tools/check_meanings_dump.py --xml out/a18.xml --gharib $A/a18.json --label v1419_a18_shown \
               --expect-title yes --title-or-card --min-any 0.02 >> out/steps.txt 2>&1 || FAIL=1
+          # the notice is one closed line and it opens on a tap (Fathy, run 47461167144 review)
+          nh=$(grep -o 'notice_header=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          nc=$(grep -o 'notice_body_closed=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          no=$(grep -o 'notice_body_open=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          echo "notice_check header=${nh:-missing} closed_body=${nc:-missing} open_body=${no:-missing}" >> out/steps.txt
+          if [ "${nh:-0}" = "1" ] && [ "${nc:-9}" = "0" ] && [ "${no:-0}" -ge 1 ]; then
+            echo "ok notice_collapsed_then_opens" >> out/steps.txt
+          else
+            echo "FAIL notice: header=${nh:-missing} closed_body=${nc:-missing} open_body=${no:-missing}" >> out/fails.txt
+            FAIL=1
+          fi
           # a page with no verses must have no marks left on screen
           m=$(grep -o 'kkk_marks_in_dump=[0-9-]*' out/steps.txt | head -1 | cut -d= -f2)
           echo "kkk_marks=$m" >> out/steps.txt
