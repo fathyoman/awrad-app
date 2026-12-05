@@ -37,6 +37,8 @@ jobs:
 
       - name: unpack source
         run: |
+          # unpack.py writes the bundle over the checkout: an edit missing from it is lost (1.420)
+          python3 tools/bundle_update.py --check
           python3 unpack.py
           test -f app/src/main/AndroidManifest.xml
 
@@ -245,6 +247,15 @@ jobs:
           python3 tools/check_manifest.py .
           bash build.sh
           python3 tools/verify_apk.py build/awrad.apk
+          # the code of this release must be in the apk, not just in the repo
+          python3 - <<'PY'
+          import glob, zipfile
+          z = zipfile.ZipFile('build/awrad.apk')
+          dex = b''.join(z.read(n) for n in z.namelist() if n.startswith('classes') and n.endswith('.dex'))
+          for w in (b'ExplainActivity', b'firstLineTitle'):
+              assert w in dex, 'missing from the apk: ' + w.decode()
+          print('code gate ok: ExplainActivity, firstLineTitle')
+          PY
           # the published apk must carry the researcher's meanings, not the pack's old ones
           python3 - <<'PY'
           import json, re, zipfile
