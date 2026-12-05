@@ -24,6 +24,7 @@ Rules that keep the build honest:
 """
 import argparse
 import csv
+import difflib
 import glob
 import json
 import os
@@ -117,6 +118,43 @@ def main():
     no_meaning = []
     before_after = []
 
+    # a word can sit on more than one card of the same page (two cards with the same headword,
+    # or one card whose search forms carry it). The csv repeats the word once per card in those
+    # cases, so the k-th row for a word goes to the k-th matching card; a lone row that matches
+    # several cards goes to the one whose current text is closest to the new one.
+    def plan(page_rows):
+        out = {}
+        by_word = {}
+        for r in page_rows:
+            by_word.setdefault(cell(r, 'word', 'الكلمة'), []).append(r)
+        for word, group in by_word.items():
+            path = os.path.join(a.gharib, cell(group[0], 'page', 'الصفحة', 'id') + '.json')
+            if not os.path.exists(path):
+                continue
+            items = (touched[path][0] if path in touched else load(path)).get('items') or []
+            hits = find_card(items, word)
+            if not hits:
+                continue
+            if len(hits) == len(group):
+                for r, i in zip(group, hits):
+                    out[id(r)] = i
+            elif len(hits) == 1:
+                for r in group:
+                    out[id(r)] = hits[0]
+            else:
+                free = list(hits)
+                for r in group:
+                    if not free:
+                        break
+                    want = cell(r, 'meaning', 'المعنى')
+                    best = max(free, key=lambda i: difflib.SequenceMatcher(
+                        None, items[i].get('m') or '', want).ratio())
+                    out[id(r)] = best
+                    free.remove(best)
+        return out
+
+    plan_cache = {}
+
     for row in rows:
         page = cell(row, 'page', 'الصفحة', 'id')
         word = cell(row, 'word', 'الكلمة')
@@ -140,13 +178,16 @@ def main():
         else:
             data = load(path)
         items = data.get('items') or []
+        if page not in plan_cache:
+            plan_cache[page] = plan([r for r in rows if cell(r, 'page', 'الصفحة', 'id') == page])
         hits = find_card(items, word)
         if not hits:
             missing_word.append((page, word))
             continue
+        idx = plan_cache[page].get(id(row), hits[0])
         if len(hits) > 1:
             ambiguous.append((page, word, len(hits)))
-        it = items[hits[0]]
+        it = items[idx]
         before_after.append((page, word, len(it.get('m') or ''), len(meaning)))
         it['m'] = meaning
         if src:
@@ -155,7 +196,7 @@ def main():
             it['url'] = url
         else:
             it.pop('url', None)
-        touched.setdefault(path, (data, set()))[1].add(hits[0])
+        touched.setdefault(path, (data, set()))[1].add(idx)
 
     if a.write:
         for path, (data, _idxs) in touched.items():
@@ -168,7 +209,7 @@ def main():
     if missing_word:
         print('no card for the word: %d %s' % (len(missing_word), missing_word[:5]))
     if ambiguous:
-        print('word matched more than one card: %d %s' % (len(ambiguous), ambiguous[:5]))
+        print('word matched more than one card (paired in file order): %d %s' % (len(ambiguous), ambiguous[:5]))
     if no_meaning:
         print('row without a meaning: %d %s' % (len(no_meaning), no_meaning[:5]))
     if before_after:
