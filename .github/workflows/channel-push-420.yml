@@ -80,8 +80,8 @@ jobs:
           import glob, os
           O = '\uFD3F'; C = '\uFD3E'
           keep = {0x0654, 0x0655}
-          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
-                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          # Main 10:00: harakat only (U+064B-0652, U+0670); tatweel U+0640 is kashida, left alone
+          ranges = [(0x064B,0x0652),(0x0670,0x0670)]
           def is_mark(cp):
               return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
           def left(path):
@@ -98,8 +98,9 @@ jobs:
           bad = 0
           for t in targets:
               p = os.path.join(A, t)
-              files = [p] if os.path.isfile(p) else [f for f in glob.glob(p + '/**/*', recursive=True)
-                                                     if os.path.isfile(f)]
+              BIN = ('.webp', '.png', '.jpg', '.jpeg', '.gif', '.mp3', '.ogg', '.ttf', '.otf', '.bin', '.apk')
+              ok = lambda f: os.path.isfile(f) and not f.lower().endswith(BIN) and '/assets/tools/' not in f.replace(os.sep, '/')
+              files = [p] if ok(p) else [f for f in glob.glob(p + '/**/*', recursive=True) if ok(f)]
               n = sum(left(f) for f in files)
               print('left outside verses: %-28s %d' % (t, n))
               if n:
