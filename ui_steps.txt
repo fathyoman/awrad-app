@@ -3,13 +3,18 @@ sleep 15
 start com.fathyoman.awrad/.PageActivity --es page drs2x
 sleep 10
 tap 36 310
-tapq 300 406
+tap 300 406
 sleep 1
 key 4
 sleep 4
-tapq 70 200
-sleep 2
-shot e_drawer_tap
-swipe 1070 1200 400 1200
-sleep 1
-shot e_drawer_swipe
+tap 70 200
+sleep 4
+tap 70 200
+sleep 4
+shot e_drawer_tap2
+start com.fathyoman.awrad/.ToolsActivity
+sleep 12
+shot f_tools
+tap 1020 190
+sleep 3
+shot g_tools_drawer
