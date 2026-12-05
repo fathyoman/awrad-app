@@ -169,7 +169,8 @@ public final class Banners {
 
     /** 1.423: side-menu look, Fathy's reference (63666330): heavy Arabic face, light grey, soft shadow,
      *  one tall green ornamental plank per row, title wrapped to two lines. Three near variants to pick from. */
-    public static String menuStyle = "v1";
+    /* 1.423 final: Fathy picked v2 (bigger text, stronger shadow) - message 64343718. */
+    public static String menuStyle = "v2";
 
     static class TextPlank extends View {
         private final String title;
