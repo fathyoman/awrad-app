@@ -114,7 +114,10 @@ public class ExplainActivity extends Activity {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(frame);
 
-        String title = Data.pageLabel(id);
+        String title = first(root, "title");
+        if (title == null) {
+            title = Data.pageLabel(id);
+        }
         addText("الشرح: " + title, 22f, GOLD, true, 0);
         group("نظرة عامة", root.opt("overview"));
         JSONArray secs = root.optJSONArray("sections");
@@ -126,6 +129,7 @@ public class ExplainActivity extends Activity {
         group("الفضل", root.opt("virtue"));
         group("آداب القراءة", root.opt("reading_adab"));
         group("أسئلة مفتوحة", root.opt("open_questions"));
+        group("أسماء وطلاسم", root.opt("names_talismans"));
     }
 
     /** one labelled group: a string, an object, or an array of either. */
@@ -155,13 +159,17 @@ public class ExplainActivity extends Activity {
             return;
         }
         JSONObject j = (JSONObject) o;
-        String t = first(j, "title", "heading", "name", "q");
+        String t = first(j, "title", "heading", "span", "question", "name");
         if (t != null) {
             addText(t, underLabel ? 17f : 19f, underLabel ? INK : GOLD, true, Ui.dp(this, underLabel ? 14 : 22));
         }
         String body = first(j, "text", "body", "content", "t", "a");
         if (body != null) {
             addBody(body);
+        }
+        String tried = first(j, "tried");
+        if (tried != null) {
+            addBody("ما جرى البحث فيه: " + tried);
         }
         for (String k : new String[]{"items", "points", "paragraphs"}) {
             JSONArray a = j.optJSONArray(k);
@@ -191,7 +199,7 @@ public class ExplainActivity extends Activity {
             for (int i = 0; i < a.length(); i++) {
                 Object e = a.opt(i);
                 String line = e instanceof JSONObject
-                        ? first((JSONObject) e, "title", "name", "text", "ref", "source") : String.valueOf(e);
+                        ? first((JSONObject) e, "name", "title", "text", "ref", "source") : String.valueOf(e);
                 if (line != null && line.length() > 0) {
                     sb.append(sb.length() > 0 ? "؛ " : "").append(line);
                 }
