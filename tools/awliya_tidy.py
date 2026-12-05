@@ -74,6 +74,23 @@ SORT_HON = {'سيدي', 'سيدنا', 'السيد', 'السيده', 'الشيخ'
             'مولاي', 'مولانا', 'الامير', 'النبي'}
 
 
+
+def once_place(html):
+    """the place is written under the photo and again in the المكان row; keep the row only"""
+    m = re.search(r'<th>المكان</th><td>(.*?)</td>', html, re.S)
+    if not m:
+        return html
+    place = strip_tashkeel(re.sub(r'<[^>]+>', '', m.group(1))).strip()
+    if not place:
+        return html
+    out = []
+    for part in re.split(r'(<figcaption>.*?</figcaption>)', html, flags=re.S):
+        cap = re.sub(r'<[^>]+>', '', part).strip() if part.startswith('<figcaption>') else None
+        if cap is not None and strip_tashkeel(cap) == place:
+            continue
+        out.append(part)
+    return ''.join(out)
+
 def sort_key(name):
     s = strip_tashkeel(name)
     for a, b in (('أ', 'ا'), ('إ', 'ا'), ('آ', 'ا'), ('ى', 'ي'), ('ة', 'ه')):
@@ -147,6 +164,8 @@ def main(dry=False):
         for i, v in obj.items():
             if isinstance(v, dict) and 'n' in v:
                 v['n'] = clean_name(v['n'])[0]
+            if isinstance(v, dict) and 'h' in v:
+                v['h'] = once_place(v['h'])
             if not dry:
                 open(path, 'w', encoding='utf-8').write(
                     'AWC.%s=%s;\n' % (gid, json.dumps(obj, ensure_ascii=False, separators=(',', ':'))))
