@@ -1,0 +1,782 @@
+name: v1420
+
+# The single version: the daily wird (drawer row, card, page, back), the 30 diwan pages,
+# batch 5, the meanings (15,339 cards, drafts included) and the tashkeel taken off the page
+# texts with the Quran verses left marked. One APK, one run, numbers read back out of it.
+on:
+  push:
+    branches: [v1420]
+  workflow_dispatch:
+    inputs:
+      page_card_only:
+        description: 'proof run: only the page-linked card, on the same source as the published build'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v1420
+  cancel-in-progress: true
+
+env:
+  PCONLY: ${{ github.event.inputs.page_card_only == 'true' && '1' || '0' }}
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          git checkout -- app/src/main/assets/tools 2>/dev/null || true
+          echo "tools awWirdPullAdds=$(grep -c awWirdPullAdds app/src/main/assets/tools/index.html || true)"
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: strip tashkeel in the asset files
+        run: |
+          # Fathy's rule is zero tashkeel except the Quran pages, and it applies to every file the
+          # app draws text from, not only the meanings and the page texts. These files are unpacked
+          # from the asset zips above, so the strip lives here; build.sh rewrites integrity.json
+          # after it, so the app's own hash check stays valid. The Quran (assets/quran) and the
+          # proofreader corpora (assets/tools) are never touched (Main 07:00).
+          mkdir -p out
+          python3 tools/strip_tashkeel_assets.py . --write --with-json-texts \
+            --report out/assets_strip_report.tsv | tee out/assets_strip_out.txt
+          python3 - <<'PY'
+          import glob, os
+          O = '\uFD3F'; C = '\uFD3E'
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          def left(path):
+              inside = False; n = 0
+              for ch in open(path, encoding='utf-8', errors='replace').read():
+                  if ch == O: inside = True
+                  elif ch == C: inside = False
+                  elif is_mark(ord(ch)) and not inside: n += 1
+              return n
+          A = 'app/src/main/assets'
+          targets = ['awliya', 'sufi', 'maqamat', 'relics', 'books_catalog.json', 'library',
+                     'titles.json', 'text/absence_notice.txt',
+                     'text/irshad/irshad.json', 'text/jihad/additions.json']
+          bad = 0
+          for t in targets:
+              p = os.path.join(A, t)
+              files = [p] if os.path.isfile(p) else [f for f in glob.glob(p + '/**/*', recursive=True)
+                                                     if os.path.isfile(f)]
+              n = sum(left(f) for f in files)
+              print('left outside verses: %-28s %d' % (t, n))
+              if n:
+                  bad += 1
+          if bad:
+              raise SystemExit('tashkeel left in %d targets' % bad)
+          print('asset strip gate ok')
+          PY
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: merged meanings
+        run: |
+          # the asset pack still carries the old gharib dir and it overwrites the merged one
+          rm -rf app/src/main/assets/gharib
+          git checkout HEAD -- app/src/main/assets/gharib
+          echo "gharib files after restore: $(ls app/src/main/assets/gharib/*.json | wc -l)"
+
+      - name: diwan pages
+        run: |
+          mkdir -p out
+          python3 tools/apply_diwan.py . | tee out/diwan_apply.txt
+          python3 - <<'PY'
+          import json
+          p2 = json.load(open('app/src/main/assets/pages2.json', encoding='utf-8'))
+          man = json.load(open('app/src/main/assets/manifest.json', encoding='utf-8'))
+          print('pages', len(p2['pages']), 'menu', len(p2['menu']), 'manifest ids', len([k for k in man if not k.startswith('_')]))
+          assert len(p2['pages']) == 284, 'diwan pages are not in pages2'
+          assert len(p2['menu']) == 210, 'diwan menu rows are not in pages2'
+          assert p2['pages']['drs2x']['banner'] == 'img/diwan_6.webp', 'drs2x banner is wrong'
+          PY
+
+      - name: strip tashkeel in the meanings
+        run: |
+          python3 tools/strip_gharib.py . --write --report out/gharib_strip_report.tsv | tee out/gharib_strip_out.txt
+          python3 - <<'PY'
+          import glob, json, re
+          M = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
+          left_m = left_w = left_f = left_un = cards = verses = 0
+          for f in sorted(glob.glob('app/src/main/assets/gharib/*.json')):
+              if f.endswith('index.json'):
+                  continue
+              d = json.load(open(f, encoding='utf-8'))
+              for it in d.get('items') or []:
+                  cards += 1
+                  m = it.get('m') or ''
+                  if '\uFD3F' in m:
+                      verses += 1
+                  if M.search(m):
+                      left_m += 1
+                  if M.search(it.get('w') or ''):
+                      left_w += 1
+                  for fm in it.get('f') or []:
+                      if M.search(fm or ''):
+                          left_f += 1
+              for u in d.get('un') or []:
+                  if M.search(u or ''):
+                      left_un += 1
+          print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w, 'f_with_marks', left_f, 'un_with_marks', left_un)
+          assert cards > 15000, 'card count looks wrong: %d' % cards
+          assert left_m == 0, 'tashkeel left in %d meanings' % left_m
+          assert left_w == 0, 'tashkeel left in %d headwords' % left_w
+          assert left_f == 0, 'tashkeel left in %d search forms' % left_f
+          assert left_un == 0, 'tashkeel left in %d unconfirmed words' % left_un
+          PY
+
+      - name: strip the repeated headword from the meanings
+        run: |
+          python3 tools/strip_meaning_prefix.py . --write --report out/meaning_prefix_report.tsv | tee out/meaning_prefix_out.txt
+
+      - name: strip tashkeel
+        run: |
+          cp -a app/src/main/assets/text /tmp/text_orig
+          python3 tools/strip_tashkeel.py . --write --report out/strip_report.tsv | tee out/strip_out.txt
+          cp notes/corrections.tsv out/corrections.tsv
+          python3 - <<'PY'
+          import glob, os
+          O = '\uFD3F'; C = '\uFD3E'
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          def bare(s):
+              return ''.join(ch for ch in s if not is_mark(ord(ch)) and ch not in (O, C))
+          def spans(s):
+              out = []; i = 0
+              while True:
+                  a = s.find(O, i)
+                  if a < 0: break
+                  b = s.find(C, a + 1)
+                  if b < 0: break
+                  out.append((a, b + 1)); i = b + 1
+              return out
+          outside = inside = pages = added = 0
+          bad = []
+          for f in sorted(glob.glob('app/src/main/assets/text/*/*.txt')):
+              new = open(f, encoding='utf-8').read()
+              rel = os.path.relpath(f, 'app/src/main/assets/text')
+              orig = open('/tmp/text_orig/' + rel, encoding='utf-8').read()
+              mask = bytearray(len(new))
+              sp = spans(new)
+              for a, b in sp:
+                  for k in range(a, b): mask[k] = 1
+              outside += sum(1 for i, ch in enumerate(new) if is_mark(ord(ch)) and not mask[i])
+              inside += sum(1 for i, ch in enumerate(new) if is_mark(ord(ch)) and mask[i])
+              if sp: pages += 1
+              added += new.count(C) - orig.count(C)
+              if bare(orig) != bare(new):
+                  bad.append(rel)
+          print(f'marks_outside_verses={outside} marks_in_verses={inside} pages_with_verses={pages} '
+                f'brackets_added={added} letters_changed={len(bad)}')
+          open('out/verse_check.txt', 'w').write(
+              f'outside={outside} inside={inside} pages={pages} added={added} bad={bad[:5]}\n')
+          assert outside == 0, 'marks are still outside the verses'
+          assert inside > 0, 'the verse marks are not in the texts'
+          assert added == 3, 'the three mushaf-matched closing brackets are not in place'
+          assert not bad, 'the letters changed, not just the marks'
+          PY
+
+      - name: build
+        env:
+          VERSION_CODE: '1420'
+          VERSION_NAME: '1.420'
+        run: |
+          set -e
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          mkdir -p apk
+          cp build/awrad.apk apk/awrad.apk
+          sha256sum apk/awrad.apk | tee out/apk_sha.txt
+          ls -l apk/awrad.apk | tee -a out/apk_sha.txt
+
+      - name: verify the apk
+        run: |
+          python3 - <<'PY'
+          import zipfile, json, hashlib
+          z = zipfile.ZipFile('apk/awrad.apk')
+          O = '\uFD3F'; C = '\uFD3E'
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          names = [n for n in z.namelist() if n.startswith('assets/text/') and n.endswith('.txt')
+                   and len(n.split('/')) == 4]   # text/<page>/<file>.txt; absence_notice.txt is not a page
+          outside = inside = 0
+          for n in names:
+              s = z.read(n).decode('utf-8')
+              sp = []; i = 0
+              while True:
+                  a = s.find(O, i)
+                  if a < 0: break
+                  b = s.find(C, a + 1)
+                  if b < 0: break
+                  sp.append((a, b + 1)); i = b + 1
+              mask = bytearray(len(s))
+              for a, b in sp:
+                  for k in range(a, b): mask[k] = 1
+              outside += sum(1 for i, ch in enumerate(s) if is_mark(ord(ch)) and not mask[i])
+              inside += sum(1 for i, ch in enumerate(s) if is_mark(ord(ch)) and mask[i])
+          q = hashlib.sha256(z.read('assets/quran/quran.txt.gz')).hexdigest()
+          man = json.loads(z.read('assets/manifest.json'))
+          lines = [f"{t['file']}  {t['sha256']}" for k, v in man.items() if not k.startswith('_') for t in v]
+          root = hashlib.sha256(("\n".join(sorted(lines)) + "\n").encode()).hexdigest()
+          bad = sum(1 for k, v in man.items() if not k.startswith('_') for t in v
+                    if hashlib.sha256(z.read('assets/' + t['file'])).hexdigest() != t['sha256'])
+          p2 = json.loads(z.read('assets/pages2.json'))
+          bad2 = sum(1 for pid, pg in p2['pages'].items() for t in (pg.get('texts') or [])
+                     if hashlib.sha256(z.read('assets/' + t['file'])).hexdigest() != t.get('sha256'))
+          gh = [n for n in z.namelist() if n.startswith('assets/gharib/') and n.endswith('.json')
+                and not n.endswith('index.json')]
+          ready = draft = un = withcard = withready = 0
+          for n in gh:
+              d = json.loads(z.read(n))
+              items = d.get('items') or []
+              r = sum(1 for x in items if not x.get('draft') and x.get('m') and x.get('s'))
+              ready += r
+              draft += sum(1 for x in items if x.get('draft'))
+              un += len(d.get('un') or [])
+              if items: withcard += 1
+              if r: withready += 1
+          diwan_txt = [n for n in names if n.split('/')[2] in
+                       ('qsd1','qsd2','drs1','drs2','drs2a','drs2h','drs2j','drs2m','drs2n','drs2o',
+                        'drs2r','drs2s','drs2t','drs2w','drs2x','drs3','drs3d','drs3f','drs3q','mfh1',
+                        'mfh2','awd','awd1','awd2','awd3','awd4','awd5','awd6','awd7','awd8')]
+          dq = dm = 0
+          for n in diwan_txt:
+              s = z.read(n).decode('utf-8')
+              if s.count('\u00ab') != s.count('\u00bb') or '"' in s: dq += 1
+              if any(is_mark(ord(ch)) for ch in s): dm += 1
+          imgs = len([n for n in z.namelist() if n.startswith('assets/img/diwan_') and n.endswith('.webp')])
+          summary = (f'text_files={len(names)} marks_outside={outside} marks_inside={inside} '
+                     f'quran={q[:16]} root_ok={root == man.get("_root")} manifest_bad={bad} pages2_bad={bad2} '
+                     f'pages={len(p2["pages"])} menu={len(p2["menu"])} '
+                     f'gharib_files={len(gh)} ready={ready} draft={draft} cards={ready + draft} '
+                     f'pages_with_items={withcard} pages_with_ready={withready} un={un} diwan_files={len(diwan_txt)} '
+                     f'diwan_quote_or_quotechar_bad={dq} diwan_with_marks={dm} diwan_imgs={imgs}')
+          print(summary)
+          open('out/apk_check.txt', 'w').write(summary + '\n')
+          assert outside == 0, 'marks are outside the verses in the apk'
+          assert inside > 0, 'the verse marks are not in the apk'
+          assert q == '569d6234712b57b05a12cf5a5bdbf2b95651c685476909f61201c165a07a7678', 'the quran asset changed'
+          assert root == man.get('_root'), 'manifest _root does not match the shipped texts'
+          assert bad == 0 and bad2 == 0, 'a shipped hash does not match its file'
+          assert len(p2['pages']) == 284 and len(p2['menu']) == 210, 'the diwan pages are not in the apk'
+          # 253 merged tables + the researcher's 16 new ones (vbnf and the 15 diwan pages)
+          assert len(gh) == 269, 'the merged meanings are not in the apk'
+          assert ready + draft == 15974, 'the card count is not 15974'
+          assert withcard == 269 and withready == 268, 'the pages with cards are not 269/268'
+          assert len(diwan_txt) == 30 and dq == 0 and dm == 0, 'a diwan text is wrong'
+          assert imgs == 30, 'fewer than 30 diwan title images in the apk'
+          PY
+          mkdir -p out/gh && ( cd out/gh && unzip -o -q ../../apk/awrad.apk 'assets/gharib/*' )
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        if: always()
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        if: always()
+        run: |
+          mkdir -p out
+          cat > /tmp/s.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          FAIL=0
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          rawshot() { adb exec-out screencap > "out/$1"; }
+          pdiff() { python3 tools/rawdiff.py "out/$1" "out/$2"; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          isact() { cur | grep -q "$1"; }
+          expect() {
+            got=$(cur)
+            echo "step=$1 want=$2 got=$got" >> out/steps.txt
+            case "$got" in
+              *"$2"*) return 0 ;;
+              *) echo "FAIL $1: want $2 got $got" >> out/fails.txt; FAIL=1; return 1 ;;
+            esac
+          }
+          fdump() {
+            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            dmsg=none
+            for t in 1 2 3; do
+              dmsg=$(adb shell uiautomator dump /sdcard/u.xml 2>&1 | tr -d '\r')
+              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
+                adb shell cat /sdcard/u.xml > "out/$1"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "dump $1 FAILED: $dmsg" >> out/dumps.txt
+            return 1
+          }
+          centre() {
+            grep -o "\(text\|content-desc\)=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$1" | head -1 \
+              | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]' \
+              | awk -F, '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          tapText() {
+            XY=$(centre "out/$1" "$2")
+            echo "$3=$XY" >> out/taps.txt
+            if [ -n "${XY:-}" ]; then adb shell input tap $XY; return 0; fi
+            return 1
+          }
+          # Put the meanings cards themselves on screen. The anchor is the top «المصدر:» line of
+          # the block: it is driven to y≈1000 with swipes measured from the dump, so the card it
+          # belongs to (and the cards above it) sit in the middle of the screen. Blind page
+          # swipes landed on the notice box at the very bottom (run 47461167144).
+          place_scroll() {
+            xf=$1; want=$2; n=0; ok=0; prev=-1
+            for s in $(seq 1 20); do
+              fdump "$xf" || true
+              set -- $(python3 tools/dump_find.py --xml "out/$xf" --text 'المصدر' 2>/dev/null || echo "0 0 0 0 0")
+              f=$1; y1=$2; y2=$3; n=$s
+              if [ "$f" = "1" ] && [ "$y1" -ge 850 ] && [ "$y2" -le 1400 ]; then ok=1; break; fi
+              if [ "$f" = "1" ] && [ "$y1" -eq "$prev" ]; then ok=2; break; fi
+              if [ "$f" = "1" ] && [ "$y1" -lt 850 ]; then
+                prev=$y1
+                d=$((1000 - y1)); [ "$d" -gt 900 ] && d=900
+                adb shell input swipe 540 500 540 $((500 + d)) 600
+              elif [ "$f" = "1" ]; then
+                prev=$y1
+                d=$((y1 - 1000)); [ "$d" -gt 900 ] && d=900
+                adb shell input swipe 540 1900 540 $((1900 - d)) 600
+              else
+                prev=-1
+                adb shell input swipe 540 1800 540 700 400
+              fi
+              sleep 1
+            done
+            echo "${want}_place_steps=$n ${want}_cards_in_place=$ok" >> out/steps.txt
+          }
+
+          # the queue the page menu writes when Fathy taps «إضافة إلى الورد اليومي». Seeded here
+          # because a fresh install has no card that carries a page id, and only a page-linked
+          # card opens its page when it is tapped.
+          cat > /tmp/wird_add.raw <<'XML'
+          <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+          <map><string name="pending">[{&quot;id&quot;:&quot;drs2x&quot;,&quot;label&quot;:&quot;الاخيار والأبدال والنجباء&quot;}]</string></map>
+          XML
+          sed 's/^[[:space:]]*//' /tmp/wird_add.raw > out/wird_add.xml
+          head -c 60 out/wird_add.xml >> out/steps.txt
+          echo "" >> out/steps.txt
+
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb root >/dev/null 2>&1; sleep 3
+          # uiautomator dump waits for the window to go idle, so the system animations are off:
+          # a running countdown or a looping transition is enough to fail every dump.
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+          adb logcat -c >/dev/null 2>&1
+
+          # ---------- A) the drawer row, the card, the page, and back
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
+          expect A1_home MenuActivity
+          shot 01_home.png
+          rawshot 01_home.raw
+          # ---------- A2) the daily wird, opened the way the app opens it
+          # The drawer row «وردي اليومي» and the home card both run sidebarGo('wird')
+          # (MenuActivity:130 and :995), and the app hands that same string to ToolsActivity as
+          # its `js` extra, which runPending() evaluates through window.__awGo. Starting the
+          # activity with that extra is the stable route: the drawer swipe is a system back
+          # gesture as often as a drawer (run 47473792655), and starting ToolsActivity bare lands
+          # on the «حكم يومية» tab, whose countdown never lets the window go idle (run 47475554706
+          # lost all 36 dumps there).
+          # The queue the page menu writes when Fathy taps «إضافة إلى الورد اليومي» is seeded
+          # before the page loads, so the page-linked card is in the wird when it renders.
+          adb shell am force-stop $P; sleep 2
+          UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+          GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
+          adb shell "mkdir -p /data/data/$P/shared_prefs"
+          adb push out/wird_add.xml /data/local/tmp/wird_add.xml >/dev/null 2>&1
+          adb shell "cat /data/local/tmp/wird_add.xml > /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
+          echo "wird_add_seeded=1 uid=$UID_APP" >> out/steps.txt
+          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" > out/start_wird.txt 2>&1
+          ready=0
+          for i in $(seq 1 18); do
+            sleep 4
+            fdump wird_drawer.xml || true
+            if grep -q 'متابعة الورد اليومي' out/wird_drawer.xml 2>/dev/null; then ready=1; break; fi
+          done
+          echo "wird_ready=$ready after=$i" >> out/steps.txt
+          echo "wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
+          shot 03_wird_from_drawer.png
+          rawshot 03_wird_from_drawer.raw
+          tapped=0
+          if [ "$ready" = "1" ]; then
+            # the wird app shows «تمت إضافة الورد …» as a toast right after it pulls the queue,
+            # and the toast quotes the card label: wait it out before looking for the card.
+            for i in 1 2 3 4 5 6; do
+              if grep -q 'تمت إضافة الورد' out/wird_drawer.xml 2>/dev/null; then
+                sleep 4; fdump wird_drawer.xml || true
+              else break; fi
+            done
+            shot 04b_wird_before_tap.png
+            rawshot 04b_wird_before_tap.raw
+            # 1) a card that IS linked to a page: tapping its body must open that page, and back
+            #    must come back to the wird (index.html awWirdOpenPage -> bridge wirdOpen). The
+            #    card renders its name and its count in one node, so the match is a substring and
+            #    the toast is excluded; the list scrolls until the card is inside the viewport.
+            for s in 1 2 3 4 5 6; do
+              ctr2=$(python3 tools/dump_find.py --xml out/wird_drawer.xml --text 'الأبدال والنجباء' --exclude 'تمت إضافة' 2>/dev/null \
+                     | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+              echo "page_card_try=$s xy=${ctr2:-none}" >> out/taps.txt
+              if [ -n "${ctr2:-}" ]; then
+                adb shell input tap $ctr2; sleep 10
+                if isact PageActivity; then tapped=1; break; fi
+              fi
+              adb shell input swipe 540 1800 540 900 500; sleep 3
+              fdump wird_drawer.xml || true
+            done
+            sleep 2
+            shot 05_page_from_card.png
+            # not a gate: the page-linked card is proof work of its own (Main, 06:38), so the
+            # activity it lands on is recorded and its screenshots are uploaded, and neither
+            # this line nor the judge stops the release.
+            echo "page_card_activity=$(cur)" >> out/steps.txt
+            adb shell input keyevent 4; sleep 9
+            shot 06_back.png
+            rawshot 06_back.raw
+            fdump back.xml || true
+            echo "page_back_activity=$(cur)" >> out/steps.txt
+          fi
+          echo "page_card_tapped=$tapped" >> out/steps.txt
+
+          # a proof run stops here: the page-linked card is the one thing it is about, so it
+          # neither runs the other sections nor waits on their evidence
+          if [ "${PCONLY:-0}" = "1" ]; then
+            adb logcat -d -b crash | tail -60 > out/crash.txt 2>&1
+            adb shell am force-stop $P
+            echo "FAIL=$FAIL" | tee out/verdict.txt
+            exit $FAIL
+          fi
+
+          # ---------- A2b) the daily card: a card with no page counts +1 when its body is tapped
+          # (index.html: a card with a page opens it, otherwise it counts). A fresh wird page,
+          # because the counting tap rewrites the card list.
+          adb shell am force-stop $P; sleep 2
+          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" >/dev/null 2>&1
+          ready=0
+          for i in $(seq 1 18); do
+            sleep 4
+            fdump wird_daily.xml || true
+            if grep -q 'متابعة الورد اليومي' out/wird_daily.xml 2>/dev/null; then ready=1; break; fi
+          done
+          echo "wird_daily_ready=$ready after=$i" >> out/steps.txt
+          cnt_before=missing; cnt_after=missing
+          if [ "$ready" = "1" ]; then
+            sleep 2
+            fdump wird_daily.xml || true
+            cnt_before=$(grep -c 'text="0, العدد"' out/wird_daily.xml 2>/dev/null || true)
+            ctr=$(python3 tools/dump_find.py --xml out/wird_daily.xml --prefix 'ورد ' 2>/dev/null \
+                  | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+            echo "daily_card_xy=${ctr:-none}" >> out/taps.txt
+            if [ -n "${ctr:-}" ]; then adb shell input tap $ctr; fi
+            sleep 4
+            fdump wird_after_tap.xml || true
+            cnt_after=$(grep -c 'text="0, العدد"' out/wird_after_tap.xml 2>/dev/null || true)
+          fi
+          echo "daily_counter_zero_before=$cnt_before daily_counter_zero_after=$cnt_after" >> out/steps.txt
+
+          # ---------- B) a diwan page from the built apk
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -W -n $P/.PageActivity --es page drs2x > out/start_drs2x.txt 2>&1; sleep 9
+          expect B1_diwan_page PageActivity
+          shot 10_diwan_drs2x.png
+          fdump diwan.xml || true
+          echo "diwan_title_in_dump=$(grep -c 'الأبدال' out/diwan.xml 2>/dev/null || true)" >> out/steps.txt
+
+          # ---------- C) a meanings page, put on the cards themselves
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -W -n $P/.PageActivity --es page vvhf > out/start_vvhf.txt 2>&1; sleep 8
+          shot 11_vvhf_top.png
+          place_scroll vvhf.xml vvhf
+          shot 12_vvhf_meanings.png
+          fdump vvhf.xml || true
+
+          # a page marked rv=1 must show the block to a reader
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -W -n $P/.PageActivity --es page a18 > out/start_a18.txt 2>&1; sleep 8
+          place_scroll a18.xml a18
+          shot 14_a18_meanings.png
+          fdump a18.xml || true
+
+          # ---------- C2) the notice: one closed line under the cards, and it opens on a tap
+          # a18 carries 101 cards, so the notice sits far below the first screen: scroll until it
+          # is on screen or the page stops moving (two identical dumps = the end of the page)
+          nf=0; prevsig=none
+          for i in $(seq 1 60); do
+            fdump notice.xml || true
+            set -- $(python3 tools/dump_find.py --xml out/notice.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
+            nf=$1
+            if [ "$nf" = "1" ] && [ "$2" -ge 200 ]; then break; fi
+            sig=$(grep -o 'text="[^"]*"' out/notice.xml 2>/dev/null | md5sum | cut -d' ' -f1)
+            if [ "$sig" = "$prevsig" ]; then
+              echo "notice_scroll_stopped_at=$i" >> out/steps.txt
+              break
+            fi
+            prevsig=$sig
+            adb shell input swipe 540 1800 540 600 400; sleep 1
+          done
+          sleep 1
+          fdump notice.xml || true
+          shot 15_notice_closed.png
+          set -- $(python3 tools/dump_find.py --xml out/notice.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
+          nf=$1; ny1=$2; ny2=$3; nx1=$4; nx2=$5
+          echo "notice_header=$nf notice_header_y=$ny1" >> out/steps.txt
+          echo "notice_body_closed=$(grep -c 'ثمرة بحث' out/notice.xml 2>/dev/null || true)" >> out/steps.txt
+          if [ "$nf" = "1" ] && [ "$ny1" -ge 200 ]; then
+            adb shell input tap $(( (nx1 + nx2) / 2 )) $(( (ny1 + ny2) / 2 ))
+            echo "notice_tap=$(( (nx1 + nx2) / 2 )) $(( (ny1 + ny2) / 2 ))" >> out/taps.txt
+          fi
+          sleep 2
+          fdump notice_open.xml || true
+          shot 16_notice_open.png
+          echo "notice_body_open=$(grep -c 'ثمرة بحث' out/notice_open.xml 2>/dev/null || true)" >> out/steps.txt
+
+          # the last card and the folded notice must clear the floating star at the very end of
+          # the page (Fathy: the «قيوم» card was ending under the button)
+          prevsig=none
+          for i in $(seq 1 40); do
+            fdump a18_bottom_probe.xml || true
+            sig=$(grep -o 'text="[^"]*"' out/a18_bottom_probe.xml 2>/dev/null | md5sum | cut -d' ' -f1)
+            if [ "$sig" = "$prevsig" ]; then break; fi
+            prevsig=$sig
+            adb shell input swipe 540 1800 540 600 400; sleep 1
+          done
+          sleep 1
+          shot 17_a18_bottom.png
+          fdump a18_bottom.xml || true
+          set -- $(python3 tools/dump_find.py --xml out/a18_bottom.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
+          echo "a18_bottom_notice=$1 notice_bottom_y=$3" >> out/steps.txt
+
+          # ---------- D) a page with no verse brackets: no marks may be left
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -W -n $P/.PageActivity --es page kkk > out/start_kkk.txt 2>&1; sleep 8
+          shot 13_kkk.png
+          fdump kkk.xml || true
+          marks=$(python3 - <<'PY'
+          import re
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          try:
+              s = open('out/kkk.xml', encoding='utf-8', errors='replace').read()
+          except OSError:
+              print(-1); raise SystemExit
+          print(sum(1 for ch in s if is_mark(ord(ch))))
+          PY
+          )
+          echo "kkk_marks_in_dump=$marks" >> out/steps.txt
+
+          adb logcat -d -b crash | tail -60 > out/crash.txt 2>&1
+          adb shell am force-stop $P
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          if [ "$FAIL" != "0" ]; then exit 1; fi
+          SH
+          echo ok
+
+      - name: run emulator
+        if: always()
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/s.sh
+
+      - name: judge
+        if: always() && env.PCONLY != '1'
+        run: |
+          set -u
+          FAIL=0
+          A=out/gh/assets/gharib
+          # the back screen must be the wird, not the home screen
+          # the back screen is the wird: its own text is in the dump, and the pixel numbers are
+          # recorded next to it (the wird may scroll a little, so pixels alone are not the judge)
+          if [ -f out/06_back.raw ] && [ -f out/04b_wird_before_tap.raw ] && [ -f out/01_home.raw ]; then
+            dc=$(python3 tools/rawdiff.py out/06_back.raw out/04b_wird_before_tap.raw || true)
+            dh=$(python3 tools/rawdiff.py out/06_back.raw out/01_home.raw || true)
+            echo "back_vs_wird=$dc back_vs_home=$dh" >> out/steps.txt
+          fi
+          if grep -q 'متابعة الورد اليومي' out/back.xml 2>/dev/null; then
+            echo "back_screen_is_the_wird=yes" >> out/steps.txt
+          else
+            echo "FAIL back_screen: the back screen is not the wird (no wird text in the dump)" >> out/fails.txt
+            FAIL=1
+          fi
+          # the diwan page shows its title
+          if grep -q 'الأبدال' out/diwan.xml 2>/dev/null; then
+            echo "ok diwan_title_on_screen" >> out/steps.txt
+          else
+            echo "FAIL diwan_title: «الأبدال» is not in the drs2x dump" >> out/fails.txt
+            FAIL=1
+          fi
+          # the meanings show on a page that had no file before the merge
+          # publish=true: every page with a card shows the block to a reader
+          python3 tools/check_meanings_dump.py --xml out/vvhf.xml --gharib $A/vvhf.json --label v1420_vvhf_shown \
+              --expect-title yes --title-or-card --min-any 0.02 >> out/steps.txt 2>&1 || FAIL=1
+          # a18 is marked rv=1: the block must show
+          python3 tools/check_meanings_dump.py --xml out/a18.xml --gharib $A/a18.json --label v1420_a18_shown \
+              --expect-title yes --title-or-card --min-any 0.02 >> out/steps.txt 2>&1 || FAIL=1
+          # the notice is one closed line and it opens on a tap (Fathy, run 47461167144 review)
+          nh=$(grep -o 'notice_header=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          nc=$(grep -o 'notice_body_closed=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          no=$(grep -o 'notice_body_open=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          echo "notice_check header=${nh:-missing} closed_body=${nc:-missing} open_body=${no:-missing}" >> out/steps.txt
+          if [ "${nh:-0}" = "1" ] && [ "${nc:-9}" = "0" ] && [ "${no:-0}" -ge 1 ]; then
+            echo "ok notice_collapsed_then_opens" >> out/steps.txt
+          else
+            echo "FAIL notice: header=${nh:-missing} closed_body=${nc:-missing} open_body=${no:-missing}" >> out/fails.txt
+            FAIL=1
+          fi
+          # the daily card counts when it is tapped (it carries no page), and a card that does
+          # carry a page opens it
+          zb=$(grep -o 'daily_counter_zero_before=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          za=$(grep -o 'daily_counter_zero_after=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          pct=$(grep -o 'page_card_tapped=[0-9]*' out/steps.txt | head -1 | cut -d= -f2)
+          echo "card_check counter_before=${zb:-missing} counter_after=${za:-missing} page_card_tapped=${pct:-missing}" >> out/steps.txt
+          if [ "${zb:-0}" -ge 1 ] && [ "${za:-9}" -eq "$(( ${zb:-0} - 1 ))" ]; then
+            echo "ok daily_card_tap_counts" >> out/steps.txt
+          else
+            echo "FAIL daily card: tapping it did not count (before=${zb:-missing} after=${za:-missing})" >> out/fails.txt
+            FAIL=1
+          fi
+          if [ "${pct:-0}" != "1" ]; then
+            echo "note card page: tapping a page-linked wird card did not open its page (page_card_tapped=${pct:-missing}); proof only, it does not block" >> out/steps.txt
+          else
+            echo "ok card page: the page-linked wird card opened its page" >> out/steps.txt
+          fi
+          # a page with no verses must have no marks left on screen
+          m=$(grep -o 'kkk_marks_in_dump=[0-9-]*' out/steps.txt | head -1 | cut -d= -f2)
+          echo "kkk_marks=$m" >> out/steps.txt
+          if [ "${m:-x}" != "0" ]; then
+            echo "FAIL tashkeel: kkk still shows marks in the dump (${m:-missing})" >> out/fails.txt
+            FAIL=1
+          fi
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          if [ "$FAIL" != "0" ]; then exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v1420-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          rm -rf gh
+          git init -q
+          RES=${{ env.PCONLY == '1' && 'page-card-results' || 'v1420-results' }}
+          git checkout -q -b "$RES"
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "v1419 shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" "$RES"
+
+      # the shadow team reviews a real apk, not a description: this release carries the build of
+      # this exact commit plus the file that names it. app-latest and the update channel are
+      # never touched here.
+      - name: upload the test apk as a prerelease
+        if: success() && env.PCONLY != '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA=$(sha256sum build/awrad.apk | cut -d' ' -f1)
+          python3 - "$SHA" <<'PY'
+          import datetime, json, os, sys
+          d = {"version": "1.420", "versionCode": 1420,
+               "commit": os.environ["GITHUB_SHA"], "ref": os.environ.get("GITHUB_REF_NAME"),
+               "run_id": os.environ["GITHUB_RUN_ID"], "sha256": sys.argv[1],
+               "size": os.path.getsize("build/awrad.apk"),
+               "built_at": datetime.datetime.utcnow().isoformat() + "Z"}
+          open("apk.json", "w").write(json.dumps(d, indent=1) + "\n")
+          print(json.dumps(d))
+          PY
+          gh release view v1.420-test -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && \
+            gh release delete v1.420-test -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create v1.420-test -R "$GITHUB_REPOSITORY" --prerelease \
+            -t "1.420 test build" \
+            -n "test build for review, commit $GITHUB_SHA, run $GITHUB_RUN_ID. not the update channel" \
+            build/awrad.apk apk.json
