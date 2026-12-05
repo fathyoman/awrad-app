@@ -1,0 +1,48 @@
+start com.fathyoman.awrad/.MenuActivity
+sleep 15
+stop
+pack
+start com.fathyoman.awrad/.PageActivity --es page gtii
+sleep 8
+shot g1_gtii_bar
+key 4
+start com.fathyoman.awrad/.PageActivity --es page anwar
+sleep 8
+shot g2_anwar_bar
+key 4
+start com.fathyoman.awrad/.PageActivity --es page drs2x
+sleep 8
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+key 4
+sleep 2
+start com.fathyoman.awrad/.PageActivity --es page drs2x
+sleep 6
+shot h1_no_top_flag_restores
+key 4
+sleep 2
+start com.fathyoman.awrad/.PageActivity --es page drs2x --ez top true
+sleep 6
+shot h2_top_flag_opens_at_top
+key 4
+stop
+start com.fathyoman.awrad/.MenuActivity
+sleep 12
+swipe 2 1100 800 1100
+sleep 2
+shot m1_drawer
+swipe 540 1900 540 700
+shot m2_drawer_scroll
+swipe 540 1900 540 700
+shot m3_drawer_scroll
+stop
+start com.fathyoman.awrad/.SettingsActivity
+sleep 8
+scrollto الأذان عند دخول الوقت
+dumpbounds before
+shot z1_before_toggle
+tapt الأذان عند دخول الوقت
+sleep 2
+dumpbounds after
+shot z2_after_toggle
