@@ -2,33 +2,48 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 15
 stop
 pack
-start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
-sleep 14
-tap 780 1800
-text ZZEDIT
-tapq 600 1593
-sleep 1
-shot a1_saved_mark
-stop
-start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
-sleep 14
-shot a2_reopened
-tap 642 1762
-sleep 2
-shot d1_dialog
-stop
 start com.fathyoman.awrad/.PageActivity --es page drs2x
 sleep 10
 tapt ⋯
 sleep 2
 tap 330 400
 sleep 2
-shot m2_added
 stop
 start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
 sleep 14
+tap 780 1800
+text ZZEDIT
+tapq 525 1050
+sleep 5
+shot a1_after_outside_tap
+stop
+start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
+sleep 14
+shot a2_reopened_ready
 swipe 540 2000 540 400
 swipe 540 2000 540 400
 swipe 540 2000 540 400
 swipe 540 2000 540 400
 swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+shot e1_end
