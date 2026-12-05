@@ -143,6 +143,10 @@ def main(dry=False):
             for i in gone:
                 del obj[i]
             dropped += len(gone)
+        # the card's own header uses this name, so it loses the phrase and the tashkeel too
+        for i, v in obj.items():
+            if isinstance(v, dict) and 'n' in v:
+                v['n'] = clean_name(v['n'])[0]
             if not dry:
                 open(path, 'w', encoding='utf-8').write(
                     'AWC.%s=%s;\n' % (gid, json.dumps(obj, ensure_ascii=False, separators=(',', ':'))))
