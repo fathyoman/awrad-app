@@ -131,6 +131,23 @@ jobs:
                 )
                 if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; shot "tt${N}_$1.png"; echo "tapt $1 at $XY -> $(cur)" >> out/steps.txt; else echo "tapt $1: not in dump" >> out/steps.txt; shot "tt${N}_miss.png"; fi
                 ;;
+              taptx)
+                adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1
+                adb pull /sdcard/d.xml "out/dump_$N.xml" >/dev/null 2>&1
+                XY=$(python3 - "$N" "$*" <<'PY'
+          import re, sys
+          try:
+              t = open('out/dump_%s.xml' % sys.argv[1], encoding='utf-8').read()
+              m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(sys.argv[2]), t)
+              if m:
+                  a = list(map(int, m.groups()))
+                  print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)
+          except Exception:
+              pass
+          PY
+                )
+                if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; shot "tt${N}_$*.png"; echo "tapt $* at $XY -> $(cur)" >> out/steps.txt; else echo "tapt $*: not in dump" >> out/steps.txt; shot "tt${N}_miss.png"; fi
+                ;;
               text) adb shell input text "$1" < /dev/null; sleep 1; shot "x${N}_text.png" ;;
               scrollto)
                 FOUND=0
