@@ -75,7 +75,7 @@ jobs:
           mkdir -p out
           python3 tools/strip_tashkeel_assets.py . --write --with-json-texts \
             --report out/assets_strip_report.tsv | tee out/assets_strip_out.txt
-          python3 - <<'PY'
+          python3 - <<'PY' 2>&1 | tee out/assets_gate_out.txt
           import glob, os
           O = '\uFD3F'; C = '\uFD3E'
           keep = {0x0654, 0x0655}
@@ -434,6 +434,8 @@ jobs:
             echo "apk-prev apk.json http=$c3 body=$(cat /tmp/p.json 2>/dev/null | tr -d '\n')"
             c4=$(curl -sL -o /tmp/c.json -w '%{http_code}' "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$(date +%s)") || true
             echo "content-latest content.json http=$c4 body=$(cat /tmp/c.json 2>/dev/null | tr -d '\n')"
+            echo '--- strip out'; tail -25 out/assets_strip_out.txt 2>&1 | cut -c1-300
+            echo '--- gate out'; tail -25 out/assets_gate_out.txt 2>&1 | cut -c1-300
           } > /tmp/report.txt 2>&1
           cat /tmp/report.txt
           git config user.name awrad; git config user.email awrad@local
