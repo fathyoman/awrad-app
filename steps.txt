@@ -1,0 +1,10 @@
+W=1080 H=2400 TOT=2592000
+step=P1_home want=MenuActivity got=topResumedActivity=ActivityRecord{71e32a6 u0 com.fathyoman.awrad/.MenuActivity} t9}
+home_vs_wird_ref=7
+drawer_swipe_diff=7
+drawer_button_diff=7
+drawer_open_by_swipe=0 drawer_open_by_button=0
+drawer_row_found=0 at_y=0 rows_tried=0
+missing out/06_back.png
+missing out/04_card.png
+missing out/03_wird_from_drawer.png
