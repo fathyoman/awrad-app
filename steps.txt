@@ -1,0 +1,15 @@
+start com.fathyoman.awrad/.MenuActivity -> topResumedActivity=ActivityRecord{65f9278 u0 com.fathyoman.awrad/.MenuActivity} t9}
+start com.fathyoman.awrad/.SettingsActivity -> 
+scrollto الأذان عند دخول الوقت found=1 after 8
+tapt الأذان عند دخول الوقت at 566 2114 -> topResumedActivity=ActivityRecord{970b26c u0 com.fathyoman.awrad/.SettingsActivity} t10}
+start com.fathyoman.awrad/.MenuActivity -> 
+swipe 2 1100 800 1100 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+swipe 540 2000 540 400 -> topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
+final topResumedActivity=ActivityRecord{cb166c6 u0 com.fathyoman.awrad/.MenuActivity} t11}
