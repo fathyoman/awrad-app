@@ -361,7 +361,14 @@ public final class Banners {
             String tc = pgc.length() > 0 ? Data.pageTitle(pgc) : Data.sectionTitle(idc);
             boolean isSec = item != null && item.optJSONArray("children") != null
                     && item.optJSONArray("children").length() > 0;
-            row.addView(new TextPlank(a, tc, isSec), lp);
+            View tp = new TextPlank(a, tc, isSec);
+            /* 1.423: every row is a drawn bitmap, so the title rides on the row as its
+               contentDescription - TalkBack reads it and the row's own click opens it. */
+            if (tc != null && tc.length() > 0) {
+                row.setContentDescription(tc);
+                tp.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
+            row.addView(tp, lp);
         } else {
             // themed plank: original lettering mask tinted over a code-drawn
             // muted dark base, so the boxes follow the active look (43089404)
@@ -370,6 +377,10 @@ public final class Banners {
             String title = item == null ? "" : item.optString("title", "");
             boolean hasBanner = title.length() > 0 && Img.get(a, title) != null;
             iv.setImageBitmap(plank(a, title));
+            if (title.length() > 0) {
+                row.setContentDescription(title);
+                iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            }
             row.addView(iv, lp);
             if (!hasBanner) {
                 // admin-added entries have no banner image: same plank, Amiri text
