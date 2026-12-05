@@ -1,0 +1,21 @@
+files=255 changed=241 marks_removed=401147 words_identical=yes mark_only_tokens=108
+  U+064E ARABIC FATHA                             183505
+  U+0650 ARABIC KASRA                             75544
+  U+0652 ARABIC SUKUN                             56512
+  U+064F ARABIC DAMMA                             45431
+  U+0651 ARABIC SHADDA                            28454
+  U+064D ARABIC KASRATAN                          4401
+  U+064B ARABIC FATHATAN                          3836
+  U+064C ARABIC DAMMATAN                          2943
+  U+0670 ARABIC LETTER SUPERSCRIPT ALEF           373
+  U+06D6 ARABIC SMALL HIGH LIGATURE SAD WITH LAM WITH ALEF MAKSURA 41
+  U+06DA ARABIC SMALL HIGH JEEM                   39
+  U+0653 ARABIC MADDAH ABOVE                      36
+  U+06D7 ARABIC SMALL HIGH LIGATURE QAF WITH LAM WITH ALEF MAKSURA 16
+  U+06E1 ARABIC SMALL HIGH DOTLESS HEAD OF KHAH   9
+  U+06D8 ARABIC SMALL HIGH MEEM INITIAL FORM      2
+  U+0656 ARABIC SUBSCRIPT ALEF                    2
+  U+06DB ARABIC SMALL HIGH THREE DOTS             2
+  U+0657 ARABIC INVERTED DAMMA                    1
+report: out_strip.tsv
+top files: [('text/kkk/s0.txt', 11989), ('text/vgyh/s0.txt', 9535), ('text/kkk/s1.txt', 9291), ('text/bbbbb/s0.txt', 9099), ('text/a666/s0.txt', 8977)]
