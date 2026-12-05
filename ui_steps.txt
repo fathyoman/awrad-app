@@ -2,14 +2,14 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 15
 start com.fathyoman.awrad/.PageActivity --es page drs2x
 sleep 10
-shot a_page
 tap 36 310
-shot b_menu
-tap 300 406
-shot c_after_add
+tapq 300 406
+sleep 1
 key 4
 sleep 4
-shot d_back
-tap 70 200
+tapq 70 200
 sleep 2
-shot e_drawer
+shot e_drawer_tap
+swipe 1070 1200 400 1200
+sleep 1
+shot e_drawer_swipe

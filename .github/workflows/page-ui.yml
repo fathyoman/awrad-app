@@ -96,6 +96,18 @@ jobs:
                 shot "k${N}_$1.png"
                 echo "key $1 -> $(cur)" >> out/steps.txt
                 ;;
+              tapq)
+                adb shell input tap "$1" "$2" < /dev/null
+                sleep 0.7
+                shot "q${N}_$1x$2.png"
+                echo "tapq $1 $2 -> $(cur)" >> out/steps.txt
+                ;;
+              swipe)
+                adb shell input swipe "$1" "$2" "$3" "$4" 300 < /dev/null
+                sleep 2
+                shot "s${N}.png"
+                echo "swipe $* -> $(cur)" >> out/steps.txt
+                ;;
               sleep) sleep "$1" ;;
               shot) shot "$1.png" ;;
               *) echo "skip: $line" >> out/steps.txt ;;
