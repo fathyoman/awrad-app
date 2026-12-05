@@ -167,6 +167,120 @@ public final class Banners {
         return out;
     }
 
+    /** A side-menu row drawn as a bitmap: ornamental plank + one Arabic title, wrapped to fit. */
+    static class TextPlank extends View {
+        private final String title;
+        private Bitmap bmp;
+        private static android.util.LruCache<String, Bitmap> cache;
+
+        TextPlank(Activity a, String t) {
+            super(a);
+            title = t == null ? "" : t;
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            int w = getWidth(), h = getHeight();
+            if (w <= 0 || h <= 0) {
+                return;
+            }
+            if (bmp == null || bmp.getWidth() != w || bmp.getHeight() != h) {
+                bmp = build((Activity) getContext(), title, w, h);
+            }
+            if (bmp != null) {
+                c.drawBitmap(bmp, 0, 0, null);
+            }
+        }
+
+        static Bitmap build(Activity a, String title, int w, int h) {
+            if (cache == null) {
+                cache = new android.util.LruCache<String, Bitmap>(64);
+            }
+            String key = title + "|" + w + "x" + h + "@" + Skin.version();
+            Bitmap hit = cache.get(key);
+            if (hit != null) {
+                return hit;
+            }
+            Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(out);
+            Bitmap pat = Img.get(a, LIST_PATTERN);
+            if (pat != null) {
+                Paint bp = new Paint();
+                bp.setShader(new android.graphics.BitmapShader(pat,
+                        android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT));
+                cv.drawRect(0, 0, w, h, bp);
+            } else {
+                Paint bgp = new Paint();
+                bgp.setColor(Skin.c(0xFF1B3A2A));
+                cv.drawRect(0, 0, w, h, bgp);
+            }
+            Paint sh = new Paint();
+            sh.setShader(new android.graphics.LinearGradient(0, 0, 0, h,
+                    new int[]{0x2A000000, 0x00000000, 0x33000000}, null,
+                    android.graphics.Shader.TileMode.CLAMP));
+            cv.drawRect(0, 0, w, h, sh);
+            Paint edge = new Paint();
+            edge.setColor(0x336FA98C);
+            cv.drawRect(0, 0, w, Math.max(1, Ui.dp(a, 1)), edge);
+            cv.drawRect(0, h - Math.max(1, Ui.dp(a, 1)), w, h, edge);
+            if (title.length() > 0) {
+                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                p.setTypeface(Typeface.create(Data.typeface(), Typeface.BOLD));
+                p.setTextAlign(Paint.Align.CENTER);
+                p.setColor(0xFFF5F0E1);
+                float d = a.getResources().getDisplayMetrics().density;
+                float pad = 10f * d;
+                float size = 19f * d;
+                int maxLines = 3;
+                java.util.List<String> lines = null;
+                for (int k = 0; k < 8; k++) {
+                    p.setTextSize(size);
+                    lines = wrap(p, title, w - 2 * pad);
+                    if (lines.size() <= maxLines || size <= 12f * d) {
+                        break;
+                    }
+                    size -= 1f * d;
+                }
+                if (lines != null && lines.size() > maxLines) {
+                    lines = lines.subList(0, maxLines);
+                }
+                if (lines != null) {
+                    Paint.FontMetrics fm = p.getFontMetrics();
+                    float lh = (fm.descent - fm.ascent) * 0.96f;
+                    float total = lh * lines.size();
+                    float y = (h - total) / 2f - fm.ascent;
+                    for (String ln : lines) {
+                        cv.drawText(ln, w / 2f, y, p);
+                        y += lh;
+                    }
+                }
+            }
+            cache.put(key, out);
+            return out;
+        }
+
+        private static java.util.List<String> wrap(Paint p, String text, float maxW) {
+            java.util.List<String> out = new java.util.ArrayList<String>();
+            String[] words = text.trim().split("\\s+");
+            StringBuilder cur = new StringBuilder();
+            for (String wd : words) {
+                String next = cur.length() == 0 ? wd : cur + " " + wd;
+                if (p.measureText(next) <= maxW || cur.length() == 0) {
+                    cur.setLength(0);
+                    cur.append(next);
+                } else {
+                    out.add(cur.toString());
+                    cur.setLength(0);
+                    cur.append(wd);
+                }
+            }
+            if (cur.length() > 0) {
+                out.add(cur.toString());
+            }
+            return out;
+        }
+    }
+
     public static View row(Activity a, JSONObject item, View.OnClickListener click) {
         return row(a, item, click, false);
     }
@@ -200,17 +314,15 @@ public final class Banners {
                 FrameLayout.LayoutParams.MATCH_PARENT, rowH);
         lp.setMargins(0, gap, 0, gap);
         if (clean) {
-            // uniform clean plank (Fathy, 29119031): same height, same text
-            // scale, same contrast for every row - pattern background plus a
-            // centered Arabic title in the reader font, original wording kept
-            View plank = new View(a);
-            Bitmap pat = Img.get(a, LIST_PATTERN);
-            if (pat != null) {
-                BitmapDrawable pd = new BitmapDrawable(a.getResources(), pat);
-                pd.setTileModeXY(android.graphics.Shader.TileMode.REPEAT,
-                        android.graphics.Shader.TileMode.REPEAT);
-                plank.setBackground(pd);
-            } else {
+            /* 1.423 (Fathy 63315931): the row stays an IMAGE - drawn once into a bitmap at the row's own
+               pixel size, so a phone with the system font scaled to the maximum shows it unchanged -
+               but every row now has the same plank size, the same Amiri face and the same text size,
+               and a long title wraps inside the image instead of shrinking or being cut. */
+            String pg = item == null ? "" : item.optString("page", "");
+            String id = item == null ? "" : item.optString("id", "");
+            String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
+            row.addView(new TextPlank(a, t), lp);
+        } else {
                 plank.setBackgroundColor(Skin.c(0xFF1B3A2A));
             }
             row.addView(plank, lp);
