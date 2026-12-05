@@ -67,6 +67,7 @@ jobs:
 
       - name: strip tashkeel in the asset files
         run: |
+          set -eo pipefail
           # Fathy's rule is zero tashkeel except the Quran pages, and it applies to every file the
           # app draws text from, not only the meanings and the page texts. These files are unpacked
           # from the asset zips above, so the strip lives here; build.sh rewrites integrity.json
