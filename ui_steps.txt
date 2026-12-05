@@ -19,3 +19,22 @@ swipe 540 1900 540 500
 swipe 540 1900 540 500
 swipe 540 1900 540 500
 shot w2_end
+tap 758 736
+sleep 6
+shot x1_page
+key 4
+sleep 4
+shot x2_back
+start com.fathyoman.awrad/.MenuActivity
+sleep 10
+start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
+sleep 12
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+shot x3_restart
