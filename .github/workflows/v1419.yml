@@ -400,13 +400,13 @@ jobs:
           # ---------- A2) the daily wird, opened the way the app opens it
           # The drawer row «وردي اليومي» and the home card both run sidebarGo('wird')
           # (MenuActivity:130 and :995), and the app hands that same string to ToolsActivity as
-          # its `js` extra, which runPending() evaluates through window.__awGo. So the harness
-          # starts the activity with that extra instead of swiping a drawer the system takes for
-          # a back gesture: run 47473792655 swiped the app away twice. Starting ToolsActivity
-          # bare (run 47475554706) landed on the «حكم يومية» home tab, where the running countdown
-          # keeps the window from going idle and all 36 uiautomator dumps failed.
+          # its `js` extra, which runPending() evaluates through window.__awGo. Starting the
+          # activity with that extra is the stable route: the drawer swipe is a system back
+          # gesture as often as a drawer (run 47473792655), and starting ToolsActivity bare lands
+          # on the «حكم يومية» tab, whose countdown never lets the window go idle (run 47475554706
+          # lost all 36 dumps there).
           # The queue the page menu writes when Fathy taps «إضافة إلى الورد اليومي» is seeded
-          # before the page loads, so the page-linked card is there when the wird pulls it.
+          # before the page loads, so the page-linked card is in the wird when it renders.
           adb shell am force-stop $P; sleep 2
           UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
           GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
@@ -427,35 +427,23 @@ jobs:
           echo "wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
           shot 03_wird_from_drawer.png
           rawshot 03_wird_from_drawer.raw
+          tapped=0
           if [ "$ready" = "1" ]; then
-            # the wird opens with its first card in view: tap the card title, no long scroll
-            sleep 2
-            shot 04_card.png
-            rawshot 04_card.raw
-            # 1) the daily card («ورد السبت: …») carries no page link: by design a tap on its
-            #    body counts +1 (index.html: a card with a page opens it, otherwise it counts).
-            #    The counter is read out of the dump before and after, so the number says what
-            #    the tap did instead of a guess.
-            cnt_before=$(grep -c 'text="0, العدد"' out/wird_drawer.xml 2>/dev/null || true)
-            ctr=$(python3 tools/dump_find.py --xml out/wird_drawer.xml --prefix 'ورد ' 2>/dev/null \
-                  | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
-            echo "daily_card_xy=${ctr:-none}" >> out/taps.txt
-            if [ -n "${ctr:-}" ]; then adb shell input tap $ctr; fi
-            sleep 4
-            fdump wird_after_tap.xml || true
-            cnt_after=$(grep -c 'text="0, العدد"' out/wird_after_tap.xml 2>/dev/null || true)
-            echo "daily_counter_zero_before=$cnt_before daily_counter_zero_after=$cnt_after" >> out/steps.txt
-            # 2) a card that IS linked to a page: the seeded queue makes the wird build a card
-            #    that carries the page id, and tapping that card must open the page.
+            # the wird app shows «تمت إضافة الورد …» as a toast right after it pulls the queue,
+            # and the toast quotes the card label: wait it out before looking for the card.
             for i in 1 2 3 4 5 6; do
-              fdump wird2.xml || true
-              if grep -q 'تمت إضافة الورد' out/wird2.xml 2>/dev/null; then sleep 4; else break; fi
+              if grep -q 'تمت إضافة الورد' out/wird_drawer.xml 2>/dev/null; then
+                sleep 4; fdump wird_drawer.xml || true
+              else break; fi
             done
             shot 04b_wird_before_tap.png
             rawshot 04b_wird_before_tap.raw
-            tapped=0
-            for s in 1 2 3 4 5; do
-              ctr2=$(python3 tools/dump_find.py --xml out/wird2.xml --exact 'الاخيار والأبدال والنجباء' 2>/dev/null \
+            # 1) a card that IS linked to a page: tapping its body must open that page, and back
+            #    must come back to the wird (index.html awWirdOpenPage -> bridge wirdOpen). The
+            #    card renders its name and its count in one node, so the match is a substring and
+            #    the toast is excluded; the list scrolls until the card is inside the viewport.
+            for s in 1 2 3 4 5 6; do
+              ctr2=$(python3 tools/dump_find.py --xml out/wird_drawer.xml --text 'الأبدال والنجباء' --exclude 'تمت إضافة' 2>/dev/null \
                      | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
               echo "page_card_try=$s xy=${ctr2:-none}" >> out/taps.txt
               if [ -n "${ctr2:-}" ]; then
@@ -463,9 +451,8 @@ jobs:
                 if isact PageActivity; then tapped=1; break; fi
               fi
               adb shell input swipe 540 1800 540 900 500; sleep 3
-              fdump wird2.xml || true
+              fdump wird_drawer.xml || true
             done
-            echo "page_card_tapped=$tapped" >> out/steps.txt
             sleep 2
             shot 05_page_from_card.png
             expect A3_card_opens_page PageActivity
@@ -475,6 +462,34 @@ jobs:
             fdump back.xml || true
             expect A4_back_activity ToolsActivity
           fi
+          echo "page_card_tapped=$tapped" >> out/steps.txt
+
+          # ---------- A2b) the daily card: a card with no page counts +1 when its body is tapped
+          # (index.html: a card with a page opens it, otherwise it counts). A fresh wird page,
+          # because the counting tap rewrites the card list.
+          adb shell am force-stop $P; sleep 2
+          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" >/dev/null 2>&1
+          ready=0
+          for i in $(seq 1 18); do
+            sleep 4
+            fdump wird_daily.xml || true
+            if grep -q 'متابعة الورد اليومي' out/wird_daily.xml 2>/dev/null; then ready=1; break; fi
+          done
+          echo "wird_daily_ready=$ready after=$i" >> out/steps.txt
+          cnt_before=missing; cnt_after=missing
+          if [ "$ready" = "1" ]; then
+            sleep 2
+            fdump wird_daily.xml || true
+            cnt_before=$(grep -c 'text="0, العدد"' out/wird_daily.xml 2>/dev/null || true)
+            ctr=$(python3 tools/dump_find.py --xml out/wird_daily.xml --prefix 'ورد ' 2>/dev/null \
+                  | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+            echo "daily_card_xy=${ctr:-none}" >> out/taps.txt
+            if [ -n "${ctr:-}" ]; then adb shell input tap $ctr; fi
+            sleep 4
+            fdump wird_after_tap.xml || true
+            cnt_after=$(grep -c 'text="0, العدد"' out/wird_after_tap.xml 2>/dev/null || true)
+          fi
+          echo "daily_counter_zero_before=$cnt_before daily_counter_zero_after=$cnt_after" >> out/steps.txt
 
           # ---------- B) a diwan page from the built apk
           adb shell am force-stop $P; sleep 2

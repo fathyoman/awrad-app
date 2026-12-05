@@ -17,6 +17,7 @@ ap.add_argument('--xml', required=True)
 ap.add_argument('--text', help='match a substring of the node text')
 ap.add_argument('--prefix', help='match the start of the node text')
 ap.add_argument('--exact', help='match the whole node text, so a toast that quotes the label never matches')
+ap.add_argument('--exclude', help='skip nodes whose text contains this (a toast that quotes the label)')
 ap.add_argument('--index', type=int, default=0, help='0 = top-most match')
 a = ap.parse_args()
 
@@ -35,6 +36,8 @@ for m in re.finditer(r'<node[^>]*>', s):
         continue
     t = tm.group(1)
     if not t.strip():
+        continue
+    if a.exclude and a.exclude in t:
         continue
     ok = False
     if a.text and a.text in t:
