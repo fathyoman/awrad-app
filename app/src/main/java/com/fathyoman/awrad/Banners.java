@@ -199,10 +199,8 @@ public final class Banners {
 
         private static Typeface face(Activity a, String style) {
             String path = "menufonts/jazeera_bold.otf";
-            if ("v2".equals(style)) {
+            if ("v3".equals(style)) {
                 path = "menufonts/boutros.ttf";
-            } else if ("v3".equals(style)) {
-                path = "menufonts/arefruqaa.ttf";
             }
             try {
                 return Typeface.createFromAsset(a.getAssets(), path);
@@ -249,22 +247,25 @@ public final class Banners {
                 p.setTextAlign(Paint.Align.CENTER);
                 p.setColor(0xFFD5DCD8);
                 float d = a.getResources().getDisplayMetrics().density;
-                float size = (section ? 30f : 25f) * d;
+                /* 1.423: sizes measured off Fathy's reference (63666330) - glyph body 109px for a
+                   section title and ~80px for a page title on a 1080-wide screen. */
+                float size = (section ? 76f : 56f) * d;
                 if ("v2".equals(style)) {
-                    p.setColor(0xFFE3E9E5);
+                    p.setColor(0xFFE6EBE7);
+                    size = (section ? 80f : 60f) * d;
                 } else if ("v3".equals(style)) {
-                    p.setColor(0xFFCFD6D2);
-                    size = (section ? 32f : 27f) * d;
+                    p.setColor(0xFFD5DCD8);
                 }
                 p.setShadowLayer(("v2".equals(style) ? 4f : 2f) * d, 0f, 1.5f * d, 0xCC000000);
                 p.setSubpixelText(true);
                 float pad = 10f * d;
                 int maxLines = 2;
                 java.util.List<String> lines = null;
-                for (int k = 0; k < 10; k++) {
+                final float floor = size * 0.55f;
+                for (int k = 0; k < 24; k++) {
                     p.setTextSize(size);
                     lines = wrap(p, title, w - 2 * pad);
-                    if (lines.size() <= maxLines || size <= 13f * d) {
+                    if (lines.size() <= maxLines || size <= floor) {
                         break;
                     }
                     size -= 1f * d;
