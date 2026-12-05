@@ -52,29 +52,46 @@ jobs:
 
       - name: script
         run: |
+          cat > /tmp/proof.js <<'JS'
+          setTimeout(function(){
+            try { awWirdPullAdds(); } catch(e) {}
+            var n = 0;
+            var iv = setInterval(function(){
+              n++;
+              var f = document.getElementById('wirdFrame');
+              var d = f && f.contentDocument;
+              if (d) {
+                /* the page card is the only card that renders the open-page button (index.html:4131) */
+                var b = d.querySelector('#todayList .card [data-act="open"]');
+                if (b) { clearInterval(iv); b.click(); return; }
+              }
+              if (n >= 18) {
+                clearInterval(iv);
+                var cards = d ? d.querySelectorAll('#todayList .card').length : -1;
+                var el = document.createElement('div');
+                el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#c00;color:#fff;font:16px sans-serif;padding:10px;direction:ltr';
+                el.textContent = 'NOCARD cards=' + cards + ' frame=' + (d ? 'yes' : 'no');
+                document.body.appendChild(el);
+              }
+            }, 1000);
+          }, 5000);
+          JS
+          B64=$(base64 -w0 /tmp/proof.js)
           cat > /tmp/pc.sh <<'SH'
           set -u
           P=com.fathyoman.awrad
+          B64="$1"
           FAIL=0
           shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
           cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
           isact() { cur | grep -q "$1"; }
 
-          # No uiautomator dump in this proof: on this screen it crashes inside the framework
-          # (NullPointerException in AccessibilityNodeInfoDumper.childNafCheck, see out/crash.txt)
-          # and writes an empty file, which is what made six earlier attempts read a stale page.
-          # The tap target comes from the frame itself: the wird renders the daily card first and
-          # the seeded page card as card 2, whose header row sits at y≈1974 on a 1080x2400 screen.
-          adb shell wm size | tee out/wm_size.txt
           adb install -r -g /tmp/awrad.apk | tee out/install.txt
           adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
           adb root >/dev/null 2>&1; sleep 3
           adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
-          adb logcat -c >/dev/null 2>&1
-
-          # the queue the page menu writes, in place before the app starts
           adb shell am force-stop $P; sleep 2
           UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
           GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
@@ -85,30 +102,27 @@ jobs:
           adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
           echo "seeded=1 uid=$UID_APP" >> out/steps.txt
 
-          adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
-          shot 00_home.png
-          adb shell am force-stop $P; sleep 2
-          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" > out/start.txt 2>&1
-          sleep 16
+          # the tap is a real click on the page card's own open button inside the wird frame:
+          # same delegated handler a finger tap runs (index.html:4565), no uiautomator involved.
+          adb shell "am start -n $P/.ToolsActivity --es js \"eval(atob('$B64'))\"" > out/start.txt 2>&1
+          sleep 8
           echo "wird_activity=$(cur)" >> out/steps.txt
           shot 01_wird.png
-
           opened=0
-          for ty in 2000 2080 1900; do
-            echo "tap=$ty" >> out/taps.txt
-            adb shell input tap 540 $ty; sleep 9
-            if isact PageActivity; then opened=1; echo "opened_at_y=$ty" >> out/steps.txt; break; fi
-            shot "02_after_tap_$ty.png"
+          for i in $(seq 1 20); do
+            if isact PageActivity; then opened=1; echo "opened_after=$((8 + i * 2))s" >> out/steps.txt; break; fi
+            sleep 2
           done
           echo "page_opened=$opened" >> out/steps.txt
-          echo "after_tap=$(cur)" >> out/steps.txt
+          echo "after_click=$(cur)" >> out/steps.txt
           if [ "$opened" = "1" ]; then
-            sleep 2
-            shot 03_page.png
+            sleep 3
+            shot 02_page.png
             adb shell input keyevent 4; sleep 8
             echo "after_back=$(cur)" >> out/steps.txt
-            shot 04_back.png
+            shot 03_back.png
           else
+            shot 02_fail.png
             FAIL=1
           fi
           adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
@@ -116,7 +130,7 @@ jobs:
           echo "FAIL=$FAIL" | tee out/verdict.txt
           if [ "$FAIL" != "0" ]; then exit 1; fi
           SH
-          echo ok
+          bash /tmp/pc.sh "$B64"
 
       - name: run emulator
         if: always()
