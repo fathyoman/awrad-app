@@ -1,0 +1,7 @@
+start com.fathyoman.awrad/.AwliyaActivity -> topResumedActivity=ActivityRecord{ff73b48 u0 com.fathyoman.awrad/.AwliyaActivity} t9}
+swipe 540 1900 540 700 -> topResumedActivity=ActivityRecord{ff73b48 u0 com.fathyoman.awrad/.AwliyaActivity} t9}
+start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(4)' -> topResumedActivity=ActivityRecord{e793e26 u0 com.fathyoman.awrad/.AwliyaActivity} t10}
+start com.fathyoman.awrad/.AwliyaActivity --es id badawi -> topResumedActivity=ActivityRecord{b9cbc3e u0 com.fathyoman.awrad/.AwliyaActivity} t11}
+start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(9)' -> 
+start com.fathyoman.awrad/.AwliyaActivity --es id wq31 -> 
+final topResumedActivity=ActivityRecord{2a923e u0 com.fathyoman.awrad/.AwliyaActivity} t13}
