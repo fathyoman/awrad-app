@@ -29,8 +29,8 @@
    "texts": [
     {
      "file": "text/qsd2/s0.txt",
-     "sha256": "cdf590651ac1f9d39270b2a0e7b89760337b2b71619d6807c8f8837836045357",
-     "chars": 1095,
+     "sha256": "64afbed543d286fd5c3a3032ed5f28fb2acb30f257cfed919254e56dadbe3c60",
+     "chars": 1086,
      "style": {
       "size": 12.0,
       "color": "#FF000000",
@@ -449,8 +449,8 @@
    "texts": [
     {
      "file": "text/awd/s0.txt",
-     "sha256": "47ff84e49182a9d4668294234f1239fecfd568a25448b0bfa2b2f5a2d60ace79",
-     "chars": 6124,
+     "sha256": "58fb587967915bb27ad1c688615bf1c94172ce61eee45b793109121953e49ad9",
+     "chars": 6120,
      "style": {
       "size": 12.0,
       "color": "#FF000000",
@@ -554,8 +554,8 @@
    "texts": [
     {
      "file": "text/awd5/s0.txt",
-     "sha256": "ab55f8507fe2d2a74414158ce3ca1e5cd4e6a49a6fba9239507fed8ca3f4df61",
-     "chars": 2167,
+     "sha256": "31a6ac8122b3d78b9c0f720c2bf6bbb9501cb943a7d3532e0e23e4116c9b1875",
+     "chars": 2163,
      "style": {
       "size": 12.0,
       "color": "#FF000000",
