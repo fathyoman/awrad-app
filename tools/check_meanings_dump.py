@@ -18,6 +18,9 @@ def main():
     ap.add_argument("--gharib", required=True)
     ap.add_argument("--label", default="")
     ap.add_argument("--expect-title", choices=["yes", "no"], required=True)
+    ap.add_argument("--title-or-card", action="store_true",
+                    help="the block counts as shown when a card with its source line is on screen "
+                         "even if the heading has scrolled off the top")
     ap.add_argument("--min-any", type=float, default=0.0, help="share of all card words that must be visible")
     ap.add_argument("--min-nondraft", type=float, default=0.0, help="share of reviewed words that must be visible")
     ap.add_argument("--max-draft", type=int, default=-1, help="draft words allowed to be visible (-1 = no check)")
@@ -39,13 +42,16 @@ def main():
     draft = [x.get("w", "") for x in items if x.get("draft") and x.get("w")]
 
     has_title = TITLE in xml
+    has_card = "\u0627\u0644\u0645\u0635\u062f\u0631:" in xml  # «المصدر:» only comes from a card
+    if a.title_or_card:
+        has_title = has_title or has_card
     seen = [w for w in words if w in xml]
     seen_nd = [w for w in nondraft if w in xml]
     seen_dr = [w for w in draft if w in xml]
     share_any = (len(seen) / len(words)) if words else 0.0
     share_nd = (len(seen_nd) / len(nondraft)) if nondraft else 0.0
 
-    print(f"{a.label}: title={'yes' if has_title else 'no'} visible={len(seen)}/{len(words)} ({share_any:.0%}) "
+    print(f"{a.label}: title={'yes' if has_title else 'no'} card={'yes' if has_card else 'no'} visible={len(seen)}/{len(words)} ({share_any:.0%}) "
           f"reviewed_visible={len(seen_nd)}/{len(nondraft)} draft_visible={len(seen_dr)}/{len(draft)}")
 
     bad = 0

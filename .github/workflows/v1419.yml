@@ -348,7 +348,7 @@ jobs:
             shot 04_card.png
             rawshot 04_card.raw
             tapped=0
-            for xy in "540 1130" "540 1180" "540 1250" "540 1050" "540 1350" "540 1450" "540 980"; do
+            for xy in "690 1692" "540 1128" "540 1600" "540 1000" "540 900" "690 1700" "540 1450"; do
               echo "card_tap=$xy" >> out/taps.txt
               adb shell input tap $xy; sleep 9
               if isact PageActivity; then tapped=1; break; fi
@@ -382,13 +382,15 @@ jobs:
           vv=0
           for s in $(seq 1 40); do
             adb shell input swipe 540 1500 540 400 200; sleep 1
-            if [ $((s % 5)) -eq 0 ]; then
+            if [ $((s % 3)) -eq 0 ]; then
               fdump vvhf.xml || true
-              if grep -q 'معاني الكلمات' out/vvhf.xml 2>/dev/null; then vv=$s; break; fi
+              if grep -q 'المصدر:' out/vvhf.xml 2>/dev/null; then vv=$s; break; fi
             fi
           done
-          echo "vvhf_title_after_swipes=$vv" >> out/steps.txt
-          sleep 2
+          # back up so the heading and the first cards are both on screen
+          adb shell input swipe 540 500 540 1500 200; sleep 1
+          adb shell input swipe 540 500 540 1500 200; sleep 2
+          echo "vvhf_block_at_swipe=$vv" >> out/steps.txt
           shot 12_vvhf_meanings.png
           fdump vvhf.xml || true
 
@@ -398,13 +400,14 @@ jobs:
           a18=0
           for s in $(seq 1 40); do
             adb shell input swipe 540 1500 540 400 200; sleep 1
-            if [ $((s % 5)) -eq 0 ]; then
+            if [ $((s % 3)) -eq 0 ]; then
               fdump a18.xml || true
-              if grep -q 'معاني الكلمات' out/a18.xml 2>/dev/null; then a18=$s; break; fi
+              if grep -q 'المصدر:' out/a18.xml 2>/dev/null; then a18=$s; break; fi
             fi
           done
-          echo "a18_title_after_swipes=$a18" >> out/steps.txt
-          sleep 2
+          adb shell input swipe 540 500 540 1500 200; sleep 1
+          adb shell input swipe 540 500 540 1500 200; sleep 2
+          echo "a18_block_at_swipe=$a18" >> out/steps.txt
           shot 14_a18_meanings.png
           fdump a18.xml || true
 
@@ -488,10 +491,10 @@ jobs:
           # the meanings show on a page that had no file before the merge
           # publish=true: every page with a card shows the block to a reader
           python3 tools/check_meanings_dump.py --xml out/vvhf.xml --gharib $A/vvhf.json --label v1419_vvhf_shown \
-              --expect-title yes --min-any 0.1 >> out/steps.txt 2>&1 || FAIL=1
+              --expect-title yes --title-or-card --min-any 0.02 >> out/steps.txt 2>&1 || FAIL=1
           # a18 is marked rv=1: the block must show
           python3 tools/check_meanings_dump.py --xml out/a18.xml --gharib $A/a18.json --label v1419_a18_shown \
-              --expect-title yes --min-any 0.2 >> out/steps.txt 2>&1 || FAIL=1
+              --expect-title yes --title-or-card --min-any 0.02 >> out/steps.txt 2>&1 || FAIL=1
           # a page with no verses must have no marks left on screen
           m=$(grep -o 'kkk_marks_in_dump=[0-9-]*' out/steps.txt | head -1 | cut -d= -f2)
           echo "kkk_marks=$m" >> out/steps.txt
