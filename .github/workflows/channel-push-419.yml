@@ -226,48 +226,54 @@ jobs:
           GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
         run: |
           set -euo pipefail
-          page=$(sha256sum app/src/main/assets/tools/index.html | cut -d' ' -f1)
-          echo "apk tools/index.html sha=$page"
-          curl -sSfL -o /tmp/live.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM"
-          curl -sSfL -o /tmp/live.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM"
-          LIVEV=$(python3 -c "import json;print(json.load(open('/tmp/live.json'))['version'])")
-          livepage=$(unzip -p /tmp/live.zip tools/index.html | sha256sum | cut -d' ' -f1)
-          echo "live content version=$LIVEV page=$livepage"
-          if [ "$livepage" = "$page" ]; then
-            echo "content unchanged: keep v$LIVEV"
-            python3 - <<'PY'
-          import zipfile, hashlib, sys
-          a = zipfile.ZipFile('/tmp/new/awrad.apk'); z = zipfile.ZipFile('/tmp/live.zip')
-          bad = n = 0
-          for i in z.infolist():
-              if i.is_dir(): continue
-              n += 1
-              if hashlib.sha256(a.read('assets/' + i.filename)).digest() != hashlib.sha256(z.read(i)).digest():
-                  print('differs', i.filename); bad += 1
-          print('live pack files compared', n, 'bad', bad)
-          if bad: sys.exit('live content does not match the APK')
-          PY
-            echo "CONTENT_KEPT=$LIVEV" >> "$GITHUB_ENV"
-          else
-            echo "content changed: publish v$((LIVEV+1))"
-            rm -f /tmp/tools.zip
-            (cd app/src/main/assets && zip -9 -r -q /tmp/tools.zip tools)
-            python3 - <<'PY'
-          import zipfile, hashlib, sys
+          # the pack carries the pages app (tools/) and the meanings tables that are not in the
+          # shipped apk yet, so a card can reach a reader without a new apk. gharib wins over the
+          # assets: Data.readAsset reads a file from the content dir before the apk.
+          rm -rf /tmp/pack && mkdir -p /tmp/pack
+          cp -a app/src/main/assets/tools /tmp/pack/tools
+          mkdir -p /tmp/pack/gharib
+          for p in drs1 drs2 drs2a drs2h drs2j drs2m drs2n drs2o drs2r drs2s drs2t drs2w drs2x qsd1 qsd2 vbnf; do
+            cp "app/src/main/assets/gharib/$p.json" "/tmp/pack/gharib/$p.json"
+          done
+          GCOUNT=$(ls /tmp/pack/gharib | wc -l)
+          CCOUNT=$(python3 -c "import glob,json;print(sum(len(json.load(open(f,encoding='utf-8'))['items']) for f in glob.glob('/tmp/pack/gharib/*.json')))")
+          echo "pack gharib files: $GCOUNT cards: $CCOUNT"
+          rm -f /tmp/tools.zip
+          (cd /tmp/pack && zip -9 -r -q /tmp/tools.zip tools gharib)
+          SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1); SIZE=$(stat -c%s /tmp/tools.zip)
+          echo "pack sha=$SHA size=$SIZE"
+          # every file in the pack must be the same bytes the apk carries
+          python3 - <<'PY'
+          import hashlib, sys, zipfile
           a = zipfile.ZipFile('/tmp/new/awrad.apk'); z = zipfile.ZipFile('/tmp/tools.zip')
           bad = n = 0
           for i in z.infolist():
-              if i.is_dir(): continue
+              if i.is_dir():
+                  continue
               n += 1
-              if hashlib.sha256(a.read('assets/' + i.filename)).digest() != hashlib.sha256(z.read(i)).digest():
+              try:
+                  got = hashlib.sha256(a.read('assets/' + i.filename)).digest()
+              except KeyError:
+                  print('not in the apk:', i.filename); bad += 1; continue
+              if got != hashlib.sha256(z.read(i)).digest():
                   print('differs', i.filename); bad += 1
-          print('new pack files compared', n, 'bad', bad)
-          if bad: sys.exit('pack != apk')
+          print('pack files compared', n, 'bad', bad)
+          if bad:
+              sys.exit('pack != apk')
           PY
+          curl -sSfL -o /tmp/live.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM"
+          curl -sSfL -o /tmp/live.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM"
+          LIVEV=$(python3 -c "import json;print(json.load(open('/tmp/live.json'))['version'])")
+          LIVESHA=$(sha256sum /tmp/live.zip | cut -d' ' -f1)
+          echo "live content version=$LIVEV sha=$LIVESHA"
+          if [ "$LIVESHA" = "$SHA" ]; then
+            echo "content unchanged: keep v$LIVEV"
+            echo "CONTENT_KEPT=$LIVEV" >> "$GITHUB_ENV"
+          else
+            echo "content changed: publish v$((LIVEV+1))"
             gh release view "content-archive-$LIVEV" -R "$UPDATES_REPO" >/dev/null 2>&1 || \
               gh release create "content-archive-$LIVEV" -R "$UPDATES_REPO" -t "content v$LIVEV (archived)" -n "the pack that was live before v$((LIVEV+1))"
             gh release upload "content-archive-$LIVEV" /tmp/live.json /tmp/live.zip -R "$UPDATES_REPO" --clobber
-            SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1); SIZE=$(stat -c%s /tmp/tools.zip)
             printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1419}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
             cat /tmp/content.json
             gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
