@@ -69,6 +69,9 @@ jobs:
                  visible card; the page card is the only card that renders this button */
               if (vis && b) {
                 clearInterval(iv);
+                /* bring the page card's own row into the frame before the click, so the frames
+                   show the card on the wird itself and not just its number */
+                try { b.closest('.card').scrollIntoView({block: 'center'}); } catch(e) {}
                 setTimeout(function(){ try { b.click(); } catch(e) {} }, 14000);
                 return;
               }
