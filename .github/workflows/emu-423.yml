@@ -1,0 +1,209 @@
+name: emu-423
+
+# The real path Fathy asked for, driven by taps only: open a page, open its own options
+# menu, «إضافة إلى الورد اليومي», back to the daily wird, the card shows the page name,
+# tap it and the page opens, back to the wird, then restart and the card is still there.
+#
+# No seeding and no js: the steps come from the dispatch input, so a run can be aimed at
+# the screen a previous run showed. Every tap and key is followed by a screenshot.
+on:
+  push:
+    branches: [emu-423]
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 'one per line: start <component> [extras] | tap <x> <y> | key <code> | sleep <sec> | shot <name>'
+        required: true
+        default: |
+          start com.fathyoman.awrad/.MenuActivity
+          sleep 15
+          shot home
+
+permissions:
+  contents: write
+
+concurrency:
+  group: emu-423
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the 1.421 test build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out /tmp/apk
+          RID=$(gh run list --workflow test-423.yml --branch test-423 --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          echo "build run $RID" | tee out/build_run.txt
+          gh run download "$RID" -n apk423 -D /tmp/apk
+          cp /tmp/apk/awrad.apk /tmp/awrad.apk
+          sha256sum /tmp/awrad.apk | tee out/apk_sha.txt
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: |
+          if [ -n "${STEPS:-}" ]; then printf '%s\n' "$STEPS" > /tmp/steps.txt; else cp ui_steps.txt /tmp/steps.txt; fi
+          echo "--- steps"; cat /tmp/steps.txt
+          cat > /tmp/ui.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          FAIL=0
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          adb install -r -g /tmp/awrad.apk | tee out/install.txt
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+          adb shell wm size | tee out/wm_size.txt
+          adb logcat -c >/dev/null 2>&1
+          N=0
+          # adb eats stdin, so the step list is loaded up front
+          mapfile -t LINES < /tmp/steps.txt
+          for line in "${LINES[@]}"; do
+            [ -z "$line" ] && continue
+            set -- $line
+            cmd="$1"; shift || true
+            case "$cmd" in
+              start)
+                adb shell am start -n "$*" > out/start_$N.txt 2>&1 < /dev/null
+                echo "start $* -> $(cur)" >> out/steps.txt
+                ;;
+              tap)
+                adb shell input tap "$1" "$2" < /dev/null
+                sleep 3
+                shot "t${N}_$1x$2.png"
+                echo "tap $1 $2 -> $(cur)" >> out/steps.txt
+                ;;
+              key)
+                adb shell input keyevent "$1" < /dev/null
+                sleep 3
+                shot "k${N}_$1.png"
+                echo "key $1 -> $(cur)" >> out/steps.txt
+                ;;
+              tapq)
+                adb shell input tap "$1" "$2" < /dev/null
+                sleep 0.7
+                shot "q${N}_$1x$2.png"
+                echo "tapq $1 $2 -> $(cur)" >> out/steps.txt
+                ;;
+              swipe)
+                adb shell input swipe "$1" "$2" "$3" "$4" 300 < /dev/null
+                sleep 2
+                shot "s${N}.png"
+                echo "swipe $* -> $(cur)" >> out/steps.txt
+                ;;
+              stop) adb shell am force-stop $P; sleep 2 ;;
+              pack)
+                UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+                adb shell mkdir -p /data/data/$P/files/content/analysis
+                adb push content_analysis/. /data/data/$P/files/content/analysis/ | tail -1
+                adb shell chown -R $UID_APP:$UID_APP /data/data/$P/files/content
+                adb shell restorecon -R /data/data/$P/files/content 2>&1 | tail -1
+                adb shell ls /data/data/$P/files/content/analysis | wc -l >> out/pack_count.txt
+                ;;
+              tapt)
+                adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1
+                adb pull /sdcard/d.xml "out/dump_$N.xml" >/dev/null 2>&1
+                XY=$(python3 - "$N" "$1" <<'PY'
+          import re, sys
+          try:
+              t = open('out/dump_%s.xml' % sys.argv[1], encoding='utf-8').read()
+              m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(sys.argv[2]), t)
+              if m:
+                  a = list(map(int, m.groups()))
+                  print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)
+          except Exception:
+              pass
+          PY
+                )
+                if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; shot "tt${N}_$1.png"; echo "tapt $1 at $XY -> $(cur)" >> out/steps.txt; else echo "tapt $1: not in dump" >> out/steps.txt; shot "tt${N}_miss.png"; fi
+                ;;
+              taptx)
+                adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1
+                adb pull /sdcard/d.xml "out/dump_$N.xml" >/dev/null 2>&1
+                XY=$(python3 - "$N" "$*" <<'PY'
+          import re, sys
+          try:
+              t = open('out/dump_%s.xml' % sys.argv[1], encoding='utf-8').read()
+              m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % re.escape(sys.argv[2]), t)
+              if m:
+                  a = list(map(int, m.groups()))
+                  print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)
+          except Exception:
+              pass
+          PY
+                )
+                if [ -n "$XY" ]; then adb shell input tap $XY; sleep 3; shot "tt${N}_$*.png"; echo "tapt $* at $XY -> $(cur)" >> out/steps.txt; else echo "tapt $*: not in dump" >> out/steps.txt; shot "tt${N}_miss.png"; fi
+                ;;
+              text) adb shell input text "$1" < /dev/null; sleep 1; shot "x${N}_text.png" ;;
+              scrollto)
+                FOUND=0
+                for k in $(seq 1 45); do
+                  adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1
+                  adb pull /sdcard/d.xml out/dump_s.xml >/dev/null 2>&1
+                  if grep -q "text=\"$*\"" out/dump_s.xml; then FOUND=1; break; fi
+                  adb shell input swipe 540 1900 540 900 300 < /dev/null
+                  sleep 0.8
+                done
+                echo "scrollto $* found=$FOUND after $k" >> out/steps.txt
+                shot "sc${N}.png"
+                ;;
+              dumpbounds)
+                adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1
+                adb pull /sdcard/d.xml "out/db_$1.xml" >/dev/null 2>&1
+                ;;
+              sleep) sleep "$1" ;;
+              sh) adb shell "$@" < /dev/null ;;
+              shot) shot "$1.png" ;;
+              *) echo "skip: $line" >> out/steps.txt ;;
+            esac
+            N=$((N+1))
+          done
+          echo "final $(cur)" >> out/steps.txt
+          adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
+          adb shell am force-stop $P
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          exit 0
+          SH
+          bash -n /tmp/ui.sh && echo "ui.sh syntax ok"
+
+      - name: run emulator
+        if: always()
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/ui.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emu421-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b emu-423-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "page ui [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" emu-423-results

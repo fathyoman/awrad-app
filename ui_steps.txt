@@ -1,0 +1,23 @@
+sh settings put system font_scale 1.0
+start com.fathyoman.awrad/.MenuActivity
+sleep 15
+stop
+pack
+start com.fathyoman.awrad/.MenuActivity
+sleep 12
+swipe 2 1100 800 1100
+sleep 3
+shot n1_menu_normal
+swipe 540 2000 540 400
+sleep 2
+shot n2_menu_scrolled
+stop
+sh settings put system font_scale 1.3
+sleep 2
+start com.fathyoman.awrad/.MenuActivity
+sleep 12
+swipe 2 1100 800 1100
+sleep 3
+shot n3_menu_fontmax
+stop
+sh settings put system font_scale 1.0
