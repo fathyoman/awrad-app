@@ -93,6 +93,7 @@
         <activity android:name=".SufiGuideActivity" android:exported="false" />
         <activity android:name=".AwliyaActivity" android:exported="false" />
         <activity android:name=".IrshadActivity" android:exported="false" />
+        <activity android:name=".ExplainActivity" android:exported="false" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".AwNext" android:exported="true" android:label="@string/wl_pn"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="com.fathyoman.awrad.PN_TICK" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/w_pn_info" /></receiver>
         <activity android:name=".JawahirActivity" android:exported="false" />

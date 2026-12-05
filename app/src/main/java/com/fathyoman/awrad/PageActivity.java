@@ -3091,6 +3091,20 @@ public class PageActivity extends Activity {
                 pm.show();
             }
         });
+        if (ExplainActivity.has(this, pageId)) {
+            // pages with an analysis file get «الشرح»; the caption «تكبير الخط» gives way for room
+            fcap.setVisibility(View.GONE);
+            TextView expl = sizeChip("الشرح");
+            expl.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent ei = new Intent(PageActivity.this, ExplainActivity.class);
+                    ei.putExtra(ExplainActivity.EXTRA_PAGE, pageId);
+                    startActivity(ei);
+                }
+            });
+            row.addView(expl, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 38)));
+        }
         row.addView(ovf, new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 38)));
 
         minus.setOnClickListener(new View.OnClickListener() {
