@@ -77,60 +77,62 @@ jobs:
           }, 5000);
           JS
           B64=$(base64 -w0 /tmp/proof.js)
-          cat > /tmp/pc.sh <<'SH'
+          test -n "$B64" || { echo "empty js"; exit 1; }
+          echo "js bytes=$(wc -c < /tmp/proof.js) b64=$(echo -n "$B64" | wc -c)"
+          cat > /tmp/pc.sh <<SH
           set -u
           P=com.fathyoman.awrad
-          B64="$1"
+          B64='$B64'
           FAIL=0
-          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/\$1" >/dev/null 2>&1; }
           cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
-          isact() { cur | grep -q "$1"; }
+          isact() { cur | grep -q "\$1"; }
 
           adb install -r -g /tmp/awrad.apk | tee out/install.txt
-          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb shell pm grant \$P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
           adb root >/dev/null 2>&1; sleep 3
           adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
           adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
-          adb shell am force-stop $P; sleep 2
-          UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-          GID_APP=$(adb shell stat -c %g /data/data/$P | tr -d '\r')
-          adb shell "mkdir -p /data/data/$P/shared_prefs"
+          adb shell am force-stop \$P; sleep 2
+          UID_APP=\$(adb shell stat -c %u /data/data/\$P | tr -d '\r')
+          GID_APP=\$(adb shell stat -c %g /data/data/\$P | tr -d '\r')
+          adb shell "mkdir -p /data/data/\$P/shared_prefs"
           adb push tools/page_card_seed.xml /data/local/tmp/wird_add.xml >/dev/null 2>&1
-          adb shell "cat /data/local/tmp/wird_add.xml > /data/data/$P/shared_prefs/awrad_wird_add.xml"
-          adb shell "chown $UID_APP:$GID_APP /data/data/$P/shared_prefs/awrad_wird_add.xml"
-          adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
-          echo "seeded=1 uid=$UID_APP" >> out/steps.txt
+          adb shell "cat /data/local/tmp/wird_add.xml > /data/data/\$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chown \$UID_APP:\$GID_APP /data/data/\$P/shared_prefs/awrad_wird_add.xml"
+          adb shell "chmod 660 /data/data/\$P/shared_prefs/awrad_wird_add.xml"
+          echo "seeded=1 uid=\$UID_APP" >> out/steps.txt
 
           # the tap is a real click on the page card's own open button inside the wird frame:
           # same delegated handler a finger tap runs (index.html:4565), no uiautomator involved.
-          adb shell "am start -n $P/.ToolsActivity --es js \"eval(atob('$B64'))\"" > out/start.txt 2>&1
+          adb shell "am start -n \$P/.ToolsActivity --es js \"eval(atob('\$B64'))\"" > out/start.txt 2>&1
           sleep 8
-          echo "wird_activity=$(cur)" >> out/steps.txt
+          echo "wird_activity=\$(cur)" >> out/steps.txt
           shot 01_wird.png
           opened=0
-          for i in $(seq 1 20); do
-            if isact PageActivity; then opened=1; echo "opened_after=$((8 + i * 2))s" >> out/steps.txt; break; fi
+          for i in \$(seq 1 20); do
+            if isact PageActivity; then opened=1; echo "opened_after=\$((8 + i * 2))s" >> out/steps.txt; break; fi
             sleep 2
           done
-          echo "page_opened=$opened" >> out/steps.txt
-          echo "after_click=$(cur)" >> out/steps.txt
-          if [ "$opened" = "1" ]; then
+          echo "page_opened=\$opened" >> out/steps.txt
+          echo "after_click=\$(cur)" >> out/steps.txt
+          if [ "\$opened" = "1" ]; then
             sleep 3
             shot 02_page.png
             adb shell input keyevent 4; sleep 8
-            echo "after_back=$(cur)" >> out/steps.txt
+            echo "after_back=\$(cur)" >> out/steps.txt
             shot 03_back.png
           else
             shot 02_fail.png
             FAIL=1
           fi
           adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
-          adb shell am force-stop $P
-          echo "FAIL=$FAIL" | tee out/verdict.txt
-          if [ "$FAIL" != "0" ]; then exit 1; fi
+          adb shell am force-stop \$P
+          echo "FAIL=\$FAIL" | tee out/verdict.txt
+          if [ "\$FAIL" != "0" ]; then exit 1; fi
           SH
-          bash /tmp/pc.sh "$B64"
+          echo "--- pc.sh head"; head -5 /tmp/pc.sh; bash -n /tmp/pc.sh && echo "syntax ok"
 
       - name: run emulator
         if: always()
