@@ -98,17 +98,26 @@ jobs:
           adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
           echo "seeded=1 uid=$UID_APP" >> out/steps.txt
 
-          # the reader's path: the home screen, then the «الورد اليومي» plank
+          # the reader's path: the home screen, the «القائمة» button, then the «وردي اليومي» row.
+          # The home screen is drawn on a canvas (the dump only carries «القائمة» and «خروج»), and
+          # the row is what the app itself uses: MenuActivity:130 {"وردي اليومي","sidebarGo('wird')"}.
           adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
           echo "home=$(cur)" >> out/steps.txt
           shot 00_home.png
           fdump home.xml || true
-          plank=$(python3 tools/dump_find.py --xml out/home.xml --exact 'الورد اليومي' 2>/dev/null \
-                  | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
-          echo "plank_xy=${plank:-none}" >> out/taps.txt
-          if [ -n "${plank:-}" ]; then adb shell input tap $plank; else FAIL=1; fi
+          menu=$(python3 tools/dump_find.py --xml out/home.xml --text 'القائمة' 2>/dev/null \
+                 | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+          echo "menu_xy=${menu:-none}" >> out/taps.txt
+          if [ -n "${menu:-}" ]; then adb shell input tap $menu; else FAIL=1; fi
+          sleep 4
+          fdump drawer.xml || true
+          shot 00b_drawer.png
+          row=$(python3 tools/dump_find.py --xml out/drawer.xml --text 'وردي اليومي' 2>/dev/null \
+                | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}')
+          echo "row_xy=${row:-none} rows=$(grep -c 'التنقل' out/drawer.xml 2>/dev/null || true)" >> out/taps.txt
+          if [ -n "${row:-}" ]; then adb shell input tap $row; else FAIL=1; fi
           sleep 6
-          echo "after_plank=$(cur)" >> out/steps.txt
+          echo "after_row=$(cur)" >> out/steps.txt
 
           up=0
           for k in $(seq 1 15); do
@@ -132,8 +141,10 @@ jobs:
             xy=$(xy_of wird.xml 'الأبدال والنجباء')
             echo "try=$i xy=${xy:-none} cards=$(grep -c 'ترتيب الورد' out/wird.xml 2>/dev/null || true) drawer=$(grep -c 'التنقل' out/wird.xml 2>/dev/null || true)" >> out/taps.txt
             if [ -n "${xy:-}" ]; then found=1; break; fi
-            # the drawer is the app going back to the menu: close it before touching the list
-            if grep -q 'التنقل' out/wird.xml 2>/dev/null; then adb shell input tap 540 120; sleep 2; fi
+            # only if the wird itself is gone and the drawer is showing: close it, then look again
+            if ! grep -q 'متابعة الورد اليومي' out/wird.xml 2>/dev/null && grep -q 'التنقل' out/wird.xml 2>/dev/null; then
+              adb shell input tap 540 120; sleep 2
+            fi
             adb shell input swipe 540 1500 540 1000 800
             sleep 2
           done
