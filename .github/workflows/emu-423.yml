@@ -166,7 +166,7 @@ jobs:
                 adb pull /sdcard/d.xml "out/db_$1.xml" >/dev/null 2>&1
                 ;;
               sleep) sleep "$1" ;;
-              sh) adb shell "$@" < /dev/null ;;
+              sh) adb shell "$@" < /dev/null 2>&1 | tr -d '\r' | tee -a "out/sh_$N.txt" ;;
               shot) shot "$1.png" ;;
               *) echo "skip: $line" >> out/steps.txt ;;
             esac
