@@ -2,31 +2,10 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 15
 stop
 pack
-start com.fathyoman.awrad/.PageActivity --es page drs2x
-sleep 10
-shot a1_drs2x_page
-tapt الشرح
-sleep 3
-shot b1_explain_top
-swipe 540 1900 540 600
-swipe 540 1900 540 600
-swipe 540 1900 540 600
-key 4
-sleep 3
-start com.fathyoman.awrad/.PageActivity --es page drs1
-sleep 10
-shot d1_drs1_page
-tapt الشرح
-sleep 3
-shot e1_drs1_explain
-swipe 540 1900 540 600
-swipe 540 1900 540 600
-key 4
-start com.fathyoman.awrad/.PageActivity --es page nbc
-sleep 8
-shot f1_nbc_no_chip
 start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
-sleep 12
+sleep 14
 shot w1_wird_top
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 shot w2_wird
+swipe 540 1900 540 900
+shot w3_wird
