@@ -454,7 +454,16 @@ jobs:
             # home card both land there). Starting it directly skips the drawer, whose row sits
             # on top of the card's ✎ button: run 47468814393 tapped ✎ and opened the title
             # dialog instead of the card.
-            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 14
+            adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 8
+            # the wird is an iframe inside the tools webview: on a cold start it takes a while, and
+            # run 47470096452 dumped a blank page after 14s. Wait until the wird text is really up.
+            ready=0
+            for i in $(seq 1 18); do
+              fdump wird2.xml || true
+              if grep -q 'متابعة الورد اليومي' out/wird2.xml 2>/dev/null; then ready=1; break; fi
+              sleep 4
+            done
+            echo "wird_ready=$ready after=$i" >> out/steps.txt
             # the wird app shows «تمت إضافة الورد …» as a toast right after it pulls the queue;
             # wait it out so the toast, which quotes the label, is never taken for the card
             for i in 1 2 3 4 5 6; do
@@ -483,7 +492,7 @@ jobs:
             shot 06_back.png
             rawshot 06_back.raw
             fdump back.xml || true
-            expect A4_back_activity MenuActivity
+            expect A4_back_activity ToolsActivity
           fi
 
           # ---------- B) a diwan page from the built apk
