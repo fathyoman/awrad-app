@@ -65,6 +65,15 @@ echo "== aapt2 link"
 # which also stops Data.init from dropping a content pack from an older build)
 VC="${VERSION_CODE:-1}"
 VN="${VERSION_NAME:-1.0}"
+# version.txt wins when it is there: the version this build carries is a repo fact, so bumping it
+# does not need an edit to .github/workflows (the PAT cannot update workflow files).
+if [ -f version.txt ]; then
+  _vc=$(cut -d' ' -f1 version.txt | tr -d ' \n')
+  _vn=$(cut -d' ' -f2 version.txt | tr -d ' \n')
+  [ -n "$_vc" ] && VC="$_vc"
+  [ -n "$_vn" ] && VN="$_vn"
+  echo "== version from version.txt: $VC / $VN"
+fi
 sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VN\"/" \
     "$APP/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
@@ -118,4 +127,11 @@ fi
   --out "$OUT/awrad.apk" "$OUT/aligned.apk"
 
 "$BT/apksigner" verify --print-certs "$OUT/awrad.apk" | head -5
+
+echo "== version check"
+BADGING=$("$BT/aapt2" dump badging "$OUT/awrad.apk" | head -1)
+echo "$BADGING"
+case "$BADGING" in *"versionCode='$VC'"*) ;; *) echo "FAIL: versionCode is not $VC"; exit 1;; esac
+case "$BADGING" in *"versionName='$VN'"*) ;; *) echo "FAIL: versionName is not $VN"; exit 1;; esac
+
 ls -l "$OUT/awrad.apk"
