@@ -3219,6 +3219,11 @@ window.__awGo=function(code){
   [data-theme="dark"] .move-btns .mini-btn{color:#67e8f9;border-color:#155e75}
 
   /* 1.421 (فتحي): العدادات الثلاثة في صف واحد، وكل الأيقونات جنب بعض تحت في نفس المربع */
+  .aw-saved{position:absolute;top:8px;left:10px;z-index:6;pointer-events:none;background:#15803d;color:#fff;font-size:13px;font-weight:800;padding:3px 10px;border-radius:10px;opacity:0}
+  .aw-saved.show{animation:awSavedK 2.4s ease forwards}
+  @keyframes awSavedK{0%{opacity:0;transform:translateY(-4px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+  /* 1.421: الكروت خارج الشاشة لا تُرسم ولا تُقاس (نصوص طويلة كثيرة) */
+  #todayList .card{content-visibility:auto;contain-intrinsic-size:auto 340px}
   .mchip-row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:6px;margin-top:8px;direction:rtl}
   .mchip-row .mchip{flex:1 1 0;min-width:0;max-width:110px}
   .card .actions,.actions{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}
@@ -4244,6 +4249,15 @@ function awEditBlur(card, finish){
     finish();
   }, 140);
 }
+/* 1.421 (فتحي): علامة «تم الحفظ» في الكارت */
+function awSavedMark(card){
+  try {
+    var m = card.querySelector('.aw-saved');
+    if(!m){ m = document.createElement('div'); m.className = 'aw-saved'; m.textContent = '✓ تم الحفظ'; card.appendChild(m); }
+    m.classList.remove('show'); void m.offsetWidth; m.classList.add('show');
+    clearTimeout(m._t); m._t = setTimeout(function(){ try { m.remove(); } catch(e){} }, 2400);
+  } catch(e){}
+}
 function startNameEdit(card, id, nm, it){
   const orig = it.name;
   nm.textContent = orig;
@@ -4257,10 +4271,43 @@ function startNameEdit(card, id, nm, it){
   nm.addEventListener('touchstart', stop, {passive:true});
   nm.addEventListener('touchend', stop, {passive:true});
   awGoalBegin(card, id);
+  /* 1.421: حفظ تلقائي. قبل هذا كان الاسم يُحفظ عند blur فقط، وWebView لا يطلقه عند الضغط على مكان غير قابل للتركيز،
+     فأي إعادة رسم لاحقة للقائمة كانت ترجع الاسم القديم. الآن يُحفظ مع الكتابة وعند أي ضغطة في المربع. */
+  const commitNow = function(){
+    try {
+      const v = (nm.textContent || '').replace(/\u200b/g, '').trim();
+      if(!v || v === it.name) return false;
+      if(state.items.some(function(x){ return x && x !== it && x.name === v; })) return false;
+      it.name = v;
+      try { save(); } catch(e){}
+      awSavedMark(card);
+      return true;
+    } catch(e){ return false; }
+  };
+  let nameT = null;
+  nm.addEventListener('input', function(){ clearTimeout(nameT); nameT = setTimeout(commitNow, 500); });
+  const tapSave = function(ev){
+    try {
+      if(ev && ev.target && (nm.contains(ev.target) || (ev.target.closest && ev.target.closest('[data-aw-goal]')))) return;
+    } catch(e){}
+    clearTimeout(nameT); commitNow(); try { awGoalCommit(card, id); } catch(e){}
+  };
+  card.addEventListener('pointerdown', tapSave, true);
+  card.addEventListener('touchstart', tapSave, {capture:true, passive:true});
   let closed = false;
+  const onHideN = function(){ if(document.hidden) finish(); };
+  document.addEventListener('visibilitychange', onHideN);
+  window.addEventListener('pagehide', onHideN);
+  card._awFinish = function(){ clearTimeout(nameT); commitNow(); finish(); };
   const finish = function(){
     if(closed) return;
     closed = true;
+    clearTimeout(nameT);
+    card.removeEventListener('pointerdown', tapSave, true);
+    card.removeEventListener('touchstart', tapSave, true);
+    document.removeEventListener('visibilitychange', onHideN);
+    window.removeEventListener('pagehide', onHideN);
+    card._awFinish = null;
     awGoalCommit(card, id);
     const val = (nm.textContent || '').replace(/\u200b/g, '').trim();
     nm.removeAttribute('contenteditable');
@@ -4367,7 +4414,8 @@ function awCardEditDialog(id){
   setTimeout(function(){ try { nameInp.focus(); } catch(e){} }, 80);
 }
 function startTextEdit(card, id){
-  if(!card || card.querySelector('.aw-text-edit')) return;
+  if(card && card.querySelector('.aw-text-edit')){ if(card._awFinish){ try { card._awFinish(); } catch(e){} } return; } /* 1.421: القلم مرة ثانية يحفظ ويقفل */
+  if(!card) return;
   /* 1.412: لو ما فيه نص منفصل للذكر، النص الظاهر هو الاسم نفسه: التعديل يكون عليه في مكانه، بدون خانة جديدة فارغة */
   try {
     if(!wirdGetText(id)){
@@ -4404,8 +4452,18 @@ function startTextEdit(card, id){
   let typeT = null;
   const onInput = function(){
     clearTimeout(typeT);
-    typeT = setTimeout(function(){ try { var v = readVal(); if(v){ wirdSetText(id, v); showReset(); } } catch(e){} }, 500);
+    typeT = setTimeout(function(){ try { var v = readVal(); if(v){ wirdSetText(id, v); showReset(); awSavedMark(card); } } catch(e){} }, 500);
   };
+  /* 1.421: أي ضغطة في المربع بعيد عن النص تحفظ فورًا (بدون زر «رجوع للنص الأصلي») */
+  const tapSaveT = function(ev){
+    try {
+      if(ev && ev.target && ev.target.closest && (ev.target.closest('.aw-text-edit') || ev.target.closest('[data-aw-goal]') || ev.target.closest('.aw-te-resetline'))) return;
+    } catch(e){}
+    try { clearTimeout(typeT); var v = readVal(); if(v){ wirdSetText(id, v); awSavedMark(card); } awGoalCommit(card, id); } catch(e){}
+  };
+  card.addEventListener('pointerdown', tapSaveT, true);
+  card.addEventListener('touchstart', tapSaveT, {capture:true, passive:true});
+  card._awFinish = function(){ try { block.blur(); } catch(e){} finish(); };
   let forceReset = false;
   let resetEl = null;
   const showReset = function(){
@@ -4436,6 +4494,9 @@ function startTextEdit(card, id){
     closed = true;
     awGoalCommit(card, id);
     clearTimeout(typeT);
+    card.removeEventListener('pointerdown', tapSaveT, true);
+    card.removeEventListener('touchstart', tapSaveT, true);
+    card._awFinish = null;
     const val = forceReset ? '' : readVal();
     try { if(resetEl && resetEl.parentNode) resetEl.parentNode.removeChild(resetEl); } catch(e){}
     block.removeEventListener('input', onInput);
