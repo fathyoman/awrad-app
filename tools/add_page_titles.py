@@ -43,3 +43,22 @@ if _os.path.exists(_bp):
         _n += 1
     json.dump(_p2, open(_p2p, "w", encoding="utf-8"), ensure_ascii=False)
     print("book pages injected:", _n, "pages now", len(_p2["pages"]))
+
+
+# --- book pages: a title strip for every page (Fathy 06-12: صفحات الكتب مفيهاش شريط عنوان) ---
+_bp2 = _os.path.join(_root, "bookpages", "pages.json")
+if _os.path.exists(_bp2):
+    _tpath = _os.path.join(_root, "app/src/main/assets/titles.json")
+    _tj = json.load(open(_tpath, encoding="utf-8"))
+    _bar = _tj.setdefault("bar", {})
+    _meta = json.load(open(_os.path.join(_root, "bookpages", "meta.json"), encoding="utf-8"))
+    for _pid, _m in _meta.items():
+        _bar[_pid] = _m["bar"]
+    json.dump(_tj, open(_tpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("bar titles:", len(_meta))
+    _cl = _os.path.join(_root, "app/src/main/assets/changelog.txt")
+    _line = "1.424: شريط عنوان لكل صفحة من صفحات الكتب الثلاثة (المنهاج والمنوال)"
+    _txt = open(_cl, encoding="utf-8").read() if _os.path.exists(_cl) else ""
+    if _line not in _txt:
+        open(_cl, "a", encoding="utf-8").write(("\n" if _txt and not _txt.endswith("\n") else "") + _line + "\n")
+        print("changelog: added")

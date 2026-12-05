@@ -590,6 +590,11 @@ public final class Data {
 
     /** 1.422: bar title typed as text for pages whose bar image belonged to another page (first line of the poem, no tashkeel). */
     public static String barTitle(String id) {
+        JSONObject bar = titles().optJSONObject("bar");
+        String fromMap = bar == null ? "" : bar.optString(id, "");
+        if (fromMap.length() > 0) {
+            return fromMap;
+        }
         if ("gtii".equals(id)) {
             return "كرم الله من جاء";
         }
