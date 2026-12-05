@@ -10,3 +10,12 @@ sleep 4
 start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
 sleep 12
 shot w1_wird
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+swipe 540 1900 540 500
+shot w2_end
