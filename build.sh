@@ -4,6 +4,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# The assets step extracts the content packs over app/src/main/assets after the repo is
+# unpacked, so a pack that carries tools/index.html would ship an old page. Restore the
+# committed page from src_bundle.json before compiling.
+python3 - <<'PY'
+import json, os
+rel = 'app/src/main/assets/tools/index.html'
+src = json.load(open('src_bundle.json', encoding='utf-8')).get(rel)
+cur = open(rel, encoding='utf-8').read() if os.path.exists(rel) else ''
+if src and cur != src:
+    open(rel, 'w', encoding='utf-8', newline='\n').write(src)
+    print('restored', rel, 'from src_bundle.json (the assets pack had replaced it)')
+PY
+
 echo "== manifest audit"
 python3 tools/check_manifest.py .
 

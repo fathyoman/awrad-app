@@ -197,11 +197,8 @@ public class ToolsActivity extends Activity {
     static void pullWirdAdds() {
         try {
             if (sWeb != null && sReady) {
-                android.util.Log.i("AWRTOOLS", "pullWirdAdds eval");
                 sWeb.evaluateJavascript(
-                        "try{window.awWirdPullAdds&&window.awWirdPullAdds()}catch(e){try{window.AwBridge.wirdLog('pull threw '+e)}catch(x){}}", null);
-            } else {
-                android.util.Log.i("AWRTOOLS", "pullWirdAdds skip web=" + (sWeb != null) + " ready=" + sReady);
+                        "try{window.awWirdPullAdds&&window.awWirdPullAdds()}catch(e){}", null);
             }
         } catch (Throwable ignored) {
         }
@@ -470,6 +467,7 @@ public class ToolsActivity extends Activity {
                 Skin.applyWeb(v);
                 v.evaluateJavascript(TIP_FIX, null);
                 pushNames(v); // Fathy 46630690: day-wird box admin only, duplicate line removed
+                pullWirdAdds(); // a page added from the menu is queued while this page is off screen
             }
 
             @Override
@@ -744,21 +742,26 @@ public class ToolsActivity extends Activity {
             } catch (Throwable ignored) { }
         }
 
-        /** «إضافة إلى الورد اليومي»: the pages PageActivity queued, as [{id,label}]; the queue empties. */
+        /** «إضافة إلى الورد اليومي»: the pages PageActivity queued, as [{id,label}].
+         *  The queue is left in place until the wird app acks the page it added. */
         @JavascriptInterface
         public String wirdAdds() {
             try {
                 Activity a = host();
-                return WirdAdd.take(a != null ? a : Extras.app());
+                return WirdAdd.peek(a != null ? a : Extras.app());
             } catch (Throwable e) {
                 return "[]";
             }
         }
 
-        /** Proof diagnostic: mirrors one line from the page into logcat. */
+        /** The wird app added (or already had) this page: drop it from the queue. */
         @JavascriptInterface
-        public void wirdLog(String s) {
-            android.util.Log.i("AWRTOOLS", "js " + s);
+        public void wirdAddsAck(String ids) {
+            try {
+                Activity a = host();
+                WirdAdd.clear(a != null ? a : Extras.app(), ids);
+            } catch (Throwable ignored) {
+            }
         }
 
         /** Opens one page from a box on the daily-wird page; back returns to the wird page. */

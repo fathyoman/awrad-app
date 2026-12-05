@@ -46,6 +46,52 @@ public final class WirdAdd {
         }
     }
 
+    /** The queued pages as a JSON array, left in place; the wird app acks what it added. */
+    public static String peek(Context c) {
+        if (c == null) {
+            return "[]";
+        }
+        try {
+            String raw = prefs(c).getString(KEY, "[]");
+            return raw == null || raw.length() == 0 ? "[]" : raw;
+        } catch (Throwable e) {
+            return "[]";
+        }
+    }
+
+    /** Drops the pages the wird app confirmed it added (comma separated ids). */
+    public static void clear(Context c, String idsCsv) {
+        if (c == null || idsCsv == null || idsCsv.length() == 0) {
+            return;
+        }
+        try {
+            java.util.HashSet<String> done = new java.util.HashSet<String>();
+            for (String s : idsCsv.split(",")) {
+                String t = s.trim();
+                if (t.length() > 0) {
+                    done.add(t);
+                }
+            }
+            if (done.isEmpty()) {
+                return;
+            }
+            JSONArray src = new JSONArray(prefs(c).getString(KEY, "[]"));
+            JSONArray out = new JSONArray();
+            for (int i = 0; i < src.length(); i++) {
+                JSONObject o = src.optJSONObject(i);
+                if (o != null && !done.contains(o.optString("id"))) {
+                    out.put(o);
+                }
+            }
+            if (out.length() == 0) {
+                prefs(c).edit().remove(KEY).apply();
+            } else {
+                prefs(c).edit().putString(KEY, out.toString()).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** The queued pages as a JSON array; the queue is emptied. */
     public static String take(Context c) {
         if (c == null) {

@@ -43,4 +43,38 @@ if missing:
     for c, files in missing.items():
         print(f"  {c}  (started in: {', '.join(sorted(set(files)))})")
     sys.exit(1)
+# ---- the daily-wird add fix must be in the unpacked sources -------------------
+# The build unpacks app/src/main/java and app/src/main/assets/tools/index.html from
+# src_bundle.json, so a java edit that never reached the bundle is silently replaced by
+# the old file and the APK ships without it (proof10 lost a whole build this way).
+# Fail here, before the build, with the reason.
+WIRD_MUST = {
+    'app/src/main/java/com/fathyoman/awrad/ToolsActivity.java':
+        ['wirdAddsAck', 'pullWirdAdds', 'wirdOpen'],
+    'app/src/main/java/com/fathyoman/awrad/WirdAdd.java':
+        ['public static String peek', 'public static void clear'],
+    'app/src/main/java/com/fathyoman/awrad/PageActivity.java':
+        ['addToDailyWird'],
+    'app/src/main/java/com/fathyoman/awrad/MenuActivity.java':
+        ['pullWirdAdds'],
+    'app/src/main/assets/tools/index.html':
+        ['awWirdPullAdds', 'wird:addAck', 'wird:openPage'],
+}
+missing_fix = []
+for rel, needles in WIRD_MUST.items():
+    p = os.path.join(root, rel)
+    if not os.path.exists(p):
+        missing_fix.append(rel + '  (file missing)')
+        continue
+    src = open(p, encoding='utf-8').read()
+    for n in needles:
+        if n not in src:
+            missing_fix.append(f'{rel}: {n}')
+if missing_fix:
+    print('\nMISSING THE DAILY-WIRD FIX (src_bundle.json is stale: run python3 tools/pack_repo.py):')
+    for m in missing_fix:
+        print('  -', m)
+    sys.exit(1)
+print('wird-add fix present in the unpacked sources')
+
 print("\nRESULT OK: every started activity is declared in AndroidManifest.xml")

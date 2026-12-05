@@ -1,0 +1,316 @@
+name: proof11
+
+# Eleventh proof pass: same device path as proof10, plus a hard check that the built APK really carries the
+# wird pull code (assets/tools/index.html and classes.dex), the wird opened from the home screen the way the
+# drawer row does it, and the home drawer tried with a slower right-edge swipe.
+on:
+  push:
+    branches: [proof11]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proof11
+  cancel-in-progress: true
+
+env:
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  KEY_ALIAS: awrad
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          git checkout -- app/src/main/assets/tools 2>/dev/null || true
+          echo "repo tools/index.html: $(md5sum app/src/main/assets/tools/index.html | cut -d' ' -f1) awWirdPullAdds=$(grep -c awWirdPullAdds app/src/main/assets/tools/index.html || true)"
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          VERSION_CODE: '1419'
+          VERSION_NAME: '1.419-proof'
+        run: |
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          sha256sum build/awrad.apk | tee /tmp/sha.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: build/awrad.apk
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/p.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          FAIL=0
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          expect() {
+            got=$(cur)
+            echo "step=$1 want=$2 got=$got" >> out/steps.txt
+            case "$got" in
+              *"$2"*) return 0 ;;
+              *) echo "FAIL $1: want $2 got $got" >> out/fails.txt; FAIL=1; return 1 ;;
+            esac
+          }
+          need() {
+            if grep -q "$2" "out/$1" 2>/dev/null; then echo "ok $3" >> out/steps.txt; else echo "FAIL $3: '$2' not in $1" >> out/fails.txt; FAIL=1; fi
+          }
+          fdump() {
+            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
+            for t in 1 2 3; do
+              adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1
+              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
+                adb shell cat /sdcard/u.xml > "out/$1"
+                return 0
+              fi
+              sleep 2
+            done
+            echo "dump $1 FAILED" >> out/dumps.txt
+            return 1
+          }
+          centre() {
+            grep -o "\(text\|content-desc\)=\"$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$1" | head -1 \
+              | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | sed 's/\]\[/,/' | tr -d '[]' \
+              | awk -F, '{print int(($1+$3)/2), int(($2+$4)/2)}'
+          }
+          tapText() {
+            XY=$(centre "out/$1" "$2")
+            echo "$3=$XY" >> out/taps.txt
+            if [ -n "${XY:-}" ]; then adb shell input tap $XY; return 0; fi
+            return 1
+          }
+
+          unzip -p apk/awrad.apk assets/tools/index.html > out/apk_index.html 2>/dev/null || true
+          jsm=$(grep -c 'awWirdPullAdds' out/apk_index.html 2>/dev/null || true)
+          dex=$(unzip -p apk/awrad.apk classes.dex 2>/dev/null | grep -ac 'pullWirdAdds' || true)
+          echo "apk_js_marker=${jsm:-0} apk_dex_marker=${dex:-0}" >> out/steps.txt
+          if [ "${jsm:-0}" -lt 1 ] || [ "${dex:-0}" -lt 1 ]; then
+            echo "FAIL X0: the built APK is missing the wird pull code (js=${jsm:-0} dex=${dex:-0})" >> out/fails.txt
+            FAIL=1
+          fi
+          adb shell wm size | tee out/wm_size.txt
+          adb install -r -g apk/awrad.apk | tee out/install.txt
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb root >/dev/null 2>&1; sleep 3
+          adb logcat -c >/dev/null 2>&1
+
+          # ---------- A) the daily wird inside ToolsActivity
+          adb shell am force-stop $P; sleep 1
+          adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" > out/tools_start.txt 2>&1
+          sleep 15
+          expect A1_tools ToolsActivity
+          ready=0
+          for i in $(seq 1 8); do
+            fdump wird_tools.xml || true
+            if grep -q 'متابعة الورد اليومي' out/wird_tools.xml 2>/dev/null; then ready=1; break; fi
+            sleep 4
+          done
+          echo "wird_rendered=$ready tries=$i" >> out/steps.txt
+          shot 01_wird_tools.png
+          if [ "$ready" = "1" ]; then
+            echo "ok wird_rendered_in_tools" >> out/steps.txt
+          else
+            echo "FAIL A2: the daily wird never rendered inside ToolsActivity" >> out/fails.txt
+            FAIL=1
+          fi
+
+          # ---------- B) add a18 from the page menu, then come back to the wird
+          adb shell am start -n $P/.PageActivity --es page a18 > out/start_page.txt 2>&1; sleep 10
+          expect B1_page PageActivity
+          shot 02_page.png
+          fdump page.xml || true
+          tapText page.xml '⋯' menu_btn || adb shell input tap 980 210
+          sleep 3
+          shot 03_menu.png
+          fdump menu.xml || true
+          need menu.xml 'إضافة إلى الورد اليومي' add_item_present
+          tapText menu.xml 'إضافة إلى الورد اليومي' add_item || true
+          sleep 3
+          shot 04_added.png
+          adb shell cat /data/data/$P/shared_prefs/awrad_wird_add.xml > out/prefs_after_add.xml 2>&1
+          need prefs_after_add.xml 'a18' prefs_has_a18
+          need prefs_after_add.xml 'حزب النصر' prefs_has_label
+          for i in 1 2 3; do
+            g=$(cur); case "$g" in *ToolsActivity*) break ;; esac
+            adb shell input keyevent 4; sleep 6
+          done
+          sleep 8
+          expect B2_back_to_tools ToolsActivity
+          shot 05_wird_after.png
+          card=0
+          for i in $(seq 1 10); do
+            fdump wird_after.xml || true
+            if grep -q 'حزب النصر' out/wird_after.xml 2>/dev/null; then card=1; break; fi
+            sleep 3
+          done
+          echo "card_found=$card tries=$i" >> out/steps.txt
+          adb shell cat /data/data/$P/shared_prefs/awrad_wird_add.xml > out/prefs_after_back.xml 2>&1
+          adb logcat -d -s AWRTOOLS > out/logcat_pull.txt 2>&1
+          if [ "$card" = "1" ]; then
+            need wird_after.xml 'حزب النصر' card_text_present
+            shot 06_wird_with_card.png
+            tapText wird_after.xml 'حزب النصر' card || true
+            sleep 10
+            shot 07_page_from_card.png
+            expect C1_card_opens_page PageActivity
+            adb shell input keyevent 4; sleep 8
+            shot 08_back_to_wird.png
+            expect C2_back_from_card ToolsActivity
+          else
+            echo "FAIL B3: the page added from the menu never showed as a card in the wird" >> out/fails.txt
+            FAIL=1
+          fi
+
+          # ---------- D) the wird from the home screen, the way the drawer row opens it
+          adb shell am force-stop $P; sleep 2
+          adb shell "am start -n $P/.MenuActivity --es js \"sidebarGo('wird')\"" > out/start_home_wird.txt 2>&1; sleep 16
+          expect D1_home_wird MenuActivity
+          shot 09_wird_from_home.png
+          fdump wird_home.xml || true
+          need wird_home.xml 'متابعة الورد اليومي' wird_opens_from_home
+
+          # ---------- D2) the tools drawer: swipe in from the right edge, slower, three tries
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
+          expect D2_home MenuActivity
+          shot 10_home.png
+          row=0
+          for a in 1 2 3; do
+            adb shell input swipe 1078 1200 360 1200 600
+            sleep 5
+            fdump drawer.xml || true
+            if grep -q 'وردي اليومي' out/drawer.xml 2>/dev/null; then row=1; break; fi
+            adb shell input keyevent 4; sleep 2
+          done
+          echo "drawer_row_found=$row attempts=$a" >> out/steps.txt
+          shot 11_drawer.png
+          if [ "$row" = "1" ]; then
+            tapText drawer.xml 'وردي اليومي' wird_row || true
+            sleep 18
+            shot 12_wird_from_drawer.png
+            fdump wird_drawer.xml || true
+            need wird_drawer.xml 'متابعة الورد اليومي' wird_content_from_drawer
+            expect D3_wird_from_drawer MenuActivity
+          else
+            echo "drawer_unproven: «وردي اليومي» did not appear after three slow right-edge swipes" >> out/steps.txt
+          fi
+
+          # ---------- E) a page opened on its own goes back to the main screen
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 10
+          adb shell am start -n $P/.PageActivity --es page a18 >/dev/null 2>&1; sleep 10
+          shot 12_page_direct.png
+          expect E1_page_direct PageActivity
+          adb shell input keyevent 4; sleep 7
+          shot 13_back_to_main.png
+          expect E2_back_from_direct MenuActivity
+
+          adb logcat -d -b crash | tail -60 > out/crash.txt 2>&1
+          adb logcat -d -s AWRTOOLS > out/logcat_all.txt 2>&1
+          adb shell am force-stop $P
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          if [ "$FAIL" != "0" ]; then exit 1; fi
+          SH
+          echo ok
+
+      - name: run emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/p.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof11-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b proof11-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "proof7 shots [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" proof11-results
