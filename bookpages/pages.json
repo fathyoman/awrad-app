@@ -1,0 +1,776 @@
+{
+"mn01": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn01/s0.txt",
+"sha256": "89dfa00e5a6d69291efc295684b1b465efb2ea5a877eb0d6b0d33194075f8ce4",
+"chars": 46,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn03": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn03/s0.txt",
+"sha256": "831010111304d36fc0d8825f32168c1191458dadaa69581c696dd166a31fb10b",
+"chars": 283,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn04": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn04/s0.txt",
+"sha256": "d20e1170294b963e6b79cabc4b4232ca07150fa51ef948dc9ef8504762842f5c",
+"chars": 854,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn05": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn05/s0.txt",
+"sha256": "3d5f4636e0bb1214f8159107af18c32ced264c23804414db36834481c9c4ebcf",
+"chars": 1145,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn06": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn06/s0.txt",
+"sha256": "abc19531dae6d8afb924a3b9d28b4039f87f4077c9074d164d5235682de33f4f",
+"chars": 1214,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn07": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn07/s0.txt",
+"sha256": "045dede1f3105790426a50726f6fbd52821953f0432a75bbe2fa75b86cff708f",
+"chars": 1420,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn08": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn08/s0.txt",
+"sha256": "efa406ca26479bf07f018da7cf7500ff2b24daa4446e02645ac4ab6be5567de5",
+"chars": 1314,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn09": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn09/s0.txt",
+"sha256": "6d6103abb752f604d577cb0867c02cb316b445f4259486bca78fe1e01127f304",
+"chars": 1573,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn10": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn10/s0.txt",
+"sha256": "d8ddd28b072179dd2b2790b42957f98872ddbdcd03246019096cb7efd91c27d6",
+"chars": 1136,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn11": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn11/s0.txt",
+"sha256": "6ec8524ecb5ea5c6284a563daa183f195af91459bc1880e2dc093d66fe7a65f3",
+"chars": 1082,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn12": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn12/s0.txt",
+"sha256": "41933375449e4d33e0bc1d5185e8fab1ddbdb8259acc015138daf7cb3035a88c",
+"chars": 1304,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn13": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn13/s0.txt",
+"sha256": "4045becff72ee410d2cf993778bd20b8423890f464f8dbbd8945284ab879b7f9",
+"chars": 1310,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn14": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn14/s0.txt",
+"sha256": "89d927d7a941b8b1788e33ef80e23d9b646714231454da0540c45e28254f3177",
+"chars": 952,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn18": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn18/s0.txt",
+"sha256": "09769877a0d57336205d101fa7e5b8d7b7b64192f3c0f72d068331d59698cd05",
+"chars": 1360,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn25": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn25/s0.txt",
+"sha256": "4386ca3ac37220c5e9dc14f4e83c073314eb61ae98a2a37b28b75fb37da3687e",
+"chars": 1085,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn26": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn26/s0.txt",
+"sha256": "d33fd073f12c1e6e635fce49157f727db715fb7d3c66e24c56b5fab696a4ec8b",
+"chars": 1276,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn27": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn27/s0.txt",
+"sha256": "cc1e5aed6a8e613197d60ecebd7e75bf484ec14beddeb2e9ffa93154959c438a",
+"chars": 1296,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn28": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn28/s0.txt",
+"sha256": "bb82858fcf54d0a0a31463d5bb235354d4762f2896ca9851d694562cbb0121fc",
+"chars": 559,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn36": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn36/s0.txt",
+"sha256": "67f7d4219ac80af9f27fa6d7614a090f06669536d826ff13e3f308873a0372fa",
+"chars": 133,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mn37": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mn37/s0.txt",
+"sha256": "1e2136046262b1e7e08ec2e44245e60132f97fdef7ee2d886dc21e9c4ae81fa9",
+"chars": 582,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw03": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw03/s0.txt",
+"sha256": "fb91106620f0e9602f5400c5d4edcac9155b371a73ddbb72fc68165814e0d28f",
+"chars": 1237,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw04": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw04/s0.txt",
+"sha256": "cb3a6dad3945dacc745b645ef43c92604d722f8f450383a2e37e4839fe0e8ee4",
+"chars": 1811,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw05": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw05/s0.txt",
+"sha256": "0acf88e84e5f6ca0907f199d6093861eb4f68210863f7bd9f37d7866221bd137",
+"chars": 1574,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw06": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw06/s0.txt",
+"sha256": "29c2e99014f8bb20138e84f807f8a62aff3807897f5029d5ed12fb310789b50d",
+"chars": 1139,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw07": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw07/s0.txt",
+"sha256": "0ee86edf4b67183bf59abab17c89da0b36751cf30a1fe416e7e71c9546a1e827",
+"chars": 1076,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw08": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw08/s0.txt",
+"sha256": "01b5569e9d9c2024893f0633eabfee0805f8a583eae6d1a96e47cd8f60c97864",
+"chars": 2591,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw09": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw09/s0.txt",
+"sha256": "2aece3d43b9db03084367ec6a4504179a621d1f22fb0b166a2904ca4c7c05ef2",
+"chars": 2866,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw10": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw10/s0.txt",
+"sha256": "6bf45857d07c6f2ecdf3a626b0b427677a15fcd5b04b0f60cbe52aef39c80d87",
+"chars": 1924,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw13": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw13/s0.txt",
+"sha256": "b73c3c03be378143539d14725f52046b0c0da98a4b73de6e9dc0b77a908d29d3",
+"chars": 1280,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw15": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw15/s0.txt",
+"sha256": "4df4582999432adda1f5c76d52bc7b6ca6d332abcdb27755667d26c9882e0fcd",
+"chars": 911,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw16": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw16/s0.txt",
+"sha256": "db5d8c6c81c584a2a8cb887310956510a18080d87a8b27db3d41f74068fa9d76",
+"chars": 1084,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw17": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw17/s0.txt",
+"sha256": "da3f29113cbbb163b665ac09be4cfa80fa04d6e589da69882e0a0164b2966cd5",
+"chars": 866,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw18": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw18/s0.txt",
+"sha256": "474a457a66f7bcacd2ab49f61ed433a6dbb17afc31bb9fd2a4d3342e718191b8",
+"chars": 807,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw19": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw19/s0.txt",
+"sha256": "4a529418af51a17b4efa9b3fe89b55d12fc1a13fcef7a43d96d85134ed7f5f41",
+"chars": 1183,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw20": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw20/s0.txt",
+"sha256": "8f766c08a78ea98042774a0e8ccfc12a29525335ee633ffd1560687bc5989d3a",
+"chars": 1380,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw21": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw21/s0.txt",
+"sha256": "15e7dbafb23e8a1be84fdcc9c29efed42538bf9b411dad56a12ad675c481570a",
+"chars": 1322,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw22": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw22/s0.txt",
+"sha256": "b5d7eb5dd335f319159a6650a903792689682bd917467a01db1629ecd75c8a68",
+"chars": 923,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw23": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw23/s0.txt",
+"sha256": "e5d05c4a0ff34b46ca7efb231b278eb668fbc5e36584feb600230bf6941b3934",
+"chars": 1269,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw24": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw24/s0.txt",
+"sha256": "7cceeb4f2480495a61f1549bec8fb49fd67956cad3801248eec58987f5ad2e24",
+"chars": 1364,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw25": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw25/s0.txt",
+"sha256": "314e481305b7e2141774ee8b957f44c18fa17caf5d8e06d44a19e3ffeb1132c2",
+"chars": 1400,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw26": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw26/s0.txt",
+"sha256": "eb6bfd850ecc1d249ba4434b37a151b95da192d61b171ff1ddb1189fca1aa8be",
+"chars": 1233,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw27": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw27/s0.txt",
+"sha256": "8270f114f715bb8317c62234da70c690a47b59599f9bc67e06583eed63387eb8",
+"chars": 1230,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+},
+"mw28": {
+"bg": "#ffcfd8dc",
+"texts": [
+{
+"file": "text/mw28/s0.txt",
+"sha256": "ccda599e7503bacb4ed890fb9db9492bd0224460c6c0725f2d5f3f97ca1902ff",
+"chars": 1311,
+"style": {
+"size": 25.0,
+"color": "#FF000000",
+"pad": 8.0,
+"bold": true
+}
+}
+],
+"images": [],
+"buttons": []
+}
+}
