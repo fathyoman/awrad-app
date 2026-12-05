@@ -1,5 +1,5 @@
 {
- "note": "Fathy ordered batch 2 (section nwb2, file g/g81.js, 824 cards) deleted on 2026-12-03. These ids and images must never come back in the Awliya data. Checked by tools/check_awliya_removed.py in CI. Edit C (same day): 147 more cards from batch 1 (nwb1, g/g80.js) removed, listed in card_ids too. 1.424 (2026-12-06): 56 duplicate cards removed after Fathy approved the list (27 shrine cards repeating a biography card, 4 second-shrine cards, 7 near-identical pairs, 19 wikidata cards repeating a curated card).",
+ "note": "Fathy ordered batch 2 (section nwb2, file g/g81.js, 824 cards) deleted on 2026-12-03. These ids and images must never come back in the Awliya data. Checked by tools/check_awliya_removed.py in CI. Edit C (same day): 147 more cards from batch 1 (nwb1, g/g80.js) removed, listed in card_ids too. 1.424 (2026-12-06): 56 duplicate cards removed after Fathy approved the list (27 shrine cards repeating a biography card, 4 second-shrine cards, 7 near-identical pairs, 18 wikidata cards repeating a curated card).",
  "sections": [
   "nwb2"
  ],

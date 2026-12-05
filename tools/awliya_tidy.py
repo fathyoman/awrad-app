@@ -245,10 +245,12 @@ def main(dry=False):
     rem['card_ids'] = sorted(have | set(DELETE))
     if '1.424 (2026-12-06)' in rem.get('note', ''):
         add = []
-    rem['note'] = (rem.get('note', '') +
+        rem['note'] = rem['note']  # already recorded; never append twice
+    else:
+        rem['note'] = (rem.get('note', '') +
                    ' 1.424 (2026-12-06): 56 duplicate cards removed after Fathy approved the list'
                    ' (27 shrine cards repeating a biography card, 4 second-shrine cards, 7 near-identical'
-                   ' pairs, 19 wikidata cards repeating a curated card).').strip()
+                   ' pairs, 18 wikidata cards repeating a curated card).').strip()
     json.dump(rem, open(rp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print('awliya_removed.json: +%d ids (total %d)' % (len(add), len(rem['card_ids'])))
 
