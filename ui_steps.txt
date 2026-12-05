@@ -1,16 +1,16 @@
 sh settings put system font_scale 1.0
-start com.fathyoman.awrad/.MenuActivity
-sleep 15
-shot menu_1424
-start com.fathyoman.awrad/.PageActivity --es page mn16
+start com.fathyoman.awrad/.AwliyaActivity
+sleep 14
+shot awl_home
+start com.fathyoman.awrad/.AwliyaActivity --es js awlOpenSec(4)
+sleep 13
+shot awl_maqamat
+start com.fathyoman.awrad/.AwliyaActivity --es id wq31
 sleep 12
-shot book_mn16_bar
-start com.fathyoman.awrad/.PageActivity --es page mn25
+shot awl_badge
+start com.fathyoman.awrad/.AwliyaActivity --es id badawi
 sleep 12
-shot book_mn25_bar
-start com.fathyoman.awrad/.PageActivity --es page mw27
-sleep 12
-shot book_mw27_bar
-start com.fathyoman.awrad/.PageActivity --es page mw24
-sleep 12
-shot book_mw24_bar
+shot awl_badawi
+start com.fathyoman.awrad/.AwliyaActivity --es js awlOpenSec(9)
+sleep 13
+shot awl_notes
