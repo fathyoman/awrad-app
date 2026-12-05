@@ -5,9 +5,9 @@ Fathy's rule: zero tashkeel everywhere except the Quran pages. The page texts ar
 tools/strip_tashkeel.py; the meanings block draws straight from assets/gharib/*.json, so the
 same rule has to be applied here or the cards still show marks.
 
-What is stripped: the meaning text only (the "m" field). The headword ("w"), the search forms
-("f"), the source ("s"), the url and the draft flag are left exactly as the researcher sent
-them; the headword is a dictionary entry and dropping its marks is a separate decision.
+What is stripped: the meaning ("m") and the headword ("w"). Fathy: «قهار» without the marks is
+fine, and the rule is zero tashkeel everywhere except the Quran pages. The search forms ("f"),
+the source ("s"), the url and the draft flag are left as the researcher sent them.
 
 Marks inside a quoted Quran verse (between the ornate brackets U+FD3F ... U+FD3E) stay, the
 same rule the page texts follow. U+0654 HAMZA ABOVE and U+0655 HAMZA BELOW are kept because in
@@ -65,17 +65,21 @@ def main():
         dirty = False
         for it in d.get("items") or []:
             cards += 1
-            m = it.get("m")
-            if not m:
-                continue
-            new, n = strip(m)
-            if n:
-                marks += n
+            hit = 0
+            for field in ("m", "w"):
+                v = it.get(field)
+                if not v:
+                    continue
+                new, n = strip(v)
+                if n:
+                    hit += n
+                    if a.write:
+                        it[field] = new
+                        dirty = True
+            if hit:
+                marks += hit
                 changed_cards += 1
-                rows.append((os.path.basename(f)[:-5], it.get("w", ""), n))
-                if a.write:
-                    it["m"] = new
-                    dirty = True
+                rows.append((os.path.basename(f)[:-5], it.get("w", ""), hit))
         if dirty:
             with open(f, "w", encoding="utf-8") as fh:
                 json.dump(d, fh, ensure_ascii=False, indent=1)

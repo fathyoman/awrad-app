@@ -133,7 +133,12 @@ def main():
         if not os.path.exists(path):
             missing_page.append((page, word))
             continue
-        data = load(path)
+        # one load per page, kept: reloading inside the loop threw away every
+        # update after the first row of a page (only 96 of the 643 rows landed)
+        if path in touched:
+            data = touched[path][0]
+        else:
+            data = load(path)
         items = data.get('items') or []
         hits = find_card(items, word)
         if not hits:

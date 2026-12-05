@@ -102,7 +102,7 @@ jobs:
           python3 - <<'PY'
           import glob, json, re
           M = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
-          left = cards = verses = 0
+          left_m = left_w = cards = verses = 0
           for f in sorted(glob.glob('app/src/main/assets/gharib/*.json')):
               if f.endswith('index.json'):
                   continue
@@ -113,10 +113,13 @@ jobs:
                   if '\uFD3F' in m:
                       verses += 1
                   if M.search(m):
-                      left += 1
-          print('gharib cards', cards, 'verses_kept', verses, 'still_with_marks', left)
+                      left_m += 1
+                  if M.search(it.get('w') or ''):
+                      left_w += 1
+          print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w)
           assert cards > 15000, 'card count looks wrong: %d' % cards
-          assert left == 0, 'tashkeel left in %d meanings' % left
+          assert left_m == 0, 'tashkeel left in %d meanings' % left_m
+          assert left_w == 0, 'tashkeel left in %d headwords' % left_w
           PY
 
       - name: strip tashkeel
