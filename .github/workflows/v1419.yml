@@ -657,3 +657,30 @@ jobs:
           git add -A
           git -c user.email=ci@example.com -c user.name=ci commit -qm "v1419 shots [skip ci]" || true
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" v1419-results
+
+      # the shadow team reviews a real apk, not a description: this release carries the build of
+      # this exact commit plus the file that names it. app-latest and the update channel are
+      # never touched here.
+      - name: upload the test apk as a prerelease
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA=$(sha256sum build/awrad.apk | cut -d' ' -f1)
+          python3 - "$SHA" <<'PY'
+          import datetime, json, os, sys
+          d = {"version": "1.419", "versionCode": 1419,
+               "commit": os.environ["GITHUB_SHA"], "ref": os.environ.get("GITHUB_REF_NAME"),
+               "run_id": os.environ["GITHUB_RUN_ID"], "sha256": sys.argv[1],
+               "size": os.path.getsize("build/awrad.apk"),
+               "built_at": datetime.datetime.utcnow().isoformat() + "Z"}
+          open("apk.json", "w").write(json.dumps(d, indent=1) + "\n")
+          print(json.dumps(d))
+          PY
+          gh release view v1.419-test -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && \
+            gh release delete v1.419-test -R "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create v1.419-test -R "$GITHUB_REPOSITORY" --prerelease \
+            -t "1.419 test build" \
+            -n "test build for review, commit $GITHUB_SHA, run $GITHUB_RUN_ID. not the update channel" \
+            build/awrad.apk apk.json
