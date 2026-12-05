@@ -1,0 +1,16 @@
+seeded=1 uid=10126
+t=2s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=4s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=6s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=8s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=10s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=12s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=14s topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=16s after swipe topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=18s after swipe topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
+t=20s after swipe 
+wird_activity=topResumedActivity=ActivityRecord{6cc25b u0 com.fathyoman.awrad/.PageActivity} t9}
+opened_after=16s
+page_opened=1
+after_click=topResumedActivity=ActivityRecord{6cc25b u0 com.fathyoman.awrad/.PageActivity} t9}
+after_back=topResumedActivity=ActivityRecord{c300fc u0 com.fathyoman.awrad/.ToolsActivity} t9}
