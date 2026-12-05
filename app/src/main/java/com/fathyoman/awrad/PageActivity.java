@@ -1144,9 +1144,9 @@ public class PageActivity extends Activity {
                     int nl = chunkText.indexOf('\n', lo);
                     String lineTxt = nl < 0 ? chunkText.substring(lo) : chunkText.substring(lo, nl);
                     int lineOff = baseOff + lo;
-                    int t = lineTxt.indexOf('\t');
-                    if (t < 0) {
-                        TextView tv1 = readerText(lineTxt, bold, size, center);
+                    int tabIdx = lineTxt.indexOf('\t');
+                    if (tabIdx < 0) {
+                        TextView tv1 = readerText(lineTxt, bold, size, center, padDp);
                         Seg sg1 = new Seg();
                         sg1.block = index;
                         sg1.off = lineOff;
@@ -1157,13 +1157,13 @@ public class PageActivity extends Activity {
                         attachReaderTouch(tv1, sg1, index);
                         box.addView(tv1);
                     } else {
-                        String sadr = lineTxt.substring(0, t);
-                        String ajuz = lineTxt.substring(t + 1);
+                        String sadr = lineTxt.substring(0, tabIdx);
+                        String ajuz = lineTxt.substring(tabIdx + 1);
                         LinearLayout row = new LinearLayout(this);
                         row.setOrientation(LinearLayout.HORIZONTAL);
                         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                        TextView tv1 = readerText(sadr, bold, size, center);
-                        TextView tv2 = readerText(ajuz, bold, size, center);
+                        TextView tv1 = readerText(sadr, bold, size, center, padDp);
+                        TextView tv2 = readerText(ajuz, bold, size, center, padDp);
                         tv1.setGravity(Gravity.RIGHT | Gravity.TOP);
                         tv2.setGravity(Gravity.LEFT | Gravity.TOP);
                         Seg sg1 = new Seg();
@@ -1175,7 +1175,7 @@ public class PageActivity extends Activity {
                         segs.add(sg1);
                         Seg sg2 = new Seg();
                         sg2.block = index;
-                        sg2.off = lineOff + t + 1;
+                        sg2.off = lineOff + tabIdx + 1;
                         sg2.len = ajuz.length();
                         sg2.tv = tv2;
                         sg2.orig = tv2.getText();
@@ -1280,7 +1280,7 @@ public class PageActivity extends Activity {
     // ------------------------------------------------------------- page content
 
     /** One styled reader text view (used by the bayt rows as well as the plain blocks). */
-    private TextView readerText(String s, boolean bold, float size, boolean center) {
+    private TextView readerText(String s, boolean bold, float size, boolean center, float padDp) {
         TextView tv = new TextView(this);
         tv.setTag("awrad_block");
         tv.setText(s);
