@@ -227,6 +227,11 @@ jobs:
           assert not bad, 'the letters changed, not just the marks'
           PY
 
+      - name: page titles
+        run: |
+          python3 tools/add_page_titles.py .
+          python3 -c "import json;d=json.load(open('app/src/main/assets/titles.json',encoding='utf-8'))['pages'];assert all(d.get(k) for k in ('gggg','shrat','slah','softa')), 'titles missing'"
+
       - name: build and gate
         env:
           VERSION_CODE: '1420'
