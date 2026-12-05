@@ -1,0 +1,137 @@
+name: page-ui
+
+# The real path Fathy asked for, driven by taps only: open a page, open its own options
+# menu, «إضافة إلى الورد اليومي», back to the daily wird, the card shows the page name,
+# tap it and the page opens, back to the wird, then restart and the card is still there.
+#
+# No seeding and no js: the steps come from the dispatch input, so a run can be aimed at
+# the screen a previous run showed. Every tap and key is followed by a screenshot.
+on:
+  push:
+    branches: [page-ui]
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: 'one per line: start <component> [extras] | tap <x> <y> | key <code> | sleep <sec> | shot <name>'
+        required: true
+        default: |
+          start com.fathyoman.awrad/.MenuActivity
+          sleep 15
+          shot home
+
+permissions:
+  contents: write
+
+concurrency:
+  group: page-ui
+  cancel-in-progress: true
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the published apk
+        run: |
+          mkdir -p out
+          curl -sSfL -o /tmp/awrad.apk "https://github.com/fathyoman/awrad-updates/releases/download/app-latest/awrad.apk?t=$RANDOM"
+          curl -sSfL -o /tmp/apk.json "https://github.com/fathyoman/awrad-updates/releases/download/app-latest/apk.json?t=$RANDOM"
+          cat /tmp/apk.json | tee out/apk.json
+          python3 - <<'PY'
+          import hashlib, json
+          d = json.load(open('/tmp/apk.json'))
+          h = hashlib.sha256(open('/tmp/awrad.apk', 'rb').read()).hexdigest()
+          print('sha256', h, 'expected', d.get('sha256'))
+          assert h == d.get('sha256'), 'the downloaded apk is not the published one'
+          PY
+
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: script
+        env:
+          STEPS: ${{ inputs.steps }}
+        run: |
+          if [ -n "${STEPS:-}" ]; then printf '%s\n' "$STEPS" > /tmp/steps.txt; else cp ui_steps.txt /tmp/steps.txt; fi
+          echo "--- steps"; cat /tmp/steps.txt
+          cat > /tmp/ui.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          FAIL=0
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          adb install -r -g /tmp/awrad.apk | tee out/install.txt
+          adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+          adb shell wm size | tee out/wm_size.txt
+          adb logcat -c >/dev/null 2>&1
+          N=0
+          while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            set -- $line
+            cmd="$1"; shift || true
+            case "$cmd" in
+              start)
+                adb shell am start -n "$*" > out/start_$N.txt 2>&1
+                echo "start $* -> $(cur)" >> out/steps.txt
+                ;;
+              tap)
+                adb shell input tap "$1" "$2"
+                sleep 3
+                shot "t${N}_$1x$2.png"
+                echo "tap $1 $2 -> $(cur)" >> out/steps.txt
+                ;;
+              key)
+                adb shell input keyevent "$1"
+                sleep 3
+                shot "k${N}_$1.png"
+                echo "key $1 -> $(cur)" >> out/steps.txt
+                ;;
+              sleep) sleep "$1" ;;
+              shot) shot "$1.png" ;;
+              *) echo "skip: $line" >> out/steps.txt ;;
+            esac
+            N=$((N+1))
+          done < /tmp/steps.txt
+          echo "final $(cur)" >> out/steps.txt
+          adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
+          adb shell am force-stop $P
+          echo "FAIL=$FAIL" | tee out/verdict.txt
+          exit 0
+          SH
+          bash -n /tmp/ui.sh && echo "ui.sh syntax ok"
+
+      - name: run emulator
+        if: always()
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/ui.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: page-ui-shots
+          path: out
+
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b page-ui-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "page ui [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" page-ui-results
