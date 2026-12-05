@@ -84,14 +84,48 @@ jobs:
           adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
           adb logcat -c >/dev/null 2>&1
 
-          # the wird tab, then the app's own add message for a card that carries a page id
-          JS="sidebarGo('wird');setTimeout(function(){try{var f=document.getElementById('wirdFrame');f.contentWindow.postMessage({type:'wird:add',name:'الاخيار والأبدال والنجباء',page:'drs2x'},'*');}catch(e){}},6000)"
+          # a first run of the app, the way a reader meets it: the tools page is a webview and on a
+          # cold install it needs this before the wird tab answers (run 47483086132: the extra was
+          # evaluated before sidebarGo existed and the page stayed on the tools home)
           adb shell am force-stop $P; sleep 2
-          adb shell "am start -n $P/.ToolsActivity --es js \"$JS\"" > out/start.txt 2>&1
-          sleep 6
+          adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
+          echo "home=$(cur)" >> out/steps.txt
+          shot 00_home.png
+
+          open_wird() {
+            adb shell am force-stop $P; sleep 2
+            adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" >/dev/null 2>&1
+            for k in $(seq 1 12); do
+              sleep 4
+              fdump w.xml || true
+              if grep -q 'متابعة الورد اليومي' out/w.xml 2>/dev/null; then return 0; fi
+            done
+            return 1
+          }
+          up=0
+          for a in 1 2 3; do
+            if open_wird; then up=1; break; fi
+            echo "wird_attempt=$a failed" >> out/steps.txt
+          done
+          echo "wird_up=$up attempts=$a" >> out/steps.txt
+          shot 01_wird.png
+
+          if [ "$up" = "1" ]; then
+            # the card is added through the app's own wird:add message, repeated until the wird
+            # builds it; the wird dedupes by page id, so a repeat only re-acknowledges it
+            JS="sidebarGo('wird');var n=0;var t=setInterval(function(){try{var f=document.getElementById('wirdFrame');if(f)f.contentWindow.postMessage({type:'wird:add',name:'الاخيار والأبدال والنجباء',page:'drs2x'},'*');}catch(e){}if(++n>10)clearInterval(t);},3000)"
+            adb shell am force-stop $P; sleep 2
+            adb shell "am start -n $P/.ToolsActivity --es js \"$JS\"" > out/start.txt 2>&1
+            sleep 8
+            for i in $(seq 1 14); do
+              sleep 3
+              fdump w.xml || true
+              if grep -q 'تمت إضافة الورد' out/w.xml 2>/dev/null; then echo "add_toast=1 at=$i" >> out/steps.txt; break; fi
+            done
+          fi
 
           found=0; xy=""
-          for i in $(seq 1 22); do
+          for i in $(seq 1 24); do
             fdump wird.xml || true
             xy=$(xy_of wird.xml 'الأبدال والنجباء')
             echo "try=$i xy=${xy:-none} cards=$(grep -c 'ترتيب الورد' out/wird.xml 2>/dev/null || true)" >> out/taps.txt
@@ -100,22 +134,22 @@ jobs:
             sleep 2
           done
           echo "card_found=$found" >> out/steps.txt
-          shot 01_wird.png
+          shot 02_wird_card.png
           fdump wird_final.xml || true
           echo "wird_has_page_card=$(grep -c 'الأبدال والنجباء' out/wird_final.xml 2>/dev/null || true)" >> out/steps.txt
 
           if [ "$found" = "1" ]; then
             adb shell input tap $xy; sleep 9
             echo "after_tap=$(cur)" >> out/steps.txt
-            shot 02_after_tap.png
+            shot 03_after_tap.png
             if isact PageActivity; then
               echo "page_opened=1" >> out/steps.txt
               fdump page.xml || true
               echo "page_title_hits=$(grep -c 'الأبدال' out/page.xml 2>/dev/null || true)" >> out/steps.txt
-              shot 02b_page.png
+              shot 04_page.png
               adb shell input keyevent 4; sleep 7
               echo "after_back=$(cur)" >> out/steps.txt
-              shot 03_back.png
+              shot 05_back.png
               if isact ToolsActivity; then echo "back_to_wird=1" >> out/steps.txt; else echo "back_to_wird=0" >> out/steps.txt; FAIL=1; fi
             else
               echo "page_opened=0" >> out/steps.txt
