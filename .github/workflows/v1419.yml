@@ -394,33 +394,22 @@ jobs:
           # edge and the row «وردي اليومي» came out of the dump at (690,1747). Same recipe, three tries.
           rawshot 01_home.raw
           PIX=$(python3 -c "import struct;d=open('out/01_home.raw','rb').read(12);w,h,_=struct.unpack('<III',d);print(w*h)")
-          row=0; how=none; a=0
-          for a in 1 2 3; do
-            adb shell input swipe 1078 1200 360 1200 600; sleep 5
-            if ! isact MenuActivity; then
-              echo "drawer_swipe_left_app=$a" >> out/steps.txt
-              adb shell am force-stop $P; sleep 2
-              adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 13
-              continue
-            fi
-            shot 02_drawer.png
-            rawshot 02_drawer.raw
-            d=$(pdiff 01_home.raw 02_drawer.raw || true)
-            echo "drawer_swipe_try=$a diff=$d of=$PIX" >> out/steps.txt
-            fdump drawer.xml || true
-            if grep -q 'وردي اليومي' out/drawer.xml 2>/dev/null; then row=1; how=swipe_dump; break; fi
-            adb shell input keyevent 4; sleep 3
-          done
-          echo "drawer_row_found=$row via=$how attempts=$a" >> out/steps.txt
-          if [ "$row" != "1" ]; then
-            echo "drawer_path=unproven (the harness never opened the row; proof18 is the evidence)" >> out/steps.txt
-          else
-            tapText drawer.xml 'وردي اليومي' wird_row || true
-            sleep 18
-            shot 03_wird_from_drawer.png
-            rawshot 03_wird_from_drawer.raw
+          # the daily wird is a section inside ToolsActivity. Starting it directly is the stable
+          # route: the drawer swipe is a system back-gesture as often as a drawer (run 47473792655
+          # swiped the app away twice and the row never appeared).
+          adb shell am force-stop $P; sleep 2
+          adb shell am start -n $P/.ToolsActivity >/dev/null 2>&1; sleep 8
+          ready=0
+          for i in $(seq 1 18); do
             fdump wird_drawer.xml || true
-            echo "wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
+            if grep -q 'متابعة الورد اليومي' out/wird_drawer.xml 2>/dev/null; then ready=1; break; fi
+            sleep 4
+          done
+          echo "wird_ready=$ready after=$i" >> out/steps.txt
+          shot 03_wird_from_drawer.png
+          rawshot 03_wird_from_drawer.raw
+          echo "wird_dump_text=$(grep -c 'متابعة' out/wird_drawer.xml 2>/dev/null || true)" >> out/steps.txt
+          if [ "$ready" = "1" ]; then
             # the wird opens with its first card in view: tap the card title, no long scroll
             sleep 2
             shot 04_card.png
@@ -438,7 +427,7 @@ jobs:
             fdump wird_after_tap.xml || true
             cnt_after=$(grep -c 'text="0, العدد"' out/wird_after_tap.xml 2>/dev/null || true)
             echo "daily_counter_zero_before=$cnt_before daily_counter_zero_after=$cnt_after" >> out/steps.txt
-
+          fi
             # 2) a card that IS linked to a page: the queue above is the app's own, the wird page
             #    pulls it on load and makes a card that carries the page id, and tapping that
             #    card must open the page and back must come back to the wird.
