@@ -5,8 +5,9 @@ Fathy's rule: zero tashkeel everywhere except the Quran pages. The page texts ar
 tools/strip_tashkeel.py; the meanings block draws straight from assets/gharib/*.json, so the
 same rule has to be applied here or the cards still show marks.
 
-What is stripped: the meaning ("m") and the headword ("w"). Fathy: «قهار» without the marks is
-fine, and the rule is zero tashkeel everywhere except the Quran pages. The search forms ("f"),
+What is stripped: the meaning ("m"), the headword ("w") and the "unconfirmed words" list ("un").
+Fathy: «قهار» without the marks is fine, and the rule is zero tashkeel everywhere except the
+Quran pages, with no exception. The search forms ("f"),
 the source ("s"), the url and the draft flag are left as the researcher sent them.
 
 Marks inside a quoted Quran verse (between the ornate brackets U+FD3F ... U+FD3E) stay, the
@@ -80,6 +81,18 @@ def main():
                 marks += hit
                 changed_cards += 1
                 rows.append((os.path.basename(f)[:-5], it.get("w", ""), hit))
+        un = d.get("un")
+        if isinstance(un, list):
+            for k, u in enumerate(un):
+                if not isinstance(u, str):
+                    continue
+                new_u, n = strip(u)
+                if n:
+                    marks += n
+                    rows.append((os.path.basename(f)[:-5], "un", n))
+                    if a.write:
+                        un[k] = new_u
+                        dirty = True
         if dirty:
             with open(f, "w", encoding="utf-8") as fh:
                 json.dump(d, fh, ensure_ascii=False, indent=1)
