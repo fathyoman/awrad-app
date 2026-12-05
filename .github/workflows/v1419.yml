@@ -102,7 +102,7 @@ jobs:
           python3 - <<'PY'
           import glob, json, re
           M = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
-          left_m = left_w = left_un = cards = verses = 0
+          left_m = left_w = left_f = left_un = cards = verses = 0
           for f in sorted(glob.glob('app/src/main/assets/gharib/*.json')):
               if f.endswith('index.json'):
                   continue
@@ -116,15 +116,23 @@ jobs:
                       left_m += 1
                   if M.search(it.get('w') or ''):
                       left_w += 1
+                  for fm in it.get('f') or []:
+                      if M.search(fm or ''):
+                          left_f += 1
               for u in d.get('un') or []:
                   if M.search(u or ''):
                       left_un += 1
-          print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w, 'un_with_marks', left_un)
+          print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w, 'f_with_marks', left_f, 'un_with_marks', left_un)
           assert cards > 15000, 'card count looks wrong: %d' % cards
           assert left_m == 0, 'tashkeel left in %d meanings' % left_m
           assert left_w == 0, 'tashkeel left in %d headwords' % left_w
+          assert left_f == 0, 'tashkeel left in %d search forms' % left_f
           assert left_un == 0, 'tashkeel left in %d unconfirmed words' % left_un
           PY
+
+      - name: strip the repeated headword from the meanings
+        run: |
+          python3 tools/strip_meaning_prefix.py . --write --report out/meaning_prefix_report.tsv | tee out/meaning_prefix_out.txt
 
       - name: strip tashkeel
         run: |
