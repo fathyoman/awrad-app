@@ -5,22 +5,30 @@ pack
 start com.fathyoman.awrad/.SettingsActivity
 sleep 8
 scrollto الأذان عند دخول الوقت
-dumpbounds before
-shot z1_before_toggle
-taptx الأذان عند دخول الوقت
 sleep 3
-dumpbounds after
+shot z1_before_toggle
+dumpbounds before
+taptx الأذان عند دخول الوقت
+sleep 4
 shot z2_after_toggle
+dumpbounds after
 stop
 start com.fathyoman.awrad/.MenuActivity
 sleep 12
 swipe 2 1100 800 1100
-sleep 2
+sleep 3
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
+sleep 1
 swipe 540 2000 540 400
