@@ -3,7 +3,7 @@ qsd2	img/diwan_2.webp	أنا شيخي الإمام الزرقاني
 drs1	img/diwan_3.webp	الدرس الأول
 drs2	img/diwan_4.webp	الدرس الثاني
 drs2w	img/diwan_5.webp	التصوف جاء به الوحي السماوي
-drs2x	img/diwan_6.webp	الاختيار والأبدال والنجباء
+drs2x	img/diwan_6.webp	الاخيار والأبدال والنجباء
 drs2s	img/diwan_7.webp	أصل السبحة عند الصوفية
 drs2n	img/diwan_8.webp	الإنشاد الصوفي سنة نبوية
 drs2t	img/diwan_9.webp	أنواع التوسل وحديث الأعمى

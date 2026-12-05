@@ -2,8 +2,8 @@
  "qsd1": [
   {
    "file": "text/qsd1/s0.txt",
-   "sha256": "9411cd28f76c01b445adc9f0250c0848bc5a2287672e154506ee0656f1ad1c2c",
-   "chars": 2676,
+   "sha256": "1ab45fe773a5e0d99d83bd9daecd367d3dfc806b0f44644a1c6fcb928e36395c",
+   "chars": 2665,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -16,8 +16,8 @@
  "qsd2": [
   {
    "file": "text/qsd2/s0.txt",
-   "sha256": "797f8a8eaa35bc65e199ed4649067b798f987d1df5fc7287f5bb26f6de3e2794",
-   "chars": 1103,
+   "sha256": "cdf590651ac1f9d39270b2a0e7b89760337b2b71619d6807c8f8837836045357",
+   "chars": 1095,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -30,8 +30,8 @@
  "drs1": [
   {
    "file": "text/drs1/s0.txt",
-   "sha256": "e82d0acf8289cda092682c8b9729b869b5ef8a5f346120299e7742ac012ee523",
-   "chars": 20301,
+   "sha256": "14d0d350a60825a05e1c6656e0e0813cfb23e3751b57b819fa3a51fb65ae2033",
+   "chars": 20293,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -44,8 +44,8 @@
  "drs2": [
   {
    "file": "text/drs2/s0.txt",
-   "sha256": "2a05c67945b497ca54dcfffca13ef7982237f332d6b319885ddc9921e95c02aa",
-   "chars": 3500,
+   "sha256": "9da5b70d90a2270676d30753cd38a856caa76bf19e7bfd64cf2e6a036693c91c",
+   "chars": 3497,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -58,8 +58,8 @@
  "drs2w": [
   {
    "file": "text/drs2w/s0.txt",
-   "sha256": "27d5dd8c4dd1603a19fb6977fb899133a227cc2e4341d932978466e46fd40eaf",
-   "chars": 4192,
+   "sha256": "81fa5e05d1a8fefc3401cb61aa9396d814b6b8a507466ecd91b3d5f030ff59e7",
+   "chars": 4189,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -72,8 +72,8 @@
  "drs2x": [
   {
    "file": "text/drs2x/s0.txt",
-   "sha256": "8109cc3d97e236ebfdbbf6688fe132d6050f2ed243c69ca785e210cec013e928",
-   "chars": 4477,
+   "sha256": "5065812dfc07b582f96b6db46ddc66e17b6771dad86789426c82344aa696c00d",
+   "chars": 4471,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -86,8 +86,8 @@
  "drs2s": [
   {
    "file": "text/drs2s/s0.txt",
-   "sha256": "fdbcdd0423f2b1097ff9bf52520633c3440010f5d2eff7fca7a3bfbd5445136f",
-   "chars": 3057,
+   "sha256": "ed7a408d94c5ab55f111a17b1a4e1ed7907a3a599feb23ef1de104fd8cdcdc76",
+   "chars": 3063,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -100,8 +100,8 @@
  "drs2n": [
   {
    "file": "text/drs2n/s0.txt",
-   "sha256": "e59b9cfb1aeda92d56658d655a98109985632c42d9f1c94907068cc2cee1a0d7",
-   "chars": 5761,
+   "sha256": "932fdfe275f10f79b1f1ea6c9a998b05c1ee9404accd68d093684e9a16d0c455",
+   "chars": 5746,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -114,8 +114,8 @@
  "drs2t": [
   {
    "file": "text/drs2t/s0.txt",
-   "sha256": "f3dcd0f261313c065801bb6cd954f36712892089d1c8aa13ee01756d7cc88a7d",
-   "chars": 5104,
+   "sha256": "c36117551b1ef7e4bf7244781f08b63ef8944fe136a1e7698db4febd380f4e09",
+   "chars": 5099,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -128,8 +128,8 @@
  "drs2a": [
   {
    "file": "text/drs2a/s0.txt",
-   "sha256": "9111bd13d8ef9487a64ed870678f6eba1343f8bb30d34380541268fdf4b29638",
-   "chars": 1016,
+   "sha256": "19df3c951b971414736a899258309e85007a49a2a0658cf31d2076551bb68bdb",
+   "chars": 1014,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -142,7 +142,7 @@
  "drs2o": [
   {
    "file": "text/drs2o/s0.txt",
-   "sha256": "f8e2c16bcfb91abaadcfa088fc9ce428cd8210f92a64fde4dc9600907e8cd4af",
+   "sha256": "3014b4734814668e4aab5da37faa1516dea439edbdb98a7847eb713d6b7c34dc",
    "chars": 4609,
    "style": {
     "size": 12.0,
@@ -156,8 +156,8 @@
  "drs2r": [
   {
    "file": "text/drs2r/s0.txt",
-   "sha256": "9752ae338ff2b37bfbbb64cb16f42ed5d2e5b0cbb71fce46cf96c269be5cbd25",
-   "chars": 5256,
+   "sha256": "42828caca1293108278bb42fdf18f1e31e0699266b956def4d92c2dbb4db0c00",
+   "chars": 5245,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -170,8 +170,8 @@
  "drs2j": [
   {
    "file": "text/drs2j/s0.txt",
-   "sha256": "1a136439d277f574baf15b65b823981f28c78939b9bd49c4b364edef2d293064",
-   "chars": 2467,
+   "sha256": "af7118513df31ffb72db4aa14bbcd12c4ea6e04b2c9321cd6e270edc032dadc8",
+   "chars": 2456,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -184,8 +184,8 @@
  "drs2m": [
   {
    "file": "text/drs2m/s0.txt",
-   "sha256": "97f57083305ed088f828dfd8fe80072b50ce49be2515507cd3b9d088573665d5",
-   "chars": 5298,
+   "sha256": "19ddc7c925fa4a7553c61ae1a66f558c987129f6c2a7e6caef2120ed25ceb6e5",
+   "chars": 5286,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -198,8 +198,8 @@
  "drs2h": [
   {
    "file": "text/drs2h/s0.txt",
-   "sha256": "c21ac9e7ffb075175c7d453af0fddf630ca392a33c64301bb6a0a94d5f2a137e",
-   "chars": 2887,
+   "sha256": "a1ab0dce60527260b5b64e1ff94a7322dd164db54090f1cf9aaf90f319ac0bc5",
+   "chars": 2885,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -212,8 +212,8 @@
  "drs3": [
   {
    "file": "text/drs3/s0.txt",
-   "sha256": "35deefc5ec8ec0ac977f87007b6a65acbdda34d97e29f5b095a170c9d8308a26",
-   "chars": 3168,
+   "sha256": "361612baaa36af25839685fcdbd482e5adcf1146123b5b0e476be3edec07128c",
+   "chars": 3139,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -226,8 +226,8 @@
  "drs3q": [
   {
    "file": "text/drs3q/s0.txt",
-   "sha256": "2c9ac40d15d067ee0f354eaf93b1f7d41d0085c02acdecd3ba55bcd211f87382",
-   "chars": 3458,
+   "sha256": "aba50fe2028155a42cb13aac1a1329446ccbb61e85defa337a9b0c422facb2d4",
+   "chars": 3461,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -240,8 +240,8 @@
  "drs3f": [
   {
    "file": "text/drs3f/s0.txt",
-   "sha256": "4d8471d61b5a9562cd8d1e20f7b1cc518cc625439455806676d78135e90dc70c",
-   "chars": 2018,
+   "sha256": "826abcd5fc4b98fddc7f146849e5da48cfcc1e1e78bc0f4b14a9b4e94bbd69e5",
+   "chars": 2014,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -254,8 +254,8 @@
  "drs3d": [
   {
    "file": "text/drs3d/s0.txt",
-   "sha256": "b53ea4ba2981e9aca268b4ee6d75e1176f8cf5bbd0b7381a43e71ed0f3d5b41a",
-   "chars": 1667,
+   "sha256": "f7ea108f7f086b8abe1f4b0cffaa827091f8256bdcda6c2d20252b120aaccc66",
+   "chars": 1665,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -268,8 +268,8 @@
  "mfh1": [
   {
    "file": "text/mfh1/s0.txt",
-   "sha256": "4ebf82a055b6a3be4648634e13aee6c8ac11fa9aec32dcaae7b22135b794b102",
-   "chars": 1930,
+   "sha256": "822243e86d480f664d94fac7345e57a1897fa135f6ab8951cf5b83e6e0588a64",
+   "chars": 1932,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -282,8 +282,8 @@
  "mfh2": [
   {
    "file": "text/mfh2/s0.txt",
-   "sha256": "7efacf8a26f47b05afaad5ff15bc56ccc521e4821d6f2a1cf70401a2f56b9562",
-   "chars": 2796,
+   "sha256": "c6f248fab4140160ee9c9a26002ad9481e97c0faf6ee0be5554e69c89228536f",
+   "chars": 2788,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -296,8 +296,8 @@
  "awd": [
   {
    "file": "text/awd/s0.txt",
-   "sha256": "f7785b2e34395a66e7a888a7a2ff528dd105cb2b9d1cb7f064dc0cde5464fc7e",
-   "chars": 6120,
+   "sha256": "47ff84e49182a9d4668294234f1239fecfd568a25448b0bfa2b2f5a2d60ace79",
+   "chars": 6124,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -310,8 +310,8 @@
  "awd1": [
   {
    "file": "text/awd1/s0.txt",
-   "sha256": "fc61e1131aa46fcd26e0a8b7d215cc2a5c1fd0f4d1c106bc55f8f306b089cee6",
-   "chars": 1159,
+   "sha256": "3a19491312202ad13101a5dc7a913719998a2f3d10f1b52c197d56471c3beddf",
+   "chars": 1164,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -324,8 +324,8 @@
  "awd2": [
   {
    "file": "text/awd2/s0.txt",
-   "sha256": "3df6e020f2f4dbad0726f24cab9acd03b5965b4da615c8b77d45086620c26749",
-   "chars": 1666,
+   "sha256": "b8f8ee40647e8fddde33a34864c67f28a72fdf89ee53fc994d92b5f0d65e4c79",
+   "chars": 1667,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -338,8 +338,8 @@
  "awd3": [
   {
    "file": "text/awd3/s0.txt",
-   "sha256": "7507634c79acef0d4677c2d194107da92b25775b860f08d0e8fe70304c7525a6",
-   "chars": 2155,
+   "sha256": "84193fbe7174b3edb92ee9fb08e849017f71ac5c0faa2c8529247fb2522cce1a",
+   "chars": 2153,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -352,8 +352,8 @@
  "awd4": [
   {
    "file": "text/awd4/s0.txt",
-   "sha256": "9c355736006dea9137c3e3e1ff4240c5668a94c56caaccdf26d403ec32328055",
-   "chars": 2148,
+   "sha256": "d364b13c2fdb5024d2568a231f199afa780a553b5e9a1dc99d543707b74ea81d",
+   "chars": 2141,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -366,8 +366,8 @@
  "awd5": [
   {
    "file": "text/awd5/s0.txt",
-   "sha256": "1c1edd2f7e39cadb4a2d31e3bbf3ded23d04ed4565aeed205a46356a85d4ac3e",
-   "chars": 2169,
+   "sha256": "ab55f8507fe2d2a74414158ce3ca1e5cd4e6a49a6fba9239507fed8ca3f4df61",
+   "chars": 2167,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -380,8 +380,8 @@
  "awd6": [
   {
    "file": "text/awd6/s0.txt",
-   "sha256": "23177d7cd9aca43bb4d1beb1ab50de02bb91e8b0dfbcfdaed93c46a5bdeaa6ca",
-   "chars": 3260,
+   "sha256": "f567edd3e5021b5c63f23df2b388e2ec94e9293f0c7e6c79abd2d984d3cc031a",
+   "chars": 3251,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -394,8 +394,8 @@
  "awd7": [
   {
    "file": "text/awd7/s0.txt",
-   "sha256": "ebd45f0a57172058dd5197c6d88b3cbed92a2733e21da1464199f2ef708da6b1",
-   "chars": 1776,
+   "sha256": "a710ebafa674efbb287a0f4aaf3b49ce4122aecd2acb86b9bf64561394d0efac",
+   "chars": 1767,
    "style": {
     "size": 12.0,
     "color": "#000000",
@@ -408,8 +408,8 @@
  "awd8": [
   {
    "file": "text/awd8/s0.txt",
-   "sha256": "ac8fc0bd48465d40c191ddd0af5637c80c30389ec916b372b732c6484312bb12",
-   "chars": 3942,
+   "sha256": "c7bc6ad2c738d70f08aa8782818dfcc89cf9f153f11fbcc2c02e61f597cc03e7",
+   "chars": 3948,
    "style": {
     "size": 12.0,
     "color": "#000000",
