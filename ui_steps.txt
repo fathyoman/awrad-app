@@ -1,19 +1,16 @@
 sh settings put system font_scale 1.0
 start com.fathyoman.awrad/.MenuActivity
 sleep 15
-stop
-pack
-start com.fathyoman.awrad/.PageActivity --es page qsd1
-sleep 10
-shot page_qsd1
-taptx الشرح
-sleep 6
-shot explain_qsd1
-stop
-start com.fathyoman.awrad/.PageActivity --es page a18
-sleep 10
-shot page_a18
-taptx الشرح
-sleep 6
-shot explain_a18
-stop
+shot menu_1423
+start com.fathyoman.awrad/.PageActivity --es page mn16
+sleep 12
+shot book_mn16_top
+start com.fathyoman.awrad/.PageActivity --es page mn17
+sleep 12
+shot book_mn17_top
+start com.fathyoman.awrad/.PageActivity --es page mw24
+sleep 12
+shot book_mw24_top
+start com.fathyoman.awrad/.PageActivity --es page mw27
+sleep 12
+shot book_mw27_top
