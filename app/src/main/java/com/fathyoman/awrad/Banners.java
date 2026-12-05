@@ -249,10 +249,10 @@ public final class Banners {
                 float d = a.getResources().getDisplayMetrics().density;
                 /* 1.423: sizes measured off Fathy's reference (63666330) - glyph body 109px for a
                    section title and ~80px for a page title on a 1080-wide screen. */
-                float size = (section ? 76f : 56f) * d;
+                float size = (section ? 68f : 50f) * d;
                 if ("v2".equals(style)) {
                     p.setColor(0xFFE6EBE7);
-                    size = (section ? 80f : 60f) * d;
+                    size = (section ? 72f : 54f) * d;
                 } else if ("v3".equals(style)) {
                     p.setColor(0xFFD5DCD8);
                 }
@@ -262,10 +262,19 @@ public final class Banners {
                 int maxLines = 2;
                 java.util.List<String> lines = null;
                 final float floor = size * 0.55f;
-                for (int k = 0; k < 24; k++) {
+                for (int k = 0; k < 30; k++) {
                     p.setTextSize(size);
                     lines = wrap(p, title, w - 2 * pad);
-                    if (lines.size() <= maxLines || size <= floor) {
+                    boolean over = false;
+                    if (lines != null) {
+                        for (String ln : lines) {
+                            if (p.measureText(ln) > w - 2 * pad) {
+                                over = true;
+                                break;
+                            }
+                        }
+                    }
+                    if ((lines.size() <= maxLines && !over) || size <= floor) {
                         break;
                     }
                     size -= 1f * d;
