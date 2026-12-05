@@ -16,3 +16,30 @@ for k, v in T.items():
     pages[k] = v
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("titles added:", len(T), "pages titled now:", len(pages))
+
+
+# --- book pages (proof branch only): merge bookpages/pages.json into the app assets ---
+import os as _os
+import shutil as _shutil
+import hashlib as _hashlib
+
+_root = sys.argv[1] if len(sys.argv) > 1 else "."
+_bp = _os.path.join(_root, "bookpages", "pages.json")
+if _os.path.exists(_bp):
+    _pages = json.load(open(_bp, encoding="utf-8"))
+    _p2p = _os.path.join(_root, "app/src/main/assets/pages2.json")
+    _p2 = json.load(open(_p2p, encoding="utf-8"))
+    _n = 0
+    for _pid, _pg in _pages.items():
+        _rel = "text/%s/s0.txt" % _pid
+        _dst = _os.path.join(_root, "app/src/main/assets", _rel)
+        _os.makedirs(_os.path.dirname(_dst), exist_ok=True)
+        _shutil.copyfile(_os.path.join(_root, "bookpages", "text", _pid + ".txt"), _dst)
+        _raw = open(_dst, "rb").read()
+        _pg["texts"][0]["file"] = _rel
+        _pg["texts"][0]["sha256"] = _hashlib.sha256(_raw).hexdigest()
+        _pg["texts"][0]["chars"] = len(_raw.decode("utf-8"))
+        _p2["pages"][_pid] = _pg
+        _n += 1
+    json.dump(_p2, open(_p2p, "w", encoding="utf-8"), ensure_ascii=False)
+    print("book pages injected:", _n, "pages now", len(_p2["pages"]))
