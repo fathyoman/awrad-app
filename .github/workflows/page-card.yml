@@ -54,6 +54,7 @@ jobs:
         run: |
           cat > /tmp/proof.js <<'JS'
           setTimeout(function(){
+            try { sidebarGo('wird'); } catch(e) {}
             try { awWirdPullAdds(); } catch(e) {}
             var n = 0;
             var iv = setInterval(function(){
