@@ -566,6 +566,28 @@ public final class Data {
         return "";
     }
 
+    /** A page with no entry in titles.json is named by the first line of its own text (Main 09:22):
+     *  a short line without brackets, trailing colon dropped. "" when there is none. */
+    private static String firstLineTitle(String id) {
+        try {
+            String body = text(id, 0);
+            if (body == null) {
+                return "";
+            }
+            int nl = body.indexOf('\n');
+            String l = (nl < 0 ? body : body.substring(0, nl)).trim();
+            while (l.endsWith(":") || l.endsWith("\uFF1A") || l.endsWith(" ")) {
+                l = l.substring(0, l.length() - 1);
+            }
+            if (l.length() == 0 || l.length() > 70 || l.indexOf('(') >= 0 || l.indexOf('\uFD3F') >= 0) {
+                return "";
+            }
+            return l;
+        } catch (Throwable e) {
+            return "";
+        }
+    }
+
     public static String pageLabel(String id) {
         JSONObject tp = titles().optJSONObject("pages");
         String known = tp == null ? "" : tp.optString(id, "");
@@ -576,6 +598,12 @@ public final class Data {
         String cls = p.optString("class", "");
         if (cls.length() == 0) {
             return p.optString("name", id);
+        }
+        if (p.optString("name", "").length() == 0) {
+            String own = firstLineTitle(id);
+            if (own.length() > 0) {
+                return own;
+            }
         }
         String s = cls;
         int dot = s.lastIndexOf('.');
