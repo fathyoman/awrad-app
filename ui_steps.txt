@@ -3,7 +3,6 @@ sleep 15
 shot home
 start com.fathyoman.awrad/.PageActivity --es page drs2x
 sleep 10
-shot page
-tap 42 220
-sleep 3
-shot menu
+tap 36 310
+sleep 2
+shot menu2
