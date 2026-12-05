@@ -3,36 +3,36 @@ text/a22/s0.txt	close_without_open	956	11	-1	-1	left as it is; a closing bracket
 text/aa18/s0.txt	close_without_open	3653	67	-1	-1	left as it is; a closing bracket with no opening bracket
 text/aa18/s0.txt	close_without_open	3766	69	-1	-1	left as it is; a closing bracket with no opening bracket
 text/aa18/s0.txt	close_without_open	3879	71	-1	-1	left as it is; a closing bracket with no opening bracket
-text/alfkr/s0.txt	added_close_period	80	3	29	-1	closing bracket is not in the original; the first period after the open bracket is 29 letters away
-text/alfna/s0.txt	added_close_period	1332	16	24	-1	closing bracket is not in the original; the first period after the open bracket is 24 letters away
+text/alfkr/s0.txt	open_without_close	25	3	29	0	left as it is; the first period is 29 letters away and the mushaf match is 0 words
 text/alfna/s0.txt	open_without_close	1107	15	112	4	left as it is; the first period is 112 letters away and the mushaf match is 4 words
-text/almarfa/s0.txt	added_close_quran	140	3	198	15	closing bracket is not in the original; matched 15 words of the mushaf after the open bracket
+text/alfna/s0.txt	open_without_close	1280	16	24	7	left as it is; the first period is 24 letters away and the mushaf match is 7 words
+text/almarfa/s0.txt	added_close_quran	140	3	198	15	closing bracket is not in the original; matched 15 words of the mushaf letter for letter after the open bracket
 text/almorak/s0.txt	open_without_close	28	4	414	6	left as it is; the first period is 414 letters away and the mushaf match is 6 words
-text/alrya/s0.txt	added_close_period	136	3	52	-1	closing bracket is not in the original; the first period after the open bracket is 52 letters away
-text/alrya/s0.txt	added_close_period	7813	165	42	-1	closing bracket is not in the original; the first period after the open bracket is 42 letters away
+text/alrya/s0.txt	open_without_close	25	3	52	13	left as it is; the first period is 52 letters away and the mushaf match is 13 words
+text/alrya/s0.txt	open_without_close	7733	165	42	8	left as it is; the first period is 42 letters away and the mushaf match is 8 words
 text/alsedek/s0.txt	open_without_close	27	3	97	0	left as it is; the first period is 97 letters away and the mushaf match is 0 words
-text/alwlya/s0.txt	added_close_period	136	3	58	-1	closing bracket is not in the original; the first period after the open bracket is 58 letters away
+text/alwlya/s0.txt	open_without_close	23	3	58	14	left as it is; the first period is 58 letters away and the mushaf match is 14 words
 text/babfe/s0.txt	open_without_close	6900	25	1157	12	left as it is; the first period is 1157 letters away and the mushaf match is 12 words
 text/babfrd/s0.txt	open_without_close	6723	32	5597	10	left as it is; the first period is 5597 letters away and the mushaf match is 10 words
 text/babfrd/s0.txt	open_without_close	9562	38	4161	14	left as it is; the first period is 4161 letters away and the mushaf match is 14 words
 text/babfrd/s0.txt	open_without_close	16800	75	503	5	left as it is; the first period is 503 letters away and the mushaf match is 5 words
 text/babfrd/s0.txt	open_without_close	20664	97	288	1	left as it is; the first period is 288 letters away and the mushaf match is 1 words
-text/babzermatkdm/s0.txt	added_close_quran	14414	16	-1	20	closing bracket is not in the original; matched 20 words of the mushaf after the open bracket
+text/babzermatkdm/s0.txt	added_close_quran	14414	16	-1	20	closing bracket is not in the original; matched 20 words of the mushaf letter for letter after the open bracket
 text/babzermatkdm/s0.txt	open_without_close	5668	9	334	9	left as it is; the first period is 334 letters away and the mushaf match is 9 words
 text/babzermatkdm/s0.txt	open_without_close	9197	14	2035	4	left as it is; the first period is 2035 letters away and the mushaf match is 4 words
 text/bcxt/s0.txt	open_without_close	22	3	530	5	left as it is; the first period is 530 letters away and the mushaf match is 5 words
 text/bcxt/s0.txt	open_without_close	89	3	495	12	left as it is; the first period is 495 letters away and the mushaf match is 12 words
 text/ddo/s0.txt	close_without_open	2928	28	-1	-1	left as it is; a closing bracket with no opening bracket
-text/doo/s0.txt	added_close_period	68	3	21	-1	closing bracket is not in the original; the first period after the open bracket is 21 letters away
-text/gfg/s0.txt	added_close_period	116	4	42	-1	closing bracket is not in the original; the first period after the open bracket is 42 letters away
+text/doo/s0.txt	open_without_close	25	3	21	6	left as it is; the first period is 21 letters away and the mushaf match is 6 words
+text/gfg/s0.txt	open_without_close	34	4	42	8	left as it is; the first period is 42 letters away and the mushaf match is 8 words
 text/gfg/s0.txt	open_without_close	1876	27	255	1	left as it is; the first period is 255 letters away and the mushaf match is 1 words
 text/gggg/s0.txt	open_without_close	4114	21	380	5	left as it is; the first period is 380 letters away and the mushaf match is 5 words
 text/goma5/s0.txt	open_without_close	4528	3	264	9	left as it is; the first period is 264 letters away and the mushaf match is 9 words
 text/jjjelslah100/s0.txt	open_without_close	35	3	658	8	left as it is; the first period is 658 letters away and the mushaf match is 8 words
-text/kosof3/s0.txt	added_close_period	551	3	22	-1	closing bracket is not in the original; the first period after the open bracket is 22 letters away
+text/kosof3/s0.txt	open_without_close	508	3	22	5	left as it is; the first period is 22 letters away and the mushaf match is 5 words
 text/laekals/s0.txt	open_without_close	27	3	133	5	left as it is; the first period is 133 letters away and the mushaf match is 5 words
 text/nnh/s0.txt	open_without_close	2341	9	-1	5	left as it is; the first period is nowhere letters away and the mushaf match is 5 words
-text/shrat/s0.txt	added_close_quran	4177	26	168	20	closing bracket is not in the original; matched 20 words of the mushaf after the open bracket
+text/shrat/s0.txt	added_close_quran	4177	26	168	20	closing bracket is not in the original; matched 20 words of the mushaf letter for letter after the open bracket
 text/slahk/s0.txt	open_without_close	4012	14	168	10	left as it is; the first period is 168 letters away and the mushaf match is 10 words
 text/slahk/s0.txt	close_without_open	2968	10	-1	-1	left as it is; a closing bracket with no opening bracket
 text/thar/s0.txt	close_without_open	1206	8	-1	-1	left as it is; a closing bracket with no opening bracket

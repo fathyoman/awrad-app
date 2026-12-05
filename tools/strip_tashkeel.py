@@ -5,13 +5,12 @@ Fathy 61312665: strip the marks from every page text. The Quran assets stay as t
 (they live in assets/quran, not in assets/text, so they are never touched here).
 Fathy 2:02: a Quran verse quoted inside a wird page keeps its marks. A verse is the text
 between the ornate brackets U+FD3F ... U+FD3E; the marks inside a matched pair stay.
-Fathy 2:07: a lone opening bracket is closed in one of two ways, and nothing is guessed.
-  1. the first period after the bracket comes within CLOSE_MAX letters: the verse ends there,
-     the bracket goes there and the marks inside come back;
-  2. otherwise the verse is found by matching the words against the app's own mushaf
-     (assets/quran/quran.txt.gz): bare letters on both sides, word by word, one letter of
-     orthographic slack, and the longest run starting at the first word after the bracket.
-     A run of CLOSE_WORDS words or more closes the verse there. Anything shorter is left alone.
+Fathy 2:10: one rule for every lone opening bracket, and nothing is guessed. The verse is
+found by matching the words against the app's own mushaf (assets/quran/quran.txt.gz): bare
+letters on both sides, word by word, one letter of orthographic slack, and the longest run
+starting at the first word after the bracket. The bracket goes after the last word that
+matched letter for letter, and only when that run is CLOSE_WORDS words or more. Anything
+shorter stays open: a wrong close claims prose is Quran, which is worse than a missing mark.
 Every inserted closing bracket is logged as a correction, because it is not in the original.
 A closing bracket with no opener is left alone and logged too.
 
@@ -40,7 +39,6 @@ RANGES = [(0x0610, 0x061A), (0x064B, 0x0653), (0x0656, 0x065F), (0x0670, 0x0670)
           (0x06D6, 0x06DC), (0x06DF, 0x06E4), (0x06E7, 0x06E8), (0x06EA, 0x06ED)]
 VOPEN = "\uFD3F"   # ﴿
 VCLOSE = "\uFD3E"  # ﴾
-CLOSE_MAX = 60     # letters allowed between an unmatched opener and the period that closes it
 CLOSE_WORDS = 15   # words of mushaf match needed to close a verse that has no near period
 DROP = {0x0640, 0x06DD, 0x06DE, 0x06E5, 0x06E6, 0x06E9, 0x0621,
         0x08F0, 0x08F1, 0x08F2, 0x0640}
@@ -181,16 +179,6 @@ def analyse(text, protect_verses=True, matcher=None):
                 continue
             d = text.find(".", a + 1)
             letters = letters_between(text, a + 1, d) if d > 0 else -1
-            if 0 < letters <= CLOSE_MAX:
-                q = d
-                moved = True
-                while moved and q > a + 1:
-                    moved = False
-                    while q > a + 1 and text[q - 1] in TRAIL:
-                        q -= 1
-                        moved = True
-                repairs.append((a, q, "added_close_period", letters, -1))
-                continue
             k = 0
             if matcher is not None:
                 ws = words_from(text, a + 1)
@@ -291,9 +279,7 @@ def main():
         pairs += len(verse_spans(text))
         added += len(repairs)
         for _start, q, kind, letters, k in repairs:
-            note = ("the first period after the open bracket is %d letters away" % letters
-                    if kind == "added_close_period"
-                    else "matched %d words of the mushaf after the open bracket" % k)
+            note = "matched %d words of the mushaf letter for letter after the open bracket" % k
             corrections.append((rel, kind, q, text.count("\n", 0, q) + 1, letters, k,
                                 "closing bracket is not in the original; " + note))
         for kind, pos, letters, k in logs:

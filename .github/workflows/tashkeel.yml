@@ -121,7 +121,7 @@ jobs:
               f'outside={outside} inside={inside} pages={pages} added={added} bad={bad[:5]}\n')
           assert outside == 0, 'marks are still outside the verses'
           assert inside > 0, 'the verse marks were not kept'
-          assert added == 11, 'the eleven missing closing brackets are not all in place'
+          assert added == 3, 'the three mushaf-matched closing brackets are not in place'
           assert not bad, 'the letters changed, not just the marks'
           PY
 
