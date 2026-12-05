@@ -3224,8 +3224,6 @@ window.__awGo=function(code){
   .card .actions,.actions{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}
   .card .actions .mini-btn,.actions .mini-btn{flex:1 1 0;min-width:0;max-width:72px;padding:12px 4px;text-align:center}
   .card .mini-btn[data-act="del"]{min-width:0;min-height:0}
-  .aw-xtra{display:block;margin-top:6px;font-size:calc(13.5px * var(--wird-scale));line-height:1.8;white-space:pre-wrap;color:var(--text)}
-  .aw-xtra b{color:var(--primary)}
   /* سبحة عائمة — ثابتة بدون حركة عائمة */
   #wirdTimerFab{
     position:fixed;right:16px;left:auto;bottom:88px;z-index:2147483000;
@@ -4134,6 +4132,7 @@ function renderToday(opts){
             <div class="actions">
               ${item.page ? `<button type="button" class="mini-btn" data-act="open" title="فتح صفحة الورد">📖</button>` : ''}
               <button type="button" class="mini-btn" data-act="edtext" title="تعديل نص الذكر">✎</button>
+              <button type="button" class="mini-btn" data-act="editdlg" title="تعديل">⚙️</button>
               <button type="button" class="mini-btn" data-act="skip" title="إخفاء اليوم فقط — يعود غدًا">🙈</button>
               <button type="button" class="mini-btn" data-act="del" title="حذف نهائي">✕</button>
             </div>
@@ -4202,14 +4201,8 @@ function wirdResetText(id){
 function wirdTextHtml(item){
   var t = '';
   try { t = wirdGetText(item.id); } catch(e){ t = item.text || ''; }
-  var _xw = '';
-  try {
-    var _it2 = (state.items || []).find(function(x){ return x && x.id === item.id; }) || item;
-    if(_it2.word) _xw += '<span class="aw-xtra"><b>كلمة:</b> ' + escapeHtml(_it2.word) + '</span>';
-    if(_it2.dua) _xw += '<span class="aw-xtra"><b>دعاء:</b> ' + escapeHtml(_it2.dua) + '</span>';
-  } catch(e){}
-  if(!t) return _xw;
-  return _xw + `<span class="note-badge aw-long-text" style="white-space:pre-wrap;line-height:1.85;margin-top:8px;border-style:solid;border-color:var(--primary-border);color:var(--text);font-size:calc(13.5px * var(--wird-scale))">${escapeHtml(t)}</span>`;
+  if(!t) return '';
+  return `<span class="note-badge aw-long-text" style="white-space:pre-wrap;line-height:1.85;margin-top:8px;border-style:solid;border-color:var(--primary-border);color:var(--text);font-size:calc(13.5px * var(--wird-scale))">${escapeHtml(t)}</span>`;
 }
 
 /* 1.414: القلم يعدّل الهدف مع النص في نفس الوضع: مربع الهدف يصير قابلاً للكتابة في مكانه */
@@ -4287,30 +4280,28 @@ function startNameEdit(card, id, nm, it){
   (function(){ var gp = card.querySelector('.target-pill[data-aw-goal]'); if(gp) gp.addEventListener('blur', function(){ awEditBlur(card, finish); }); })();
   try { nm.focus(); var r = document.createRange(); r.selectNodeContents(nm); r.collapse(false); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); } catch(e){}
 }
-/* 1.421 (فتحي): قلم الكروت الجاهزة يفتح مربعًا مثل «إضافة ورد جديد»: الاسم، تزويد كلمة، تزويد دعاء، يوم واحد في الأسبوع بدل كل يوم، والهدف.
-   الكارت الذي يُعدَّل يحتفظ بتعديله (state.items ثم save). ما يكتبه المستخدم يُحفظ كما كتبه، لا نضيف نحن نصًا دينيًا. */
-function awIsReadyCard(id){ return !/^i\d+_/.test(String(id || '')); }
-function awReadyEditDialog(id){
+/* 1.421 (فتحي): أيقونة «تعديل» في كل كارت (المضاف والجاهز) تفتح مربعًا مثل «إضافة ورد جديد»: اسم الورد، نص الورد (كلمة أو دعاء)، يوم واحد في الأسبوع أو كل يوم، والهدف.
+   القلم يبقى كما هو. النص يُحفظ في طبقة التجاوز نفسها (wirdSetText) فيبقى «رجوع للنص الأصلي» ممكنًا؛ الاسم واليوم والهدف في state.items ثم save().
+   ما يكتبه المستخدم يُحفظ كما كتبه. */
+function awCardEditDialog(id){
   var item = (state.items || []).find(function(x){ return x && x.id === id; });
   if(!item) return;
   var field = document.getElementById('dlgField');
   document.getElementById('dlgTitle').textContent = 'تعديل الورد';
   var msgEl = document.getElementById('dlgMsg');
-  msgEl.textContent = 'الاسم + كلمة + دعاء + اليوم + الهدف';
+  msgEl.textContent = 'الاسم + النص (كلمة أو دعاء) + اليوم + الهدف';
   msgEl.style.display = 'block';
   field.innerHTML = '';
   var nameInp = document.createElement('textarea');
   nameInp.className = 'dlg-input'; nameInp.rows = 3; nameInp.id = 'awRdName';
   nameInp.placeholder = 'اسم الورد'; nameInp.value = item.name || '';
   nameInp.style.cssText = 'margin-bottom:8px;min-height:80px;font-size:16px;line-height:1.7;resize:vertical';
-  var wordInp = document.createElement('textarea');
-  wordInp.className = 'dlg-input'; wordInp.rows = 2; wordInp.id = 'awRdWord';
-  wordInp.placeholder = 'تزويد كلمة'; wordInp.value = item.word || '';
-  wordInp.style.cssText = 'margin-bottom:8px;min-height:56px;font-size:15px;resize:vertical';
-  var duaInp = document.createElement('textarea');
-  duaInp.className = 'dlg-input'; duaInp.rows = 3; duaInp.id = 'awRdDua';
-  duaInp.placeholder = 'تزويد دعاء'; duaInp.value = item.dua || '';
-  duaInp.style.cssText = 'margin-bottom:8px;min-height:72px;font-size:15px;resize:vertical';
+  var origText = '';
+  try { origText = wirdGetText(id); } catch(e){}
+  var textInp = document.createElement('textarea');
+  textInp.className = 'dlg-input'; textInp.rows = 4; textInp.id = 'awRdText';
+  textInp.placeholder = 'نص الورد (كلمة أو دعاء)'; textInp.value = origText;
+  textInp.style.cssText = 'margin-bottom:8px;min-height:100px;font-size:15px;line-height:1.7;resize:vertical';
   var tgtInp = document.createElement('input');
   tgtInp.className = 'dlg-input'; tgtInp.type = 'number'; tgtInp.min = '1'; tgtInp.inputMode = 'numeric'; tgtInp.id = 'awRdTarget';
   tgtInp.value = String(Math.max(1, parseInt(item.target, 10) || 1));
@@ -4336,8 +4327,7 @@ function awReadyEditDialog(id){
     };
   });
   field.appendChild(nameInp);
-  field.appendChild(wordInp);
-  field.appendChild(duaInp);
+  field.appendChild(textInp);
   field.appendChild(tgtInp);
   field.appendChild(modeWrap);
   field.appendChild(daySel);
@@ -4352,11 +4342,12 @@ function awReadyEditDialog(id){
     var oldT = Math.max(1, parseInt(item.target, 10) || 1);
     item.name = n;
     item.target = t;
-    var w = (wordInp.value || '').trim(), d = (duaInp.value || '').trim();
-    if(w) item.word = w; else delete item.word;
-    if(d) item.dua = d; else delete item.dua;
     var sel = modeWrap.querySelector('input[name="awRdRepeat"]:checked');
-    if(sel && sel.value === 'day'){ item.days = [parseInt(daySel.value, 10)]; } else { delete item.days; }
+    if(sel && sel.value === 'day'){ item.days = [parseInt(daySel.value, 10)]; delete item.once; } else { delete item.days; }
+    var nt = (textInp.value || '').trim();
+    if(nt !== (origText || '').trim()){
+      if(nt){ wirdSetText(id, nt); } else if(origText){ wirdResetText(id); }
+    }
     try {
       if(oldT !== t){
         var mk = (typeof awMonthKey === 'function') ? awMonthKey() : null;
@@ -4667,7 +4658,8 @@ todayList.addEventListener('click', e => {
 
   if(act === 'open'){ if(itCard && itCard.page) awWirdOpenPage(itCard.page); return; }
   if(act === 'edit'){ return; } /* 1.421: الضغط على الاسم لا يفتح الصفحة؛ الفتح بأيقونة 📖 */
-  if(act === 'edtext'){ if(awIsReadyCard(id)){ awReadyEditDialog(id); } else { startTextEdit(card, id); } return; }
+  if(act === 'edtext'){ startTextEdit(card, id); return; }
+  if(act === 'editdlg'){ awCardEditDialog(id); return; } /* 1.421: أيقونة «تعديل» الجديدة */
   if(act === 'edreset'){
     try { e.stopPropagation(); } catch(_e){}
     try { wirdResetText(id); } catch(_e){}
