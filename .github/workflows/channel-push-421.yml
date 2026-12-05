@@ -1,12 +1,12 @@
-name: channel-push-420
+name: channel-push-421
 
-# Publishes 1.420 to the update channel: the tashkeel strip on every asset file, the 163 shortened
+# Publishes 1.421 to the update channel: the tashkeel strip on every asset file, the 163 shortened
 # meanings and the researcher's 273 cards, built from the same tree the v1420 workflow builds,
 # gated, archived to apk-prev, then verified from the public URLs.
 # Pushing this branch is the publish.
 on:
   push:
-    branches: [channel-push-420]
+    branches: [channel-push-421]
   workflow_dispatch:
 
 permissions:
@@ -18,8 +18,8 @@ env:
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
   ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
   ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
-  WANT_VC: "1420"
-  WANT_VN: "1.420"
+  WANT_VC: "1421"
+  WANT_VN: "1.421"
 
 jobs:
   publish:
@@ -236,8 +236,8 @@ jobs:
 
       - name: build and gate
         env:
-          VERSION_CODE: '1420'
-          VERSION_NAME: '1.420'
+          VERSION_CODE: '1421'
+          VERSION_NAME: '1.421'
         run: |
           set -e
           export BT="$ANDROID_HOME/build-tools/33.0.2"
@@ -300,7 +300,7 @@ jobs:
           gh release delete apk-prev -R "$UPDATES_REPO" --cleanup-tag -y 2>/dev/null || true
           gh release create apk-prev -R "$UPDATES_REPO" \
             -t "النسخة السابقة (للرجوع)" \
-            -n "rollback copy of versionCode $prevvc, the build that was live before 1.420" \
+            -n "rollback copy of versionCode $prevvc, the build that was live before 1.421" \
             /tmp/prev/awrad.apk /tmp/prev/apk.json
           echo "PREV_VC=$prevvc" >> "$GITHUB_ENV"
 
@@ -363,11 +363,23 @@ jobs:
           for p in drs1 drs2 drs2a drs2h drs2j drs2m drs2n drs2o drs2r drs2s drs2t drs2w drs2x qsd1 qsd2 vbnf; do
             cp "app/src/main/assets/gharib/$p.json" "/tmp/pack/gharib/$p.json"
           done
+          # the page explanations (شاشة الشرح): one file per page, read from the pack, not in the apk
+          mkdir -p /tmp/pack/analysis
+          cp content_analysis/*.json /tmp/pack/analysis/
+          python3 - <<'PY'
+          import glob, json, os
+          fs = sorted(glob.glob('/tmp/pack/analysis/*.json'))
+          assert len(fs) == 270, 'analysis files: %d' % len(fs)
+          for f in fs:
+              d = json.load(open(f, encoding='utf-8'))
+              assert d.get('page_id') == os.path.basename(f)[:-5], 'page_id != file name: ' + f
+          print('analysis files', len(fs), 'valid json, page_id matches')
+          PY
           GCOUNT=$(ls /tmp/pack/gharib | wc -l)
           CCOUNT=$(python3 -c "import glob,json;print(sum(len(json.load(open(f,encoding='utf-8'))['items']) for f in glob.glob('/tmp/pack/gharib/*.json')))")
           echo "pack gharib files: $GCOUNT cards: $CCOUNT"
           rm -f /tmp/tools.zip
-          (cd /tmp/pack && zip -9 -r -q /tmp/tools.zip tools gharib)
+          (cd /tmp/pack && zip -9 -r -q /tmp/tools.zip tools gharib analysis)
           SHA=$(sha256sum /tmp/tools.zip | cut -d' ' -f1); SIZE=$(stat -c%s /tmp/tools.zip)
           echo "pack sha=$SHA size=$SIZE"
           # every file in the pack must be the same bytes the apk carries
@@ -376,7 +388,7 @@ jobs:
           a = zipfile.ZipFile('/tmp/new/awrad.apk'); z = zipfile.ZipFile('/tmp/tools.zip')
           bad = n = 0
           for i in z.infolist():
-              if i.is_dir():
+              if i.is_dir() or i.filename.startswith('analysis/'):
                   continue
               n += 1
               try:
@@ -402,7 +414,7 @@ jobs:
             gh release view "content-archive-$LIVEV" -R "$UPDATES_REPO" >/dev/null 2>&1 || \
               gh release create "content-archive-$LIVEV" -R "$UPDATES_REPO" -t "content v$LIVEV (archived)" -n "the pack that was live before v$((LIVEV+1))"
             gh release upload "content-archive-$LIVEV" /tmp/live.json /tmp/live.zip -R "$UPDATES_REPO" --clobber
-            printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1420}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
+            printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1421}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
             cat /tmp/content.json
             gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
             gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
@@ -411,7 +423,7 @@ jobs:
               sleep 5
               curl -sSfL -o /tmp/g.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM$i"
               curl -sSfL -o /tmp/g.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM$i"
-              if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==$((LIVEV+1)) and d['sha256']=='$SHA' and d['minVersionCode']==1420"; then echo "content v$((LIVEV+1)) verified"; break; fi
+              if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==$((LIVEV+1)) and d['sha256']=='$SHA' and d['minVersionCode']==1421"; then echo "content v$((LIVEV+1)) verified"; break; fi
             done
             cat /tmp/g.json
           fi
@@ -441,8 +453,8 @@ jobs:
           } > /tmp/report.txt 2>&1
           cat /tmp/report.txt
           git config user.name awrad; git config user.email awrad@local
-          git checkout -q -B channel-report-419
+          git checkout -q -B channel-report-421
           cp /tmp/report.txt channel-report.txt
           git add channel-report.txt
           git commit -q -m "channel report $(date -u +%FT%TZ)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" channel-report-419
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" channel-report-421
