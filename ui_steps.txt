@@ -11,15 +11,6 @@ sleep 2
 stop
 start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
 sleep 14
-tap 780 1800
-text ZZEDIT
-tapq 525 1050
-sleep 5
-shot a1_after_outside_tap
-stop
-start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
-sleep 14
-shot a2_reopened_ready
 swipe 540 2000 540 400
 swipe 540 2000 540 400
 swipe 540 2000 540 400
@@ -47,3 +38,42 @@ swipe 540 2000 540 400
 swipe 540 2000 540 400
 swipe 540 2000 540 400
 shot e1_end
+tap 540 285
+tap 722 735
+text ZZEDIT
+tapq 930 450
+sleep 5
+shot b1_after_outside_tap
+stop
+start com.fathyoman.awrad/.ToolsActivity --es js "sidebarGo('wird')"
+sleep 14
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+swipe 540 2000 540 400
+shot e2_reopen_end
+tap 905 733
+sleep 3
+shot p1_book_opens
