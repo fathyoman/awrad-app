@@ -221,6 +221,68 @@ jobs:
           echo "SIZE=$(stat -c %s /tmp/new/awrad.apk)" >> "$GITHUB_ENV"
           echo "SHA=$(sha256sum /tmp/new/awrad.apk | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
+      - name: archive the live build to apk-prev
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          mkdir -p /tmp/prev
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk" -o /tmp/prev/awrad.apk
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/prev/apk.json
+          prevvc=$(python3 -c "import json;print(json.load(open('/tmp/prev/apk.json'))['versionCode'])")
+          echo "previous live versionCode=$prevvc"
+          gh release delete apk-prev -R "$UPDATES_REPO" --cleanup-tag -y 2>/dev/null || true
+          gh release create apk-prev -R "$UPDATES_REPO" \
+            -t "النسخة السابقة (للرجوع)" \
+            -n "rollback copy of versionCode $prevvc, the build that was live before 1.419" \
+            /tmp/prev/awrad.apk /tmp/prev/apk.json
+          echo "PREV_VC=$prevvc" >> "$GITHUB_ENV"
+
+      - name: publish app-latest
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          VC=$WANT_VC VN=$WANT_VN SHA=$SHA SIZE=$SIZE python3 - <<'PY'
+          import json, os, time
+          json.dump({
+              "versionCode": int(os.environ["VC"]),
+              "versionName": os.environ["VN"],
+              "sha256": os.environ["SHA"],
+              "size": int(os.environ["SIZE"]),
+              "channel": True,
+              "ts": int(time.time() * 1000),
+          }, open("/tmp/new/apk.json", "w"), indent=2)
+          PY
+          cat /tmp/new/apk.json
+          if ! gh release view app-latest -R "$UPDATES_REPO" >/dev/null 2>&1; then
+            gh release create app-latest -R "$UPDATES_REPO" -t "آخر نسخة من التطبيق" -n "published channel build"
+          fi
+          gh release upload app-latest /tmp/new/awrad.apk -R "$UPDATES_REPO" --clobber
+          gh release upload app-latest /tmp/new/apk.json -R "$UPDATES_REPO" --clobber
+
+      - name: verify from the public URLs
+        run: |
+          set -e
+          apk="https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk"
+          js="https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json"
+          c1=$(curl -sL -o /tmp/v.apk -w '%{http_code}' "$apk?t=$(date +%s)")
+          c2=$(curl -sL -o /tmp/v.json -w '%{http_code}' "$js?t=$(date +%s)")
+          vsha=$(sha256sum /tmp/v.apk | cut -d' ' -f1)
+          echo "apk http=$c1 sha=$vsha size=$(stat -c %s /tmp/v.apk)"
+          echo "json http=$c2"
+          cat /tmp/v.json
+          python3 -c "import json;d=json.load(open('/tmp/v.json'));print('parsed', d['versionCode'], d['versionName'], d['sha256'])"
+          [ "$c1" = "200" ] && [ "$c2" = "200" ] || { echo "not 200"; exit 1; }
+          [ "$vsha" = "$SHA" ] || { echo "published sha mismatch"; exit 1; }
+          prev="https://github.com/$UPDATES_REPO/releases/download/apk-prev/apk.json"
+          cp_=$(curl -sL -o /tmp/p.json -w '%{http_code}' "$prev?t=$(date +%s)")
+          echo "apk-prev json http=$cp_"; cat /tmp/p.json
+          echo ALL_GOOD
+
+      # after the apk is published and verified, never before it: the pack raises
+      # minVersionCode to 1419, so nothing reaches the channel while the live apk is still 1.418,
+      # and the channel gets one operation at a time (Main, 05:05).
       - name: content pack - keep the live one or bump it
         env:
           GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
@@ -287,65 +349,6 @@ jobs:
             done
             cat /tmp/g.json
           fi
-
-      - name: archive the live build to apk-prev
-        env:
-          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
-        run: |
-          set -e
-          mkdir -p /tmp/prev
-          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk" -o /tmp/prev/awrad.apk
-          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/prev/apk.json
-          prevvc=$(python3 -c "import json;print(json.load(open('/tmp/prev/apk.json'))['versionCode'])")
-          echo "previous live versionCode=$prevvc"
-          gh release delete apk-prev -R "$UPDATES_REPO" --cleanup-tag -y 2>/dev/null || true
-          gh release create apk-prev -R "$UPDATES_REPO" \
-            -t "النسخة السابقة (للرجوع)" \
-            -n "rollback copy of versionCode $prevvc, the build that was live before 1.419" \
-            /tmp/prev/awrad.apk /tmp/prev/apk.json
-          echo "PREV_VC=$prevvc" >> "$GITHUB_ENV"
-
-      - name: publish app-latest
-        env:
-          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
-        run: |
-          set -e
-          VC=$WANT_VC VN=$WANT_VN SHA=$SHA SIZE=$SIZE python3 - <<'PY'
-          import json, os, time
-          json.dump({
-              "versionCode": int(os.environ["VC"]),
-              "versionName": os.environ["VN"],
-              "sha256": os.environ["SHA"],
-              "size": int(os.environ["SIZE"]),
-              "channel": True,
-              "ts": int(time.time() * 1000),
-          }, open("/tmp/new/apk.json", "w"), indent=2)
-          PY
-          cat /tmp/new/apk.json
-          if ! gh release view app-latest -R "$UPDATES_REPO" >/dev/null 2>&1; then
-            gh release create app-latest -R "$UPDATES_REPO" -t "آخر نسخة من التطبيق" -n "published channel build"
-          fi
-          gh release upload app-latest /tmp/new/awrad.apk -R "$UPDATES_REPO" --clobber
-          gh release upload app-latest /tmp/new/apk.json -R "$UPDATES_REPO" --clobber
-
-      - name: verify from the public URLs
-        run: |
-          set -e
-          apk="https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk"
-          js="https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json"
-          c1=$(curl -sL -o /tmp/v.apk -w '%{http_code}' "$apk?t=$(date +%s)")
-          c2=$(curl -sL -o /tmp/v.json -w '%{http_code}' "$js?t=$(date +%s)")
-          vsha=$(sha256sum /tmp/v.apk | cut -d' ' -f1)
-          echo "apk http=$c1 sha=$vsha size=$(stat -c %s /tmp/v.apk)"
-          echo "json http=$c2"
-          cat /tmp/v.json
-          python3 -c "import json;d=json.load(open('/tmp/v.json'));print('parsed', d['versionCode'], d['versionName'], d['sha256'])"
-          [ "$c1" = "200" ] && [ "$c2" = "200" ] || { echo "not 200"; exit 1; }
-          [ "$vsha" = "$SHA" ] || { echo "published sha mismatch"; exit 1; }
-          prev="https://github.com/$UPDATES_REPO/releases/download/apk-prev/apk.json"
-          cp_=$(curl -sL -o /tmp/p.json -w '%{http_code}' "$prev?t=$(date +%s)")
-          echo "apk-prev json http=$cp_"; cat /tmp/p.json
-          echo ALL_GOOD
 
       - name: write the report
         if: always()
