@@ -273,9 +273,10 @@ jobs:
           assert root == man.get('_root'), 'manifest _root does not match the shipped texts'
           assert bad == 0 and bad2 == 0, 'a shipped hash does not match its file'
           assert len(p2['pages']) == 284 and len(p2['menu']) == 210, 'the diwan pages are not in the apk'
-          assert len(gh) == 253, 'the merged meanings are not in the apk'
-          assert ready + draft == 15339, 'the card count is not 15339'
-          assert withcard == 253 and withready == 252, 'the pages with cards are not 253/252'
+          # 253 merged tables + the researcher's 16 new ones (vbnf and the 15 diwan pages)
+          assert len(gh) == 269, 'the merged meanings are not in the apk'
+          assert ready + draft == 15974, 'the card count is not 15974'
+          assert withcard == 269 and withready == 268, 'the pages with cards are not 269/268'
           assert len(diwan_txt) == 30 and dq == 0 and dm == 0, 'a diwan text is wrong'
           assert imgs == 30, 'fewer than 30 diwan title images in the apk'
           PY

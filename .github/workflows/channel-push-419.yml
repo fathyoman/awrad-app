@@ -198,7 +198,7 @@ jobs:
           z = zipfile.ZipFile('build/awrad.apk')
           gh = [n for n in z.namelist() if n.startswith('assets/gharib/') and n.endswith('.json')
                 and not n.endswith('index.json')]
-          assert len(gh) == 253, 'gharib files in the apk: %d' % len(gh)
+          assert len(gh) == 269, 'gharib files in the apk: %d' % len(gh)
           sentinels = [
               ('a18', 'أبو الحسن الشاذلي', 'علي بن عبد الله الحسني الإدريسي'),
               ('a22', 'كهيعص', 'من الحروف المقطعة في فواتح السور'),
