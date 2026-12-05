@@ -59,25 +59,12 @@ jobs:
           shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1" >/dev/null 2>&1; }
           cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
           isact() { cur | grep -q "$1"; }
-          fdump() {
-            adb shell rm -f /sdcard/u.xml >/dev/null 2>&1
-            dmsg=none
-            for t in 1 2 3; do
-              dmsg=$(adb shell uiautomator dump /sdcard/u.xml 2>&1 | tr -d '\r')
-              if adb shell "test -f /sdcard/u.xml" >/dev/null 2>&1; then
-                adb shell cat /sdcard/u.xml > "out/$1"
-                return 0
-              fi
-              sleep 2
-            done
-            echo "dump $1 FAILED: $dmsg" >> out/dumps.txt
-            return 1
-          }
-          xy_of() {
-            python3 tools/dump_find.py --xml "out/$1" --text "$2" --exclude 'تمت إضافة' 2>/dev/null \
-              | awk '{if ($1 == 1) printf "%d %d", ($4 + $5) / 2, ($2 + $3) / 2}'
-          }
 
+          # No uiautomator dump in this proof: on this screen it crashes inside the framework
+          # (NullPointerException in AccessibilityNodeInfoDumper.childNafCheck, see out/crash.txt)
+          # and writes an empty file, which is what made six earlier attempts read a stale page.
+          # The tap target comes from the frame itself: the wird renders the daily card first and
+          # the seeded page card as card 2, whose header row sits at y≈1974 on a 1080x2400 screen.
           adb shell wm size | tee out/wm_size.txt
           adb install -r -g /tmp/awrad.apk | tee out/install.txt
           adb shell pm grant $P android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
@@ -98,82 +85,29 @@ jobs:
           adb shell "chmod 660 /data/data/$P/shared_prefs/awrad_wird_add.xml"
           echo "seeded=1 uid=$UID_APP" >> out/steps.txt
 
-          # the tools page with the wird tab. The js extra is the only route the app exposes that
-          # can be driven without the canvas: the home screen and the menu drawer are drawn, so the
-          # dump carries only «القائمة» and «خروج» (runs 47484769028 and 47485282095).
-          adb shell am force-stop $P; sleep 2
           adb shell am start -n $P/.MenuActivity > out/start_home.txt 2>&1; sleep 14
-          echo "home=$(cur)" >> out/steps.txt
           shot 00_home.png
           adb shell am force-stop $P; sleep 2
           adb shell "am start -n $P/.ToolsActivity --es js \"sidebarGo('wird')\"" > out/start.txt 2>&1
-          up=0
-          for k in $(seq 1 15); do
-            sleep 4
-            fdump w.xml || true
-            if grep -q 'متابعة الورد اليومي' out/w.xml 2>/dev/null; then up=1; break; fi
-          done
-          echo "wird_up=$up after=$k" >> out/steps.txt
+          sleep 16
+          echo "wird_activity=$(cur)" >> out/steps.txt
           shot 01_wird.png
 
-          # the wird pulls the seeded queue on load and shows «تمت إضافة الورد …»; wait it out
-          if [ "$up" = "1" ]; then
-            for i in $(seq 1 8); do
-              fdump w.xml || true
-              if grep -q 'تمت إضافة الورد' out/w.xml 2>/dev/null; then echo "add_toast=1 at=$i" >> out/steps.txt; sleep 4; else break; fi
-            done
-          fi
-
-          # the card titles come out of the dump with no size, so the tap is aimed at each card's
-          # header row («N, ترتيب الورد»), which does carry bounds; a card without a page only
-          # counts, so a wrong guess cannot fake the result, and only PageActivity counts as proof.
-          fdump wird.xml || true
-          shot 02_wird_card.png
-          badges=$(python3 - <<'PY'
-          import re
-          try:
-              s = open('out/wird.xml', encoding='utf-8', errors='replace').read()
-          except OSError:
-              raise SystemExit
-          rows = []
-          for m in re.finditer(r'text="([^"]*)"[^>]*?bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"', s):
-              t = m.group(1)
-              if 'ترتيب الورد' not in t:
-                  continue
-              x1, y1, x2, y2 = map(int, m.groups()[1:])
-              if x2 <= x1 or y2 <= y1:
-                  continue
-              rows.append((y1, y2))
-          rows.sort()
-          for y1, y2 in rows:
-              print(y1, y2)
-          PY
-          )
-          echo "badges=$(echo "$badges" | wc -l)" >> out/steps.txt
-          echo "$badges" | head -6 >> out/taps.txt
           opened=0
-          while read -r y1 y2; do
-            [ -z "${y1:-}" ] && continue
-            ty=$(( y1 + 95 ))
-            [ "$ty" -gt 2100 ] && ty=$(( y2 - 20 ))
-            echo "tap_card=$ty" >> out/taps.txt
-            adb shell input tap 540 $ty; sleep 8
-            if isact PageActivity; then opened=1; break; fi
-          done <<EOF
-          $badges
-          EOF
+          for ty in 2000 2080 1900; do
+            echo "tap=$ty" >> out/taps.txt
+            adb shell input tap 540 $ty; sleep 9
+            if isact PageActivity; then opened=1; echo "opened_at_y=$ty" >> out/steps.txt; break; fi
+            shot "02_after_tap_$ty.png"
+          done
           echo "page_opened=$opened" >> out/steps.txt
           echo "after_tap=$(cur)" >> out/steps.txt
-          shot 03_after_tap.png
           if [ "$opened" = "1" ]; then
-            fdump page.xml || true
-            echo "page_title_hits=$(grep -c 'الأبدال' out/page.xml 2>/dev/null || true)" >> out/steps.txt
-            shot 04_page.png
-            adb shell input keyevent 4; sleep 7
+            sleep 2
+            shot 03_page.png
+            adb shell input keyevent 4; sleep 8
             echo "after_back=$(cur)" >> out/steps.txt
-            shot 05_back.png
-            fdump back.xml || true
-            if grep -q 'متابعة الورد اليومي' out/back.xml 2>/dev/null; then echo "back_to_wird=1" >> out/steps.txt; else echo "back_to_wird=0" >> out/steps.txt; fi
+            shot 04_back.png
           else
             FAIL=1
           fi
