@@ -1787,9 +1787,12 @@ public class PageActivity extends Activity {
             };
             head.setOnClickListener(noticeFold);
             card.setOnClickListener(noticeFold);
+            // Fathy: the last card was ending under the floating star. The space under the block
+            // is the star's own height plus its margin, so nothing is left behind the button.
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            lp.setMargins(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 24));
+            lp.setMargins(Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 12),
+                    Ui.dp(this, 24 + StarBtn.SIZE_DP));
             contentBox.addView(card, lp);
         } catch (Throwable e) {
             Data.log("gharib notice " + pageId + ": " + e);

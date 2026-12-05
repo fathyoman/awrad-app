@@ -495,6 +495,15 @@ jobs:
           shot 16_notice_open.png
           echo "notice_body_open=$(grep -c 'ثمرة بحث' out/notice_open.xml 2>/dev/null || true)" >> out/steps.txt
 
+          # the last card and the folded notice must clear the floating star at the very end of
+          # the page (Fathy: the «قيوم» card was ending under the button)
+          for i in 1 2 3 4 5 6; do adb shell input swipe 540 1800 540 600 400; sleep 1; done
+          sleep 1
+          shot 17_a18_bottom.png
+          fdump a18_bottom.xml || true
+          set -- $(python3 tools/dump_find.py --xml out/a18_bottom.xml --text 'تنبيه وإيضاح' 2>/dev/null || echo "0 0 0 0 0")
+          echo "a18_bottom_notice=$1 notice_bottom_y=$3" >> out/steps.txt
+
           # ---------- D) a page with no verse brackets: no marks may be left
           adb shell am force-stop $P; sleep 2
           adb shell am start -W -n $P/.PageActivity --es page kkk > out/start_kkk.txt 2>&1; sleep 8
