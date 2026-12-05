@@ -1934,7 +1934,7 @@ public class MenuActivity extends Activity {
                 closeDrawer();
                 openEntry(item);
             }
-        }, null, false, 0.104f, true));
+        }, null, true, 0.104f, true));
         panel.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,
@@ -2245,12 +2245,14 @@ public class MenuActivity extends Activity {
         if (page.length() > 0) {
             Intent i = new Intent(this, PageActivity.class);
             i.putExtra("page", page);
+            i.putExtra("top", true);
             i.putExtra("banner", Data.entryTitle(item, 0));
             startActivity(i);
         } else if (id.equals("m43")) {
             // "الأنفس السبع": a real page now (text supplied by Fathy, 33065556)
             Intent i = new Intent(this, PageActivity.class);
             i.putExtra("page", "anfas");
+            i.putExtra("top", true);
             i.putExtra("banner", Data.entryTitle(item, 0));
             startActivity(i);
         }

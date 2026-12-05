@@ -1,12 +1,12 @@
-name: channel-push-421
+name: channel-push-422
 
-# Publishes 1.421 to the update channel: the tashkeel strip on every asset file, the 163 shortened
+# Publishes 1.422 to the update channel: the tashkeel strip on every asset file, the 163 shortened
 # meanings and the researcher's 273 cards, built from the same tree the v1420 workflow builds,
 # gated, archived to apk-prev, then verified from the public URLs.
 # Pushing this branch is the publish.
 on:
   push:
-    branches: [channel-push-421]
+    branches: [channel-push-422]
   workflow_dispatch:
 
 permissions:
@@ -18,8 +18,8 @@ env:
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
   ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
   ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
-  WANT_VC: "1421"
-  WANT_VN: "1.421"
+  WANT_VC: "1422"
+  WANT_VN: "1.422"
 
 jobs:
   publish:
@@ -238,8 +238,8 @@ jobs:
 
       - name: build and gate
         env:
-          VERSION_CODE: '1421'
-          VERSION_NAME: '1.421'
+          VERSION_CODE: '1422'
+          VERSION_NAME: '1.422'
         run: |
           set -e
           export BT="$ANDROID_HOME/build-tools/33.0.2"
@@ -252,9 +252,9 @@ jobs:
           import glob, zipfile
           z = zipfile.ZipFile('build/awrad.apk')
           dex = b''.join(z.read(n) for n in z.namelist() if n.startswith('classes') and n.endswith('.dex'))
-          for w in (b'ExplainActivity', b'firstLineTitle'):
+          for w in (b'ExplainActivity', b'firstLineTitle', b'barTitle'):
               assert w in dex, 'missing from the apk: ' + w.decode()
-          print('code gate ok: ExplainActivity, firstLineTitle')
+          print('code gate ok: ExplainActivity, firstLineTitle, barTitle')
           PY
           # the published apk must carry the researcher's meanings, not the pack's old ones
           python3 - <<'PY'
@@ -311,7 +311,7 @@ jobs:
           gh release delete apk-prev -R "$UPDATES_REPO" --cleanup-tag -y 2>/dev/null || true
           gh release create apk-prev -R "$UPDATES_REPO" \
             -t "النسخة السابقة (للرجوع)" \
-            -n "rollback copy of versionCode $prevvc, the build that was live before 1.421" \
+            -n "rollback copy of versionCode $prevvc, the build that was live before 1.422" \
             /tmp/prev/awrad.apk /tmp/prev/apk.json
           echo "PREV_VC=$prevvc" >> "$GITHUB_ENV"
 
@@ -425,7 +425,7 @@ jobs:
             gh release view "content-archive-$LIVEV" -R "$UPDATES_REPO" >/dev/null 2>&1 || \
               gh release create "content-archive-$LIVEV" -R "$UPDATES_REPO" -t "content v$LIVEV (archived)" -n "the pack that was live before v$((LIVEV+1))"
             gh release upload "content-archive-$LIVEV" /tmp/live.json /tmp/live.zip -R "$UPDATES_REPO" --clobber
-            printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1421}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
+            printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1422}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
             cat /tmp/content.json
             gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
             gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
@@ -434,7 +434,7 @@ jobs:
               sleep 5
               curl -sSfL -o /tmp/g.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM$i"
               curl -sSfL -o /tmp/g.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM$i"
-              if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==$((LIVEV+1)) and d['sha256']=='$SHA' and d['minVersionCode']==1421"; then echo "content v$((LIVEV+1)) verified"; break; fi
+              if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==$((LIVEV+1)) and d['sha256']=='$SHA' and d['minVersionCode']==1422"; then echo "content v$((LIVEV+1)) verified"; break; fi
             done
             cat /tmp/g.json
           fi
@@ -464,8 +464,8 @@ jobs:
           } > /tmp/report.txt 2>&1
           cat /tmp/report.txt
           git config user.name awrad; git config user.email awrad@local
-          git checkout -q -B channel-report-421
+          git checkout -q -B channel-report-422
           cp /tmp/report.txt channel-report.txt
           git add channel-report.txt
           git commit -q -m "channel report $(date -u +%FT%TZ)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" channel-report-421
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" channel-report-422

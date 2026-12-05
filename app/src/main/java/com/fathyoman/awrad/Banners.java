@@ -223,8 +223,10 @@ public final class Banners {
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
             tv.setTypeface(Data.typeface(), Typeface.BOLD);
             tv.setGravity(Gravity.CENTER);
-            tv.setSingleLine(true);
-            tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            /* 1.422 (فتحي): كل الأزرار نفس الحجم ونفس الخط، والعنوان الطويل ينزل سطرين ولا يصغر ولا يتقطع. */
+            tv.setSingleLine(false);
+            tv.setMaxLines(3);
+            tv.setLineSpacing(0f, 0.95f);
             tv.setTextDirection(View.TEXT_DIRECTION_RTL);
             int hp = Ui.dp(a, 16);
             tv.setPadding(hp, 0, hp, 0);

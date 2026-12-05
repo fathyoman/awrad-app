@@ -588,6 +588,17 @@ public final class Data {
         }
     }
 
+    /** 1.422: bar title typed as text for pages whose bar image belonged to another page (first line of the poem, no tashkeel). */
+    public static String barTitle(String id) {
+        if ("gtii".equals(id)) {
+            return "كرم الله من جاء";
+        }
+        if ("anwar".equals(id)) {
+            return "انوار الحق";
+        }
+        return "";
+    }
+
     public static String pageLabel(String id) {
         JSONObject tp = titles().optJSONObject("pages");
         String known = tp == null ? "" : tp.optString(id, "");

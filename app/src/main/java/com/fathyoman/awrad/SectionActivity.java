@@ -126,6 +126,7 @@ public class SectionActivity extends Activity {
         }
         if (page.length() > 0) {
             Intent i = new Intent(this, PageActivity.class);
+            i.putExtra("top", true);
             i.putExtra("page", page);
             i.putExtra("banner", item.optString("title", ""));
             startActivity(i);

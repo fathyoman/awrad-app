@@ -245,6 +245,26 @@ public class PageActivity extends Activity {
         if (banner.equals(GENERIC_ART)) {
             banner = "";
         }
+        /* 1.422: two pages had another page's title image in the bar (Fathy: a mistake from building the app);
+           the bar shows the first line of the poem as text instead */
+        String barTxt = Data.barTitle(pageId);
+        if (barTxt.length() > 0 && !isMushafPage()) {
+            TextView bt = new TextView(this);
+            bt.setText(barTxt);
+            bt.setTextColor(0xFFE6DFC8);
+            bt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
+            bt.setTypeface(Data.typeface(), Typeface.BOLD);
+            bt.setGravity(Gravity.CENTER);
+            bt.setMaxLines(2);
+            bt.setTextDirection(View.TEXT_DIRECTION_RTL);
+            bt.setBackgroundColor(0xFF123A2E);
+            int bp = Ui.dp(this, 12);
+            bt.setPadding(bp, 0, bp, 0);
+            bannerShownDp = 64;
+            column.addView(bt, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
+            banner = "";
+        }
         if (banner.length() > 0 && !isMushafPage()) { // surah text pages: font bar only (Fathy 33166517)
             Bitmap bb = loadSampled(banner, 720);
             if (bb != null) {
@@ -345,7 +365,8 @@ public class PageActivity extends Activity {
         applyFind();
 
         // restore the saved reading position (feature-list: حفظ آخر موضع قراءة)
-        final int savedPos = Extras2.position(pageId);
+        /* 1.422: a topic opened from the side menu starts at the top, not at the last reading position */
+        final int savedPos = getIntent().getBooleanExtra("top", false) ? 0 : Extras2.position(pageId);
         if (savedPos > 0) {
             scrollView.post(new Runnable() {
                 @Override
