@@ -161,7 +161,8 @@ public class QuranActivity extends Activity {
         int[] pos = Quran.position();
         return tpl.replace("__P__", pos == null ? "null" : "[" + pos[0] + "," + pos[1] + "]")
                 .replace("__S0__", String.valueOf(Math.max(0, Math.min(114, s0))))
-                .replace("__A0__", String.valueOf(Math.max(0, a0)));
+                .replace("__A0__", String.valueOf(Math.max(0, a0)))
+                .replace("__SCSPD__", String.valueOf(Data.scrollSpeedMs()));
     }
 
     /** Removes reader pages built from an older template (any quran_reader_* that is not the live one). */
@@ -202,8 +203,10 @@ public class QuranActivity extends Activity {
             all.put(o);
         }
         String json = all.toString().replace("</", "<\\/");
-        return tpl.replace("__QDATA__", json)
-                .replace("__SCSPD__", String.valueOf(Data.scrollSpeedMs()));
+        /* 1.442: __SCSPD__ is NOT substituted here any more - this template is cached to disk, so a
+           baked value froze the reader on whatever the speed was the first time. It is substituted
+           in build(), on every open, from the current setting. */
+        return tpl.replace("__QDATA__", json);
     }
 
     private volatile boolean dlRun;
