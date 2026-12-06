@@ -1,28 +1,87 @@
 sh settings put system font_scale 1.0
 stop
-start com.fathyoman.awrad/.AwliyaActivity --es js 'awlOpenSec(4)'
+start com.fathyoman.awrad/.MenuActivity
 sleep 15
-swipe 540 1900 540 700
+shot m00_home
+tap 84 198
+sleep 3
+shot m01_list
+swipe 20 1200 900 1200
 sleep 2
-swipe 540 1900 540 700
+shot m02_list_swipe
+swipe 540 1900 540 900
 sleep 2
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
+swipe 540 1900 540 900
 sleep 2
-shot h_misr_1
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
+swipe 540 1900 540 900
 sleep 2
-shot h_misr_2
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
-swipe 540 1900 540 700
+swipe 540 1900 540 900
 sleep 2
+swipe 540 1900 540 900
 sleep 2
-shot h_misr_3
+shot m20_list_end
+tap 1000 1200
+sleep 3
+shot m21_closed
+stop
+start com.fathyoman.awrad/.SectionActivity --es menu m133
+sleep 12
+shot n1_m133
+swipe 540 1900 540 900
+sleep 2
+shot n2_m133
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es js awlOpenSec(0)
+sleep 15
+shot a1_section
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es id sh_zarkani
+sleep 15
+shot b1_sheikh
+swipe 540 1900 540 800
+sleep 2
+shot b2_sheikh
+swipe 540 1900 540 800
+sleep 2
+shot b3_sheikh
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es id om_mohamed
+sleep 15
+shot c1_om
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es id tq_unverified
+sleep 15
+shot d1_g51
+swipe 540 1900 540 800
+sleep 2
+shot d2_g51
+stop
+start com.fathyoman.awrad/.SufiGuideActivity
+sleep 15
+shot e1_sufi
+scrollto فرع من الطريقة الشاذلية
+sleep 2
+shot e2_sufi_note
+pack
+stop
+start com.fathyoman.awrad/.PageActivity --es page a444
+sleep 12
+shot p1_a444_top
+scrollto استنار
+sleep 2
+shot p2_a444_meanings
+tapt الشرح
+sleep 5
+shot p3_a444_explain
