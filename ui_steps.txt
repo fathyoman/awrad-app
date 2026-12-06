@@ -3,69 +3,14 @@ sh svc wifi disable
 sh svc data disable
 stop
 start com.fathyoman.awrad/.AwliyaActivity
-sleep 14
-shot q0_awliya_home
-start com.fathyoman.awrad/.AwliyaActivity --es js awlOpenSec\(0\)
-sleep 14
-shot q1_section
-swipe 540 1900 540 900
+sleep 15
+shot z0_home
+tap 540 1905
+sleep 4
+shot z1_section
+swipe 540 1900 540 1100
 sleep 2
-shot q2_section
-stop
-start com.fathyoman.awrad/.SufiGuideActivity
-sleep 14
-shot s0_sufi_top
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-shot s1_sufi
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-shot s2_sufi
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-shot s3_sufi
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-shot s4_sufi
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-shot s5_sufi
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-swipe 540 1900 540 700
-sleep 1
-shot s6_sufi
+shot z2_section
+swipe 540 1900 540 1100
+sleep 2
+shot z3_section
