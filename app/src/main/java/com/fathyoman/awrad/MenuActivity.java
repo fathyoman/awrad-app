@@ -938,21 +938,6 @@ public class MenuActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
         String[] ids = {"m20", "m18", "m15", "m16"};
-        // 1.435 (Fathy): these boxes are one list too - the same font size in all of them
-        java.util.ArrayList<String> boxTitles = new java.util.ArrayList<String>();
-        for (String rid : ids) {
-            JSONObject nd = Data.menuNode(rid);
-            if (nd != null) {
-                String pg = nd.optString("page", "");
-                String id = nd.optString("id", "");
-                String tt = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
-                if (tt != null && tt.length() > 0) {
-                    boxTitles.add(tt);
-                }
-            }
-        }
-        boxTitles.add("الورد اليومي");
-        Banners.setListTitles(boxTitles);
         for (String rid : ids) {
             final JSONObject node = Data.menuNode(rid);
             if (node == null) {
@@ -1954,10 +1939,7 @@ public class MenuActivity extends Activity {
         list.setDividerHeight(0);
         list.setCacheColorHint(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(Skin.c(0x00000000)));
-        // 1.434 (Fathy): one font size for the whole drawer - measured on its longest title
-        final JSONArray leftItems = Data.leftChildren();
-        Banners.setListTitles(Banners.titlesOf(leftItems));
-        list.setAdapter(Banners.adapter(this, leftItems, new Banners.Opener() {
+        list.setAdapter(Banners.adapter(this, Data.leftChildren(), new Banners.Opener() {
             @Override
             public void open(JSONObject item) {
                 closeDrawer();

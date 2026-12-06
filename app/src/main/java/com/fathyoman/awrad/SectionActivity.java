@@ -79,8 +79,6 @@ public class SectionActivity extends Activity {
         list.setCacheColorHint(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(0x00000000));
 
-        // 1.435 (Fathy): one font size for the whole list, measured on its longest title
-        Banners.setListTitles(Banners.titlesOf(items));
         list.setAdapter(Banners.adapter(this, items, new Banners.Opener() {
             @Override
             public void open(JSONObject item) {

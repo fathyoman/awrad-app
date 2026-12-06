@@ -173,13 +173,6 @@ public final class Banners {
     public static String menuStyle = "v2";
 
     static class TextPlank extends View {
-        /* 1.434: the titles of the list being drawn, so every row can share one size. */
-        private static java.util.List<String> listTitles;
-        /* 1.437: how far the shrink may go before it gives up (a guard, not a design size). */
-        static final float FLOOR_FRAC = 0.12f;
-        /* 1.437: the share of the list whose titles must fit at the base size (80%). */
-        static final float KEEP_SHARE = 0.80f;
-
         private final String title;
         private final boolean section;
         private Bitmap bmp;
@@ -339,17 +332,25 @@ public final class Banners {
                 size0 = (section ? 72f : 54f) * d;
             }
             float maxW = w - 2 * padX(d);
-            int maxLines = 1; // 1.430 (Fathy): one line, the rows stay even
-            /* 1.438 (Fathy, via parent): one base size for the list - the largest size at which
-               MOST of its titles fit on one line - and a title that does not fit at the base size
-               keeps shrinking until it fits whole, however small that gets. No row ends in «...»:
-               the list reads as one size with a smaller step for the few long titles. */
-            float base = sharedSize(a, style, section, w, size0, maxW, d);
-            float size = base > 0
-                    ? fitSize(p, title, maxW, base, size0 * FLOOR_FRAC, 0.5f * d)
-                    : fitSize(p, title, maxW, size0, size0 * FLOOR_FRAC, 0.5f * d);
-            p.setTextSize(size);
-            java.util.List<String> lines = wrap(p, title, maxW);
+            int maxLines = 2;
+            final float floor = size0 * 0.5f;
+            float size = size0;
+            java.util.List<String> lines = null;
+            for (int k = 0; k < 120; k++) {
+                p.setTextSize(size);
+                lines = wrap(p, title, maxW);
+                boolean over = false;
+                for (String ln : lines) {
+                    if (p.measureText(ln) > maxW) {
+                        over = true;
+                        break;
+                    }
+                }
+                if ((!over && lines.size() <= maxLines) || size <= floor) {
+                    break;
+                }
+                size -= 1f * d;
+            }
             if (lines != null && lines.size() > maxLines) {
                 java.util.List<String> kept = new java.util.ArrayList<String>(lines.subList(0, maxLines));
                 StringBuilder rest = new StringBuilder(kept.get(maxLines - 1));
@@ -368,62 +369,6 @@ public final class Banners {
             }
             layCache.put(lk, out);
             return out;
-        }
-
-        /** The largest size at which one title still sits on a single line inside the plank. */
-        private static float fitSize(Paint p, String title, float maxW, float size0, float floor, float step) {
-            float s = size0;
-            while (s > floor) {
-                p.setTextSize(s);
-                if (p.measureText(title) <= maxW) {
-                    break;
-                }
-                s -= step;
-            }
-            return Math.max(floor, s);
-        }
-
-        /* 1.437: the base size of the list, measured once per style, width and row text set. */
-        private static String sharedKey;
-        private static float sharedVal;
-
-        private static float sharedSize(Activity a, String style, boolean section, int w,
-                float size0, float maxW, float d) {
-            java.util.List<String> titles = listTitles;
-            if (titles == null || titles.isEmpty() || maxW <= 0) {
-                return -1f;
-            }
-            String key = style + "|" + section + "|" + w + "|" + d + "|" + titles.size()
-                    + "|" + Skin.version();
-            if (sharedKey != null && sharedKey.equals(key) && sharedVal > 0) {
-                return sharedVal;
-            }
-            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            p.setTypeface(face(a, style));
-            float floor = size0 * FLOOR_FRAC;
-            java.util.ArrayList<Float> fits = new java.util.ArrayList<Float>();
-            for (String t : titles) {
-                if (t == null || t.length() == 0) {
-                    continue;
-                }
-                fits.add(fitSize(p, t, maxW, size0, floor, 0.5f * d));
-            }
-            if (fits.isEmpty()) {
-                return -1f;
-            }
-            java.util.Collections.sort(fits);
-            /* the size that still fits KEEP_SHARE of the list: below it only the long tail sits */
-            int idx = (int) Math.floor((1f - KEEP_SHARE) * fits.size());
-            if (idx < 0) {
-                idx = 0;
-            }
-            if (idx > fits.size() - 1) {
-                idx = fits.size() - 1;
-            }
-            float best = fits.get(idx);
-            sharedKey = key;
-            sharedVal = best;
-            return best;
         }
 
         /** Last resort for a line that still does not fit: cut it at the width and end in an ellipsis. */
@@ -510,35 +455,6 @@ public final class Banners {
             }
             return out;
         }
-    }
-
-    /** 1.434: the titles of a plank list, in row order - the uniform size is measured against them. */
-    public static void setListTitles(java.util.List<String> titles) {
-        TextPlank.listTitles = titles;
-        TextPlank.sharedKey = null;
-        TextPlank.sharedVal = 0;
-        TextPlank.layCache.clear();
-    }
-
-    /** The titles a clean plank list will draw, exactly as row() derives them. */
-    public static java.util.List<String> titlesOf(JSONArray items) {
-        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
-        if (items == null) {
-            return out;
-        }
-        for (int i = 0; i < items.length(); i++) {
-            JSONObject it = items.optJSONObject(i);
-            if (it == null) {
-                continue;
-            }
-            String pg = it.optString("page", "");
-            String id = it.optString("id", "");
-            String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
-            if (t != null && t.length() > 0) {
-                out.add(t);
-            }
-        }
-        return out;
     }
 
     public static View row(Activity a, JSONObject item, View.OnClickListener click) {
