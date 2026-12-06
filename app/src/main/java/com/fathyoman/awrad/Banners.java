@@ -333,7 +333,11 @@ public final class Banners {
             }
             float maxW = w - 2 * padX(d);
             int maxLines = 1; // 1.430 (Fathy): one line, shrunk to fit - the rows stay even
-            final float floor = size0 * 0.68f; // 1.430: never below 0.68 of the size
+            /* 1.431 (Fathy): "shrink the titles a bit so they sit inside the box" - the old 0.68
+               floor stopped the shrink while the title still did not fit, so the row fell back to
+               an ellipsis. The floor is now low enough that the whole title fits on the one line,
+               centered in the plank, with no "..." at all. */
+            final float floor = size0 * 0.30f;
             float size = size0;
             java.util.List<String> lines = null;
             for (int k = 0; k < 120; k++) {
