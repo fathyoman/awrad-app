@@ -1,31 +1,31 @@
 start com.fathyoman.awrad/.QuranActivity --ei surah 2
 sleep 14
-tapt ⚡
+tap 89 2010
 sleep 2
-tapt سريع
-sleep 1
-shot v0_fast_start
-tapt ⬇
+tap 258 1947
+sleep 2
+shot w0_fast_start
+tap 89 1800
 sleep 12
-shot v1_fast_end
-tapt ⬇
+shot w1_fast_end
+tap 89 1800
 sleep 2
-tapt ⚡
+tap 89 2010
 sleep 2
-tapt بطيء
-sleep 1
-shot v2_slow_start
-tapt ⬇
+tap 258 1644
+sleep 2
+shot w2_slow_start
+tap 89 1800
 sleep 12
-shot v3_slow_end
-tapt ⬇
+shot w3_slow_end
+tap 89 1800
 sleep 2
-tapt ⚡
+tap 89 2010
 sleep 2
-tapt متوسط
-sleep 1
-shot v4_mid_start
-tapt ⬇
+tap 258 1800
+sleep 2
+shot w4_mid_start
+tap 89 1800
 sleep 12
-shot v5_mid_end
-tapt ⬇
+shot w5_mid_end
+tap 89 1800
