@@ -175,6 +175,8 @@ public final class Banners {
     static class TextPlank extends View {
         /* 1.434: the titles of the list being drawn, so every row can share one size. */
         private static java.util.List<String> listTitles;
+        /* 1.436: how far the shrink may go before it gives up (a guard, not a design size). */
+        static final float FLOOR_FRAC = 0.12f;
 
         private final String title;
         private final boolean section;
@@ -340,8 +342,10 @@ public final class Banners {
                one drawer showed big titles and small ones side by side. The list now shares the
                largest size at which its longest title still fits on one line, and every row uses
                that same size. */
+            /* 1.436 (Fathy): the size keeps coming down until the whole title sits on one line -
+               no «...» anywhere. The floor is only a guard against a runaway loop. */
             float shared = sharedSize(a, style, section, w, size0, maxW, d);
-            float size = shared > 0 ? shared : fitSize(p, title, maxW, size0, size0 * 0.30f, 0.5f * d);
+            float size = shared > 0 ? shared : fitSize(p, title, maxW, size0, size0 * FLOOR_FRAC, 0.5f * d);
             p.setTextSize(size);
             java.util.List<String> lines = wrap(p, title, maxW);
             if (lines != null && lines.size() > maxLines) {
@@ -394,7 +398,7 @@ public final class Banners {
             }
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setTypeface(face(a, style));
-            float floor = size0 * 0.30f;
+            float floor = size0 * FLOOR_FRAC;
             float best = size0;
             for (String t : titles) {
                 if (t == null || t.length() == 0) {
