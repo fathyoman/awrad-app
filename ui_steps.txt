@@ -1,24 +1,34 @@
+start com.fathyoman.awrad/.MenuActivity
+sleep 15
+shot l1_home
+tap 69 200
+sleep 4
+shot l2_drawer
+dumpbounds drawer
+sh for i in $(seq 1 8); do input swipe 540 1800 540 600 60; done
+sleep 2
+shot l3_drawer_scrolled
+tap 260 700
+sleep 3
+shot l4_row1
+key 4
+sleep 2
+tap 260 1200
+sleep 3
+shot l5_row2
+key 4
+sleep 2
+shot l6_back
 start com.fathyoman.awrad/.PageActivity --es page alzakera
-sleep 10
-shot j1_zakera_top
-sh for i in $(seq 1 6); do input swipe 540 1800 540 500 100; done
+sleep 9
+sh for i in $(seq 1 18); do input swipe 540 1800 540 500 100; done
 sleep 2
-shot j2_zakera_6
-sh for i in $(seq 1 6); do input swipe 540 1800 540 500 100; done
+shot l7_zakera_explain
+start com.fathyoman.awrad/.PageActivity --es page wazefa
+sleep 9
+sh for i in $(seq 1 8); do input swipe 540 1800 540 500 100; done
 sleep 2
-shot j3_zakera_12
-sh for i in $(seq 1 6); do input swipe 540 1800 540 500 100; done
+shot l8_wazefa_8
+sh for i in $(seq 1 8); do input swipe 540 1800 540 500 100; done
 sleep 2
-shot j4_zakera_18
-sh for i in $(seq 1 6); do input swipe 540 1800 540 500 100; done
-sleep 2
-shot j5_zakera_24
-start com.fathyoman.awrad/.PageActivity --es page nasab
-sleep 10
-shot k1_nasab_top
-sh for i in $(seq 1 6); do input swipe 540 1800 540 500 100; done
-sleep 2
-shot k2_nasab_6
-sh for i in $(seq 1 6); do input swipe 540 1800 540 500 100; done
-sleep 2
-shot k3_nasab_12
+shot l9_wazefa_16
