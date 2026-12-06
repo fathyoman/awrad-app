@@ -1570,7 +1570,7 @@ public class PageActivity extends Activity {
                     LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 1));
             slp.setMargins(0, Ui.dp(this, 20), 0, Ui.dp(this, 8));
             contentBox.addView(sep, slp);
-            ExplainActivity.fill(this, contentBox, root, pageId);
+            ExplainActivity.fill(this, contentBox, root, pageId, true);
         } catch (Throwable e) {
             Data.log("explain inline: " + e);
         }

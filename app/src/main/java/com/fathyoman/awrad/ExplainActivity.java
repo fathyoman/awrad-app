@@ -41,6 +41,13 @@ public class ExplainActivity extends Activity {
     private static final int GOLD = 0xFFC9A227;
     private static final int SRC = 0xFF8FB8A8;
     private static final int INFER = 0xFFE8A04C;
+    /* 1.425 (Fathy): drawn inside the light wird page the explanation needs dark ink; the same
+       renderer keeps its own light-on-dark colours when it opens as its own screen. */
+    private static boolean LIGHT = false;
+    private static int gold() { return LIGHT ? 0xFF8A5A00 : GOLD; }
+    private static int ink() { return LIGHT ? 0xFF1A1A1A : INK; }
+    private static int src() { return LIGHT ? 0xFF6B6257 : SRC; }
+    private static int infer() { return LIGHT ? 0xFFB35300 : INFER; }
 
     /** true when a file for this page exists in the pack or the assets. */
     static boolean has(Context c, String pageId) {
@@ -124,11 +131,16 @@ public class ExplainActivity extends Activity {
 
     /** Draws one page's whole explanation into any container: the wird page uses this too. */
     static void fill(Context c, LinearLayout box, JSONObject root, String id) {
+        fill(c, box, root, id, false);
+    }
+
+    static void fill(Context c, LinearLayout box, JSONObject root, String id, boolean light) {
+        LIGHT = light;
         String title = first(root, "title");
         if (title == null) {
             title = Data.pageLabel(id);
         }
-        addText(c, box, "الشرح: " + title, 22f, GOLD, true, 0);
+        addText(c, box, "الشرح: " + title, 22f, gold(), true, 0);
         group(c, box, "نظرة عامة", root.opt("overview"));
         JSONArray secs = root.optJSONArray("sections");
         if (secs != null) {
@@ -148,7 +160,7 @@ public class ExplainActivity extends Activity {
             return;
         }
         if (label != null) {
-            addText(c, box, label, 19f, GOLD, true, Ui.dp(c, 22));
+            addText(c, box, label, 19f, gold(), true, Ui.dp(c, 22));
         }
         if (o instanceof JSONArray) {
             JSONArray a = (JSONArray) o;
@@ -171,7 +183,7 @@ public class ExplainActivity extends Activity {
         JSONObject j = (JSONObject) o;
         String t = first(j, "title", "heading", "span", "question", "name");
         if (t != null) {
-            addText(c, box, t, underLabel ? 17f : 19f, underLabel ? INK : GOLD, true,
+            addText(c, box, t, underLabel ? 17f : 19f, underLabel ? ink() : gold(), true,
                     Ui.dp(c, underLabel ? 14 : 22));
         }
         String body = first(j, "text", "body", "content", "t", "a");
@@ -219,7 +231,7 @@ public class ExplainActivity extends Activity {
             sb.append(String.valueOf(s));
         }
         if (sb.length() > 0) {
-            addText(c, box, "المصدر: " + sb, 14f, SRC, false, Ui.dp(c, 4));
+            addText(c, box, "المصدر: " + sb, 14f, src(), false, Ui.dp(c, 4));
         }
     }
 
@@ -266,14 +278,14 @@ public class ExplainActivity extends Activity {
             if (e < s.length()) {
                 e++;
             }
-            sb.setSpan(new ForegroundColorSpan(INFER), i, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new ForegroundColorSpan(infer()), i, e, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             sb.setSpan(new StyleSpan(Typeface.BOLD), i, i + mark.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             from = e;
         }
         TextView tv = new TextView(c);
         tv.setText(sb);
         tv.setTextSize(Data.fontSize() > 0 ? Math.min(24f, Math.max(16f, Data.fontSize() * 0.8f)) : 18f);
-        tv.setTextColor(INK);
+        tv.setTextColor(ink());
         tv.setTypeface(Data.typeface());
         tv.setTextDirection(View.TEXT_DIRECTION_RTL);
         tv.setGravity(Gravity.START);
