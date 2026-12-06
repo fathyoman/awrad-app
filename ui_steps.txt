@@ -1,5 +1,6 @@
 start com.fathyoman.awrad/.MenuActivity
 sleep 12
+shot k0_home
 tap 75 195
 sleep 4
-shot g1_drawer_uniform
+shot k1_drawer
