@@ -1814,14 +1814,16 @@ public final class Data {
         int ms = prefs.getInt("scrollSpeedMs", 35);
         // 1.441: the old 40/28/16 ladder never changed the real speed; move a saved value onto
         // the new 60/35/15 ladder so the stored setting and the reader agree.
-        if (ms == 40) return 60;
-        if (ms == 28) return 35;
-        if (ms == 16) return 15;
+        if (ms == 60) return 40;
+        if (ms == 35) return 23;
+        if (ms == 15) return 12;
+        if (ms == 28) return 23;
+        if (ms == 16) return 12;
         return ms;
     }
 
     public static void setScrollSpeedMs(int ms) {
-        prefs.edit().putInt("scrollSpeedMs", ms <= 0 ? 35 : ms).apply();
+        prefs.edit().putInt("scrollSpeedMs", ms <= 0 ? 23 : ms).apply();
     }
 
     public static boolean keepScreen() {
