@@ -1945,7 +1945,7 @@ public class MenuActivity extends Activity {
                 closeDrawer();
                 openEntry(item);
             }
-        }, null, true, 0.132f, true));
+        }, null, true, 0.132f, true, true));
         panel.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,

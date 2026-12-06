@@ -131,6 +131,19 @@ public final class Banners {
         Bitmap banner = title.length() == 0 ? null : Img.get(a, title);
         int w = banner == null ? 559 : banner.getWidth();
         int h = banner == null ? 169 : banner.getHeight();
+        Bitmap out = base(a, w, h);
+        Canvas cv = new Canvas(out);
+        if (banner != null) {
+            Paint lp = new Paint();
+            lp.setColorFilter(new PorterDuffColorFilter(letterColor(), PorterDuff.Mode.SRC_IN));
+            cv.drawBitmap(lumMask(banner, 85, 150, 255), 0, 0, lp);
+        }
+        plankCache.put(key, out);
+        return out;
+    }
+
+    /** The plank base alone: code-drawn muted dark wood, the same for every row and every skin. */
+    static Bitmap base(Activity a, int w, int h) {
         final int center, edge, stroke;
         if (Skin.classic()) {
             center = 0xFF2E6450;
@@ -158,14 +171,61 @@ public final class Banners {
                 Shader.TileMode.CLAMP));
         cv.drawRect(0, 0, w, h, p);
         p.setShader(null);
-        if (banner != null) {
-            Paint lp = new Paint();
-            lp.setColorFilter(new PorterDuffColorFilter(letterColor(), PorterDuff.Mode.SRC_IN));
-            cv.drawBitmap(lumMask(banner, 85, 150, 255), 0, 0, lp);
-        }
-        plankCache.put(key, out);
         return out;
     }
+
+    /** The drawer rows that carry no banner image: the same plank, the title drawn on it in the
+     *  banners' own face and grey, two lines at most, never an ellipsis (Fathy: rows stay images). */
+    static Bitmap drawnRow(Activity a, String title) {
+        int w = 559, h = 169;
+        if (drawnCache == null) {
+            drawnCache = new android.util.LruCache<String, Bitmap>(16);
+        }
+        String key = title + "@" + Skin.version();
+        Bitmap hit = drawnCache.get(key);
+        if (hit != null) {
+            return hit;
+        }
+        Bitmap out = base(a, w, h);
+        Canvas cv = new Canvas(out);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(TextPlank.face(a, menuStyle));
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setColor(letterColor());
+        p.setShadowLayer(3f, 0f, 2f, 0xCC000000);
+        p.setSubpixelText(true);
+        float maxW = w - 2 * 16f;
+        float size = 96f;
+        java.util.List<String> lines = null;
+        for (int k = 0; k < 40 && size > 44f; k++) {
+            p.setTextSize(size);
+            lines = TextPlank.wrap(p, title, maxW);
+            boolean over = false;
+            for (int i = 0; i < lines.size(); i++) {
+                if (p.measureText(lines.get(i)) > maxW) {
+                    over = true;
+                    break;
+                }
+            }
+            if (!over && lines.size() <= 2) {
+                break;
+            }
+            size -= 3f;
+        }
+        if (lines != null && lines.size() > 0) {
+            Paint.FontMetrics fm = p.getFontMetrics();
+            float lh = (fm.descent - fm.ascent) * 0.96f;
+            float y = (h - lh * lines.size()) / 2f - fm.ascent;
+            for (int i = 0; i < lines.size(); i++) {
+                cv.drawText(lines.get(i), w / 2f, y, p);
+                y += lh;
+            }
+        }
+        drawnCache.put(key, out);
+        return out;
+    }
+
+    private static android.util.LruCache<String, Bitmap> drawnCache;
 
     /** 1.423: side-menu look, Fathy's reference (63666330): heavy Arabic face, light grey, soft shadow,
      *  one tall green ornamental plank per row, title wrapped to two lines. Three near variants to pick from. */
@@ -473,6 +533,12 @@ public final class Banners {
     /** onResize != null: admin sees -/+ chips that change this row's height (saved per row id). */
     public static View row(final Activity a, JSONObject item, View.OnClickListener click, boolean clean,
             float rowFrac, final Runnable onResize) {
+        return row(a, item, click, clean, rowFrac, onResize, false);
+    }
+
+    /** imgRows (the drawer): the row is the original banner image itself, aspect kept, no text on top. */
+    public static View row(final Activity a, JSONObject item, View.OnClickListener click, boolean clean,
+            float rowFrac, final Runnable onResize, final boolean imgRows) {
         // original list look: full-width planks, fixed height, dark wood gaps
         int sh = a.getResources().getDisplayMetrics().heightPixels;
         int rowH = Math.max(Ui.dp(a, 40), (int) (sh * rowFrac));
@@ -499,7 +565,26 @@ public final class Banners {
             String tc = pgc.length() > 0 ? Data.pageTitle(pgc) : Data.sectionTitle(idc);
             boolean isSec = item != null && item.optJSONArray("children") != null
                     && item.optJSONArray("children").length() > 0;
-            View tp = new TextPlank(a, tc, isSec, rowH);
+            String imgc = item == null ? "" : item.optString("title", "");
+            Bitmap own = null;
+            if (imgRows) {
+                own = imgc.length() > 0 ? Img.get(a, imgc) : null;
+                if (own == null && tc != null && tc.length() > 0) {
+                    own = drawnRow(a, tc);
+                }
+            }
+            View tp;
+            if (own != null) {
+                /* Fathy: the drawer rows are the original banner images - the title is inside the
+                   image, so nothing is drawn over it. */
+                ImageView iv = new ImageView(a);
+                iv.setScaleType(ovDp > 0 ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.FIT_XY);
+                iv.setAdjustViewBounds(ovDp == 0);
+                iv.setImageBitmap(own);
+                tp = iv;
+            } else {
+                tp = new TextPlank(a, tc, isSec, rowH);
+            }
             /* 1.423: every row is a drawn bitmap, so the title rides on the row as its
                contentDescription - TalkBack reads it and the row's own click opens it. */
             if (tc != null && tc.length() > 0) {
@@ -686,6 +771,12 @@ public final class Banners {
 
     public static BaseAdapter adapter(final Activity a, final JSONArray items, final Opener opener,
             final LongPress longPress, final boolean clean, final float rowFrac, final boolean resizable) {
+        return adapter(a, items, opener, longPress, clean, rowFrac, resizable, false);
+    }
+
+    public static BaseAdapter adapter(final Activity a, final JSONArray items, final Opener opener,
+            final LongPress longPress, final boolean clean, final float rowFrac, final boolean resizable,
+            final boolean imgRows) {
         final JSONArray[] cur = {items};
         return new BaseAdapter() {
             @Override
@@ -719,7 +810,7 @@ public final class Banners {
                         cur[0] = Data.leftChildren();
                         notifyDataSetChanged();
                     }
-                } : null);
+                } : null, imgRows);
                 if (longPress != null) {
                     v.setOnLongClickListener(new View.OnLongClickListener() {
                         @Override
