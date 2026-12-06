@@ -151,11 +151,16 @@ public class ExplainActivity extends Activity {
         group(c, box, "الفضل", root.opt("virtue"));
         group(c, box, "آداب القراءة", root.opt("reading_adab"));
         group(c, box, "أسئلة مفتوحة", root.opt("open_questions"));
+        group(c, box, "أسماء وطلاسم", root.opt("names_talismans"));
     }
 
     /** one labelled group: a string, an object, or an array of either. */
     private static void group(Context c, LinearLayout box, String label, Object o) {
         if (o == null || o == JSONObject.NULL) {
+            return;
+        }
+        // 1.430 (Fathy): an empty array is not null, so the label used to be drawn over nothing.
+        if (o instanceof org.json.JSONArray && ((org.json.JSONArray) o).length() == 0) {
             return;
         }
         if (label != null) {
