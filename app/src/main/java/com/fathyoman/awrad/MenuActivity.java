@@ -1696,6 +1696,12 @@ public class MenuActivity extends Activity {
         }
         if (ThemeMenu.on()) {
             ThemeMenu.styleRow(this, row, rowPos, rs, kind);
+            // 1.429 (Fathy): the plank look has no icon box; the small square peeking at the row's
+            // left edge was this ImageView. Hide it instead of leaving an empty box.
+            ImageView tic = (ImageView) row.findViewWithTag("i");
+            if (tic != null) {
+                tic.setVisibility(View.GONE);
+            }
         }
     }
 
