@@ -151,7 +151,8 @@ public class ExplainActivity extends Activity {
         group(c, box, "الفضل", root.opt("virtue"));
         group(c, box, "آداب القراءة", root.opt("reading_adab"));
         group(c, box, "أسئلة مفتوحة", root.opt("open_questions"));
-        group(c, box, "أسماء وطلاسم", root.opt("names_talismans"));
+        // 1.432 (Fathy): the heading reads «أسماء» only. The JSON key stays names_talismans.
+        group(c, box, "أسماء", root.opt("names_talismans"));
     }
 
     /** one labelled group: a string, an object, or an array of either. */
