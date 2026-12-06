@@ -1,22 +1,25 @@
+start com.fathyoman.awrad/.MenuActivity
+sleep 10
+stop
+pack
 start com.fathyoman.awrad/.ExplainActivity --es page vav
 sleep 10
-sh for i in $(seq 1 30); do input swipe 540 1800 540 400 80; done
+sh for i in $(seq 1 40); do input swipe 540 1800 540 400 80; done
 sleep 2
-shot r1_vav_end
-sh for i in $(seq 1 10); do input swipe 540 1800 540 400 80; done
+shot a1_vav_names_end
+sh input swipe 540 700 540 1700 400
 sleep 2
-shot r2_vav_end2
+shot a2_vav_names_head
+sh input swipe 540 700 540 1700 400
+sleep 2
+shot a3_vav_names_head
+sh input swipe 540 700 540 1700 400
+sleep 2
+shot a4_vav_names_head
 sh am force-stop com.fathyoman.awrad
 sleep 3
 start com.fathyoman.awrad/.MenuActivity
 sleep 12
 tap 60 132
 sleep 4
-shot r3_drawer
-sh am force-stop com.fathyoman.awrad
-sleep 3
-start com.fathyoman.awrad/.QuranActivity --ei surah 2
-sleep 14
-tap 60 1950
-sleep 2
-shot r4_quran_speed
+shot d1_drawer
