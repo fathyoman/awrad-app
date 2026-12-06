@@ -2573,11 +2573,11 @@ public class SettingsActivity extends Activity {
 
     /** 1.428 (Fathy): 40 بطيء / 28 متوسط / 16 سريع - ms between the reader's 1px steps. */
     private static String scrollSpeedName(int ms) {
-        return ms >= 36 ? "بطيء" : (ms <= 20 ? "سريع" : "متوسط");
+        return ms >= 50 ? "بطيء" : (ms <= 22 ? "سريع" : "متوسط");
     }
 
     private void scrollSpeedDialog() {
-        final int[] opts = {40, 28, 16};
+        final int[] opts = {60, 35, 15};
         final String[] names = {"بطيء", "متوسط", "سريع"};
         new android.app.AlertDialog.Builder(this)
                 .setTitle("سرعة التمرير")

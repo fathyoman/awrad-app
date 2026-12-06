@@ -359,9 +359,9 @@ header button:hover{background:color-mix(in srgb,var(--acc) 15%,var(--bg2))}
   <button id="ftSpeed" title="سرعة التمرير">⚡</button>
 </div>
 <div id="spdPop">
-  <button data-sp="40">بطيء</button>
-  <button data-sp="28">متوسط</button>
-  <button data-sp="16">سريع</button>
+  <button data-sp="60">بطيء</button>
+  <button data-sp="35">متوسط</button>
+  <button data-sp="15">سريع</button>
 </div>
 <div id="sheet"><div id="sbody"></div></div>
 <div id="toast"></div>
@@ -581,22 +581,33 @@ var THEMES=[
 ];
 
 /* Auto-scroll for reading */
-var autoScroll={on:false,timer:null,speed:__SCSPD__||28};
+var autoScroll={on:false,raf:null,speed:__SCSPD__||35,last:0,acc:0};
+/* 1.441 (Fathy): the three speeds were one speed in practice - setInterval(1px) is clamped by
+   the web view, so 40/28/16 all moved the page at the same rate. The scroll now runs on
+   requestAnimationFrame and converts elapsed time to pixels: speed is milliseconds per pixel,
+   so 60 / 35 / 15 really are three different speeds (and the motion is smoother). */
 function startAutoScroll(){
-  if(autoScroll.timer)return;
-  autoScroll.on=true;
+  if(autoScroll.raf)return;
+  autoScroll.on=true;autoScroll.last=0;autoScroll.acc=0;
   var btn=$('#ftScroll');if(btn)btn.classList.add('on');
-  autoScroll.timer=setInterval(function(){
-    window.scrollBy(0,1);
-    // stop near bottom
+  function step(ts){
+    if(!autoScroll.on)return;
+    if(!autoScroll.last)autoScroll.last=ts;
+    var dt=ts-autoScroll.last;autoScroll.last=ts;
+    if(dt>200)dt=200;                    // the tab was hidden; do not jump
+    autoScroll.acc+=dt;
+    var px=Math.floor(autoScroll.acc/autoScroll.speed);
+    if(px>0){autoScroll.acc-=px*autoScroll.speed;window.scrollBy(0,px)}
     if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-8){
-      stopAutoScroll();toast('وصلت لنهاية الصفحة');
+      stopAutoScroll();toast('وصلت لنهاية الصفحة');return;
     }
-  },autoScroll.speed);
+    autoScroll.raf=requestAnimationFrame(step);
+  }
+  autoScroll.raf=requestAnimationFrame(step);
 }
 function stopAutoScroll(){
   autoScroll.on=false;
-  if(autoScroll.timer){clearInterval(autoScroll.timer);autoScroll.timer=null}
+  if(autoScroll.raf){cancelAnimationFrame(autoScroll.raf);autoScroll.raf=null}
   var btn=$('#ftScroll');if(btn)btn.classList.remove('on');
 }
 function toggleAutoScroll(){
@@ -652,9 +663,9 @@ function sheet(){
     '<div class="row"><b>حجم الخط</b><div class="fs-ctrl"><button id="fm">أ−</button><span id="fv">'+ar(st.fs)+'</span><button id="fp">أ+</button></div></div>'+
     '<div class="row"><b>التمرير البطيء</b><div class="seg" id="scgo"><button id="scbtn">'+(autoScroll.on?'إيقاف':'ابدأ')+'</button></div></div>'+
     '<div class="row"><b>سرعته</b><div class="seg" id="scspd">'+
-      '<button data-sp="40" class="'+(autoScroll.speed===40?'on':'')+'">بطيء</button>'+
-      '<button data-sp="28" class="'+(autoScroll.speed===28?'on':'')+'">متوسط</button>'+
-      '<button data-sp="16" class="'+(autoScroll.speed===16?'on':'')+'">سريع</button>'+
+      '<button data-sp="60" class="'+(autoScroll.speed===60?'on':'')+'">بطيء</button>'+
+      '<button data-sp="35" class="'+(autoScroll.speed===35?'on':'')+'">متوسط</button>'+
+      '<button data-sp="15" class="'+(autoScroll.speed===15?'on':'')+'">سريع</button>'+
     '</div></div>'+
     '<div class="row"><b>المقرئ <small style="font-weight:400;opacity:.7">(يحتاج إنترنت إلا إذا نزّلته)</small></b><div class="rec-list">'+rhtml+'</div></div>'+
     '<div class="row"><b>تنزيل المصحف كاملًا بصوت هذا المقرئ</b><div class="about" id="dlst" style="margin-bottom:8px">…</div>'+
@@ -765,12 +776,12 @@ window.addEventListener('load',function(){fitRead()});
    the same setting the app settings screen writes (40 بطيء / 28 متوسط / 16 سريع). */
 function scSpdMark(){var p=$('#spdPop');if(!p)return;p.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.sp===autoScroll.speed)})}
 function setScSpeed(ms){
-  autoScroll.speed=+ms||28;
+  autoScroll.speed=+ms||35;
   try{localStorage.setItem('aw_scspd',autoScroll.speed)}catch(e){}
   try{if(window.AwQ&&AwQ.setScrollSpeed)AwQ.setScrollSpeed(autoScroll.speed)}catch(e){}
   scSpdMark();
   if(autoScroll.on){stopAutoScroll();startAutoScroll()}
-  toast('سرعة التمرير: '+(autoScroll.speed>=36?'بطيء':(autoScroll.speed<=20?'سريع':'متوسط')));
+  toast('سرعة التمرير: '+(autoScroll.speed>=50?'بطيء':(autoScroll.speed<=22?'سريع':'متوسط')));
 }
 $('#ftScroll').onclick=toggleAutoScroll;
 $('#ftSpeed').onclick=function(e){e.stopPropagation();var p=$('#spdPop');p.classList.toggle('on');scSpdMark()};

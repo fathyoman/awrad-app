@@ -1811,11 +1811,17 @@ public final class Data {
 
     /** 1.428 (Fathy): the Quran reader's slow-scroll step in ms between 1px steps (40/28/16). */
     public static int scrollSpeedMs() {
-        return prefs.getInt("scrollSpeedMs", 28);
+        int ms = prefs.getInt("scrollSpeedMs", 35);
+        // 1.441: the old 40/28/16 ladder never changed the real speed; move a saved value onto
+        // the new 60/35/15 ladder so the stored setting and the reader agree.
+        if (ms == 40) return 60;
+        if (ms == 28) return 35;
+        if (ms == 16) return 15;
+        return ms;
     }
 
     public static void setScrollSpeedMs(int ms) {
-        prefs.edit().putInt("scrollSpeedMs", ms <= 0 ? 28 : ms).apply();
+        prefs.edit().putInt("scrollSpeedMs", ms <= 0 ? 35 : ms).apply();
     }
 
     public static boolean keepScreen() {
