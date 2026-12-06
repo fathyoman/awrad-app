@@ -173,6 +173,9 @@ public final class Banners {
     public static String menuStyle = "v2";
 
     static class TextPlank extends View {
+        /* 1.434: the titles of the list being drawn, so every row can share one size. */
+        private static java.util.List<String> listTitles;
+
         private final String title;
         private final boolean section;
         private Bitmap bmp;
@@ -332,29 +335,15 @@ public final class Banners {
                 size0 = (section ? 72f : 54f) * d;
             }
             float maxW = w - 2 * padX(d);
-            int maxLines = 1; // 1.430 (Fathy): one line, shrunk to fit - the rows stay even
-            /* 1.431 (Fathy): "shrink the titles a bit so they sit inside the box" - the old 0.68
-               floor stopped the shrink while the title still did not fit, so the row fell back to
-               an ellipsis. The floor is now low enough that the whole title fits on the one line,
-               centered in the plank, with no "..." at all. */
-            final float floor = size0 * 0.30f;
-            float size = size0;
-            java.util.List<String> lines = null;
-            for (int k = 0; k < 120; k++) {
-                p.setTextSize(size);
-                lines = wrap(p, title, maxW);
-                boolean over = false;
-                for (String ln : lines) {
-                    if (p.measureText(ln) > maxW) {
-                        over = true;
-                        break;
-                    }
-                }
-                if ((!over && lines.size() <= maxLines) || size <= floor) {
-                    break;
-                }
-                size -= 1f * d;
-            }
+            int maxLines = 1; // 1.430 (Fathy): one line, the rows stay even
+            /* 1.434 (Fathy): one size for the whole list. Every row used to shrink by itself, so
+               one drawer showed big titles and small ones side by side. The list now shares the
+               largest size at which its longest title still fits on one line, and every row uses
+               that same size. */
+            float shared = sharedSize(a, style, section, w, size0, maxW, d);
+            float size = shared > 0 ? shared : fitSize(p, title, maxW, size0, size0 * 0.30f, 0.5f * d);
+            p.setTextSize(size);
+            java.util.List<String> lines = wrap(p, title, maxW);
             if (lines != null && lines.size() > maxLines) {
                 java.util.List<String> kept = new java.util.ArrayList<String>(lines.subList(0, maxLines));
                 StringBuilder rest = new StringBuilder(kept.get(maxLines - 1));
@@ -373,6 +362,52 @@ public final class Banners {
             }
             layCache.put(lk, out);
             return out;
+        }
+
+        /** The largest size at which one title still sits on a single line inside the plank. */
+        private static float fitSize(Paint p, String title, float maxW, float size0, float floor, float step) {
+            float s = size0;
+            while (s > floor) {
+                p.setTextSize(s);
+                if (p.measureText(title) <= maxW) {
+                    break;
+                }
+                s -= step;
+            }
+            return Math.max(floor, s);
+        }
+
+        /* 1.434: the shared size of the list, measured once per style, width and row text set. */
+        private static String sharedKey;
+        private static float sharedVal;
+
+        private static float sharedSize(Activity a, String style, boolean section, int w,
+                float size0, float maxW, float d) {
+            java.util.List<String> titles = listTitles;
+            if (titles == null || titles.isEmpty() || maxW <= 0) {
+                return -1f;
+            }
+            String key = style + "|" + section + "|" + w + "|" + d + "|" + titles.size()
+                    + "|" + Skin.version();
+            if (sharedKey != null && sharedKey.equals(key) && sharedVal > 0) {
+                return sharedVal;
+            }
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            p.setTypeface(face(a, style));
+            float floor = size0 * 0.30f;
+            float best = size0;
+            for (String t : titles) {
+                if (t == null || t.length() == 0) {
+                    continue;
+                }
+                float f = fitSize(p, t, maxW, size0, floor, 0.5f * d);
+                if (f < best) {
+                    best = f;
+                }
+            }
+            sharedKey = key;
+            sharedVal = best;
+            return best;
         }
 
         /** Last resort for a line that still does not fit: cut it at the width and end in an ellipsis. */
@@ -459,6 +494,35 @@ public final class Banners {
             }
             return out;
         }
+    }
+
+    /** 1.434: the titles of a plank list, in row order - the uniform size is measured against them. */
+    public static void setListTitles(java.util.List<String> titles) {
+        TextPlank.listTitles = titles;
+        TextPlank.sharedKey = null;
+        TextPlank.sharedVal = 0;
+        TextPlank.layCache.clear();
+    }
+
+    /** The titles a clean plank list will draw, exactly as row() derives them. */
+    public static java.util.List<String> titlesOf(JSONArray items) {
+        java.util.ArrayList<String> out = new java.util.ArrayList<String>();
+        if (items == null) {
+            return out;
+        }
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject it = items.optJSONObject(i);
+            if (it == null) {
+                continue;
+            }
+            String pg = it.optString("page", "");
+            String id = it.optString("id", "");
+            String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
+            if (t != null && t.length() > 0) {
+                out.add(t);
+            }
+        }
+        return out;
     }
 
     public static View row(Activity a, JSONObject item, View.OnClickListener click) {

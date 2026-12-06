@@ -1939,7 +1939,10 @@ public class MenuActivity extends Activity {
         list.setDividerHeight(0);
         list.setCacheColorHint(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(Skin.c(0x00000000)));
-        list.setAdapter(Banners.adapter(this, Data.leftChildren(), new Banners.Opener() {
+        // 1.434 (Fathy): one font size for the whole drawer - measured on its longest title
+        final JSONArray leftItems = Data.leftChildren();
+        Banners.setListTitles(Banners.titlesOf(leftItems));
+        list.setAdapter(Banners.adapter(this, leftItems, new Banners.Opener() {
             @Override
             public void open(JSONObject item) {
                 closeDrawer();
