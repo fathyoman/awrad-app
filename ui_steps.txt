@@ -2,94 +2,19 @@ sh settings put system font_scale 1.0
 sh svc wifi disable
 sh svc data disable
 stop
-start com.fathyoman.awrad/.SufiGuideActivity
+start com.fathyoman.awrad/.PageActivity --es page a444
+sleep 12
+scrollto نظرة عامة
+sleep 2
+shot v1_explain
+swipe 540 1900 540 1000
+sleep 2
+shot v2_explain
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es id om_mohamed
 sleep 15
-shot u0_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u1_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u2_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u3_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u4_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u5_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u6_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u7_sufi
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-swipe 540 2000 540 600
-sleep 1
-shot u8_sufi
+shot v3_om
+stop
+start com.fathyoman.awrad/.AwliyaActivity --es id tq_unverified
+sleep 15
+shot v4_g51
