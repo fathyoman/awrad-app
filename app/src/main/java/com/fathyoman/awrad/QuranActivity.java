@@ -202,7 +202,8 @@ public class QuranActivity extends Activity {
             all.put(o);
         }
         String json = all.toString().replace("</", "<\\/");
-        return tpl.replace("__QDATA__", json);
+        return tpl.replace("__QDATA__", json)
+                .replace("__SCSPD__", String.valueOf(Data.scrollSpeedMs()));
     }
 
     private volatile boolean dlRun;
@@ -314,6 +315,12 @@ public class QuranActivity extends Activity {
     }
 
     private class Br {
+        /** 1.428: a speed picked inside the reader is the same setting the settings screen shows. */
+        @JavascriptInterface
+        public void setScrollSpeed(int ms) {
+            Data.setScrollSpeedMs(ms);
+        }
+
         @JavascriptInterface
         public void openKhatma() {
             try {

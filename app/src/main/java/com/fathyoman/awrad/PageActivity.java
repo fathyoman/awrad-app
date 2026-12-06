@@ -1110,6 +1110,12 @@ public class PageActivity extends Activity {
         // tall empty band above «معاني الكلمات» (the gap on الجوهرة النورانية). Trim the trailing
         // blank lines for display only: the stored text and the admin editor keep it as it is.
         body = body.replaceAll("[ \\t\\u00A0\\r\\n]+$", "");
+        // 1.428 (Fathy): the source pages carry long runs of spaces/NBSP right before a full
+        // stop, so the TextView breaks the line and the dot ends up alone. Join the dot to the
+        // word before it, and drop a line that holds nothing but a dot, for display only: the
+        // stored text and the admin editor keep it as it is.
+        body = body.replaceAll("[ \\t\\u00A0]{2,}\\.", ".");
+        body = body.replaceAll("(?m)^[ \\t\\u00A0]*\\.[ \\t\\u00A0]*\\n", "");
         renderedChars += body.length();
         Data.log("render " + pageId + " #" + index + " len=" + body.length() + " head="
                 + body.substring(0, Math.min(60, body.length())).replace('\n', '|'));

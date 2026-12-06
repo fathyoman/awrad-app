@@ -1798,6 +1798,15 @@ public final class Data {
         prefs.edit().putFloat("lineSpacing", v).apply();
     }
 
+    /** 1.428 (Fathy): the Quran reader's slow-scroll step in ms between 1px steps (40/28/16). */
+    public static int scrollSpeedMs() {
+        return prefs.getInt("scrollSpeedMs", 28);
+    }
+
+    public static void setScrollSpeedMs(int ms) {
+        prefs.edit().putInt("scrollSpeedMs", ms <= 0 ? 28 : ms).apply();
+    }
+
     public static boolean keepScreen() {
         return prefs.getBoolean("keepScreen", false);
     }
