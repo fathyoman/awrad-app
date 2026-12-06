@@ -179,8 +179,6 @@ public final class Banners {
         static final float FLOOR_FRAC = 0.12f;
         /* 1.437: the share of the list whose titles must fit at the base size (80%). */
         static final float KEEP_SHARE = 0.80f;
-        /* 1.437: a title may never drop more than 25% below the base size. */
-        static final float SHRINK_CAP = 0.75f;
 
         private final String title;
         private final boolean section;
@@ -342,19 +340,14 @@ public final class Banners {
             }
             float maxW = w - 2 * padX(d);
             int maxLines = 1; // 1.430 (Fathy): one line, the rows stay even
-            /* 1.437 (Fathy, via parent): one base size for the list - the largest size at which
-               MOST of its titles fit on one line, not the longest one, because fitting the longest
-               made the whole drawer tiny. A title that still does not fit at the base size drops
-               to its own fitted size, but never more than 25% below the base. Every row is drawn
-               from that base, so the list reads as one size with a small step for the long ones. */
+            /* 1.438 (Fathy, via parent): one base size for the list - the largest size at which
+               MOST of its titles fit on one line - and a title that does not fit at the base size
+               keeps shrinking until it fits whole, however small that gets. No row ends in «...»:
+               the list reads as one size with a smaller step for the few long titles. */
             float base = sharedSize(a, style, section, w, size0, maxW, d);
-            float size;
-            if (base > 0) {
-                float lowest = base * SHRINK_CAP;
-                size = Math.max(lowest, fitSize(p, title, maxW, base, lowest, 0.5f * d));
-            } else {
-                size = fitSize(p, title, maxW, size0, size0 * FLOOR_FRAC, 0.5f * d);
-            }
+            float size = base > 0
+                    ? fitSize(p, title, maxW, base, size0 * FLOOR_FRAC, 0.5f * d)
+                    : fitSize(p, title, maxW, size0, size0 * FLOOR_FRAC, 0.5f * d);
             p.setTextSize(size);
             java.util.List<String> lines = wrap(p, title, maxW);
             if (lines != null && lines.size() > maxLines) {
