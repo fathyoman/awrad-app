@@ -1,15 +1,15 @@
 start com.fathyoman.awrad/.MenuActivity
 sleep 15
-tapt القائمة
+tap 69 200
 sleep 4
-shot e1_list
+shot f1_list
 sh for i in $(seq 1 15); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot e2_sw15
+shot f2_sw15
 sh for i in $(seq 1 10); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot e3_sw25
+shot f3_sw25
 sh for i in $(seq 1 10); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot e4_sw35
+shot f4_sw35
 dumpbounds list
