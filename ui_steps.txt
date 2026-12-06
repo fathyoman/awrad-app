@@ -1,4 +1,6 @@
 sh settings put system font_scale 1.0
+sh svc wifi disable
+sh svc data disable
 stop
 start com.fathyoman.awrad/.MenuActivity
 sleep 15
@@ -68,13 +70,26 @@ swipe 540 1900 540 800
 sleep 2
 shot d2_g51
 stop
+start com.fathyoman.awrad/.AwliyaActivity --es id ruqayya_cairo
+sleep 15
+shot r1_ruqayya
+swipe 540 1900 540 800
+sleep 2
+swipe 540 1900 540 800
+sleep 2
+swipe 540 1900 540 800
+sleep 2
+shot r2_ruqayya_alt
+swipe 540 1900 540 800
+sleep 2
+shot r3_ruqayya_alt
+stop
 start com.fathyoman.awrad/.SufiGuideActivity
 sleep 15
 shot e1_sufi
 scrollto فرع من الطريقة الشاذلية
 sleep 2
 shot e2_sufi_note
-pack
 stop
 start com.fathyoman.awrad/.PageActivity --es page a444
 sleep 12
@@ -82,6 +97,9 @@ shot p1_a444_top
 scrollto استنار
 sleep 2
 shot p2_a444_meanings
-tapt الشرح
-sleep 5
+scrollto نظرة عامة
+sleep 2
 shot p3_a444_explain
+swipe 540 1900 540 900
+sleep 2
+shot p4_a444_explain2
