@@ -801,6 +801,17 @@ public final class Data {
         save();
     }
 
+    /** 1.430 (Fathy): the block's own alignment, 0 right / 1 center / 2 left. */
+    public static int align(String pageId, int index) {
+        return Overlay.alignAt(overlay, pageId, index);
+    }
+
+    public static void setAlign(String pageId, int index, int a) {
+        saveUndo();
+        Overlay.setAlign(overlay, pageId, index, a);
+        save();
+    }
+
     /** True when any per-page overlay edit exists on this device. */
     public static boolean hasEdits() {
         JSONObject pages = overlay.optJSONObject("pages");

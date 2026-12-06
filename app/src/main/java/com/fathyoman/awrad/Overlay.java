@@ -98,6 +98,44 @@ final class Overlay {
         }
     }
 
+    /** 1.430 (Fathy): a block's own alignment: 0 right (default), 1 center, 2 left. */
+    static int alignAt(JSONObject overlay, String pageId, int index) {
+        JSONObject o = pageOver(overlay, pageId);
+        if (o == null) {
+            return 0;
+        }
+        JSONObject al = o.optJSONObject("align");
+        if (al == null) {
+            return 0;
+        }
+        return al.optInt(String.valueOf(index), 0);
+    }
+
+    static void setAlign(JSONObject overlay, String pageId, int index, int a) {
+        if (overlay == null || pageId == null || index < 0) {
+            return;
+        }
+        try {
+            JSONObject pages = overlay.optJSONObject("pages");
+            if (pages == null) {
+                pages = new JSONObject();
+                overlay.put("pages", pages);
+            }
+            JSONObject o = pages.optJSONObject(pageId);
+            if (o == null) {
+                o = new JSONObject();
+                pages.put(pageId, o);
+            }
+            JSONObject al = o.optJSONObject("align");
+            if (al == null) {
+                al = new JSONObject();
+                o.put("align", al);
+            }
+            al.put(String.valueOf(index), a);
+        } catch (Exception ignored) {
+        }
+    }
+
     /** Per-index merge: keeps every shipped block's style object, appends new blocks. */
     static JSONArray mergeTexts(JSONArray baseArr, JSONArray overArr) {
         JSONArray out = new JSONArray();

@@ -1100,6 +1100,13 @@ public class PageActivity extends Activity {
         }
         float padDp = style == null ? 8f : (float) style.optDouble("pad", 8);
         boolean center = (style != null && style.optBoolean("center", false)) || Data.textAlign() == 1;
+        // 1.430 (Fathy): a block the reader aligned itself wins over the shipped centring.
+        final int ownAlign = Data.align(pageId, index);
+        if (ownAlign == 0) {
+            center = false;
+        } else if (ownAlign == 1) {
+            center = true;
+        }
         float size = Data.pageFontSize(pageId);
         if (size <= 0) {
             size = Data.fontSize();
@@ -1203,8 +1210,8 @@ public class PageActivity extends Activity {
             tv.setTypeface(Data.typeface(), bold ? Typeface.BOLD : Typeface.NORMAL);
             tv.setTextDirection(View.TEXT_DIRECTION_RTL);
             int al = Data.textAlign();
-            tv.setGravity(center ? Gravity.CENTER
-                    : (al == 2 ? (Gravity.LEFT | Gravity.TOP) : (Gravity.RIGHT | Gravity.TOP)));
+            tv.setGravity(ownAlign == 2 ? (Gravity.LEFT | Gravity.TOP)
+                    : (center ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
             if (al == 3 && android.os.Build.VERSION.SDK_INT >= 26) {
                 tv.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
             }
@@ -2401,11 +2408,49 @@ public class PageActivity extends Activity {
         if (old != null && old.getParent() == contentBox) {
             int pos = contentBox.indexOfChild(old);
             contentBox.removeView(old);
-            contentBox.addView(ed, pos);
+            contentBox.addView(edWrap, pos, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             blockViews.remove(index);
         } else {
-            contentBox.addView(ed);
+            contentBox.addView(edWrap, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
+        // 1.430 (Fathy): the editor fills the page and opens right-aligned, with a right / center /
+        // left bar above it; the choice is stored with the edit.
+        LinearLayout edWrap = new LinearLayout(this);
+        edWrap.setOrientation(LinearLayout.VERTICAL);
+        edWrap.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        LinearLayout edBar = new LinearLayout(this);
+        edBar.setOrientation(LinearLayout.HORIZONTAL);
+        edBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        edBar.setGravity(Gravity.CENTER);
+        final int[] alignOpts = {0, 1, 2};
+        final String[] alignNames = {"يمين", "وسط", "شمال"};
+        final EditText edRef = ed;
+        final int alignIdx = idx;
+        for (int ai = 0; ai < alignOpts.length; ai++) {
+            final int aVal = alignOpts[ai];
+            TextView ab = new TextView(this);
+            ab.setText(alignNames[ai]);
+            ab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            ab.setGravity(Gravity.CENTER);
+            ab.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6));
+            ab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    edRef.setGravity(aVal == 2 ? (Gravity.LEFT | Gravity.TOP)
+                            : (aVal == 1 ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
+                    Data.setAlign(pageId, alignIdx, aVal);
+                }
+            });
+            edBar.addView(ab);
+        }
+        edWrap.addView(edBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        edWrap.addView(ed, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ed.setGravity(Data.align(pageId, index) == 2 ? (Gravity.LEFT | Gravity.TOP)
+                : (Data.align(pageId, index) == 1 ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
         inlineEditor = ed;
         inlineIndex = index;
         // autosave: a half-written edit is kept as a draft and comes back if the
