@@ -175,8 +175,12 @@ public final class Banners {
     static class TextPlank extends View {
         /* 1.434: the titles of the list being drawn, so every row can share one size. */
         private static java.util.List<String> listTitles;
-        /* 1.436: how far the shrink may go before it gives up (a guard, not a design size). */
+        /* 1.437: how far the shrink may go before it gives up (a guard, not a design size). */
         static final float FLOOR_FRAC = 0.12f;
+        /* 1.437: the share of the list whose titles must fit at the base size (80%). */
+        static final float KEEP_SHARE = 0.80f;
+        /* 1.437: a title may never drop more than 25% below the base size. */
+        static final float SHRINK_CAP = 0.75f;
 
         private final String title;
         private final boolean section;
@@ -338,14 +342,19 @@ public final class Banners {
             }
             float maxW = w - 2 * padX(d);
             int maxLines = 1; // 1.430 (Fathy): one line, the rows stay even
-            /* 1.434 (Fathy): one size for the whole list. Every row used to shrink by itself, so
-               one drawer showed big titles and small ones side by side. The list now shares the
-               largest size at which its longest title still fits on one line, and every row uses
-               that same size. */
-            /* 1.436 (Fathy): the size keeps coming down until the whole title sits on one line -
-               no «...» anywhere. The floor is only a guard against a runaway loop. */
-            float shared = sharedSize(a, style, section, w, size0, maxW, d);
-            float size = shared > 0 ? shared : fitSize(p, title, maxW, size0, size0 * FLOOR_FRAC, 0.5f * d);
+            /* 1.437 (Fathy, via parent): one base size for the list - the largest size at which
+               MOST of its titles fit on one line, not the longest one, because fitting the longest
+               made the whole drawer tiny. A title that still does not fit at the base size drops
+               to its own fitted size, but never more than 25% below the base. Every row is drawn
+               from that base, so the list reads as one size with a small step for the long ones. */
+            float base = sharedSize(a, style, section, w, size0, maxW, d);
+            float size;
+            if (base > 0) {
+                float lowest = base * SHRINK_CAP;
+                size = Math.max(lowest, fitSize(p, title, maxW, base, lowest, 0.5f * d));
+            } else {
+                size = fitSize(p, title, maxW, size0, size0 * FLOOR_FRAC, 0.5f * d);
+            }
             p.setTextSize(size);
             java.util.List<String> lines = wrap(p, title, maxW);
             if (lines != null && lines.size() > maxLines) {
@@ -381,7 +390,7 @@ public final class Banners {
             return Math.max(floor, s);
         }
 
-        /* 1.434: the shared size of the list, measured once per style, width and row text set. */
+        /* 1.437: the base size of the list, measured once per style, width and row text set. */
         private static String sharedKey;
         private static float sharedVal;
 
@@ -399,16 +408,26 @@ public final class Banners {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setTypeface(face(a, style));
             float floor = size0 * FLOOR_FRAC;
-            float best = size0;
+            java.util.ArrayList<Float> fits = new java.util.ArrayList<Float>();
             for (String t : titles) {
                 if (t == null || t.length() == 0) {
                     continue;
                 }
-                float f = fitSize(p, t, maxW, size0, floor, 0.5f * d);
-                if (f < best) {
-                    best = f;
-                }
+                fits.add(fitSize(p, t, maxW, size0, floor, 0.5f * d));
             }
+            if (fits.isEmpty()) {
+                return -1f;
+            }
+            java.util.Collections.sort(fits);
+            /* the size that still fits KEEP_SHARE of the list: below it only the long tail sits */
+            int idx = (int) Math.floor((1f - KEEP_SHARE) * fits.size());
+            if (idx < 0) {
+                idx = 0;
+            }
+            if (idx > fits.size() - 1) {
+                idx = fits.size() - 1;
+            }
+            float best = fits.get(idx);
             sharedKey = key;
             sharedVal = best;
             return best;
