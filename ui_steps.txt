@@ -1,6 +1,31 @@
-start com.fathyoman.awrad/.MenuActivity
+start com.fathyoman.awrad/.QuranActivity --ei surah 2
+sleep 14
+tapt ⚡
+sleep 2
+tapt سريع
+sleep 1
+shot v0_fast_start
+tapt ⬇
 sleep 12
-shot m0_home
-tap 75 195
-sleep 4
-shot m1_drawer
+shot v1_fast_end
+tapt ⬇
+sleep 2
+tapt ⚡
+sleep 2
+tapt بطيء
+sleep 1
+shot v2_slow_start
+tapt ⬇
+sleep 12
+shot v3_slow_end
+tapt ⬇
+sleep 2
+tapt ⚡
+sleep 2
+tapt متوسط
+sleep 1
+shot v4_mid_start
+tapt ⬇
+sleep 12
+shot v5_mid_end
+tapt ⬇
