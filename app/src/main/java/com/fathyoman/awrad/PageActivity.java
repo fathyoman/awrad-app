@@ -2404,17 +2404,6 @@ public class PageActivity extends Activity {
         int p = Ui.dp(this, 10);
         ed.setPadding(p, p, p, p);
 
-        View old = blockViews.get(index);
-        if (old != null && old.getParent() == contentBox) {
-            int pos = contentBox.indexOfChild(old);
-            contentBox.removeView(old);
-            contentBox.addView(edWrap, pos, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            blockViews.remove(index);
-        } else {
-            contentBox.addView(edWrap, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
         // 1.430 (Fathy): the editor fills the page and opens right-aligned, with a right / center /
         // left bar above it; the choice is stored with the edit.
         LinearLayout edWrap = new LinearLayout(this);
@@ -2451,6 +2440,17 @@ public class PageActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         ed.setGravity(Data.align(pageId, index) == 2 ? (Gravity.LEFT | Gravity.TOP)
                 : (Data.align(pageId, index) == 1 ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
+        View old = blockViews.get(index);
+        if (old != null && old.getParent() == contentBox) {
+            int pos = contentBox.indexOfChild(old);
+            contentBox.removeView(old);
+            contentBox.addView(edWrap, pos, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            blockViews.remove(index);
+        } else {
+            contentBox.addView(edWrap, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
         inlineEditor = ed;
         inlineIndex = index;
         // autosave: a half-written edit is kept as a draft and comes back if the
