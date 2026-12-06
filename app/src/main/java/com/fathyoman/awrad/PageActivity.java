@@ -1494,6 +1494,7 @@ public class PageActivity extends Activity {
             addRelics();
         }
         addGharib();
+        addExplain();
         addNames();
         if (gallery.size() + pendingPhotos >= 3) {
             TextView dlAll = Ui.chip(this, "تنزيل كل الصور على الجهاز", 0xFF2E6F5E);
@@ -1549,6 +1550,32 @@ public class PageActivity extends Activity {
      * which a script fills verbatim from named dictionaries; nothing is typed by hand.
      * Hidden from readers until gharib/index.json says publish (admins always see it).
      */
+    /**
+     * 1.425 (Fathy): the page's explanation sits inside the wird page itself, right under
+     * «معاني الكلمات», for every reader, read from analysis/&lt;page&gt;.json shipped in the app.
+     * No button, no admin session, no content pack.
+     */
+    private void addExplain() {
+        try {
+            if (pageId == null || !ExplainActivity.has(this, pageId)) {
+                return;
+            }
+            org.json.JSONObject root = ExplainActivity.load(this, pageId);
+            if (root == null) {
+                return;
+            }
+            View sep = new View(this);
+            sep.setBackgroundColor(0x33C9A227);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 1));
+            slp.setMargins(0, Ui.dp(this, 20), 0, Ui.dp(this, 8));
+            contentBox.addView(sep, slp);
+            ExplainActivity.fill(this, contentBox, root, pageId);
+        } catch (Throwable e) {
+            Data.log("explain inline: " + e);
+        }
+    }
+
     private void addGharib() {
         try {
             boolean admin = Data.adminSessionActive() && !Extras.editLocked();
@@ -3112,20 +3139,8 @@ public class PageActivity extends Activity {
                 pm.show();
             }
         });
-        if (ExplainActivity.has(this, pageId)) {
-            // pages with an analysis file get «الشرح»; the caption «تكبير الخط» gives way for room
-            fcap.setVisibility(View.GONE);
-            TextView expl = sizeChip("الشرح");
-            expl.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent ei = new Intent(PageActivity.this, ExplainActivity.class);
-                    ei.putExtra(ExplainActivity.EXTRA_PAGE, pageId);
-                    startActivity(ei);
-                }
-            });
-            row.addView(expl, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 38)));
-        }
+        // 1.425 (Fathy): the explanation is no longer a button that opens another screen - it is
+        // drawn inside this page, under «معاني الكلمات», for every reader (see addExplain()).
         row.addView(ovf, new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 38)));
 
         minus.setOnClickListener(new View.OnClickListener() {

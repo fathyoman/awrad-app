@@ -3,7 +3,6 @@ package com.fathyoman.awrad;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -24,11 +23,15 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
 /**
- * «شاشة الشرح»: reads analysis/&lt;page_id&gt;.json (content pack first, shipped assets second)
- * and shows the overview, the titled sections, the virtue, the reading adab and the open
- * questions of one page, with the sources under each block. Sentences that start with
- * «استنتاج:» are marked as our own inference. Nothing here is typed religious text: the
- * words come from the file, and harakat outside ﴿﴾ are dropped on the way to the screen.
+ * «الشرح»: reads analysis/&lt;page_id&gt;.json (shipped assets first, content pack second) and shows
+ * the overview, the titled sections, the virtue, the reading adab and the open questions of one
+ * page, with the sources under each block. Sentences that start with «استنتاج:» are marked as our
+ * own inference. Nothing here is typed religious text: the words come from the file, and harakat
+ * outside ﴿﴾ are dropped on the way to the screen.
+ *
+ * 1.425 (Fathy): the explanation is no longer a separate screen behind a button. The same blocks
+ * are drawn inside the wird page itself, under «معاني الكلمات», for every reader; the activity is
+ * kept only as a thin wrapper around the shared renderer.
  */
 public class ExplainActivity extends Activity {
 
@@ -38,8 +41,6 @@ public class ExplainActivity extends Activity {
     private static final int GOLD = 0xFFC9A227;
     private static final int SRC = 0xFF8FB8A8;
     private static final int INFER = 0xFFE8A04C;
-
-    private LinearLayout box;
 
     /** true when a file for this page exists in the pack or the assets. */
     static boolean has(Context c, String pageId) {
@@ -59,11 +60,32 @@ public class ExplainActivity extends Activity {
         }
     }
 
-    private static String pathOf(String pageId) {
+    static String pathOf(String pageId) {
         if (pageId == null || !pageId.matches("[A-Za-z0-9_\\-]{1,64}")) {
             return null;
         }
         return "analysis/" + pageId + ".json";
+    }
+
+    /** the page's analysis file, or null when it has none. */
+    static JSONObject load(Context c, String pageId) {
+        String path = pathOf(pageId);
+        if (path == null) {
+            return null;
+        }
+        try {
+            InputStream in = Data.assetOpen(c, path);
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            in.close();
+            return new JSONObject(new String(out.toByteArray(), "UTF-8"));
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     @Override
@@ -72,25 +94,27 @@ public class ExplainActivity extends Activity {
         try {
             Data.init(this);
             String id = getIntent().getStringExtra(EXTRA_PAGE);
-            String path = pathOf(id);
-            JSONObject root = null;
-            if (path != null) {
-                InputStream in = Data.assetOpen(this, path);
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                }
-                in.close();
-                root = new JSONObject(new String(out.toByteArray(), "UTF-8"));
-            }
+            JSONObject root = load(this, id);
             if (root == null) {
                 Toast.makeText(this, "لا شرح لهذه الصفحة", Toast.LENGTH_SHORT).show();
                 finish();
                 return;
             }
-            build(id, root);
+            FrameLayout frame = new FrameLayout(this);
+            frame.setBackgroundColor(BG);
+            frame.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            ScrollView sv = new ScrollView(this);
+            LinearLayout box = new LinearLayout(this);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            int pad = Ui.dp(this, 16);
+            box.setPadding(pad, Ui.dp(this, 28), pad, Ui.dp(this, 40));
+            sv.addView(box, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+            frame.addView(sv, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            setContentView(frame);
+            fill(this, box, root, id);
         } catch (Throwable e) {
             Data.saveCrash(e);
             Toast.makeText(this, "تعذر فتح الشرح", Toast.LENGTH_SHORT).show();
@@ -98,61 +122,47 @@ public class ExplainActivity extends Activity {
         }
     }
 
-    private void build(String id, JSONObject root) {
-        FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(BG);
-        frame.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        ScrollView sv = new ScrollView(this);
-        box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        int pad = Ui.dp(this, 16);
-        box.setPadding(pad, Ui.dp(this, 28), pad, Ui.dp(this, 40));
-        sv.addView(box, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
-        frame.addView(sv, new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        setContentView(frame);
-
+    /** Draws one page's whole explanation into any container: the wird page uses this too. */
+    static void fill(Context c, LinearLayout box, JSONObject root, String id) {
         String title = first(root, "title");
         if (title == null) {
             title = Data.pageLabel(id);
         }
-        addText("الشرح: " + title, 22f, GOLD, true, 0);
-        group("نظرة عامة", root.opt("overview"));
+        addText(c, box, "الشرح: " + title, 22f, GOLD, true, 0);
+        group(c, box, "نظرة عامة", root.opt("overview"));
         JSONArray secs = root.optJSONArray("sections");
         if (secs != null) {
             for (int i = 0; i < secs.length(); i++) {
-                group(null, secs.opt(i));
+                group(c, box, null, secs.opt(i));
             }
         }
-        group("الفضل", root.opt("virtue"));
-        group("آداب القراءة", root.opt("reading_adab"));
-        group("أسئلة مفتوحة", root.opt("open_questions"));
-        group("أسماء وطلاسم", root.opt("names_talismans"));
+        group(c, box, "الفضل", root.opt("virtue"));
+        group(c, box, "آداب القراءة", root.opt("reading_adab"));
+        group(c, box, "أسئلة مفتوحة", root.opt("open_questions"));
+        group(c, box, "أسماء وطلاسم", root.opt("names_talismans"));
     }
 
     /** one labelled group: a string, an object, or an array of either. */
-    private void group(String label, Object o) {
+    private static void group(Context c, LinearLayout box, String label, Object o) {
         if (o == null || o == JSONObject.NULL) {
             return;
         }
         if (label != null) {
-            addText(label, 19f, GOLD, true, Ui.dp(this, 22));
+            addText(c, box, label, 19f, GOLD, true, Ui.dp(c, 22));
         }
         if (o instanceof JSONArray) {
             JSONArray a = (JSONArray) o;
             for (int i = 0; i < a.length(); i++) {
-                block(a.opt(i), label != null);
+                block(c, box, a.opt(i), label != null);
             }
         } else {
-            block(o, label != null);
+            block(c, box, o, label != null);
         }
     }
 
-    private void block(Object o, boolean underLabel) {
+    private static void block(Context c, LinearLayout box, Object o, boolean underLabel) {
         if (o instanceof String) {
-            addBody((String) o);
+            addBody(c, box, (String) o);
             return;
         }
         if (!(o instanceof JSONObject)) {
@@ -161,28 +171,29 @@ public class ExplainActivity extends Activity {
         JSONObject j = (JSONObject) o;
         String t = first(j, "title", "heading", "span", "question", "name");
         if (t != null) {
-            addText(t, underLabel ? 17f : 19f, underLabel ? INK : GOLD, true, Ui.dp(this, underLabel ? 14 : 22));
+            addText(c, box, t, underLabel ? 17f : 19f, underLabel ? INK : GOLD, true,
+                    Ui.dp(c, underLabel ? 14 : 22));
         }
         String body = first(j, "text", "body", "content", "t", "a");
         if (body != null) {
-            addBody(body);
+            addBody(c, box, body);
         }
         String tried = first(j, "tried");
         if (tried != null) {
-            addBody("ما جرى البحث فيه: " + tried);
+            addBody(c, box, "ما جرى البحث فيه: " + tried);
         }
         for (String k : new String[]{"items", "points", "paragraphs"}) {
             JSONArray a = j.optJSONArray(k);
             if (a != null) {
                 for (int i = 0; i < a.length(); i++) {
-                    block(a.opt(i), true);
+                    block(c, box, a.opt(i), true);
                 }
             }
         }
-        sources(j);
+        sources(c, box, j);
     }
 
-    private void sources(JSONObject j) {
+    private static void sources(Context c, LinearLayout box, JSONObject j) {
         Object s = j.opt("sources");
         if (s == null) {
             s = j.opt("source");
@@ -208,7 +219,7 @@ public class ExplainActivity extends Activity {
             sb.append(String.valueOf(s));
         }
         if (sb.length() > 0) {
-            addText("المصدر: " + sb, 14f, SRC, false, Ui.dp(this, 4));
+            addText(c, box, "المصدر: " + sb, 14f, SRC, false, Ui.dp(c, 4));
         }
     }
 
@@ -222,8 +233,9 @@ public class ExplainActivity extends Activity {
         return null;
     }
 
-    private void addText(String s, float sp, int color, boolean bold, int topPad) {
-        TextView tv = new TextView(this);
+    private static void addText(Context c, LinearLayout box, String s, float sp, int color, boolean bold,
+            int topPad) {
+        TextView tv = new TextView(c);
         tv.setText(clean(s));
         tv.setTextSize(sp);
         tv.setTextColor(color);
@@ -231,13 +243,13 @@ public class ExplainActivity extends Activity {
         tv.setTextDirection(View.TEXT_DIRECTION_RTL);
         tv.setGravity(Gravity.START);
         tv.setLineSpacing(0f, 1.25f);
-        tv.setPadding(0, topPad, 0, Ui.dp(this, 4));
+        tv.setPadding(0, topPad, 0, Ui.dp(c, 4));
         box.addView(tv, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
     /** body text; each «استنتاج:» sentence is coloured and labelled as our inference. */
-    private void addBody(String raw) {
+    private static void addBody(Context c, LinearLayout box, String raw) {
         String s = clean(raw);
         SpannableStringBuilder sb = new SpannableStringBuilder(s);
         String mark = "استنتاج:";
@@ -258,7 +270,7 @@ public class ExplainActivity extends Activity {
             sb.setSpan(new StyleSpan(Typeface.BOLD), i, i + mark.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             from = e;
         }
-        TextView tv = new TextView(this);
+        TextView tv = new TextView(c);
         tv.setText(sb);
         tv.setTextSize(Data.fontSize() > 0 ? Math.min(24f, Math.max(16f, Data.fontSize() * 0.8f)) : 18f);
         tv.setTextColor(INK);
@@ -266,7 +278,7 @@ public class ExplainActivity extends Activity {
         tv.setTextDirection(View.TEXT_DIRECTION_RTL);
         tv.setGravity(Gravity.START);
         tv.setLineSpacing(0f, 1.35f);
-        tv.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 4));
+        tv.setPadding(0, Ui.dp(c, 6), 0, Ui.dp(c, 4));
         box.addView(tv, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
