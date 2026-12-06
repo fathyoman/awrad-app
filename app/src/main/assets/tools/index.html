@@ -18096,11 +18096,14 @@ __PLANETARY_END__
         function deleteCard(sectionId, index) {
             const cards = getCards(sectionId);
             if (!cards) return;
-            if (!confirm('هل ترغب في حذف هذا الذكر؟')) return;
+             // 1.430 (Fathy): the X deletes at once - no confirm and no editor. The card goes to the
+             // recycle bin, so it can still be brought back from there.
+             try{ var gone = cards[index]; if (gone) trashPush('card', { sectionId: sectionId, card: gone }, 'ذكر: ' + String(gone.text||'').slice(0,30)); }catch(e){}
+            
             cards.splice(index, 1);
             saveData();
             renderAll();
-            showToast('تم حذف الذكر');
+            showToast('تم حذف الذكر — موجود في السلة');
         }
 
         function resetCard(sectionId, index) {
