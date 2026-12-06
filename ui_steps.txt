@@ -1,26 +1,15 @@
 start com.fathyoman.awrad/.MenuActivity
 sleep 15
-shot c0_home
-sh for i in $(seq 1 12); do input swipe 540 1800 540 600 60; done
+tap 68 132
+sleep 5
+shot d1_list
+sh for i in $(seq 1 18); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot c1_sw12
-sh for i in $(seq 1 12); do input swipe 540 1800 540 600 60; done
+shot d2_sw18
+sh for i in $(seq 1 10); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot c2_sw24
-sh for i in $(seq 1 12); do input swipe 540 1800 540 600 60; done
+shot d3_sw28
+sh for i in $(seq 1 10); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot c3_sw36
-dumpbounds menu
-start com.fathyoman.awrad/.SectionActivity --es menu m300
-sleep 8
-shot c4_minhaj_section
-dumpbounds minhaj
-start com.fathyoman.awrad/.PageActivity --es page mn03
-sleep 8
-shot c5_mn03_page
-start com.fathyoman.awrad/.SectionActivity --es menu m330
-sleep 8
-shot c6_manwal_section
-start com.fathyoman.awrad/.PageActivity --es page mw08
-sleep 8
-shot c7_mw08_page
+shot d4_sw38
+dumpbounds list
