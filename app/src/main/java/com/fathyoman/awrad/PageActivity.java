@@ -178,6 +178,18 @@ public class PageActivity extends Activity {
                 if (autoScrolling && e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
                     stopAutoScroll();
                 }
+                // 1.430 (Fathy): a tap anywhere outside the edit box saves the edit, the same as a
+                // second tap on the pencil. Only the explicit cancel button throws it away.
+                if (inlineEditor != null && e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    int[] loc = new int[2];
+                    inlineEditor.getLocationOnScreen(loc);
+                    float x = e.getRawX(), y = e.getRawY();
+                    if (x < loc[0] || x > loc[0] + inlineEditor.getWidth()
+                            || y < loc[1] || y > loc[1] + inlineEditor.getHeight()) {
+                        saveInlineEdit();
+                        return true;
+                    }
+                }
                 if (narrOpen && narrFollow && NarrService.playing
                         && e.getAction() == android.view.MotionEvent.ACTION_MOVE) {
                     narrFollow = false;
@@ -2743,8 +2755,10 @@ public class PageActivity extends Activity {
         }
         final String text = inlineEditor.getText().toString();
         final int index = inlineIndex;
-        // فحص مقارنة بالنصوص الموثقة قبل الحفظ (صفحات السور القرآنية مستثناة)
-        if (surahNumberForSpell() == 0 && text.trim().length() > 3) {
+        // 1.430 (Fathy): the reader's own edit saves straight away. The pre-save review of the
+        // documented wording stays a supervisor tool: it used to hold every edit behind a dialog
+        // most readers never saw, so the text looked edited and then came back.
+        if (Data.adminSessionActive() && surahNumberForSpell() == 0 && text.trim().length() > 3) {
             toast("جارٍ فحص النص قبل الحفظ…");
             new Thread(new Runnable() {
                 @Override
@@ -3730,7 +3744,8 @@ public class PageActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (inlineEditor != null) {
-            cancelInlineEdit();
+            // 1.430 (Fathy): leaving the edit mode saves; only the explicit cancel button drops it.
+            saveInlineEdit();
             return;
         }
         super.onBackPressed();
