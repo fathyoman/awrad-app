@@ -178,10 +178,50 @@ public final class Banners {
         private Bitmap bmp;
         private static android.util.LruCache<String, Bitmap> cache;
 
+        private final int baseH;
+
         TextPlank(Activity a, String t, boolean isSection) {
+            this(a, t, isSection, 0);
+        }
+
+        TextPlank(Activity a, String t, boolean isSection, int minH) {
             super(a);
             title = t == null ? "" : t;
             section = isSection;
+            baseH = minH;
+        }
+
+        /** The row's own height follows its text: one line keeps the designed height, two lines grow. */
+        @Override
+        protected void onMeasure(int wSpec, int hSpec) {
+            int w = MeasureSpec.getSize(wSpec);
+            if (w <= 0) {
+                w = getResources().getDisplayMetrics().widthPixels;
+            }
+            int need = baseH;
+            if (title.length() > 0 && w > 0) {
+                float d = getResources().getDisplayMetrics().density;
+                Lay lay = layout((Activity) getContext(), menuStyle, section, title, w);
+                if (lay.lines != null && lay.lines.size() > 0) {
+                    Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    p.setTypeface(face((Activity) getContext(), menuStyle));
+                    p.setTextSize(lay.size);
+                    Paint.FontMetrics fm = p.getFontMetrics();
+                    float lh = (fm.descent - fm.ascent) * 0.98f;
+                    need = Math.max(baseH, Math.round(lh * lay.lines.size() + 2 * padY(d)));
+                }
+            }
+            int hMode = MeasureSpec.getMode(hSpec);
+            int h = need;
+            if (hMode == MeasureSpec.EXACTLY) {
+                h = MeasureSpec.getSize(hSpec);
+            } else if (hMode == MeasureSpec.AT_MOST) {
+                int cap = MeasureSpec.getSize(hSpec);
+                if (cap > 0 && need > cap) {
+                    h = cap;
+                }
+            }
+            setMeasuredDimension(w, h);
         }
 
         @Override
@@ -264,6 +304,19 @@ public final class Banners {
 
         private static final java.util.HashMap<String, Lay> layCache = new java.util.HashMap<String, Lay>();
 
+        private static float padX(float d) {
+            return 18f * d;
+        }
+
+        private static float padY(float d) {
+            return 7f * d;
+        }
+
+        /* 1.425 (Fathy on 1.424): the row used to be one fixed height, so a two-line title was cut
+           off at the top and bottom and ran into the row below. The title now lays out at a fixed
+           size, wraps to at most two lines inside a real side margin, shrinks only as far as it
+           must to fit the width, and ends in an ellipsis rather than losing words; the row itself
+           measures to the text (see onMeasure), so nothing is ever clipped. */
         private static Lay layout(Activity a, String style, boolean section, String title, int w) {
             float d = a.getResources().getDisplayMetrics().density;
             String lk = style + "|" + section + "|" + title + "|" + w + "|" + d;
@@ -274,33 +327,39 @@ public final class Banners {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setTypeface(face(a, style));
             /* 1.423: sizes measured off Fathy's reference (63666330). */
-            float size = (section ? 68f : 50f) * d;
+            float size0 = (section ? 68f : 50f) * d;
             if ("v2".equals(style)) {
-                size = (section ? 72f : 54f) * d;
+                size0 = (section ? 72f : 54f) * d;
             }
-            float pad = 10f * d;
+            float maxW = w - 2 * padX(d);
             int maxLines = 2;
+            final float floor = size0 * 0.5f;
+            float size = size0;
             java.util.List<String> lines = null;
-            final float floor = size * 0.55f;
-            for (int k = 0; k < 30; k++) {
+            for (int k = 0; k < 120; k++) {
                 p.setTextSize(size);
-                lines = wrap(p, title, w - 2 * pad);
+                lines = wrap(p, title, maxW);
                 boolean over = false;
-                if (lines != null) {
-                    for (String ln : lines) {
-                        if (p.measureText(ln) > w - 2 * pad) {
-                            over = true;
-                            break;
-                        }
+                for (String ln : lines) {
+                    if (p.measureText(ln) > maxW) {
+                        over = true;
+                        break;
                     }
                 }
-                if ((lines.size() <= maxLines && !over) || size <= floor) {
+                if ((!over && lines.size() <= maxLines) || size <= floor) {
                     break;
                 }
                 size -= 1f * d;
             }
             if (lines != null && lines.size() > maxLines) {
-                lines = lines.subList(0, maxLines);
+                java.util.List<String> kept = new java.util.ArrayList<String>(lines.subList(0, maxLines));
+                StringBuilder rest = new StringBuilder(kept.get(maxLines - 1));
+                for (int i = maxLines; i < lines.size(); i++) {
+                    rest.append(' ').append(lines.get(i));
+                }
+                p.setTextSize(size);
+                kept.set(maxLines - 1, ellipsize(p, rest.toString(), maxW));
+                lines = kept;
             }
             Lay out = new Lay();
             out.size = size;
@@ -310,6 +369,22 @@ public final class Banners {
             }
             layCache.put(lk, out);
             return out;
+        }
+
+        /** Last resort for a line that still does not fit: cut it at the width and end in an ellipsis. */
+        private static String ellipsize(Paint p, String s, float maxW) {
+            if (p.measureText(s) <= maxW) {
+                return s;
+            }
+            int n = s.length();
+            while (n > 1) {
+                n--;
+                String t = s.substring(0, n).trim() + "\u2026";
+                if (p.measureText(t) <= maxW) {
+                    return t;
+                }
+            }
+            return "\u2026";
         }
 
         static Bitmap build(Activity a, String title, boolean section, int w, int h) {
@@ -424,14 +499,18 @@ public final class Banners {
             String tc = pgc.length() > 0 ? Data.pageTitle(pgc) : Data.sectionTitle(idc);
             boolean isSec = item != null && item.optJSONArray("children") != null
                     && item.optJSONArray("children").length() > 0;
-            View tp = new TextPlank(a, tc, isSec);
+            View tp = new TextPlank(a, tc, isSec, rowH);
             /* 1.423: every row is a drawn bitmap, so the title rides on the row as its
                contentDescription - TalkBack reads it and the row's own click opens it. */
             if (tc != null && tc.length() > 0) {
                 row.setContentDescription(tc);
                 tp.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             }
-            row.addView(tp, lp);
+            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    ovDp > 0 ? rowH : FrameLayout.LayoutParams.WRAP_CONTENT);
+            clp.setMargins(0, gap, 0, gap);
+            row.addView(tp, clp);
         } else {
             // themed plank: original lettering mask tinted over a code-drawn
             // muted dark base, so the boxes follow the active look (43089404)
