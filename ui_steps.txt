@@ -2,104 +2,70 @@ sh settings put system font_scale 1.0
 sh svc wifi disable
 sh svc data disable
 stop
-start com.fathyoman.awrad/.MenuActivity
-sleep 15
-shot m00_home
-tap 84 198
-sleep 3
-shot m01_list
-swipe 20 1200 900 1200
-sleep 2
-shot m02_list_swipe
+start com.fathyoman.awrad/.AwliyaActivity
+sleep 14
+shot q0_awliya_home
+start com.fathyoman.awrad/.AwliyaActivity --es js awlOpenSec\(0\)
+sleep 14
+shot q1_section
 swipe 540 1900 540 900
 sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-swipe 540 1900 540 900
-sleep 2
-shot m20_list_end
-tap 1000 1200
-sleep 3
-shot m21_closed
-stop
-start com.fathyoman.awrad/.SectionActivity --es menu m133
-sleep 12
-shot n1_m133
-swipe 540 1900 540 900
-sleep 2
-shot n2_m133
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es js awlOpenSec(0)
-sleep 15
-shot a1_section
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es id sh_zarkani
-sleep 15
-shot b1_sheikh
-swipe 540 1900 540 800
-sleep 2
-shot b2_sheikh
-swipe 540 1900 540 800
-sleep 2
-shot b3_sheikh
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es id om_mohamed
-sleep 15
-shot c1_om
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es id tq_unverified
-sleep 15
-shot d1_g51
-swipe 540 1900 540 800
-sleep 2
-shot d2_g51
-stop
-start com.fathyoman.awrad/.AwliyaActivity --es id ruqayya_cairo
-sleep 15
-shot r1_ruqayya
-swipe 540 1900 540 800
-sleep 2
-swipe 540 1900 540 800
-sleep 2
-swipe 540 1900 540 800
-sleep 2
-shot r2_ruqayya_alt
-swipe 540 1900 540 800
-sleep 2
-shot r3_ruqayya_alt
+shot q2_section
 stop
 start com.fathyoman.awrad/.SufiGuideActivity
-sleep 15
-shot e1_sufi
-scrollto فرع من الطريقة الشاذلية
-sleep 2
-shot e2_sufi_note
-stop
-start com.fathyoman.awrad/.PageActivity --es page a444
-sleep 12
-shot p1_a444_top
-scrollto استنار
-sleep 2
-shot p2_a444_meanings
-scrollto نظرة عامة
-sleep 2
-shot p3_a444_explain
-swipe 540 1900 540 900
-sleep 2
-shot p4_a444_explain2
+sleep 14
+shot s0_sufi_top
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+shot s1_sufi
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+shot s2_sufi
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+shot s3_sufi
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+shot s4_sufi
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+shot s5_sufi
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+swipe 540 1900 540 700
+sleep 1
+shot s6_sufi
