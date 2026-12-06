@@ -332,8 +332,8 @@ public final class Banners {
                 size0 = (section ? 72f : 54f) * d;
             }
             float maxW = w - 2 * padX(d);
-            int maxLines = 2;
-            final float floor = size0 * 0.5f;
+            int maxLines = 1; // 1.430 (Fathy): one line, shrunk to fit - the rows stay even
+            final float floor = size0 * 0.68f; // 1.430: never below 0.68 of the size
             float size = size0;
             java.util.List<String> lines = null;
             for (int k = 0; k < 120; k++) {

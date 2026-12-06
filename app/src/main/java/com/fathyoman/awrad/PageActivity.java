@@ -3266,8 +3266,7 @@ public class PageActivity extends Activity {
     private static final java.util.Map<String, int[][]> INLINE_COUNTERS = new java.util.HashMap<String, int[][]>();
 
     static {
-        INLINE_COUNTERS.put("wazefa", new int[][]{{0, 66}, {2, 1}, {3, 100}, {4, 1}, {5, 1}, {6, 100}});
-        INLINE_COUNTERS.put("almotr", new int[][]{{0, 129}});
+        // 1.430 (Fathy): the counters belong to the daily wird page only, not to the book pages.
     }
 
     private int inlineCounterTarget(int block) {
