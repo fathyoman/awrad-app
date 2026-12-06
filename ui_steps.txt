@@ -2,16 +2,16 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 15
 tap 69 200
 sleep 4
-sh for i in $(seq 1 20); do input swipe 540 1600 540 700 400; done
+sh for i in $(seq 1 35); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot h1_20
-sh for i in $(seq 1 20); do input swipe 540 1600 540 700 400; done
+shot i1_35
+sh for i in $(seq 1 12); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot h2_40
-sh for i in $(seq 1 10); do input swipe 540 1600 540 700 400; done
+shot i2_47
+sh for i in $(seq 1 12); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot h3_50
-sh for i in $(seq 1 10); do input swipe 540 1600 540 700 400; done
+shot i3_59
+sh for i in $(seq 1 12); do input swipe 540 1800 540 600 60; done
 sleep 2
-shot h4_60
+shot i4_71
 dumpbounds list
