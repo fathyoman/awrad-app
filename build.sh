@@ -34,6 +34,11 @@ KEY_ALIAS="${KEY_ALIAS:-awrad}"
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 
+echo "== book sections"
+# The two delivered books (المنهاج النوراني / المنوال الرباني) shipped as pages with no
+# menu row, so nothing opened them; this puts a section row per book on the menu.
+python3 tools/apply_book_sections.py .
+
 echo "== integrity manifest"
 # Runtime file-integrity baseline (feature-list section 13): sha256 of every
 # bundled text/quran asset, checked by Backup.checkIntegrity() on device.
