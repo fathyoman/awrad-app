@@ -1,6 +1,6 @@
 start com.fathyoman.awrad/.MenuActivity
 sleep 15
-shot a0_home
+shot b0_home
 sh input swipe 540 1800 540 500 100
 sh input swipe 540 1800 540 500 100
 sh input swipe 540 1800 540 500 100
