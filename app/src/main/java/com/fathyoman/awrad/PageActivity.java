@@ -2798,35 +2798,10 @@ public class PageActivity extends Activity {
         if (inlineEditor == null) {
             return;
         }
-        final String text = inlineEditor.getText().toString();
-        final int index = inlineIndex;
-        // 1.430 (Fathy): the reader's own edit saves straight away. The pre-save review of the
-        // documented wording stays a supervisor tool: it used to hold every edit behind a dialog
-        // most readers never saw, so the text looked edited and then came back.
-        if (Data.adminSessionActive() && surahNumberForSpell() == 0 && text.trim().length() > 3) {
-            toast("جارٍ فحص النص قبل الحفظ…");
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    final Verify.Result vr = Verify.check(PageActivity.this, text);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (isFinishing()) {
-                                return;
-                            }
-                            if (vr.fixes.isEmpty()) {
-                                commitInlineEdit(text, index);
-                            } else {
-                                showPresaveFixes(text, index, vr);
-                            }
-                        }
-                    });
-                }
-            }).start();
-            return;
-        }
-        commitInlineEdit(text, index);
+        /* 1.439 (Fathy): leaving the edit mode saves. No dialog, no condition, no exception for
+           the supervisor: the pre-save wording review is a separate tool that is opened on
+           purpose, never a step on the way to saving. */
+        commitInlineEdit(inlineEditor.getText().toString(), inlineIndex);
     }
 
     private void commitInlineEdit(String text, int index) {
@@ -2838,31 +2813,6 @@ public class PageActivity extends Activity {
         page = Data.page(pageId);
         fillContent();
         toast("تم حفظ التعديل");
-    }
-
-    private void showPresaveFixes(final String text, final int index, Verify.Result vr) {
-        StringBuilder sb = new StringBuilder();
-        int n = Math.min(4, vr.fixes.size());
-        for (int i = 0; i < n; i++) {
-            Verify.Fix f = vr.fixes.get(i);
-            sb.append("«").append(f.wrong).append("» ← «").append(f.right)
-                    .append("» («").append(f.source).append("»)\n");
-        }
-        if (vr.fixes.size() > n) {
-            sb.append("… و").append(vr.fixes.size() - n).append(" أخرى\n");
-        }
-        sb.append("\nلم يُغيَّر أي حرف تلقائيًا. يمكن تطبيق التصحيح واحدًا واحدًا من أداة التدقيق، أو الحفظ كما هو.");
-        new ImgBuilder(this)
-                .setTitle("ملاحظات قبل الحفظ (" + vr.fixes.size() + ")")
-                .setMessage(sb.toString())
-                .setPositiveButton("حفظ على أي حال", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        commitInlineEdit(text, index);
-                    }
-                })
-                .setNegativeButton("رجوع للتعديل", null)
-                .show();
     }
 
     public void cancelInlineEdit() {
