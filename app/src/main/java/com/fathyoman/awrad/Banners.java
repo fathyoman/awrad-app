@@ -133,12 +133,6 @@ public final class Banners {
         int h = banner == null ? 169 : banner.getHeight();
         Bitmap out = base(a, w, h);
         Canvas cv = new Canvas(out);
-        if (tint != 0) {
-            Paint tp = new Paint();
-            tp.setColor(tint);
-            tp.setAlpha(232);
-            cv.drawRect(0, 0, w, h, tp);
-        }
         if (banner != null) {
             Paint lp = new Paint();
             lp.setColorFilter(new PorterDuffColorFilter(letterColor(), PorterDuff.Mode.SRC_IN));
