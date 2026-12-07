@@ -105,7 +105,8 @@ public class AwradApp extends Application {
             }
         }, "data-init").start();
         try {
-            Data.init(this);
+            // 1.451: the parse is the worker's job now. Every activity calls Data.init itself
+            // (synchronized, root != null returns at once), so nothing here waits for the JSON.
             Extras.init(this);
             Theme.init(this);
             Extras.rescheduleAll();
