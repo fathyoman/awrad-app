@@ -842,6 +842,7 @@ public class MenuActivity extends Activity {
                 toggleDrawer();
             }
         });
+        burger.setContentDescription("القائمة");
         bar.addView(burger);
 
         TextView label = Ui.text(this, "القائمة", 27f, 0xFFF5F0E1);
@@ -2045,11 +2046,16 @@ public class MenuActivity extends Activity {
                 downY = ev.getY();
                 startTx = panel.getTranslationX();
                 startTxB = rightHost.getTranslationX();
+                edgeTap = true; // 1.456: a tap inside the edge strip is not a drag
                 dragging = !open && !boardOpen && downX < Ui.dp(this, 28);
                 draggingBoard = !open && !boardOpen
                         && downX > getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 28);
                 break;
             case MotionEvent.ACTION_MOVE:
+                if (Math.abs(ev.getX() - downX) > Ui.dp(this, 8)
+                        || Math.abs(ev.getY() - downY) > Ui.dp(this, 8)) {
+                    edgeTap = false;
+                }
                 if (dragging) {
                     float dx = ev.getX() - downX;
                     if (!open && Math.abs(dx) > Math.abs(ev.getY() - downY)) {
@@ -2071,6 +2077,12 @@ public class MenuActivity extends Activity {
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (dragging && edgeTap) {
+                    /* 1.456 (Fathy): the 28dp edge strip used to swallow a plain tap, so the ☰
+                       button never got its click. A tap with no movement goes through. */
+                    dragging = false;
+                    break;
+                }
                 if (dragging) {
                     dragging = false;
                     if (panel.getTranslationX() > -leftWidth / 2f) {
@@ -2094,6 +2106,7 @@ public class MenuActivity extends Activity {
         return super.dispatchTouchEvent(ev);
     }
 
+    private boolean edgeTap;
     private boolean outsideTap;
     private float tapX, tapY;
     private FrameLayout toolsLayer;

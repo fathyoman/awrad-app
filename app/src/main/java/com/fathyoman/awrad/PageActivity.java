@@ -3083,7 +3083,7 @@ public class PageActivity extends Activity {
         row.setBackgroundColor(stripColor);
         row.setGravity(Gravity.CENTER_VERTICAL);
 
-        row.addView(narrStripIcon(), new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 44)));
+        row.addView(narrStripIcon(), new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 48)));
 
         final boolean surahPg = surahNumber() != 0;
         if (surahPg) {
@@ -3092,7 +3092,7 @@ public class PageActivity extends Activity {
                     reciteToggle();
                 }
             });
-            row.addView(reciterChip(), new LinearLayout.LayoutParams(0, Ui.dp(this, 38), 1f));
+            row.addView(reciterChip(), new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1f));
         } else {
             View flex = new View(this);
             row.addView(flex, new LinearLayout.LayoutParams(0, 1, 1f));
@@ -3117,15 +3117,19 @@ public class PageActivity extends Activity {
 
         final TextView minus = sizeChip("A-");
         final TextView plus = sizeChip("A+");
+        minus.setContentDescription("تصغير الخط");
+        plus.setContentDescription("تكبير الخط");
+        value.setContentDescription("حجم الخط");
 
+        /* 1.456 (stage 3): every chip in the strip is a 48dp touch target, not 38dp. */
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 50), Ui.dp(this, 38));
+                Ui.dp(this, 50), Ui.dp(this, 48));
         clp.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
         fontBox.addView(minus, clp);
         fontBox.addView(value, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 38)));
+                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
         LinearLayout.LayoutParams clp2 = new LinearLayout.LayoutParams(
-                Ui.dp(this, 50), Ui.dp(this, 38));
+                Ui.dp(this, 50), Ui.dp(this, 48));
         clp2.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
         fontBox.addView(plus, clp2);
 
@@ -3183,7 +3187,11 @@ public class PageActivity extends Activity {
         });
         // 1.425 (Fathy): the explanation is no longer a button that opens another screen - it is
         // drawn inside this page, under «معاني الكلمات», for every reader (see addExplain()).
-        row.addView(ovf, new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 38)));
+        ovf.setContentDescription("خيارات الصفحة");
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 48), Ui.dp(this, 48));
+        olp.setMargins(Ui.dp(this, 6), 0, Ui.dp(this, 6), 0); // 1.456: the ⋯ no longer sits on the edge
+        row.addView(ovf, olp);
 
         minus.setOnClickListener(new View.OnClickListener() {
             @Override
