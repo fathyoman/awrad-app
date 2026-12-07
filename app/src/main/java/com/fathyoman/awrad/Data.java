@@ -110,9 +110,16 @@ public final class Data {
 
     // ---------------------------------------------------------------- assets
 
+    /* 1.474 (Main): the app's own title file is read from the APK only. A content pack may carry
+       an older titles.json, and it was overriding the shipped row titles (that is why a drawn row
+       could come back with no text title at all). Content still comes from the pack. */
+    private static boolean apkOnlyAsset(String path) {
+        return "titles.json".equals(path);
+    }
+
     public static String readAsset(String path) throws Exception {
-        // applied content packs win over the shipped assets
-        if (contentFile(path) != null) {
+        // applied content packs win over the shipped assets, except the app's own title file
+        if (!apkOnlyAsset(path) && contentFile(path) != null) {
             return new String(readAssetBytes(path), "UTF-8");
         }
         AssetManager am = app.getAssets();
