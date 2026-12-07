@@ -227,7 +227,17 @@ public class PageActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int pad = Ui.dp(this, 8);
-        content.setPadding(pad, pad, pad, Ui.dp(this, 90));
+        /* 1.457 (audit 1.9): the page starts under the status bar, so the cover title was cut at
+           the top edge. Inset the content by the status bar height - display only. */
+        int statusBar = 0;
+        try {
+            int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (id > 0) {
+                statusBar = getResources().getDimensionPixelSize(id);
+            }
+        } catch (Throwable ignored) {
+        }
+        content.setPadding(pad, pad + statusBar, pad, Ui.dp(this, 90));
         if (isMushafPage()) {
             content.setBackgroundColor(0xFFFBF7EA);
         }
@@ -1129,6 +1139,23 @@ public class PageActivity extends Activity {
         // tall empty band above «معاني الكلمات» (the gap on الجوهرة النورانية). Trim the trailing
         // blank lines for display only: the stored text and the admin editor keep it as it is.
         body = body.replaceAll("[ \\t\\u00A0\\r\\n]+$", "");
+        /* 1.457 (audit 1.9): «قال :» and «قالوا :» carry a space before the colon in the data.
+           The stored text stays untouched; only what is drawn is cleaned. */
+        body = body.replaceAll("[ \\t\\u00A0]+:", ":");
+        if (index == 0) {
+            /* 1.457 (audit 1.9): the page title is already in the cover image, and the same words
+               were drawn again as the first line of the text. Drop that one line for display. */
+            String title = Data.pageTitle(pageId);
+            if (title != null && title.length() > 0) {
+                String norm = title.replaceAll("[ \\t\\u00A0]+", " ").trim();
+                int nl = body.indexOf('\n');
+                String firstLine = (nl < 0 ? body : body.substring(0, nl))
+                        .replaceAll("[ \\t\\u00A0]+", " ").trim();
+                if (firstLine.length() > 0 && firstLine.equals(norm)) {
+                    body = nl < 0 ? "" : body.substring(nl + 1);
+                }
+            }
+        }
         // 1.428 (Fathy): the source pages carry long runs of spaces/NBSP right before a full
         // stop, so the TextView breaks the line and the dot ends up alone. Join the dot to the
         // word before it, and drop a line that holds nothing but a dot, for display only: the
