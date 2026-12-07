@@ -49,6 +49,12 @@ MINHAJ = [
     ('mn16', 'صفحة ١٥'),
     ('mn17', 'صفحة ١٦'),
     ('mn18', 'صفحة ١٧ — حزب العناية لمن رام الكفاية'),
+    ('mn19', 'صفحة ١٨'),
+    ('mn20', 'صفحة ١٩'),
+    ('mn21', 'صفحة ٢٠'),
+    ('mn22', 'صفحة ٢١'),
+    ('mn23', 'صفحة ٢٢'),
+    ('mn24', 'صفحة ٢٣'),
     ('mn25', 'صفحة ٢٤ — النسبة الأحمدية'),
     ('mn26', 'صفحة ٢٥'),
     ('mn27', 'صفحة ٢٦'),
@@ -101,9 +107,7 @@ with open(titles_path, encoding='utf-8') as fh:
 
 menu = p2['menu']
 ids = [row.get('id') for row in menu]
-if 'm300' in ids and 'm330' in ids:
-    print('book sections already in the menu, nothing to do')
-    sys.exit(0)
+sections_present = 'm300' in ids and 'm330' in ids
 
 # the row the two sections follow: the last diwan row when it is there, else the anchor
 # the diwan itself was inserted after
@@ -113,6 +117,49 @@ at = (ids.index(anchor) + 1) if anchor else len(menu)
 missing = [(pid, label) for _, _, _, pages in BOOKS for pid, label in pages if pid not in p2['pages']]
 if missing:
     sys.exit('book pages missing from pages2.json: ' + ', '.join(pid for pid, _ in missing))
+
+if sections_present:
+    # The sections are already on the menu (the content pack ships them). Row ids stay as
+    # they are -- a rename is stored per row id -- and only a page that arrived later gets
+    # a new row, inserted in its printed position.
+    used = set()
+
+    def collect(rows_):
+        for r in rows_:
+            used.add(r.get('id'))
+            if r.get('children'):
+                collect(r['children'])
+
+    collect(menu)
+    added = 0
+    for parent_id, _parent_title, _child0, pages in BOOKS:
+        row = next((r for r in menu if r.get('id') == parent_id), None)
+        if row is None:
+            continue
+        kids = row.setdefault('children', [])
+        have = set(k.get('page') for k in kids)
+        for idx, (pid, label) in enumerate(pages):
+            titles.setdefault('pages', {})
+            if not titles['pages'].get(pid):
+                titles['pages'][pid] = label
+            if pid in have:
+                continue
+            n = 340
+            while 'm%d' % n in used:
+                n += 1
+            nid = 'm%d' % n
+            used.add(nid)
+            kids.insert(min(idx, len(kids)), {
+                'id': nid,
+                'geom': {'h': 100.0, 'mt': 8.0, 'mb': 0.0},
+                'title': label,
+                'page': pid,
+            })
+            added += 1
+    dump(p2, pages2_path)
+    dump(titles, titles_path)
+    print('book sections present: %d page row(s) added' % added)
+    sys.exit(0)
 
 rows = []
 for parent_id, parent_title, child0, pages in BOOKS:

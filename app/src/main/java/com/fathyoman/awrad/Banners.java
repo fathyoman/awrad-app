@@ -249,6 +249,22 @@ public final class Banners {
         DRAWN_INSTEAD.put("wasl3", 0xFF122E2C);
     }
 
+    /* 1.478 (Main): every drawn row has to sit in the banners' green family. A row whose own
+       image gave a dark colour reads darker than its neighbours (vggf was 0xFF06111B, luma 15),
+       so anything under the family's floor falls back to the shared default instead. */
+    private static final int DRAWN_DEFAULT = 0xFF112F2B;
+    private static final int DRAWN_MIN_LUMA = 30;
+
+    private static int drawnTint(String pageId, String rowId) {
+        Integer tint = DRAWN_INSTEAD.containsKey(pageId)
+                ? DRAWN_INSTEAD.get(pageId) : DRAWN_INSTEAD.get(rowId);
+        if (tint == null) return 0;
+        int c = tint.intValue();
+        int luma = (int) (0.2126 * ((c >> 16) & 0xFF)
+                + 0.7152 * ((c >> 8) & 0xFF) + 0.0722 * (c & 0xFF));
+        return luma < DRAWN_MIN_LUMA ? DRAWN_DEFAULT : c;
+    }
+
     /* 1.473 (Main): a drawn row with no text title falls back to the title its own row is
        labelled with, so it never drops back to painting the original image. */
     private static final java.util.Map<String, String> DRAWN_TEXT = new java.util.HashMap<String, String>();
@@ -808,9 +824,7 @@ public final class Banners {
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {
-                    Integer tint = DRAWN_INSTEAD.containsKey(pgc)
-                            ? DRAWN_INSTEAD.get(pgc) : DRAWN_INSTEAD.get(idc);
-                    own = drawerRow(a, tc, rowW, rowH, tint == null ? 0 : tint.intValue());
+                    own = drawerRow(a, tc, rowW, rowH, drawnTint(pgc, idc));
                 }
             }
             View tp;
@@ -1067,9 +1081,7 @@ public final class Banners {
                     Bitmap own = (title.length() > 0 && !drawnInstead) ? Img.getSized(a, title, wpx) : null;
                     boolean isBanner = own != null;
                     if (own == null && t != null && t.length() > 0) {
-                        Integer tint = DRAWN_INSTEAD.containsKey(pg)
-                                ? DRAWN_INSTEAD.get(pg) : DRAWN_INSTEAD.get(id);
-                        own = drawerRow(a, t, wpx, hpx, tint == null ? 0 : tint.intValue());
+                        own = drawerRow(a, t, wpx, hpx, drawnTint(pg, id));
                     }
                     if (own != null) {
                         /* 1.464 (review): the fresh row puts the image in with a gap above and
