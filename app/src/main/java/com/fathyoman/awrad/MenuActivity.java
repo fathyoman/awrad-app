@@ -1945,7 +1945,7 @@ public class MenuActivity extends Activity {
                 closeDrawer();
                 openEntry(item);
             }
-        }, null, true, 0.118f, true, true)); // 1.452: taller planks (Fathy 2:47 PM: "الطول يبقى كبير شويه")
+        }, null, true, 0.104f, true, true)); // 1.453: the 100dp floor in Banners.row sets the drawer plank height
         panel.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,

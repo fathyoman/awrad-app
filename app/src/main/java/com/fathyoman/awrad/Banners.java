@@ -207,10 +207,72 @@ public final class Banners {
                     break;
                 }
             }
-            if (!over && lines.size() <= 2) {
+            Paint.FontMetrics fmk = p.getFontMetrics();
+            float lhk = (fmk.descent - fmk.ascent) * 0.96f;
+            /* 1.453: the height has to fit as well - two lines at 96px are taller than the
+               canvas, so the first line was cut at the top and the second at the bottom. */
+            if (!over && lines.size() <= 2 && lhk * lines.size() <= h - 24f) {
                 break;
             }
             size -= 3f;
+        }
+        if (lines != null && lines.size() > 0) {
+            Paint.FontMetrics fm = p.getFontMetrics();
+            float lh = (fm.descent - fm.ascent) * 0.96f;
+            float y = (h - lh * lines.size()) / 2f - fm.ascent;
+            for (int i = 0; i < lines.size(); i++) {
+                cv.drawText(lines.get(i), w / 2f, y, p);
+                y += lh;
+            }
+        }
+        drawnCache.put(key, out);
+        return out;
+    }
+
+    /** 1.453 (Fathy 2:46 PM): the drawer plank drawn at the row's own pixel size - same base,
+     *  same face, one title size for the whole list, and the text measured to fit both the width
+     *  and the height so nothing is cut. */
+    static Bitmap drawerRow(Activity a, String title, int w, int h) {
+        if (w <= 0 || h <= 0) {
+            return null;
+        }
+        if (drawnCache == null) {
+            drawnCache = new android.util.LruCache<String, Bitmap>(32);
+        }
+        String key = "d" + w + "x" + h + ":" + title + "@" + Skin.version();
+        Bitmap hit = drawnCache.get(key);
+        if (hit != null) {
+            return hit;
+        }
+        Bitmap out = base(a, w, h);
+        Canvas cv = new Canvas(out);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(TextPlank.face(a, menuStyle));
+        p.setTextAlign(Paint.Align.CENTER);
+        p.setColor(letterColor());
+        p.setShadowLayer(3f, 0f, 2f, 0xCC000000);
+        p.setSubpixelText(true);
+        float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
+        float maxW = w - 2 * padX;
+        float margin = Math.max(10f, h * 0.08f);
+        float size = Math.min(96f, h * 0.66f);
+        java.util.List<String> lines = null;
+        for (int k = 0; k < 60 && size > 30f; k++) {
+            p.setTextSize(size);
+            lines = TextPlank.wrap(p, title, maxW);
+            boolean over = false;
+            for (int i = 0; i < lines.size(); i++) {
+                if (p.measureText(lines.get(i)) > maxW) {
+                    over = true;
+                    break;
+                }
+            }
+            Paint.FontMetrics fm = p.getFontMetrics();
+            float lh = (fm.descent - fm.ascent) * 0.96f;
+            if (!over && lines.size() <= 2 && lh * lines.size() <= h - 2 * margin) {
+                break;
+            }
+            size -= 2f;
         }
         if (lines != null && lines.size() > 0) {
             Paint.FontMetrics fm = p.getFontMetrics();
@@ -541,14 +603,16 @@ public final class Banners {
             float rowFrac, final Runnable onResize, final boolean imgRows) {
         // original list look: full-width planks, fixed height, dark wood gaps
         int sh = a.getResources().getDisplayMetrics().heightPixels;
-        int rowH = Math.max(Ui.dp(a, 40), (int) (sh * rowFrac));
+        /* 1.453 (Fathy 2:46 PM): the drawer's planks get a 100dp floor so the title has room
+           above and below instead of sitting on the row's edge. */
+        int rowH = Math.max(Ui.dp(a, imgRows ? 100 : 40), (int) (sh * rowFrac));
         final String rid = item == null ? "" : item.optString("id", "");
         final android.content.SharedPreferences rp = a.getSharedPreferences("awrad_ui", Activity.MODE_PRIVATE);
         final int baseDp = Math.round(rowH / a.getResources().getDisplayMetrics().density);
         /* 1.452 (Fathy 2:46 PM): the drawer's rows were mixed heights - a saved per-row height from
            the admin +/− chips stretched the same banner into some rows and squeezed it in others, so
            text sizes differed and titles were cut. In the drawer every row is one height. */
-        final int ovDp = (rid.length() == 0 || imgRows) ? 0 : rp.getInt("drow_" + rid, 0);
+        final int ovDp = (rid.length() == 0 || onResize == null || imgRows) ? 0 : rp.getInt("drow_" + rid, 0);
         if (ovDp > 0) {
             rowH = Ui.dp(a, ovDp);
         }
@@ -571,11 +635,14 @@ public final class Banners {
             String imgc = item == null ? "" : item.optString("title", "");
             Bitmap own = null;
             if (imgRows) {
-                // 1.448 (speed): the drawer decodes at the row width, not at the source size
                 int rowW = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
-                own = imgc.length() > 0 ? Img.getSized(a, imgc, rowW) : null;
-                if (own == null && tc != null && tc.length() > 0) {
-                    own = drawnRow(a, tc);
+                /* 1.453: the row is drawn at its own pixel size with one title size for the whole
+                   list. Stretching each original banner with FIT_XY made every row's title a
+                   different size and jammed long ones against the edge (Fathy 2:46 PM). */
+                if (tc != null && tc.length() > 0) {
+                    own = drawerRow(a, tc, rowW, rowH);
+                } else if (imgc.length() > 0) {
+                    own = Img.getSized(a, imgc, rowW); // a banner with no title text at all
                 }
             }
             View tp;
@@ -811,19 +878,25 @@ public final class Banners {
                     final FrameLayout rv = (FrameLayout) convert;
                     final ImageView iv = (ImageView) rv.getChildAt(0);
                     String title = item == null ? "" : item.optString("title", "");
+                    String pg = item == null ? "" : item.optString("page", "");
+                    String id = item == null ? "" : item.optString("id", "");
+                    String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
+                    /* 1.453: the row is redrawn for the width and height it actually got, so a
+                       recycled row can never keep another row's size or scale type. */
                     int wpx = rv.getWidth() > 0 ? rv.getWidth()
                             : a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
-                    Bitmap own = title.length() > 0 ? Img.getSized(a, title, wpx) : null;
-                    if (own == null) {
-                        String pg = item == null ? "" : item.optString("page", "");
-                        String id = item == null ? "" : item.optString("id", "");
-                        String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
-                        own = t != null && t.length() > 0 ? drawnRow(a, t) : null;
-                    }
+                    int hpx = rv.getHeight() > 0 ? rv.getHeight()
+                            : Math.max(Ui.dp(a, 100),
+                            (int) (a.getResources().getDisplayMetrics().heightPixels * rowFrac));
+                    Bitmap own = t != null && t.length() > 0 ? drawerRow(a, t, wpx, hpx)
+                            : (title.length() > 0 ? Img.getSized(a, title, wpx) : null);
                     if (own != null) {
+                        iv.setScaleType(ImageView.ScaleType.FIT_XY);
+                        iv.setLayoutParams(new FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT, hpx));
                         iv.setImageBitmap(own);
-                        if (title.length() > 0) {
-                            rv.setContentDescription(title);
+                        if (t != null && t.length() > 0) {
+                            rv.setContentDescription(t);
                         }
                         rv.setAlpha(item != null && Data.isHidden(item.optString("id")) ? 0.4f : 1f);
                         final JSONObject it = item;
