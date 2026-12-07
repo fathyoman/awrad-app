@@ -2806,7 +2806,17 @@ public class PageActivity extends Activity {
 
     private void commitInlineEdit(String text, int index) {
         closeInlineEditor();
-        Data.setText(pageId, index, text);
+        /* 1.447 (Fathy): the toast says the edit is saved only when the file on disk really
+           holds it. A failed write keeps the text as a draft and says so. */
+        boolean ok = Data.setText(pageId, index, text);
+        if (!ok) {
+            Extras.saveDraft(pageId, index, text);
+            Extras.audit("text save FAILED " + pageId + "#" + index + " (" + text.length() + " chars)");
+            page = Data.page(pageId);
+            fillContent();
+            toast("تعذّر الحفظ — النص محفوظ كمسودة، اضغط النص تاني وجرّب");
+            return;
+        }
         Extras.clearDraft(pageId, index);
         Extras.markEdited(pageId);
         Extras.audit("text saved " + pageId + "#" + index + " (" + text.length() + " chars)");

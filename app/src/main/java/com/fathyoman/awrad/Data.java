@@ -35,6 +35,9 @@ public final class Data {
     private static JSONObject overlay = null;   // files/overlay/overlay.json
     private static JSONObject theme = null;     // merged theme
     private static File overlayFile;
+    private static File undoDir;
+    /** How many edits the admin can step back through. */
+    private static final int UNDO_DEPTH = 10;
     private static File overlayDir;
     private static Typeface face;
     private static String faceName;
@@ -59,6 +62,7 @@ public final class Data {
         //noinspection ResultOfMethodCallIgnored
         overlayDir.mkdirs();
         overlayFile = new File(overlayDir, "overlay.json");
+        undoDir = new File(overlayDir, "undo");
         try {
             try {
             root = new JSONObject(readAsset("pages2.json"));
@@ -168,11 +172,14 @@ public final class Data {
         }
     }
 
-    public static synchronized void save() {
+    /** Writes the overlay; true only when the file on disk really holds what we wrote. */
+    public static synchronized boolean save() {
+        boolean ok = false;
         try {
+            byte[] bytes = overlay.toString().getBytes("UTF-8");
             File tmp = new File(overlayDir, "overlay.tmp");
             FileOutputStream out = new FileOutputStream(tmp);
-            out.write(overlay.toString().getBytes("UTF-8"));
+            out.write(bytes);
             out.flush();
             out.getFD().sync();
             out.close();
@@ -195,11 +202,32 @@ public final class Data {
                     fo.close();
                 }
             }
-        } catch (Exception ignored) {
+            ok = savedBytesOk(bytes.length);
+        } catch (Exception e) {
+            log("overlay save failed: " + e);
+            ok = false;
         }
+        if (ok) {
+            /* every successful save of any kind - text, image, page, block - reaches the
+               auto-publish, so an admin edit is published within a minute (Fathy). */
+            try {
+                Publish.onSaved();
+            } catch (Throwable ignored) {
+            }
+        }
+        return ok;
+    }
+
+    /** Reads the overlay back: the size must match and the file must parse as JSON. */
+    private static boolean savedBytesOk(int expectLen) {
         try {
-            Publish.onSaved();
-        } catch (Throwable ignored) {
+            if (overlayFile == null || !overlayFile.isFile() || overlayFile.length() != expectLen) {
+                return false;
+            }
+            JSONObject back = readJsonFile(overlayFile);
+            return back.length() > 0 || overlay.length() == 0;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -795,10 +823,11 @@ public final class Data {
         }
     }
 
-    public static void setText(String pageId, int index, String text) {
+    /** True when the new text reached the disk. */
+    public static boolean setText(String pageId, int index, String text) {
         saveUndo();
         Overlay.setText(overlay, pageId, index, text);
-        save();
+        return save();
     }
 
     /** 1.430 (Fathy): the block's own alignment, 0 right / 1 center / 2 left. */
@@ -1138,20 +1167,81 @@ public final class Data {
     // ---------------------------------------------------------------- admin tools
 
     /** One-level undo: snapshot the overlay before each admin mutation. */
+    /** Keeps the last UNDO_DEPTH pre-edit snapshots on disk (u1 = newest). */
     public static void saveUndo() {
         try {
-            prefs.edit().putString("undoOverlay", overlay.toString()).apply();
+            if (undoDir == null) {
+                return;
+            }
+            if (!undoDir.isDirectory() && !undoDir.mkdirs()) {
+                return;
+            }
+            for (int i = UNDO_DEPTH - 1; i >= 1; i--) {
+                File from = new File(undoDir, "u" + i + ".json");
+                if (from.isFile()) {
+                    File to = new File(undoDir, "u" + (i + 1) + ".json");
+                    //noinspection ResultOfMethodCallIgnored
+                    to.delete();
+                    //noinspection ResultOfMethodCallIgnored
+                    from.renameTo(to);
+                }
+            }
+            File tmp = new File(undoDir, "u1.tmp");
+            FileOutputStream o = new FileOutputStream(tmp);
+            o.write(overlay.toString().getBytes("UTF-8"));
+            o.flush();
+            o.getFD().sync();
+            o.close();
+            File f = new File(undoDir, "u1.json");
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(f);
         } catch (Throwable ignored) {
         }
     }
 
+    /** How many undo steps are stored right now. */
+    public static int undoDepth() {
+        int n = 0;
+        if (undoDir != null) {
+            for (int i = 1; i <= UNDO_DEPTH; i++) {
+                if (new File(undoDir, "u" + i + ".json").isFile()) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
     public static boolean canUndo() {
+        if (undoDepth() > 0) {
+            return true;
+        }
         return prefs.getString("undoOverlay", "").length() > 0;
     }
 
-    /** Restores the last pre-edit overlay snapshot. */
+    /** Steps back one edit; each call walks one snapshot further (up to UNDO_DEPTH). */
     public static boolean undo() {
         try {
+            if (undoDir != null) {
+                for (int i = 1; i <= UNDO_DEPTH; i++) {
+                    File f = new File(undoDir, "u" + i + ".json");
+                    if (!f.isFile()) {
+                        continue;
+                    }
+                    JSONObject snap = readJsonFile(f);
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                    if (snap.length() == 0) {
+                        continue;
+                    }
+                    overlay = snap;
+                    save();
+                    theme = mergeTheme();
+                    return true;
+                }
+            }
             String snap = prefs.getString("undoOverlay", "");
             if (snap.length() == 0) {
                 return false;
