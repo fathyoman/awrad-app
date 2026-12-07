@@ -286,26 +286,26 @@ public final class Banners {
 
     /* 1.461b (Main): laid-out planks are cached by title and width - the drawer has hundreds of rows
        and laying every title out again on each scroll was wasted work. */
-    private static android.util.LruCache<String, Plank> plankCache;
+    private static android.util.LruCache<String, Plank> plankLayouts;
 
-    private static android.util.LruCache<String, Plank> plankCache() {
-        if (plankCache == null) {
-            plankCache = new android.util.LruCache<String, Plank>(512);
+    private static android.util.LruCache<String, Plank> plankLayouts() {
+        if (plankLayouts == null) {
+            plankLayouts = new android.util.LruCache<String, Plank>(512);
         }
-        return plankCache;
+        return plankLayouts;
     }
 
     /** 1.461b (Main): 30dp two lines, then 28dp, then 26dp - never below 24dp - and only when none
      *  of those holds the title in two lines is it cut with an ellipsis. One height for every row. */
     static Plank layPlank(Activity a, Paint p, String title, float maxW) {
         String cacheKey = Math.round(maxW) + "|" + title;
-        Plank cached = plankCache().get(cacheKey);
+        Plank cached = plankLayouts().get(cacheKey);
         if (cached != null) {
             p.setTextSize(cached.size);
             return cached;
         }
         Plank made = layPlankUncached(a, p, title, maxW);
-        plankCache().put(cacheKey, made);
+        plankLayouts().put(cacheKey, made);
         return made;
     }
 
