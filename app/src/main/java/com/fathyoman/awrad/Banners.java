@@ -545,7 +545,10 @@ public final class Banners {
         final String rid = item == null ? "" : item.optString("id", "");
         final android.content.SharedPreferences rp = a.getSharedPreferences("awrad_ui", Activity.MODE_PRIVATE);
         final int baseDp = Math.round(rowH / a.getResources().getDisplayMetrics().density);
-        final int ovDp = rid.length() == 0 ? 0 : rp.getInt("drow_" + rid, 0);
+        /* 1.452 (Fathy 2:46 PM): the drawer's rows were mixed heights - a saved per-row height from
+           the admin +/− chips stretched the same banner into some rows and squeezed it in others, so
+           text sizes differed and titles were cut. In the drawer every row is one height. */
+        final int ovDp = (rid.length() == 0 || imgRows) ? 0 : rp.getInt("drow_" + rid, 0);
         if (ovDp > 0) {
             rowH = Ui.dp(a, ovDp);
         }
@@ -596,7 +599,7 @@ public final class Banners {
             FrameLayout.LayoutParams clp = own != null ? lp
                     : new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
-                    ovDp > 0 ? rowH : FrameLayout.LayoutParams.WRAP_CONTENT);
+                    (ovDp > 0 || imgRows) ? rowH : FrameLayout.LayoutParams.WRAP_CONTENT);
             clp.setMargins(0, gap, 0, gap);
             row.addView(tp, clp);
         } else {
