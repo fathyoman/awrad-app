@@ -238,25 +238,6 @@ public final class Banners {
     /** 1.453 (Fathy 2:46 PM): the drawer plank drawn at the row's own pixel size - same base,
      *  same face, one title size for the whole list, and the text measured to fit both the width
      *  and the height so nothing is cut. */
-    /* 1.466 (Main): a row whose own title image has its lettering burned in too small to read next
-       to the banners (vggf: 17.7dp of ink against a 31dp median) is drawn as a plank in that
-       image's own background colour instead. The image stays in the package, the page text is
-       untouched - this is display only. */
-    private static final java.util.Map<String, Integer> DRAWN_INSTEAD = new java.util.HashMap<String, Integer>();
-
-    static {
-        DRAWN_INSTEAD.put("vggf", 0xFF071736);
-        /* 1.467 (Main): the rows whose burned-in lettering is under 20dp of ink - unreadable next
-           to the banners. Colours sampled from each row's own image. */
-        DRAWN_INSTEAD.put("wast5", 0xFF12302C);
-        DRAWN_INSTEAD.put("wast6", 0xFF12302C);
-        DRAWN_INSTEAD.put("gguiu", 0xFF0D2226);
-        DRAWN_INSTEAD.put("m57", 0xFF0D2326);
-        DRAWN_INSTEAD.put("wasl1", 0xFF122F2D);
-        DRAWN_INSTEAD.put("wasl2", 0xFF122F2D);
-        DRAWN_INSTEAD.put("wasl3", 0xFF122F2D);
-    }
-
     static Bitmap drawerRow(Activity a, String title, int w, int h) {
         return drawerRow(a, title, w, h, 0);
     }
@@ -339,18 +320,8 @@ public final class Banners {
     }
 
     private static Plank layPlankUncached(Activity a, Paint p, String title, float maxW) {
-        /* 1.465 (Main): a title that fits one line at 36dp is drawn at 36dp, so short rows read as
-           strong as the banner rows next to them; only a title that needs a second line drops to
-           the 30/28/26 ladder. */
-        float big = Ui.dp(a, 36);
-        p.setTextSize(big);
-        java.util.List<String> single = TextPlank.wrap(p, title, maxW);
-        if (single.size() == 1 && p.measureText(single.get(0)) <= maxW) {
-            Plank one = new Plank();
-            one.size = big;
-            one.lines = single;
-            return one;
-        }
+        /* 1.468 (Main): one size for every drawn row - no per-row size difference. 30dp two lines,
+           then 28, then 26 (floor 24), and only then an ellipsis. */
         float[] cand = {Ui.dp(a, 30), Ui.dp(a, 28), Ui.dp(a, 26)};
         Plank last = null;
         for (int c = 0; c < cand.length; c++) {
@@ -793,16 +764,13 @@ public final class Banners {
                 /* 1.455 (Fathy: "عايزها زي الصور اللي باقات موجوده بالظبط"): a row that has its own
                    banner keeps that exact image - it is only fitted inside the row instead of being
                    stretched by FIT_XY, and the plank base fills the leftover so there is no seam. */
-                boolean drawnInstead = DRAWN_INSTEAD.containsKey(pgc) || DRAWN_INSTEAD.containsKey(idc);
-                if (imgc.length() > 0 && !drawnInstead) {
+                if (imgc.length() > 0) {
                     own = Img.getSized(a, imgc, rowW);
                     isBanner = own != null;
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {
-                    Integer tint = DRAWN_INSTEAD.containsKey(pgc)
-                            ? DRAWN_INSTEAD.get(pgc) : DRAWN_INSTEAD.get(idc);
-                    own = drawerRow(a, tc, rowW, rowH, tint == null ? 0 : tint.intValue());
+                    own = drawerRow(a, tc, rowW, rowH, 0);
                 }
             }
             View tp;
@@ -1052,13 +1020,10 @@ public final class Banners {
                     int wpx = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
                     int hpx = Math.max(Ui.dp(a, 100),
                             (int) (a.getResources().getDisplayMetrics().heightPixels * rowFrac));
-                    boolean drawnInstead = DRAWN_INSTEAD.containsKey(pg) || DRAWN_INSTEAD.containsKey(id);
-                    Bitmap own = (title.length() > 0 && !drawnInstead) ? Img.getSized(a, title, wpx) : null;
+                    Bitmap own = (title.length() > 0) ? Img.getSized(a, title, wpx) : null;
                     boolean isBanner = own != null;
                     if (own == null && t != null && t.length() > 0) {
-                        Integer tint = DRAWN_INSTEAD.containsKey(pg)
-                                ? DRAWN_INSTEAD.get(pg) : DRAWN_INSTEAD.get(id);
-                        own = drawerRow(a, t, wpx, hpx, tint == null ? 0 : tint.intValue());
+                        own = drawerRow(a, t, wpx, hpx, 0);
                     }
                     if (own != null) {
                         /* 1.464 (review): the fresh row puts the image in with a gap above and
