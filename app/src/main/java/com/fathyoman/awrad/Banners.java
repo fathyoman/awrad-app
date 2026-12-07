@@ -568,7 +568,9 @@ public final class Banners {
             String imgc = item == null ? "" : item.optString("title", "");
             Bitmap own = null;
             if (imgRows) {
-                own = imgc.length() > 0 ? Img.get(a, imgc) : null;
+                // 1.448 (speed): the drawer decodes at the row width, not at the source size
+                int rowW = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
+                own = imgc.length() > 0 ? Img.getSized(a, imgc, rowW) : null;
                 if (own == null && tc != null && tc.length() > 0) {
                     own = drawnRow(a, tc);
                 }
@@ -798,6 +800,51 @@ public final class Banners {
             @Override
             public View getView(int position, View convert, ViewGroup parent) {
                 final JSONObject item = cur[0].optJSONObject(position);
+                /* 1.448 (speed): a drawer row is reused while scrolling - only the bitmap and the
+                   click target change, no new FrameLayout/ImageView per row. */
+                if (imgRows && convert instanceof FrameLayout && "imgrow".equals(convert.getTag())
+                        && convert.getChildCount() == 1 && convert.getChildAt(0) instanceof ImageView) {
+                    final FrameLayout rv = (FrameLayout) convert;
+                    final ImageView iv = (ImageView) rv.getChildAt(0);
+                    String title = item == null ? "" : item.optString("title", "");
+                    int wpx = rv.getWidth() > 0 ? rv.getWidth()
+                            : a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
+                    Bitmap own = title.length() > 0 ? Img.getSized(a, title, wpx) : null;
+                    if (own == null) {
+                        String pg = item == null ? "" : item.optString("page", "");
+                        String id = item == null ? "" : item.optString("id", "");
+                        String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
+                        own = t != null && t.length() > 0 ? drawnRow(a, t) : null;
+                    }
+                    if (own != null) {
+                        iv.setImageBitmap(own);
+                        if (title.length() > 0) {
+                            rv.setContentDescription(title);
+                        }
+                        rv.setAlpha(item != null && Data.isHidden(item.optString("id")) ? 0.4f : 1f);
+                        final JSONObject it = item;
+                        rv.setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                if (it != null && opener != null) {
+                                    opener.open(it);
+                                }
+                            }
+                        });
+                        if (longPress != null) {
+                            rv.setOnLongClickListener(new View.OnLongClickListener() {
+                                @Override
+                                public boolean onLongClick(View view) {
+                                    if (it != null) {
+                                        longPress.longPress(it);
+                                    }
+                                    return true;
+                                }
+                            });
+                        }
+                        return rv;
+                    }
+                }
                 View v = row(a, item, new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -822,6 +869,9 @@ public final class Banners {
                             return true;
                         }
                     });
+                }
+                if (imgRows) {
+                    v.setTag("imgrow");
                 }
                 return v;
             }

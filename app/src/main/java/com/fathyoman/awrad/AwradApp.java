@@ -93,6 +93,17 @@ public class AwradApp extends Application {
             public void onActivitySaveInstanceState(android.app.Activity x, android.os.Bundle b) { }
             public void onActivityDestroyed(android.app.Activity x) { }
         });
+        /* 1.448 (speed): the two page JSONs are parsed on a worker; Data.init is synchronized, so
+           any later caller waits for the finished root instead of parsing it on the UI thread. */
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Data.init(AwradApp.this);
+                } catch (Throwable ignored) {
+                }
+            }
+        }, "data-init").start();
         try {
             Data.init(this);
             Extras.init(this);

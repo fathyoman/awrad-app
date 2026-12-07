@@ -1199,4 +1199,18 @@ public class LibraryActivity extends Activity {
                 .setNegativeButton("إلغاء", null)
                 .show();
     }
+    @Override
+    protected void onDestroy() {
+        try {
+            if (web != null) {
+                web.stopLoading();
+                web.loadUrl("about:blank");
+                web.destroy();
+                web = null;
+            }
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
+    }
+
 }

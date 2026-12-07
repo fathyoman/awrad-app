@@ -156,7 +156,7 @@ public class PageActivity extends Activity {
         File overBg = Data.overlayFile(bg);
         Bitmap bgBitmap = null;
         if (overBg != null) {
-            bgBitmap = BitmapFactory.decodeFile(overBg.getAbsolutePath());
+            bgBitmap = decodeFileSampled(overBg.getAbsolutePath(), 1440);
         } else if (bg.length() > 0) {
             bgBitmap = decodeAsset(bg);
         }
@@ -1491,7 +1491,7 @@ public class PageActivity extends Activity {
                 }
                 Bitmap b = null;
                 try {
-                    b = f != null ? BitmapFactory.decodeFile(f.getAbsolutePath())
+                    b = f != null ? decodeFileSampled(f.getAbsolutePath(), 900)
                             : loadSampled(path, 900);
                 } catch (Throwable ignored) {
                 }
@@ -1519,7 +1519,28 @@ public class PageActivity extends Activity {
             addRelics();
         }
         addGharib();
-        addExplain();
+        /* 1.448 (speed): the explain block is read off the UI thread and added after the first
+           frame; the sequence guard drops a load that a rebuilt page has already overtaken. */
+        final String exId = pageId;
+        final int exSeq = ++explainSeq;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final org.json.JSONObject root = ExplainActivity.has(PageActivity.this, exId)
+                        ? ExplainActivity.load(PageActivity.this, exId) : null;
+                if (root == null) {
+                    return;
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (exSeq == explainSeq && contentBox != null) {
+                            addExplain(root);
+                        }
+                    }
+                });
+            }
+        }, "explain-load").start();
         addNames();
         if (gallery.size() + pendingPhotos >= 3) {
             TextView dlAll = Ui.chip(this, "تنزيل كل الصور على الجهاز", 0xFF2E6F5E);
@@ -1580,12 +1601,8 @@ public class PageActivity extends Activity {
      * «معاني الكلمات», for every reader, read from analysis/&lt;page&gt;.json shipped in the app.
      * No button, no admin session, no content pack.
      */
-    private void addExplain() {
+    private void addExplain(org.json.JSONObject root) {
         try {
-            if (pageId == null || !ExplainActivity.has(this, pageId)) {
-                return;
-            }
-            org.json.JSONObject root = ExplainActivity.load(this, pageId);
             if (root == null) {
                 return;
             }
@@ -2310,7 +2327,7 @@ public class PageActivity extends Activity {
             File f = Data.overlayFile(path);
             Bitmap b = null;
             try {
-                b = f != null ? BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+                b = f != null ? decodeFileSampled(f.getAbsolutePath(), 1200) : null;
             } catch (Throwable ignored) {
             }
             if (b == null) {
@@ -3887,13 +3904,35 @@ public class PageActivity extends Activity {
         recreate();
     }
 
+    /** Decodes a file with inSampleSize so a 4000px photo never lands full size in memory. */
+    private static Bitmap decodeFileSampled(String path, int maxW) {
+        try {
+            BitmapFactory.Options probe = new BitmapFactory.Options();
+            probe.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, probe);
+            int sample = 1;
+            int w = probe.outWidth;
+            while (maxW > 0 && w / (sample * 2) >= maxW) {
+                sample *= 2;
+            }
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inSampleSize = sample;
+            return BitmapFactory.decodeFile(path, o);
+        } catch (Throwable e) {
+            Data.log("decode sampled failed: " + path + " " + e);
+            return null;
+        }
+    }
+
     /** Full-screen view of a page image; tap to close. */
     private final java.util.List<Bitmap> gallery = new java.util.ArrayList<Bitmap>();
     private final java.util.List<String> gallerySrc = new java.util.ArrayList<String>();
     private final java.util.List<Integer> galleryIdx = new java.util.ArrayList<Integer>();
     private int fillGen;
+    /** Bumped on every fillContent so a slow explain load cannot land on a newer page. */
+    private int explainSeq;
     private static final java.util.concurrent.ExecutorService PHOTO_POOL =
-            java.util.concurrent.Executors.newSingleThreadExecutor();
+            java.util.concurrent.Executors.newFixedThreadPool(3);
 
     /** Saves the original image bytes to Pictures/Awrad in the phone's gallery. */
     private boolean savePhoto(int idx) {
