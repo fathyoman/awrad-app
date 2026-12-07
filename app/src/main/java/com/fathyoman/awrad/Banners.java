@@ -249,6 +249,21 @@ public final class Banners {
         DRAWN_INSTEAD.put("wasl3", 0xFF122E2C);
     }
 
+    /* 1.473 (Main): a drawn row with no text title falls back to the title its own row is
+       labelled with, so it never drops back to painting the original image. */
+    private static final java.util.Map<String, String> DRAWN_TEXT = new java.util.HashMap<String, String>();
+
+    static {
+        DRAWN_TEXT.put("vggf", "ومن أوراده");
+        DRAWN_TEXT.put("wast5", "آداب المريد مع إخوانه");
+        DRAWN_TEXT.put("wast6", "آداب المريد مع نفسه");
+        DRAWN_TEXT.put("gguiu", "الخامسة والسادسة والسابعة");
+        DRAWN_TEXT.put("wasl1", "وصل");
+        DRAWN_TEXT.put("wasl2", "وصل");
+        DRAWN_TEXT.put("wasl3", "وصل");
+        DRAWN_TEXT.put("m57", "أدعية اليوم والليلة الموصطفوية");
+    }
+
     static Bitmap drawerRow(Activity a, String title, int w, int h) {
         return drawerRow(a, title, w, h, 0);
     }
@@ -268,8 +283,11 @@ public final class Banners {
         Bitmap out = base(a, w, h);
         Canvas cv = new Canvas(out);
         if (tint != 0) {
+            /* 1.473 (review): 255 buried the wood pattern and the gradient under a flat colour;
+               155 keeps them visible and the row reads like the banners around it. */
             Paint tp = new Paint();
             tp.setColor(tint);
+            tp.setAlpha(155);
             cv.drawRect(0, 0, w, h, tp);
         }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -769,6 +787,9 @@ public final class Banners {
             String pgc = item == null ? "" : item.optString("page", "");
             String idc = item == null ? "" : item.optString("id", "");
             String tc = pgc.length() > 0 ? Data.pageTitle(pgc) : Data.sectionTitle(idc);
+            if (tc == null || tc.length() == 0) {
+                tc = DRAWN_TEXT.containsKey(pgc) ? DRAWN_TEXT.get(pgc) : DRAWN_TEXT.get(idc);
+            }
             boolean isSec = item != null && item.optJSONArray("children") != null
                     && item.optJSONArray("children").length() > 0;
             String imgc = item == null ? "" : item.optString("title", "");
@@ -1032,6 +1053,9 @@ public final class Banners {
                     String pg = item == null ? "" : item.optString("page", "");
                     String id = item == null ? "" : item.optString("id", "");
                     String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
+                    if (t == null || t.length() == 0) {
+                        t = DRAWN_TEXT.containsKey(pg) ? DRAWN_TEXT.get(pg) : DRAWN_TEXT.get(id);
+                    }
                     /* 1.461b (Main): a recycled row recomputes its size from the screen, never from
                        the view it inherited. rv.getHeight()/getWidth() carried the previous row's
                        size, so a row could come back at another row's height or scale, cut or
