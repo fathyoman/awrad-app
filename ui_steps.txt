@@ -1,16 +1,12 @@
 stop
-start com.fathyoman.awrad/.PageActivity -e page mn01
-sleep 18
-shot c0_mn01
-stop
-start com.fathyoman.awrad/.PageActivity -e page mn25
-sleep 12
-shot c1_mn25
-stop
-start com.fathyoman.awrad/.PageActivity -e page twasl
-sleep 12
-shot c2_twasl
-stop
-start com.fathyoman.awrad/.PageActivity -e page vbn
-sleep 12
-shot c3_vbn
+start com.fathyoman.awrad/.MenuActivity
+sleep 14
+swipe 5 1200 820 1200
+sleep 4
+shot d0_drawer
+swipe 360 1300 360 400
+sleep 3
+shot d1_drawer2
+swipe 360 1300 360 400
+sleep 3
+shot d2_drawer3
