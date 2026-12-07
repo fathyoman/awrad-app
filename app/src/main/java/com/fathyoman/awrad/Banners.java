@@ -255,6 +255,10 @@ public final class Banners {
     private static final int DRAWN_DEFAULT = 0xFF112F2B;
     private static final int DRAWN_MIN_LUMA = 30;
 
+    /* 1.486 (Fathy 76161626): «ومن أوراده» is the one drawer row that reads a step bigger and bold
+       than its neighbours. Every other drawn row keeps the single size layPlank settles on. */
+    private static final String BIG_ROW = "\u0648\u0645\u0646 \u0623\u0648\u0631\u0627\u062f\u0647";
+
     private static int drawnTint(String pageId, String rowId) {
         Integer tint = DRAWN_INSTEAD.containsKey(pageId)
                 ? DRAWN_INSTEAD.get(pageId) : DRAWN_INSTEAD.get(rowId);
@@ -312,7 +316,13 @@ public final class Banners {
         p.setColor(letterColor());
         p.setShadowLayer(3f, 0f, 2f, 0xCC000000);
         p.setSubpixelText(true);
-        float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
+        boolean big = BIG_ROW.equals(title == null ? "" : title.trim());
+        if (big) {
+            p.setFakeBoldText(true);
+        }
+        /* 1.486: the big row also gets a wider box to fit in (3% padding instead of 6%), so the
+           larger size survives the same fit rule: at most two lines, no overflow, ellipsis last. */
+        float padX = big ? Math.max(Ui.dp(a, 10), w * 0.03f) : Math.max(Ui.dp(a, 18), w * 0.06f);
         float maxW = w - 2 * padX;
         float margin = Math.max(Ui.dp(a, 8), h * 0.10f);
         /* 1.460 (Main): the drawn planks read at the banners' own weight. Measured on the drawer
@@ -322,7 +332,9 @@ public final class Banners {
            1.460b (Main): the size is kept as large as the title allows - 30dp, then 28dp, then
            26dp, two lines; when even 26dp needs three lines that one row grows taller instead of
            cutting the title, and the ellipsis is the very last resort. */
-        Plank pl = layPlank(a, p, title, maxW);
+        Plank pl = big
+                ? layPlank(a, p, title, maxW, new float[]{Ui.dp(a, 34), Ui.dp(a, 32), Ui.dp(a, 30)})
+                : layPlank(a, p, title, maxW);
         java.util.List<String> lines = pl.lines;
         if (lines != null && lines.size() > 0) {
             Paint.FontMetrics fm = p.getFontMetrics();
@@ -369,10 +381,28 @@ public final class Banners {
         return made;
     }
 
+    /** 1.486: the same layout with the sizes tried in order, for the one row that reads bigger. */
+    static Plank layPlank(Activity a, Paint p, String title, float maxW, float[] cand) {
+        String cacheKey = Math.round(maxW) + "|" + Math.round(cand[0]) + "|" + title;
+        Plank cached = plankLayouts().get(cacheKey);
+        if (cached != null) {
+            p.setTextSize(cached.size);
+            return cached;
+        }
+        Plank made = layPlankUncached(a, p, title, maxW, cand);
+        plankLayouts().put(cacheKey, made);
+        return made;
+    }
+
     private static Plank layPlankUncached(Activity a, Paint p, String title, float maxW) {
+        return layPlankUncached(a, p, title, maxW,
+                new float[]{Ui.dp(a, 30), Ui.dp(a, 28), Ui.dp(a, 26)});
+    }
+
+    private static Plank layPlankUncached(Activity a, Paint p, String title, float maxW, float[] cand) {
         /* 1.468 (Main): one size for every drawn row - no per-row size difference. 30dp two lines,
-           then 28, then 26 (floor 24), and only then an ellipsis. */
-        float[] cand = {Ui.dp(a, 30), Ui.dp(a, 28), Ui.dp(a, 26)};
+           then 28, then 26 (floor 24), and only then an ellipsis. 1.486: the big row brings its own
+           three sizes. */
         Plank last = null;
         for (int c = 0; c < cand.length; c++) {
             float size = cand[c];
