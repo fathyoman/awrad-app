@@ -447,6 +447,20 @@ public class PageActivity extends Activity {
         setTitle("");
     }
 
+    /**
+     * 1.458: comparison form for page and bar titles: no diacritics, no tatweel, alef forms and
+     * ya/ta-marbuta folded, spacing unified. Used only to decide which drawn line repeats a title.
+     */
+    private static String normTitle(String s) {
+        if (s == null) {
+            return "";
+        }
+        String t = s.replaceAll("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]", "");
+        t = t.replace('\u0623', '\u0627').replace('\u0625', '\u0627').replace('\u0622', '\u0627')
+                .replace('\u0671', '\u0627').replace('\u0649', '\u064A').replace('\u0629', '\u0647');
+        return t.replaceAll("[ \\t\\u00A0\\u200E\\u200F]+", " ").trim();
+    }
+
     // ============================================================ narration (read aloud)
     // Overlay only: the page's own views and texts are untouched; highlights are spans
     // on the existing TextViews and are removed again when playback moves on.
@@ -1145,14 +1159,42 @@ public class PageActivity extends Activity {
         if (index == 0) {
             /* 1.457 (audit 1.9): the page title is already in the cover image, and the same words
                were drawn again as the first line of the text. Drop that one line for display. */
-            String title = Data.pageTitle(pageId);
-            if (title != null && title.length() > 0) {
-                String norm = title.replaceAll("[ \\t\\u00A0]+", " ").trim();
-                int nl = body.indexOf('\n');
-                String firstLine = (nl < 0 ? body : body.substring(0, nl))
-                        .replaceAll("[ \\t\\u00A0]+", " ").trim();
-                if (firstLine.length() > 0 && firstLine.equals(norm)) {
-                    body = nl < 0 ? "" : body.substring(nl + 1);
+            /* 1.458 (audit 1.9): the same words also sit in the reader's top bar, and 1.457 only
+               compared them with the stored page title, so a page whose bar text differs kept the
+               repeated line. Compare the first three lines against both the page title and the bar
+               text, normalised; only the matching line goes, and only from what is drawn. */
+            java.util.List<String> wanted = new java.util.ArrayList<>();
+            String tTitle = normTitle(Data.pageTitle(pageId));
+            if (tTitle.length() >= 3) {
+                wanted.add(tTitle);
+            }
+            String tBar = normTitle(Data.barTitle(pageId));
+            if (tBar.length() >= 3 && !wanted.contains(tBar)) {
+                wanted.add(tBar);
+            }
+            if (!wanted.isEmpty()) {
+                String[] lines = body.split("\n", -1);
+                StringBuilder kept = new StringBuilder();
+                boolean firstKept = true;
+                boolean dropped = false;
+                int seen = 0;
+                for (int i = 0; i < lines.length; i++) {
+                    String lineNorm = normTitle(lines[i]);
+                    if (!dropped && seen < 3 && lineNorm.length() > 0) {
+                        seen++;
+                        if (wanted.contains(lineNorm)) {
+                            dropped = true;
+                            continue;
+                        }
+                    }
+                    if (!firstKept) {
+                        kept.append('\n');
+                    }
+                    kept.append(lines[i]);
+                    firstKept = false;
+                }
+                if (dropped) {
+                    body = kept.toString();
                 }
             }
         }
