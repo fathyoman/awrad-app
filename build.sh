@@ -73,11 +73,16 @@ VN="${VERSION_NAME:-1.0}"
 # version.txt wins when it is there: the version this build carries is a repo fact, so bumping it
 # does not need an edit to .github/workflows (the PAT cannot update workflow files).
 if [ -f version.txt ]; then
-  _vc=$(cut -d' ' -f1 version.txt | tr -d ' \n')
-  _vn=$(cut -d' ' -f2 version.txt | tr -d ' \n')
-  [ -n "$_vc" ] && VC="$_vc"
-  [ -n "$_vn" ] && VN="$_vn"
-  echo "== version from version.txt: $VC / $VN"
+  # version.txt holds the version exactly as it must appear in versionName ("1.478").
+  # versionCode is the same line with every non-digit dropped, so the two cannot drift
+  # apart again: six releases shipped versionName "1477" instead of "1.477".
+  _ver=$(head -n1 version.txt | tr -d ' \t\r\n')
+  if [ -n "$_ver" ]; then
+    VN="$_ver"
+    VC=$(printf '%s' "$_ver" | tr -cd '0-9')
+    [ -n "$VC" ] || { echo "FAIL: no digits in version.txt: $_ver"; exit 1; }
+    echo "== version from version.txt: $VC / $VN"
+  fi
 fi
 sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VN\"/" \
@@ -89,7 +94,7 @@ sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
   -A "$APP/assets" \
   --min-sdk-version 21 \
   --target-sdk-version 33 \
-  --version-code "${VERSION_CODE:-1}" --version-name "${VERSION_NAME:-1.0}" \
+  --version-code "$VC" --version-name "$VN" \
   "$OUT/res.zip"
 
 echo "== javac"
