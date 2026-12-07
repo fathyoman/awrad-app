@@ -1,12 +1,16 @@
+stop
 start com.fathyoman.awrad/.PageActivity -e page mn01
 sleep 18
-shot c0_cover
-swipe 700 1700 700 900
-sleep 3
-shot c1_cover_scrolled
-start com.fathyoman.awrad/.PageActivity -e page mn02
+shot c0_mn01
+stop
+start com.fathyoman.awrad/.PageActivity -e page mn25
 sleep 12
-shot c2_mn02
-start com.fathyoman.awrad/.PageActivity -e page wazefa
+shot c1_mn25
+stop
+start com.fathyoman.awrad/.PageActivity -e page twasl
 sleep 12
-shot c3_wazefa
+shot c2_twasl
+stop
+start com.fathyoman.awrad/.PageActivity -e page vbn
+sleep 12
+shot c3_vbn
