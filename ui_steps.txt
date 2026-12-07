@@ -9,48 +9,58 @@ swipe 360 1400 360 700
 sleep 1
 swipe 360 1400 360 700
 sleep 1
-sleep 2
-shot v_vggf
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
 swipe 360 1400 360 700
 sleep 1
 sleep 2
-shot v_wasl7
+shot w_vggf
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
 swipe 360 1400 360 700
 sleep 1
 swipe 360 1400 360 700
@@ -58,4 +68,10 @@ sleep 1
 swipe 360 1400 360 700
 sleep 1
 sleep 2
-shot v_wasl7b
+shot w_wasl7
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+sleep 2
+shot w_wasl7b
