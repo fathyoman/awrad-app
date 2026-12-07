@@ -1,12 +1,14 @@
 start com.fathyoman.awrad/.MenuActivity
 sleep 18
-shot s0_home
+shot p0_home
 swipe 5 1200 820 1200
-sleep 4
-shot s1_drawer
-tap 400 900
-sleep 6
-shot s2_page
-swipe 500 1800 500 900
 sleep 3
-shot s3_scrolled
+shot p1_drawer
+swipe 700 1500 700 700
+sleep 2
+swipe 700 1500 700 700
+sleep 3
+shot p2_drawer_scrolled
+tap 400 1000
+sleep 6
+shot p3_page
