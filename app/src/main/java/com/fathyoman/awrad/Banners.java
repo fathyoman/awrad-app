@@ -803,7 +803,8 @@ public final class Banners {
                 /* 1.448 (speed): a drawer row is reused while scrolling - only the bitmap and the
                    click target change, no new FrameLayout/ImageView per row. */
                 if (imgRows && convert instanceof FrameLayout && "imgrow".equals(convert.getTag())
-                        && convert.getChildCount() == 1 && convert.getChildAt(0) instanceof ImageView) {
+                        && ((FrameLayout) convert).getChildCount() == 1
+                        && ((FrameLayout) convert).getChildAt(0) instanceof ImageView) {
                     final FrameLayout rv = (FrameLayout) convert;
                     final ImageView iv = (ImageView) rv.getChildAt(0);
                     String title = item == null ? "" : item.optString("title", "");
