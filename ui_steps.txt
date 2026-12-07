@@ -4,6 +4,9 @@ shot c0_cover
 swipe 700 1700 700 900
 sleep 3
 shot c1_cover_scrolled
+start com.fathyoman.awrad/.PageActivity -e page mn02
+sleep 12
+shot c2_mn02
 start com.fathyoman.awrad/.PageActivity -e page wazefa
 sleep 12
-shot c2_wazefa
+shot c3_wazefa
