@@ -508,13 +508,22 @@ public final class Data {
      *  menu title, then the class-derived label. Never a raw id or an image
      *  path on screen. */
     public static String pageTitle(String id) {
+        /* 1.475 (review): the order is Fathy's own rename from the admin overlay first, then the
+           shipped titles.json, then the menu row title, then the class label. pageTitle never read
+           customTitle at all, so a page renamed from admin kept showing the old title in the
+           drawer. The image-path guard only rejects a menu row title that is a file name - a title
+           Fathy typed is never a path, so his rename always wins. */
+        String c = customTitle(id);
+        if (c != null && c.length() > 0 && !looksLikePath(c)) {
+            return c;
+        }
         JSONObject pages = titles().optJSONObject("pages");
         String t = pages == null ? "" : pages.optString(id, "");
         if (t.length() > 0) {
             return t;
         }
         t = menuTitleOf(menu(), id);
-        if (t.length() > 0 && !t.startsWith("img/")) {
+        if (t.length() > 0 && !looksLikePath(t)) {
             return t;
         }
         return pageLabel(id);
