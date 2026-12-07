@@ -121,7 +121,7 @@ public final class Banners {
     /** The banner as a themed plank: code-drawn muted dark base + original lettering, tinted. */
     static Bitmap plank(Activity a, String title) {
         if (plankCache == null) {
-            plankCache = new android.util.LruCache<String, Bitmap>(32);
+            plankCache = plankCacheBytes();
         }
         String key = title + "@" + Skin.version();
         Bitmap hit = plankCache.get(key);
@@ -179,7 +179,7 @@ public final class Banners {
     static Bitmap drawnRow(Activity a, String title) {
         int w = 559, h = 169;
         if (drawnCache == null) {
-            drawnCache = new android.util.LruCache<String, Bitmap>(16);
+            drawnCache = plankCacheBytes();
         }
         String key = title + "@" + Skin.version();
         Bitmap hit = drawnCache.get(key);
@@ -237,7 +237,7 @@ public final class Banners {
             return null;
         }
         if (drawnCache == null) {
-            drawnCache = new android.util.LruCache<String, Bitmap>(32);
+            drawnCache = plankCacheBytes();
         }
         String key = "d" + w + "x" + h + ":" + title + "@" + Skin.version();
         Bitmap hit = drawnCache.get(key);
@@ -288,6 +288,20 @@ public final class Banners {
     }
 
     private static android.util.LruCache<String, Bitmap> drawnCache;
+
+    /** 1.454 (review): the drawn planks are cached by BYTES, not by entry count. A row plank is
+     *  ~780x260 px (~810KB), so 32 of them was ~25MB on top of the page images. The cap is an
+     *  eighth of the heap, never more than 8MB. Evicted bitmaps are not recycled: a row that is
+     *  still on screen holds one, and recycling it would throw when it is drawn. */
+    static android.util.LruCache<String, Bitmap> plankCacheBytes() {
+        int maxKb = (int) Math.min(8 * 1024, Runtime.getRuntime().maxMemory() / 1024 / 8);
+        return new android.util.LruCache<String, Bitmap>(maxKb) {
+            @Override
+            protected int sizeOf(String key, Bitmap b) {
+                return b == null ? 0 : b.getByteCount() / 1024;
+            }
+        };
+    }
 
     /** 1.423: side-menu look, Fathy's reference (63666330): heavy Arabic face, light grey, soft shadow,
      *  one tall green ornamental plank per row, title wrapped to two lines. Three near variants to pick from. */
