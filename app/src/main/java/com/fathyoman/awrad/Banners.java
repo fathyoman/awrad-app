@@ -246,6 +246,15 @@ public final class Banners {
 
     static {
         DRAWN_INSTEAD.put("vggf", 0xFF071736);
+        /* 1.467 (Main): the rows whose burned-in lettering is under 20dp of ink - unreadable next
+           to the banners. Colours sampled from each row's own image. */
+        DRAWN_INSTEAD.put("wast5", 0xFF12302C);
+        DRAWN_INSTEAD.put("wast6", 0xFF12302C);
+        DRAWN_INSTEAD.put("gguiu", 0xFF0D2226);
+        DRAWN_INSTEAD.put("m57", 0xFF0D2326);
+        DRAWN_INSTEAD.put("wasl1", 0xFF122F2D);
+        DRAWN_INSTEAD.put("wasl2", 0xFF122F2D);
+        DRAWN_INSTEAD.put("wasl3", 0xFF122F2D);
     }
 
     static Bitmap drawerRow(Activity a, String title, int w, int h) {
@@ -784,14 +793,15 @@ public final class Banners {
                 /* 1.455 (Fathy: "عايزها زي الصور اللي باقات موجوده بالظبط"): a row that has its own
                    banner keeps that exact image - it is only fitted inside the row instead of being
                    stretched by FIT_XY, and the plank base fills the leftover so there is no seam. */
-                boolean drawnInstead = DRAWN_INSTEAD.containsKey(pgc);
+                boolean drawnInstead = DRAWN_INSTEAD.containsKey(pgc) || DRAWN_INSTEAD.containsKey(idc);
                 if (imgc.length() > 0 && !drawnInstead) {
                     own = Img.getSized(a, imgc, rowW);
                     isBanner = own != null;
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {
-                    Integer tint = drawnInstead ? DRAWN_INSTEAD.get(pgc) : null;
+                    Integer tint = DRAWN_INSTEAD.containsKey(pgc)
+                            ? DRAWN_INSTEAD.get(pgc) : DRAWN_INSTEAD.get(idc);
                     own = drawerRow(a, tc, rowW, rowH, tint == null ? 0 : tint.intValue());
                 }
             }
@@ -1042,11 +1052,12 @@ public final class Banners {
                     int wpx = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
                     int hpx = Math.max(Ui.dp(a, 100),
                             (int) (a.getResources().getDisplayMetrics().heightPixels * rowFrac));
-                    boolean drawnInstead = DRAWN_INSTEAD.containsKey(pg);
+                    boolean drawnInstead = DRAWN_INSTEAD.containsKey(pg) || DRAWN_INSTEAD.containsKey(id);
                     Bitmap own = (title.length() > 0 && !drawnInstead) ? Img.getSized(a, title, wpx) : null;
                     boolean isBanner = own != null;
                     if (own == null && t != null && t.length() > 0) {
-                        Integer tint = drawnInstead ? DRAWN_INSTEAD.get(pg) : null;
+                        Integer tint = DRAWN_INSTEAD.containsKey(pg)
+                                ? DRAWN_INSTEAD.get(pg) : DRAWN_INSTEAD.get(id);
                         own = drawerRow(a, t, wpx, hpx, tint == null ? 0 : tint.intValue());
                     }
                     if (own != null) {
