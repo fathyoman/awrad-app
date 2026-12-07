@@ -1,9 +1,9 @@
-start com.fathyoman.awrad/.MenuActivity
-sleep 20
-shot t0_home
-tap 95 200
+start com.fathyoman.awrad/.PageActivity -e page mn01
+sleep 18
+shot c0_cover
+swipe 700 1700 700 900
 sleep 3
-shot t1_drawer_by_tap
-tap 400 900
-sleep 6
-shot t2_page
+shot c1_cover_scrolled
+start com.fathyoman.awrad/.PageActivity -e page wazefa
+sleep 12
+shot c2_wazefa
