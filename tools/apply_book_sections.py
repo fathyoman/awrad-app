@@ -67,7 +67,7 @@ MINHAJ = [
 
 MANWAL = [
     ('mwt01', 'm331', 'مقدمة المنوال'),
-    ('wazefa', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
+    ('mw08', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
     # These three pages are not part of any merged topic (their text is in no other page),
     # so they keep their own row with the id and the label they shipped with. Dropping them
     # left their text reachable only through search.
@@ -75,8 +75,9 @@ MANWAL = [
     ('mw10', 'm338', 'صفحة ٨'),
     ('mw13', 'm339', 'ختام الحضرة'),
     ('mw15', 'm340', 'صفحة ١٣ — ورد التلقين'),
-    ('mwt06', 'm341', 'التغني'),
+    ('mw16', 'm341', 'التغني'),
     ('mwt07', 'm342', 'التوسل بأهل الخير'),
+    ('mwt08', 'm364', 'الذكرة'),
     ('mwt09', 'm344', 'الصوفي'),
     ('mwt10', 'm362', 'التصوف'),
     ('mwt11', 'm345', 'الصوفية'),
