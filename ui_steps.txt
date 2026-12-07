@@ -1,14 +1,96 @@
 start com.fathyoman.awrad/.MenuActivity
-sleep 20
-shot p0_home
-swipe 5 1200 820 1200
-sleep 3
-shot p1_drawer
-swipe 700 1500 700 700
+sleep 15
+shot meas_home
+stop
+sh am start -W -n com.fathyoman.awrad/.MenuActivity
 sleep 2
-swipe 700 1500 700 700
-sleep 3
-shot p2_drawer_scrolled
-tap 400 1000
+stop
+sh am start -W -n com.fathyoman.awrad/.MenuActivity
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.MenuActivity
 sleep 6
-shot p3_page
+sh am start -W -n com.fathyoman.awrad/.MenuActivity
+sleep 6
+sh dumpsys gfxinfo com.fathyoman.awrad
+sh dumpsys gfxinfo com.fathyoman.awrad reset
+swipe 5 1200 820 1200
+sh dumpsys gfxinfo com.fathyoman.awrad
+sh dumpsys gfxinfo com.fathyoman.awrad reset
+swipe 700 1500 700 700
+swipe 700 1500 700 700
+swipe 700 1500 700 700
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -W -n com.fathyoman.awrad/.ToolsActivity
+sleep 2
+stop
+sh am start -W -n com.fathyoman.awrad/.ToolsActivity
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.ToolsActivity
+sleep 6
+sh am start -W -n com.fathyoman.awrad/.ToolsActivity
+sleep 6
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wazefa
+sleep 2
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wazefa
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wazefa
+sleep 6
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wazefa
+sleep 6
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page a2222
+sleep 2
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page a2222
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page a2222
+sleep 8
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page a2222
+sleep 8
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page ahkamfkhya
+sleep 2
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page ahkamfkhya
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page ahkamfkhya
+sleep 6
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page ahkamfkhya
+sleep 6
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page nasab
+sleep 2
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page nasab
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page nasab
+sleep 6
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page nasab
+sleep 6
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wagh
+sleep 2
+stop
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wagh
+sleep 2
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wagh
+sleep 6
+sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wagh
+sleep 6
+sh dumpsys gfxinfo com.fathyoman.awrad
+stop
+sh am start -n com.fathyoman.awrad/.PageActivity -e page a2222
+sleep 8
+sh am start -n com.fathyoman.awrad/.PageActivity -e page wagh
+sleep 8
+sh am start -n com.fathyoman.awrad/.PageActivity -e page nasab
+sleep 8
+sh dumpsys meminfo com.fathyoman.awrad
