@@ -1,0 +1,1 @@
+1.455, emulator pixel_6 1080x2400, api 33, swiftshader. Drawer jank after gfxinfo reset.
