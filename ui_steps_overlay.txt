@@ -1,0 +1,17 @@
+stop
+pack
+sh mkdir -p /data/data/com.fathyoman.awrad/files/overlay
+sh cp /data/data/com.fathyoman.awrad/files/content/analysis/overlay.json /data/data/com.fathyoman.awrad/files/overlay/overlay.json
+sh chmod -R 777 /data/data/com.fathyoman.awrad/files/overlay
+sh restorecon -R /data/data/com.fathyoman.awrad/files/overlay
+sh cat /data/data/com.fathyoman.awrad/files/overlay/overlay.json
+start com.fathyoman.awrad/.MenuActivity
+sleep 14
+swipe 5 1200 820 1200
+sleep 3
+shot ov_top
+swipe 360 1700 360 250
+sleep 2
+swipe 360 1700 360 250
+sleep 2
+shot ov_vggf
