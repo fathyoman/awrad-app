@@ -41,6 +41,16 @@ if _os.path.exists(_bp):
         _pg["texts"][0]["chars"] = len(_raw.decode("utf-8"))
         _p2["pages"][_pid] = _pg
         _n += 1
+    # Pages the Manhaj merge folded into a named topic page: the topic page now carries their
+    # text verbatim, so the standalone page goes away instead of shipping the same text twice.
+    # The text stays reachable from the topic row.
+    _absorbed = ["mn09", "mn12", "mn13", "mn26", "mn27", "mn28"]
+    _dropped = [_pid for _pid in _absorbed if _p2["pages"].pop(_pid, None) is not None]
+    for _pid in _absorbed:
+        _shutil.rmtree(_os.path.join(_root, "app/src/main/assets/text", _pid), ignore_errors=True)
+    print("absorbed pages dropped:", len(_dropped), _dropped)
+    _absorbed_ids = list(_absorbed)
+
     json.dump(_p2, open(_p2p, "w", encoding="utf-8"), ensure_ascii=False)
     print("book pages injected:", _n, "pages now", len(_p2["pages"]))
 
@@ -54,6 +64,10 @@ if _os.path.exists(_bp2):
     _meta = json.load(open(_os.path.join(_root, "bookpages", "meta.json"), encoding="utf-8"))
     for _pid, _m in _meta.items():
         _bar[_pid] = _m["bar"]
+    # a page the merge absorbed must not keep a title entry either
+    for _pid in _absorbed_ids:
+        _bar.pop(_pid, None)
+        _tj.get("pages", {}).pop(_pid, None)
     json.dump(_tj, open(_tpath, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("bar titles:", len(_meta))
     _cl = _os.path.join(_root, "app/src/main/assets/changelog.txt")
