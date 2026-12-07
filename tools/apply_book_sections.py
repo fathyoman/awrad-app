@@ -79,9 +79,14 @@ MANWAL = [
     ('a444', 'm363', 'الجوهرة النورانية لمن ابتغى السعادة الأبدية'),
 ]
 
+SAFINA = [
+    ('sf09', 'm371', 'تخميس المضرية'),
+]
+
 BOOKS = [
     ('m300', 'المنهاج النوراني', 'm301', MINHAJ),
     ('m330', 'المنوال الرباني', 'm331', MANWAL),
+    ('m370', 'سفينة النجاة', 'm371', SAFINA),
 ]
 
 
@@ -116,11 +121,26 @@ if sections_present:
     # the book exactly: rows for a page that is no longer its own topic (its text moved into
     # another page) are dropped, the page itself stays in pages2 and in search.
     used = set(ids)
-    added = removed = renamed = 0
-    for parent_id, _parent_title, _child0, pages in BOOKS:
+    added = removed = renamed = created = 0
+    prev_parent = None
+    for parent_id, parent_title, _child0, pages in BOOKS:
         row = next((r for r in menu if r.get('id') == parent_id), None)
         if row is None:
-            continue
+            # A book section the pack does not ship yet: same shape as the ones that are,
+            # placed right after the section before it, so the books stay in one block.
+            row = {
+                'id': parent_id,
+                'geom': {'h': 100.0, 'mt': 10.0, 'mb': 10.0},
+                'title': parent_title,
+                'children': [],
+            }
+            cur_ids = [r.get('id') for r in menu]
+            pos = (cur_ids.index(prev_parent) + 1) if prev_parent in cur_ids else at
+            menu.insert(pos, row)
+            used.add(parent_id)
+            titles.setdefault('sections', {})[parent_id] = parent_title
+            created += 1
+        prev_parent = parent_id
         kids = row.setdefault('children', [])
         by_page = {}
         for k in kids:
@@ -157,7 +177,8 @@ if sections_present:
             added += 1
     dump(p2, pages2_path)
     dump(titles, titles_path)
-    print('book sections present: %d row(s) added, %d renamed, %d dropped' % (added, renamed, removed))
+    print('book sections present: %d row(s) added, %d renamed, %d dropped, %d section(s) created'
+          % (added, renamed, removed, created))
     sys.exit(0)
 
 used_ids = set(ids)
