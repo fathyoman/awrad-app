@@ -282,14 +282,14 @@ public final class Banners {
         }
         Bitmap out = base(a, w, h);
         Canvas cv = new Canvas(out);
-        if (tint != 0) {
-            /* 1.473 (review): 255 buried the wood pattern and the gradient under a flat colour;
-               155 keeps them visible and the row reads like the banners around it. */
-            Paint tp = new Paint();
-            tp.setColor(tint);
-            tp.setAlpha(155);
-            cv.drawRect(0, 0, w, h, tp);
-        }
+        /* 1.477 (Main): every drawn row takes the banners' colour family. A drawn row with no
+           colour of its own (the section rows) was coming out flat navy and stood out against its
+           green neighbours. 155 keeps the wood pattern and the gradient visible. */
+        int fill = tint != 0 ? tint : 0xFF112F2B;
+        Paint tp = new Paint();
+        tp.setColor(fill);
+        tp.setAlpha(155);
+        cv.drawRect(0, 0, w, h, tp);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTypeface(TextPlank.face(a, menuStyle));
         p.setTextAlign(Paint.Align.CENTER);
