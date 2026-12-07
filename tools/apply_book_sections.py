@@ -31,64 +31,64 @@ titles_path = os.path.join(A, 'titles.json')
 # (page id, row title) in printed order. The number is the printed page; the topic is the
 # one the book's own contents page puts on that page.
 MINHAJ = [
-    ('mn01', 'الغلاف'),
-    ('mn02', 'صفحة ١'),
-    ('mn03', 'صفحة ٢ — الورد الإخلاصي'),
-    ('mn04', 'صفحة ٣ — السادات ينتفع بهم في الدنيا وبعد الوفاة'),
-    ('mn05', 'صفحة ٤'),
-    ('mn06', 'صفحة ٥ — عرض الأعمال علي الأقارب'),
-    ('mn07', 'صفحة ٦'),
-    ('mn08', 'صفحة ٧ — وصل'),
-    ('mn09', 'صفحة ٨'),
-    ('mn10', 'صفحة ٩ — ياإلهنا وإله كل شيء يالله'),
-    ('mn11', 'صفحة ١٠ — السلسلة العلية'),
-    ('mn12', 'صفحة ١١'),
-    ('mn13', 'صفحة ١٢'),
-    ('mn14', 'صفحة ١٣ — المنفرجة الباهرة'),
-    ('mn15', 'صفحة ١٤'),
-    ('mn16', 'صفحة ١٥'),
-    ('mn17', 'صفحة ١٦'),
-    ('mn18', 'صفحة ١٧ — حزب العناية لمن رام الكفاية'),
-    ('mn19', 'صفحة ١٨'),
-    ('mn20', 'صفحة ١٩'),
-    ('mn21', 'صفحة ٢٠'),
-    ('mn22', 'صفحة ٢١'),
-    ('mn23', 'صفحة ٢٢'),
-    ('mn24', 'صفحة ٢٣'),
-    ('mn25', 'صفحة ٢٤ — النسبة الأحمدية'),
-    ('mn26', 'صفحة ٢٥'),
-    ('mn27', 'صفحة ٢٦'),
-    ('mn28', 'صفحة ٢٧'),
-    ('alzakera', 'الذخيرة المعدة لكل ضائقة وشدة'),
-    ('alstkasa', 'الإستغاثة المرجوة الإجابة'),
-    ('mn36', 'صفحة ٣٥'),
-    ('mn37', 'المحتويات'),
+    ('mn01', 'm301', 'الغلاف'),
+    ('mn02', 'm302', 'صفحة ١'),
+    ('mn03', 'm303', 'صفحة ٢ — الورد الإخلاصي'),
+    ('mn04', 'm304', 'صفحة ٣ — السادات ينتفع بهم في الدنيا وبعد الوفاة'),
+    ('mn05', 'm305', 'صفحة ٤'),
+    ('mn06', 'm306', 'صفحة ٥ — عرض الأعمال علي الأقارب'),
+    ('mn07', 'm307', 'صفحة ٦'),
+    ('mn08', 'm308', 'صفحة ٧ — وصل'),
+    ('mn09', 'm309', 'صفحة ٨'),
+    ('mn10', 'm310', 'صفحة ٩ — ياإلهنا وإله كل شيء يالله'),
+    ('mn11', 'm311', 'صفحة ١٠ — السلسلة العلية'),
+    ('mn12', 'm312', 'صفحة ١١'),
+    ('mn13', 'm313', 'صفحة ١٢'),
+    ('mn14', 'm314', 'صفحة ١٣ — المنفرجة الباهرة'),
+    ('mn15', 'm315', 'صفحة ١٤'),
+    ('mn16', 'm316', 'صفحة ١٥'),
+    ('mn17', 'm317', 'صفحة ١٦'),
+    ('mn18', 'm318', 'صفحة ١٧ — حزب العناية لمن رام الكفاية'),
+    ('mn19', 'm354', 'صفحة ١٨'),
+    ('mn20', 'm355', 'صفحة ١٩'),
+    ('mn21', 'm356', 'صفحة ٢٠'),
+    ('mn22', 'm357', 'صفحة ٢١'),
+    ('mn23', 'm358', 'صفحة ٢٢'),
+    ('mn24', 'm359', 'صفحة ٢٣'),
+    ('mn25', 'm319', 'صفحة ٢٤ — النسبة الأحمدية'),
+    ('mn26', 'm320', 'صفحة ٢٥'),
+    ('mn27', 'm321', 'صفحة ٢٦'),
+    ('mn28', 'm322', 'صفحة ٢٧'),
+    ('alzakera', 'm360', 'الذخيرة المعدة لكل ضائقة وشدة'),
+    ('alstkasa', 'm361', 'الإستغاثة المرجوة الإجابة'),
+    ('mn36', 'm323', 'صفحة ٣٥'),
+    ('mn37', 'm324', 'المحتويات'),
 ]
 
 MANWAL = [
-    ('mw03', 'صفحة ١'),
-    ('mw04', 'صفحة ٢'),
-    ('mw05', 'صفحة ٣'),
-    ('mw06', 'صفحة ٤'),
-    ('mw07', 'صفحة ٥'),
-    ('mw08', 'صفحة ٦ — الوصية الإخلاصية لمن أراد الولاية الربانية'),
-    ('mw09', 'صفحة ٧'),
-    ('mw10', 'صفحة ٨'),
-    ('mw13', 'صفحة ١١'),
-    ('mw15', 'صفحة ١٣ — ورد التلقين'),
-    ('mw16', 'صفحة ١٤ — التغني'),
-    ('mw17', 'صفحة ١٥'),
-    ('mw18', 'صفحة ١٦'),
-    ('mw19', 'صفحة ١٧ — الذكرة'),
-    ('mw20', 'صفحة ١٨ — الصوفية'),
-    ('mw21', 'صفحة ١٩'),
-    ('mw22', 'صفحة ٢٠'),
-    ('mw23', 'صفحة ٢١ — المنظومة'),
-    ('mw24', 'صفحة ٢٢'),
-    ('mw25', 'صفحة ٢٣'),
-    ('mw26', 'صفحة ٢٤'),
-    ('mw27', 'صفحة ٢٥ — المولد النبوي الشريف'),
-    ('mw28', 'صفحة ٢٦'),
+    ('mw03', 'm331', 'صفحة ١'),
+    ('mw04', 'm332', 'صفحة ٢'),
+    ('mw05', 'm333', 'صفحة ٣'),
+    ('mw06', 'm334', 'صفحة ٤'),
+    ('mw07', 'm335', 'صفحة ٥'),
+    ('mw08', 'm336', 'صفحة ٦ — الوصية الإخلاصية لمن أراد الولاية الربانية'),
+    ('mw09', 'm337', 'صفحة ٧'),
+    ('mw10', 'm338', 'صفحة ٨'),
+    ('mw13', 'm339', 'صفحة ١١'),
+    ('mw15', 'm340', 'صفحة ١٣ — ورد التلقين'),
+    ('mw16', 'm341', 'صفحة ١٤ — التغني'),
+    ('mw17', 'm342', 'صفحة ١٥'),
+    ('mw18', 'm343', 'صفحة ١٦'),
+    ('mw19', 'm344', 'صفحة ١٧ — الذكرة'),
+    ('mw20', 'm345', 'صفحة ١٨ — الصوفية'),
+    ('mw21', 'm346', 'صفحة ١٩'),
+    ('mw22', 'm347', 'صفحة ٢٠'),
+    ('mw23', 'm348', 'صفحة ٢١ — المنظومة'),
+    ('mw24', 'm349', 'صفحة ٢٢'),
+    ('mw25', 'm350', 'صفحة ٢٣'),
+    ('mw26', 'm351', 'صفحة ٢٤'),
+    ('mw27', 'm352', 'صفحة ٢٥ — المولد النبوي الشريف'),
+    ('mw28', 'm353', 'صفحة ٢٦'),
 ]
 
 BOOKS = [
@@ -116,7 +116,8 @@ sections_present = 'm300' in ids and 'm330' in ids
 anchor = 'm283' if 'm283' in ids else ('m170' if 'm170' in ids else None)
 at = (ids.index(anchor) + 1) if anchor else len(menu)
 
-missing = [(pid, label) for _, _, _, pages in BOOKS for pid, label in pages if pid not in p2['pages']]
+missing = [(pid, label) for _, _, _, pages in BOOKS for pid, rid, label in pages
+           if pid not in p2['pages']]
 if missing:
     sys.exit('book pages missing from pages2.json: ' + ', '.join(pid for pid, _ in missing))
 
@@ -140,19 +141,19 @@ if sections_present:
             continue
         kids = row.setdefault('children', [])
         have = set(k.get('page') for k in kids)
-        for idx, (pid, label) in enumerate(pages):
+        for idx, (pid, rid, label) in enumerate(pages):
             titles.setdefault('pages', {})
             if not titles['pages'].get(pid):
                 titles['pages'][pid] = label
             if pid in have:
                 continue
-            n = 340
-            while 'm%d' % n in used:
-                n += 1
-            nid = 'm%d' % n
-            used.add(nid)
+            # the id is fixed per page: a row id is the key the app keeps that row's
+            # state under, so a page that arrives later must not take an id in use
+            if rid in used:
+                sys.exit('row id %s is already used by another row' % rid)
+            used.add(rid)
             kids.insert(min(idx, len(kids)), {
-                'id': nid,
+                'id': rid,
                 'geom': {'h': 100.0, 'mt': 8.0, 'mb': 0.0},
                 'title': label,
                 'page': pid,
@@ -163,13 +164,17 @@ if sections_present:
     print('book sections present: %d page row(s) added' % added)
     sys.exit(0)
 
+used_ids = set(ids)
 rows = []
 for parent_id, parent_title, child0, pages in BOOKS:
     kids = []
     n = int(child0[1:])
-    for pid, label in pages:
+    for pid, rid, label in pages:
+        if rid in used_ids:
+            sys.exit('row id %s is used twice' % rid)
+        used_ids.add(rid)
         kids.append({
-            'id': 'm%d' % n,
+            'id': rid,
             'geom': {'h': 100.0, 'mt': 8.0, 'mb': 0.0},
             'title': label,
             'page': pid,
