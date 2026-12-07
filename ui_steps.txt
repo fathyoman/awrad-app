@@ -3,70 +3,11 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 14
 swipe 5 1200 820 1200
 sleep 3
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-sleep 2
-shot b17a
+sh uiautomator dump /sdcard/d0.xml
+sh cat /sdcard/d0.xml
+shot s0_top
 swipe 360 1400 360 700
 sleep 2
-shot b17b
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-sleep 2
-shot c1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-sleep 2
-shot c2
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-sleep 2
-shot c3
+sh uiautomator dump /sdcard/d1.xml
+sh cat /sdcard/d1.xml
+shot s1_scrolled
