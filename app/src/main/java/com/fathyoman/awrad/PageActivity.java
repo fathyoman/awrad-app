@@ -1161,10 +1161,13 @@ public class PageActivity extends Activity {
                were drawn again as the first line of the text. Drop that one line for display. */
             /* 1.458 (audit 1.9): the same words also sit in the reader's top bar, and 1.457 only
                compared them with the stored page title, so a page whose bar text differs kept the
-               repeated line. Compare the first three lines against both the page title and the bar
-               text, normalised; only the matching line goes, and only from what is drawn. */
+               repeated line. Compare the first three lines against both the stored page title and
+               the bar text, normalised; only the matching line goes, and only from what is drawn. */
+            /* 1.459 (Main): a stored title only. Data.pageTitle falls back to a name built from the
+               page's own first line (twasl, vbn have no stored title), and comparing against that
+               deleted real text. With no stored title nothing is dropped. */
             java.util.List<String> wanted = new java.util.ArrayList<>();
-            String tTitle = normTitle(Data.pageTitle(pageId));
+            String tTitle = normTitle(Data.storedTitle(pageId));
             if (tTitle.length() >= 3) {
                 wanted.add(tTitle);
             }

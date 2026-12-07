@@ -632,6 +632,22 @@ public final class Data {
         return "";
     }
 
+    /** 1.458: a title that is stored for this page - titles.json pages map, then the menu row -
+     *  and never one derived from the page's own first line (firstLineTitle). "" when the page has
+     *  no stored title, so a page named after its first line never loses that line on display. */
+    public static String storedTitle(String id) {
+        JSONObject pages = titles().optJSONObject("pages");
+        String t = pages == null ? "" : pages.optString(id, "");
+        if (t.length() > 0) {
+            return t;
+        }
+        t = menuTitleOf(menu(), id);
+        if (t.length() > 0 && !t.startsWith("img/")) {
+            return t;
+        }
+        return "";
+    }
+
     public static String pageLabel(String id) {
         JSONObject tp = titles().optJSONObject("pages");
         String known = tp == null ? "" : tp.optString(id, "");
