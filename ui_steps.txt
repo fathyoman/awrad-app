@@ -1,5 +1,5 @@
 start com.fathyoman.awrad/.MenuActivity
-sleep 20
+sleep 22
 shot d0_home
 swipe 5 1200 820 1200
 sleep 3
