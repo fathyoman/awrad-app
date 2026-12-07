@@ -567,6 +567,12 @@ public final class Data {
 
     /** Arabic title of a menu node (section), from titles.json. */
     public static String sectionTitle(String menuId) {
+        /* 1.476 (review): a section row has no page, so a rename from the item manager was
+           ignored here - sectionTitle only read titles.json. Fathy's rename comes first. */
+        String c = customTitle(menuId);
+        if (c != null && c.length() > 0 && !looksLikePath(c)) {
+            return c;
+        }
         JSONObject secs = titles().optJSONObject("sections");
         return secs == null ? "" : secs.optString(menuId, "");
     }
@@ -1511,10 +1517,27 @@ public final class Data {
                 t = new JSONObject();
                 overlay.put("titles", t);
             }
+            /* 1.476 (review): the drawer's item manager renames by the row id (m1) while
+               pageTitle() looks the title up by the page id (mokadma), so a rename from the drawer
+               never reached the page title. Store it under the page id the row opens as well. */
+            String pg = "";
+            try {
+                JSONObject node = findNode(menu(), id);
+                if (node != null) {
+                    pg = node.optString("page", "");
+                }
+            } catch (Throwable ignored) {
+            }
             if (name == null || name.length() == 0) {
                 t.remove(id);
+                if (pg.length() > 0 && !pg.equals(id)) {
+                    t.remove(pg);
+                }
             } else {
                 t.put(id, name);
+                if (pg.length() > 0 && !pg.equals(id)) {
+                    t.put(pg, name);
+                }
             }
             save();
         } catch (Exception ignored) {
