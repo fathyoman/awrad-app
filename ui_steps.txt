@@ -1,54 +1,9 @@
 start com.fathyoman.awrad/.MenuActivity
 sleep 20
-shot m0_home
-stop
-sh am start -W -n com.fathyoman.awrad/.MenuActivity
+shot t0_home
+tap 95 200
 sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.MenuActivity
-sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.MenuActivity
-sleep 3
-key 3
-sleep 3
-sh am start -W -n com.fathyoman.awrad/.MenuActivity
-sleep 5
-key 3
-sleep 3
-sh am start -W -n com.fathyoman.awrad/.MenuActivity
-sleep 5
-sh dumpsys gfxinfo com.fathyoman.awrad reset
-swipe 5 1200 820 1200
-sh dumpsys gfxinfo com.fathyoman.awrad
-sh dumpsys gfxinfo com.fathyoman.awrad reset
-swipe 700 1700 700 1100
-swipe 700 1700 700 1100
-swipe 700 1700 700 1100
-sh dumpsys gfxinfo com.fathyoman.awrad
-stop
-sh am start -W -n com.fathyoman.awrad/.PageActivity -e page a2222
-sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.PageActivity -e page ahkamfkhya
-sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.PageActivity -e page nasab
-sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wazefa
-sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.PageActivity -e page wagh
-sleep 3
-stop
-sh am start -W -n com.fathyoman.awrad/.ToolsActivity
-sleep 3
-stop
-sh am start -n com.fathyoman.awrad/.PageActivity -e page a2222
-sleep 8
-sh am start -n com.fathyoman.awrad/.PageActivity -e page ahkamfkhya
-sleep 8
-sh am start -n com.fathyoman.awrad/.PageActivity -e page nasab
-sleep 8
-sh dumpsys meminfo com.fathyoman.awrad
+shot t1_drawer_by_tap
+tap 400 900
+sleep 6
+shot t2_page
