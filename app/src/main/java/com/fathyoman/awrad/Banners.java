@@ -1014,9 +1014,17 @@ public final class Banners {
                         own = drawerRow(a, t, wpx, hpx);
                     }
                     if (own != null) {
+                        /* 1.464 (review): the fresh row puts the image in with a gap above and
+                           below it (row(), clp.setMargins(0, gap, 0, gap)); this path set no
+                           margins, so a recycled row was 2*gap shorter and its planks touched the
+                           ones around it. Same gap, same margins, same height here. */
+                        int gapR = Math.max(Ui.dp(a, 1),
+                                (int) (a.getResources().getDisplayMetrics().heightPixels * 0.0028f));
+                        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(
+                                FrameLayout.LayoutParams.MATCH_PARENT, hpx);
+                        ilp.setMargins(0, gapR, 0, gapR);
                         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                        iv.setLayoutParams(new FrameLayout.LayoutParams(
-                                FrameLayout.LayoutParams.MATCH_PARENT, hpx));
+                        iv.setLayoutParams(ilp);
                         iv.setBackgroundDrawable(isBanner
                                 ? new android.graphics.drawable.BitmapDrawable(
                                 a.getResources(), baseRow(a, wpx, hpx)) : null);
