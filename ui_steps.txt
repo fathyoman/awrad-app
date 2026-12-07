@@ -3,27 +3,19 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 14
 swipe 5 1200 820 1200
 sleep 3
-shot a0_top
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+sleep 2
+shot b17a
 swipe 360 1400 360 700
 sleep 2
-shot a1_after_scroll
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 2
-shot a2_vggf
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
-swipe 360 1400 360 700
-sleep 1
+shot b17b
 swipe 360 1400 360 700
 sleep 1
 swipe 360 1400 360 700
@@ -65,10 +57,16 @@ sleep 1
 swipe 360 1400 360 700
 sleep 1
 sleep 2
-shot a3_wasl7
+shot c1
 swipe 360 1400 360 700
 sleep 1
 swipe 360 1400 360 700
 sleep 1
 sleep 2
-shot a4_wasl7b
+shot c2
+swipe 360 1400 360 700
+sleep 1
+swipe 360 1400 360 700
+sleep 1
+sleep 2
+shot c3
