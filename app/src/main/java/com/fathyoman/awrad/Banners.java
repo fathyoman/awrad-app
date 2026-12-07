@@ -255,27 +255,25 @@ public final class Banners {
         float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
         float maxW = w - 2 * padX;
         float margin = Math.max(Ui.dp(a, 8), h * 0.10f);
-        /* 1.455 (Fathy: "انت عامل العنوان كبير قوي"): the drawn plank reads at the banners' own
-           weight - 26dp, shrunk only as far as 20dp for a long title, two lines at most. */
-        float size = Ui.dp(a, 26);
-        float floor = Ui.dp(a, 20);
-        java.util.List<String> lines = null;
-        for (int k = 0; k < 40 && size > floor; k++) {
-            p.setTextSize(size);
-            lines = TextPlank.wrap(p, title, maxW);
-            boolean over = false;
-            for (int i = 0; i < lines.size(); i++) {
-                if (p.measureText(lines.get(i)) > maxW) {
-                    over = true;
-                    break;
-                }
+        /* 1.460 (Main): one fixed size for every drawn plank, and never below 24dp. Measured on
+           the drawer banners (559x169, drawn in the 100dp row): their titles carry 28-52dp of ink
+           (48, 52, 85, 88 px of the 169), while a 26dp plank title carries 31dp - that is why the
+           drawn rows read smaller than the banner rows. 30dp carries 36dp of ink, inside the
+           banners' band. A title that still does not fit two lines is cut with an ellipsis; the
+           font is not shrunk any more. */
+        float size = Ui.dp(a, 30);
+        p.setTextSize(size);
+        java.util.List<String> lines = TextPlank.wrap(p, title, maxW);
+        boolean cut = lines.size() > 2;
+        if (cut) {
+            lines = new java.util.ArrayList<String>(lines.subList(0, 2));
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            String ln = lines.get(i);
+            boolean last = i == lines.size() - 1;
+            if (p.measureText(ln) > maxW || (cut && last)) {
+                lines.set(i, ellipsize(p, ln, maxW, cut && last));
             }
-            Paint.FontMetrics fm = p.getFontMetrics();
-            float lh = (fm.descent - fm.ascent) * 0.96f;
-            if (!over && lines.size() <= 2 && lh * lines.size() <= h - 2 * margin) {
-                break;
-            }
-            size -= 1f;
         }
         if (lines != null && lines.size() > 0) {
             Paint.FontMetrics fm = p.getFontMetrics();
@@ -288,6 +286,19 @@ public final class Banners {
         }
         drawnCache.put(key, out);
         return out;
+    }
+
+    /** 1.460: cut a plank line that cannot fit, with a single ellipsis, at the fixed title size. */
+    private static String ellipsize(Paint p, String s, float maxW, boolean force) {
+        String ell = "\u2026";
+        if (!force && p.measureText(s) <= maxW) {
+            return s;
+        }
+        String t = s;
+        while (t.length() > 0 && p.measureText(t + ell) > maxW) {
+            t = t.substring(0, t.length() - 1).trim();
+        }
+        return t.length() == 0 ? ell : t + ell;
     }
 
     private static android.util.LruCache<String, Bitmap> drawnCache;
