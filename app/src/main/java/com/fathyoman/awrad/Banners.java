@@ -133,6 +133,12 @@ public final class Banners {
         int h = banner == null ? 169 : banner.getHeight();
         Bitmap out = base(a, w, h);
         Canvas cv = new Canvas(out);
+        if (tint != 0) {
+            Paint tp = new Paint();
+            tp.setColor(tint);
+            tp.setAlpha(232);
+            cv.drawRect(0, 0, w, h, tp);
+        }
         if (banner != null) {
             Paint lp = new Paint();
             lp.setColorFilter(new PorterDuffColorFilter(letterColor(), PorterDuff.Mode.SRC_IN));
@@ -232,14 +238,28 @@ public final class Banners {
     /** 1.453 (Fathy 2:46 PM): the drawer plank drawn at the row's own pixel size - same base,
      *  same face, one title size for the whole list, and the text measured to fit both the width
      *  and the height so nothing is cut. */
+    /* 1.466 (Main): a row whose own title image has its lettering burned in too small to read next
+       to the banners (vggf: 17.7dp of ink against a 31dp median) is drawn as a plank in that
+       image's own background colour instead. The image stays in the package, the page text is
+       untouched - this is display only. */
+    private static final java.util.Map<String, Integer> DRAWN_INSTEAD = new java.util.HashMap<String, Integer>();
+
+    static {
+        DRAWN_INSTEAD.put("vggf", 0xFF071736);
+    }
+
     static Bitmap drawerRow(Activity a, String title, int w, int h) {
+        return drawerRow(a, title, w, h, 0);
+    }
+
+    static Bitmap drawerRow(Activity a, String title, int w, int h, int tint) {
         if (w <= 0 || h <= 0) {
             return null;
         }
         if (drawnCache == null) {
             drawnCache = plankCacheBytes();
         }
-        String key = "d" + w + "x" + h + ":" + title + "@" + Skin.version();
+        String key = "d" + w + "x" + h + ":" + tint + ":" + title + "@" + Skin.version();
         Bitmap hit = drawnCache.get(key);
         if (hit != null) {
             return hit;
@@ -764,13 +784,15 @@ public final class Banners {
                 /* 1.455 (Fathy: "عايزها زي الصور اللي باقات موجوده بالظبط"): a row that has its own
                    banner keeps that exact image - it is only fitted inside the row instead of being
                    stretched by FIT_XY, and the plank base fills the leftover so there is no seam. */
-                if (imgc.length() > 0) {
+                boolean drawnInstead = DRAWN_INSTEAD.containsKey(pgc);
+                if (imgc.length() > 0 && !drawnInstead) {
                     own = Img.getSized(a, imgc, rowW);
                     isBanner = own != null;
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {
-                    own = drawerRow(a, tc, rowW, rowH);
+                    Integer tint = drawnInstead ? DRAWN_INSTEAD.get(pgc) : null;
+                    own = drawerRow(a, tc, rowW, rowH, tint == null ? 0 : tint.intValue());
                 }
             }
             View tp;
@@ -1020,10 +1042,12 @@ public final class Banners {
                     int wpx = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
                     int hpx = Math.max(Ui.dp(a, 100),
                             (int) (a.getResources().getDisplayMetrics().heightPixels * rowFrac));
-                    Bitmap own = title.length() > 0 ? Img.getSized(a, title, wpx) : null;
+                    boolean drawnInstead = DRAWN_INSTEAD.containsKey(pg);
+                    Bitmap own = (title.length() > 0 && !drawnInstead) ? Img.getSized(a, title, wpx) : null;
                     boolean isBanner = own != null;
                     if (own == null && t != null && t.length() > 0) {
-                        own = drawerRow(a, t, wpx, hpx);
+                        Integer tint = drawnInstead ? DRAWN_INSTEAD.get(pg) : null;
+                        own = drawerRow(a, t, wpx, hpx, tint == null ? 0 : tint.intValue());
                     }
                     if (own != null) {
                         /* 1.464 (review): the fresh row puts the image in with a gap above and
