@@ -68,5 +68,33 @@ swipe 360 1700 360 250
 sleep 1
 swipe 360 1700 360 250
 sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
 sleep 2
 shot landed
