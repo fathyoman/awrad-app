@@ -284,9 +284,32 @@ public final class Banners {
         boolean ellipsised;
     }
 
-    /** 1.460b (Main): 30dp, then 28dp, then 26dp, two lines; three lines at 26dp when that is what
-     *  the title needs; the ellipsis only when even three lines overflow. */
+    /* 1.461b (Main): laid-out planks are cached by title and width - the drawer has hundreds of rows
+       and laying every title out again on each scroll was wasted work. */
+    private static android.util.LruCache<String, Plank> plankCache;
+
+    private static android.util.LruCache<String, Plank> plankCache() {
+        if (plankCache == null) {
+            plankCache = new android.util.LruCache<String, Plank>(512);
+        }
+        return plankCache;
+    }
+
+    /** 1.461b (Main): 30dp two lines, then 28dp, then 26dp - never below 24dp - and only when none
+     *  of those holds the title in two lines is it cut with an ellipsis. One height for every row. */
     static Plank layPlank(Activity a, Paint p, String title, float maxW) {
+        String cacheKey = Math.round(maxW) + "|" + title;
+        Plank cached = plankCache().get(cacheKey);
+        if (cached != null) {
+            p.setTextSize(cached.size);
+            return cached;
+        }
+        Plank made = layPlankUncached(a, p, title, maxW);
+        plankCache().put(cacheKey, made);
+        return made;
+    }
+
+    private static Plank layPlankUncached(Activity a, Paint p, String title, float maxW) {
         float[] cand = {Ui.dp(a, 30), Ui.dp(a, 28), Ui.dp(a, 26)};
         Plank last = null;
         for (int c = 0; c < cand.length; c++) {
@@ -310,9 +333,9 @@ public final class Banners {
         }
         p.setTextSize(last.size);
         java.util.List<String> ln = last.lines;
-        boolean cut = ln.size() > 3;
+        boolean cut = ln.size() > 2;
         if (cut) {
-            ln = new java.util.ArrayList<String>(ln.subList(0, 3));
+            ln = new java.util.ArrayList<String>(ln.subList(0, 2));
         }
         for (int i = 0; i < ln.size(); i++) {
             String line = ln.get(i);
@@ -324,26 +347,6 @@ public final class Banners {
         last.lines = ln;
         last.ellipsised = cut;
         return last;
-    }
-
-    /** 1.460b: the row height a drawn plank needs at the real row width, so a three-line title is
-     *  shown whole in that row instead of being cut. 0 when two lines are enough. */
-    static int plankHeight(Activity a, String title, int w) {
-        if (title == null || title.length() == 0 || w <= 0) {
-            return 0;
-        }
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setTypeface(TextPlank.face(a, menuStyle));
-        float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
-        Plank pl = layPlank(a, p, title, w - 2 * padX);
-        if (pl.lines == null || pl.lines.size() <= 2) {
-            return 0;
-        }
-        Paint.FontMetrics fm = p.getFontMetrics();
-        float lh = (fm.descent - fm.ascent) * 0.96f;
-        float text = lh * pl.lines.size();
-        float margin = Math.max(Ui.dp(a, 8), text * 0.10f);
-        return Math.round(text + 2 * margin);
     }
 
     /** 1.460: cut a plank line that cannot fit, with a single ellipsis, at the fixed title size. */
@@ -725,17 +728,6 @@ public final class Banners {
             rowH = Ui.dp(a, ovDp);
         }
         final int curDp = ovDp > 0 ? ovDp : baseDp;
-        /* 1.460b (Main): a drawn row whose title needs three lines at 26dp gets the extra height
-           it needs - that row only - instead of a cut title. */
-        if (imgRows && clean && item != null && item.optString("title", "").length() == 0) {
-            String pg0 = item.optString("page", "");
-            String id0 = item.optString("id", "");
-            String t0 = pg0.length() > 0 ? Data.pageTitle(pg0) : Data.sectionTitle(id0);
-            int need = plankHeight(a, t0, a.getResources().getDisplayMetrics().widthPixels * 72 / 100);
-            if (need > rowH) {
-                rowH = need;
-            }
-        }
         int gap = Math.max(Ui.dp(a, 1), (int) (sh * 0.0028f)); // very small gaps (Fathy 43068890)
         FrameLayout row = new FrameLayout(a);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
@@ -1009,12 +1001,12 @@ public final class Banners {
                     String pg = item == null ? "" : item.optString("page", "");
                     String id = item == null ? "" : item.optString("id", "");
                     String t = pg.length() > 0 ? Data.pageTitle(pg) : Data.sectionTitle(id);
-                    /* 1.453: the row is redrawn for the width and height it actually got, so a
-                       recycled row can never keep another row's size or scale type. */
-                    int wpx = rv.getWidth() > 0 ? rv.getWidth()
-                            : a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
-                    int hpx = rv.getHeight() > 0 ? rv.getHeight()
-                            : Math.max(Ui.dp(a, 100),
+                    /* 1.461b (Main): a recycled row recomputes its size from the screen, never from
+                       the view it inherited. rv.getHeight()/getWidth() carried the previous row's
+                       size, so a row could come back at another row's height or scale, cut or
+                       squashed. Title size, ellipsis, scale type and height are all set here. */
+                    int wpx = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
+                    int hpx = Math.max(Ui.dp(a, 100),
                             (int) (a.getResources().getDisplayMetrics().heightPixels * rowFrac));
                     Bitmap own = title.length() > 0 ? Img.getSized(a, title, wpx) : null;
                     boolean isBanner = own != null;
