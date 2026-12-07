@@ -66,29 +66,17 @@ MINHAJ = [
 ]
 
 MANWAL = [
-    ('mw03', 'm331', 'صفحة ١'),
-    ('mw04', 'm332', 'صفحة ٢'),
-    ('mw05', 'm333', 'صفحة ٣'),
-    ('mw06', 'm334', 'صفحة ٤'),
-    ('mw07', 'm335', 'صفحة ٥'),
-    ('mw08', 'm336', 'صفحة ٦ — الوصية الإخلاصية لمن أراد الولاية الربانية'),
-    ('mw09', 'm337', 'صفحة ٧'),
-    ('mw10', 'm338', 'صفحة ٨'),
-    ('mw13', 'm339', 'صفحة ١١'),
-    ('mw15', 'm340', 'صفحة ١٣ — ورد التلقين'),
-    ('mw16', 'm341', 'صفحة ١٤ — التغني'),
-    ('mw17', 'm342', 'صفحة ١٥'),
-    ('mw18', 'm343', 'صفحة ١٦'),
-    ('mw19', 'm344', 'صفحة ١٧ — الذكرة'),
-    ('mw20', 'm345', 'صفحة ١٨ — الصوفية'),
-    ('mw21', 'm346', 'صفحة ١٩'),
-    ('mw22', 'm347', 'صفحة ٢٠'),
-    ('mw23', 'm348', 'صفحة ٢١ — المنظومة'),
-    ('mw24', 'm349', 'صفحة ٢٢'),
-    ('mw25', 'm350', 'صفحة ٢٣'),
-    ('mw26', 'm351', 'صفحة ٢٤'),
-    ('mw27', 'm352', 'صفحة ٢٥ — المولد النبوي الشريف'),
-    ('mw28', 'm353', 'صفحة ٢٦'),
+    ('mwt01', 'm331', 'مقدمة المنوال'),
+    ('wazefa', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
+    ('mw13', 'm339', 'ختام الحضرة'),
+    ('mwt06', 'm341', 'التغني'),
+    ('mwt07', 'm342', 'التوسل بأهل الخير'),
+    ('mwt09', 'm344', 'الصوفي'),
+    ('mwt10', 'm362', 'التصوف'),
+    ('mwt11', 'm345', 'الصوفية'),
+    ('mwt12', 'm348', 'المنظومة'),
+    ('mwt13', 'm352', 'المولد النبوي الشريف'),
+    ('a444', 'm363', 'الجوهرة النورانية لمن ابتغى السعادة الأبدية'),
 ]
 
 BOOKS = [
@@ -122,33 +110,41 @@ if missing:
     sys.exit('book pages missing from pages2.json: ' + ', '.join(pid for pid, _ in missing))
 
 if sections_present:
-    # The sections are already on the menu (the content pack ships them). Row ids stay as
-    # they are -- a rename is stored per row id -- and only a page that arrived later gets
-    # a new row, inserted in its printed position.
-    used = set()
-
-    def collect(rows_):
-        for r in rows_:
-            used.add(r.get('id'))
-            if r.get('children'):
-                collect(r['children'])
-
-    collect(menu)
-    added = 0
+    # The sections are already on the menu (the content pack ships them). A row id is the
+    # key the app keeps that row's state under, so a row that stays keeps its id; a page
+    # that arrives later takes the id reserved for it. The child list is then made to match
+    # the book exactly: rows for a page that is no longer its own topic (its text moved into
+    # another page) are dropped, the page itself stays in pages2 and in search.
+    used = set(ids)
+    added = removed = renamed = 0
     for parent_id, _parent_title, _child0, pages in BOOKS:
         row = next((r for r in menu if r.get('id') == parent_id), None)
         if row is None:
             continue
         kids = row.setdefault('children', [])
+        by_page = {}
+        for k in kids:
+            by_page.setdefault(k.get('page'), k)
+        wanted = set(pid for pid, _rid, _label in pages)
+        kept = []
+        for k in kids:
+            if k.get('page') in wanted and by_page.get(k.get('page')) is k:
+                kept.append(k)
+            else:
+                removed += 1
+        kids[:] = kept
         have = set(k.get('page') for k in kids)
         for idx, (pid, rid, label) in enumerate(pages):
             titles.setdefault('pages', {})
-            if not titles['pages'].get(pid):
+            cur = titles['pages'].get(pid)
+            if not cur or cur.startswith('صفحة '):
                 titles['pages'][pid] = label
             if pid in have:
+                k = by_page[pid]
+                if k.get('title') != label:
+                    k['title'] = label
+                    renamed += 1
                 continue
-            # the id is fixed per page: a row id is the key the app keeps that row's
-            # state under, so a page that arrives later must not take an id in use
             if rid in used:
                 sys.exit('row id %s is already used by another row' % rid)
             used.add(rid)
@@ -161,7 +157,7 @@ if sections_present:
             added += 1
     dump(p2, pages2_path)
     dump(titles, titles_path)
-    print('book sections present: %d page row(s) added' % added)
+    print('book sections present: %d row(s) added, %d renamed, %d dropped' % (added, renamed, removed))
     sys.exit(0)
 
 used_ids = set(ids)
