@@ -255,26 +255,15 @@ public final class Banners {
         float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
         float maxW = w - 2 * padX;
         float margin = Math.max(Ui.dp(a, 8), h * 0.10f);
-        /* 1.460 (Main): one fixed size for every drawn plank, and never below 24dp. Measured on
-           the drawer banners (559x169, drawn in the 100dp row): their titles carry 28-52dp of ink
-           (48, 52, 85, 88 px of the 169), while a 26dp plank title carries 31dp - that is why the
-           drawn rows read smaller than the banner rows. 30dp carries 36dp of ink, inside the
-           banners' band. A title that still does not fit two lines is cut with an ellipsis; the
-           font is not shrunk any more. */
-        float size = Ui.dp(a, 30);
-        p.setTextSize(size);
-        java.util.List<String> lines = TextPlank.wrap(p, title, maxW);
-        boolean cut = lines.size() > 2;
-        if (cut) {
-            lines = new java.util.ArrayList<String>(lines.subList(0, 2));
-        }
-        for (int i = 0; i < lines.size(); i++) {
-            String ln = lines.get(i);
-            boolean last = i == lines.size() - 1;
-            if (p.measureText(ln) > maxW || (cut && last)) {
-                lines.set(i, ellipsize(p, ln, maxW, cut && last));
-            }
-        }
+        /* 1.460 (Main): the drawn planks read at the banners' own weight. Measured on the drawer
+           banners (559x169, drawn in the 100dp row): their titles carry 28-52dp of ink (48, 52, 85,
+           88 px of the 169), a 26dp plank title carried 31dp - that is why the drawn rows looked
+           smaller. 30dp carries 36dp of ink, inside that band.
+           1.460b (Main): the size is kept as large as the title allows - 30dp, then 28dp, then
+           26dp, two lines; when even 26dp needs three lines that one row grows taller instead of
+           cutting the title, and the ellipsis is the very last resort. */
+        Plank pl = layPlank(a, p, title, maxW);
+        java.util.List<String> lines = pl.lines;
         if (lines != null && lines.size() > 0) {
             Paint.FontMetrics fm = p.getFontMetrics();
             float lh = (fm.descent - fm.ascent) * 0.96f;
@@ -286,6 +275,75 @@ public final class Banners {
         }
         drawnCache.put(key, out);
         return out;
+    }
+
+    /** 1.460b: the laid-out title of one drawn plank: the size it settled on and its lines. */
+    static final class Plank {
+        float size;
+        java.util.List<String> lines;
+        boolean ellipsised;
+    }
+
+    /** 1.460b (Main): 30dp, then 28dp, then 26dp, two lines; three lines at 26dp when that is what
+     *  the title needs; the ellipsis only when even three lines overflow. */
+    static Plank layPlank(Activity a, Paint p, String title, float maxW) {
+        float[] cand = {Ui.dp(a, 30), Ui.dp(a, 28), Ui.dp(a, 26)};
+        Plank last = null;
+        for (int c = 0; c < cand.length; c++) {
+            float size = cand[c];
+            p.setTextSize(size);
+            java.util.List<String> ln = TextPlank.wrap(p, title, maxW);
+            boolean over = false;
+            for (int i = 0; i < ln.size(); i++) {
+                if (p.measureText(ln.get(i)) > maxW) {
+                    over = true;
+                    break;
+                }
+            }
+            Plank pl = new Plank();
+            pl.size = size;
+            pl.lines = ln;
+            if (!over && ln.size() <= 2) {
+                return pl;
+            }
+            last = pl;
+        }
+        p.setTextSize(last.size);
+        java.util.List<String> ln = last.lines;
+        boolean cut = ln.size() > 3;
+        if (cut) {
+            ln = new java.util.ArrayList<String>(ln.subList(0, 3));
+        }
+        for (int i = 0; i < ln.size(); i++) {
+            String line = ln.get(i);
+            boolean lastLine = i == ln.size() - 1;
+            if (p.measureText(line) > maxW || (cut && lastLine)) {
+                ln.set(i, ellipsize(p, line, maxW, cut && lastLine));
+            }
+        }
+        last.lines = ln;
+        last.ellipsised = cut;
+        return last;
+    }
+
+    /** 1.460b: the row height a drawn plank needs at the real row width, so a three-line title is
+     *  shown whole in that row instead of being cut. 0 when two lines are enough. */
+    static int plankHeight(Activity a, String title, int w) {
+        if (title == null || title.length() == 0 || w <= 0) {
+            return 0;
+        }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTypeface(TextPlank.face(a, menuStyle));
+        float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
+        Plank pl = layPlank(a, p, title, w - 2 * padX);
+        if (pl.lines == null || pl.lines.size() <= 2) {
+            return 0;
+        }
+        Paint.FontMetrics fm = p.getFontMetrics();
+        float lh = (fm.descent - fm.ascent) * 0.96f;
+        float text = lh * pl.lines.size();
+        float margin = Math.max(Ui.dp(a, 8), text * 0.10f);
+        return Math.round(text + 2 * margin);
     }
 
     /** 1.460: cut a plank line that cannot fit, with a single ellipsis, at the fixed title size. */
@@ -667,6 +725,17 @@ public final class Banners {
             rowH = Ui.dp(a, ovDp);
         }
         final int curDp = ovDp > 0 ? ovDp : baseDp;
+        /* 1.460b (Main): a drawn row whose title needs three lines at 26dp gets the extra height
+           it needs - that row only - instead of a cut title. */
+        if (imgRows && clean && item != null && item.optString("title", "").length() == 0) {
+            String pg0 = item.optString("page", "");
+            String id0 = item.optString("id", "");
+            String t0 = pg0.length() > 0 ? Data.pageTitle(pg0) : Data.sectionTitle(id0);
+            int need = plankHeight(a, t0, a.getResources().getDisplayMetrics().widthPixels * 72 / 100);
+            if (need > rowH) {
+                rowH = need;
+            }
+        }
         int gap = Math.max(Ui.dp(a, 1), (int) (sh * 0.0028f)); // very small gaps (Fathy 43068890)
         FrameLayout row = new FrameLayout(a);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
