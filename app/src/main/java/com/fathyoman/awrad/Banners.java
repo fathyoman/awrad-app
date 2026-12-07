@@ -576,10 +576,10 @@ public final class Banners {
             View tp;
             if (own != null) {
                 /* Fathy: the drawer rows are the original banner images - the title is inside the
-                   image, so nothing is drawn over it. */
+                   image, so nothing is drawn over it. The image fills the row exactly as the
+                   original plank did (same row height, same FIT_XY). */
                 ImageView iv = new ImageView(a);
-                iv.setScaleType(ovDp > 0 ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.FIT_XY);
-                iv.setAdjustViewBounds(ovDp == 0);
+                iv.setScaleType(ImageView.ScaleType.FIT_XY);
                 iv.setImageBitmap(own);
                 tp = iv;
             } else {
@@ -591,7 +591,8 @@ public final class Banners {
                 row.setContentDescription(tc);
                 tp.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             }
-            FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams clp = own != null ? lp
+                    : new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     ovDp > 0 ? rowH : FrameLayout.LayoutParams.WRAP_CONTENT);
             clp.setMargins(0, gap, 0, gap);
