@@ -3907,7 +3907,7 @@ public class PageActivity extends Activity {
     /** Decodes a file with inSampleSize so a 4000px photo never lands full size in memory. */
     private static Bitmap decodeFileSampled(String path, int maxW) {
         try {
-            BitmapFactory.Options probe = new BitmapFactory.Options();
+            BitmapFactory.Options probe = new BitmapFactory.Options(); // inSampleSize needs the bounds first
             probe.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(path, probe);
             int sample = 1;
