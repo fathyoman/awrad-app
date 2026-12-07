@@ -310,6 +310,18 @@ public final class Banners {
     }
 
     private static Plank layPlankUncached(Activity a, Paint p, String title, float maxW) {
+        /* 1.465 (Main): a title that fits one line at 36dp is drawn at 36dp, so short rows read as
+           strong as the banner rows next to them; only a title that needs a second line drops to
+           the 30/28/26 ladder. */
+        float big = Ui.dp(a, 36);
+        p.setTextSize(big);
+        java.util.List<String> single = TextPlank.wrap(p, title, maxW);
+        if (single.size() == 1 && p.measureText(single.get(0)) <= maxW) {
+            Plank one = new Plank();
+            one.size = big;
+            one.lines = single;
+            return one;
+        }
         float[] cand = {Ui.dp(a, 30), Ui.dp(a, 28), Ui.dp(a, 26)};
         Plank last = null;
         for (int c = 0; c < cand.length; c++) {
