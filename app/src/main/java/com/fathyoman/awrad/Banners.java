@@ -267,6 +267,11 @@ public final class Banners {
         }
         Bitmap out = base(a, w, h);
         Canvas cv = new Canvas(out);
+        if (tint != 0) {
+            Paint tp = new Paint();
+            tp.setColor(tint);
+            cv.drawRect(0, 0, w, h, tp);
+        }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTypeface(TextPlank.face(a, menuStyle));
         p.setTextAlign(Paint.Align.CENTER);
