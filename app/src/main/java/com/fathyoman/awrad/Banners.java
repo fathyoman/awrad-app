@@ -254,10 +254,13 @@ public final class Banners {
         p.setSubpixelText(true);
         float padX = Math.max(Ui.dp(a, 18), w * 0.06f);
         float maxW = w - 2 * padX;
-        float margin = Math.max(10f, h * 0.08f);
-        float size = Math.min(96f, h * 0.66f);
+        float margin = Math.max(Ui.dp(a, 8), h * 0.10f);
+        /* 1.455 (Fathy: "انت عامل العنوان كبير قوي"): the drawn plank reads at the banners' own
+           weight - 26dp, shrunk only as far as 20dp for a long title, two lines at most. */
+        float size = Ui.dp(a, 26);
+        float floor = Ui.dp(a, 20);
         java.util.List<String> lines = null;
-        for (int k = 0; k < 60 && size > 30f; k++) {
+        for (int k = 0; k < 40 && size > floor; k++) {
             p.setTextSize(size);
             lines = TextPlank.wrap(p, title, maxW);
             boolean over = false;
@@ -272,7 +275,7 @@ public final class Banners {
             if (!over && lines.size() <= 2 && lh * lines.size() <= h - 2 * margin) {
                 break;
             }
-            size -= 2f;
+            size -= 1f;
         }
         if (lines != null && lines.size() > 0) {
             Paint.FontMetrics fm = p.getFontMetrics();
@@ -293,6 +296,28 @@ public final class Banners {
      *  ~780x260 px (~810KB), so 32 of them was ~25MB on top of the page images. The cap is an
      *  eighth of the heap, never more than 8MB. Evicted bitmaps are not recycled: a row that is
      *  still on screen holds one, and recycling it would throw when it is drawn. */
+    /** The plank base for one row size, shared by every row that shows a banner over it. */
+    static Bitmap baseRow(Activity a, int w, int h) {
+        if (rowBaseCache == null) {
+            rowBaseCache = new android.util.LruCache<String, Bitmap>(4) {
+                @Override
+                protected int sizeOf(String key, Bitmap b) {
+                    return b == null ? 0 : b.getByteCount() / 1024;
+                }
+            };
+        }
+        String key = w + "x" + h + "@" + Skin.version();
+        Bitmap hit = rowBaseCache.get(key);
+        if (hit != null) {
+            return hit;
+        }
+        Bitmap made = base(a, w, h);
+        rowBaseCache.put(key, made);
+        return made;
+    }
+
+    private static android.util.LruCache<String, Bitmap> rowBaseCache;
+
     static android.util.LruCache<String, Bitmap> plankCacheBytes() {
         int maxKb = (int) Math.min(8 * 1024, Runtime.getRuntime().maxMemory() / 1024 / 8);
         return new android.util.LruCache<String, Bitmap>(maxKb) {
@@ -648,25 +673,34 @@ public final class Banners {
                     && item.optJSONArray("children").length() > 0;
             String imgc = item == null ? "" : item.optString("title", "");
             Bitmap own = null;
+            boolean isBanner = false;
+            int rowW = 0;
             if (imgRows) {
-                int rowW = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
-                /* 1.453: the row is drawn at its own pixel size with one title size for the whole
-                   list. Stretching each original banner with FIT_XY made every row's title a
-                   different size and jammed long ones against the edge (Fathy 2:46 PM). */
-                if (tc != null && tc.length() > 0) {
+                rowW = a.getResources().getDisplayMetrics().widthPixels * 72 / 100;
+                /* 1.455 (Fathy: "عايزها زي الصور اللي باقات موجوده بالظبط"): a row that has its own
+                   banner keeps that exact image - it is only fitted inside the row instead of being
+                   stretched by FIT_XY, and the plank base fills the leftover so there is no seam. */
+                if (imgc.length() > 0) {
+                    own = Img.getSized(a, imgc, rowW);
+                    isBanner = own != null;
+                }
+                /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
+                if (own == null && tc != null && tc.length() > 0) {
                     own = drawerRow(a, tc, rowW, rowH);
-                } else if (imgc.length() > 0) {
-                    own = Img.getSized(a, imgc, rowW); // a banner with no title text at all
                 }
             }
             View tp;
             if (own != null) {
                 /* Fathy: the drawer rows are the original banner images - the title is inside the
-                   image, so nothing is drawn over it. The image fills the row exactly as the
-                   original plank did (same row height, same FIT_XY). */
+                   image, so nothing is drawn over it. FIT_CENTER keeps every banner's own aspect,
+                   and the plank base behind it covers the rest of the row with no seam. */
                 ImageView iv = new ImageView(a);
-                iv.setScaleType(ImageView.ScaleType.FIT_XY);
+                iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 iv.setImageBitmap(own);
+                if (isBanner && rowW > 0) {
+                    iv.setBackgroundDrawable(new android.graphics.drawable.BitmapDrawable(
+                            a.getResources(), baseRow(a, rowW, rowH)));
+                }
                 tp = iv;
             } else {
                 tp = new TextPlank(a, tc, isSec, rowH);
@@ -902,12 +936,18 @@ public final class Banners {
                     int hpx = rv.getHeight() > 0 ? rv.getHeight()
                             : Math.max(Ui.dp(a, 100),
                             (int) (a.getResources().getDisplayMetrics().heightPixels * rowFrac));
-                    Bitmap own = t != null && t.length() > 0 ? drawerRow(a, t, wpx, hpx)
-                            : (title.length() > 0 ? Img.getSized(a, title, wpx) : null);
+                    Bitmap own = title.length() > 0 ? Img.getSized(a, title, wpx) : null;
+                    boolean isBanner = own != null;
+                    if (own == null && t != null && t.length() > 0) {
+                        own = drawerRow(a, t, wpx, hpx);
+                    }
                     if (own != null) {
-                        iv.setScaleType(ImageView.ScaleType.FIT_XY);
+                        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                         iv.setLayoutParams(new FrameLayout.LayoutParams(
                                 FrameLayout.LayoutParams.MATCH_PARENT, hpx));
+                        iv.setBackgroundDrawable(isBanner
+                                ? new android.graphics.drawable.BitmapDrawable(
+                                a.getResources(), baseRow(a, wpx, hpx)) : null);
                         iv.setImageBitmap(own);
                         if (t != null && t.length() > 0) {
                             rv.setContentDescription(t);
