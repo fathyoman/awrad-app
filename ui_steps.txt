@@ -3,55 +3,70 @@ start com.fathyoman.awrad/.MenuActivity
 sleep 14
 swipe 5 1200 820 1200
 sleep 3
-swipe 360 1500 360 200
+shot top
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
 sleep 1
-swipe 360 1500 360 200
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
+sleep 1
+swipe 360 1700 360 250
 sleep 1
 sleep 2
-shot d1
-swipe 360 1500 360 200
-sleep 1
-swipe 360 1500 360 200
-sleep 1
-sleep 2
-shot d2
-swipe 360 1500 360 200
-sleep 1
-swipe 360 1500 360 200
-sleep 1
-sleep 2
-shot d3
+shot landed
