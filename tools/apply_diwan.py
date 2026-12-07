@@ -108,6 +108,13 @@ man['_root'] = hashlib.sha256(('\n'.join(lines) + '\n').encode()).hexdigest()
 
 dump(p2, pages2_path)
 dump(man, manifest_path)
+
+# A menu row id is the key the app keeps that row's state under, so it never moves: a page
+# that arrives later gets an id no other row uses. 1.478 shipped six new المنهاج pages on
+# the ids of rows that already existed, which moved every row after them.
+import runpy
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fix_manhaj_rows.py'),
+               run_name='__main__')
 print('diwan: texts +%d, images +%d, pages +%d (%d total), menu rows %d (+%d after %s), manifest ids %d, root %s'
       % (copied, imgs, len(added), len(p2['pages']), len(menu), len(rows), anchor,
          len([k for k in man if not k.startswith('_')]), man['_root'][:12]))
