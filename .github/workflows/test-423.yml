@@ -265,7 +265,7 @@ jobs:
               if r: withready += 1
           print('gharib files=%d ready=%d draft=%d cards=%d withcard=%d withready=%d'
                 % (len(gh), ready, draft, ready + draft, withcard, withready))
-          assert ready + draft == 16247, 'the card count is not 16247: %d' % (ready + draft)
+          assert ready + draft == 16276, 'the card count is not 16276: %d' % (ready + draft)
           assert withcard == 284 and withready == 283, 'pages with cards %d/%d' % (withcard, withready)
           sentinels = [
               ('a18', 'أبو الحسن الشاذلي', 'علي بن عبد الله الحسني الإدريسي'),
