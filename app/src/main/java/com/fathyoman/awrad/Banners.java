@@ -989,7 +989,9 @@ public final class Banners {
                 row.addView(dot, dlp);
             }
         }
-        if (onResize != null && rid.length() > 0 && Data.adminSessionActive()) {
+        /* 1.490 (Fathy via Main): no +/− height chips inside the drawer. Every drawer row is one
+           height, and a row's height is set from «إدارة العنصر» only. */
+        if (onResize != null && !imgRows && rid.length() > 0 && Data.adminSessionActive()) {
             android.widget.LinearLayout ctl = new android.widget.LinearLayout(a);
             ctl.setOrientation(android.widget.LinearLayout.VERTICAL);
             String[] lab = {"+", "\u2212"};
