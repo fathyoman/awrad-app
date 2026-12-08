@@ -1992,7 +1992,7 @@ public class MenuActivity extends Activity {
         int off = top == null ? 0 : top.getTop();
         buildDrawerAdapter();
         drawerList.setSelectionFromTop(first, off);
-        if (!drawerOpen) {
+        if (!open) {
             openDrawer();
         }
     }

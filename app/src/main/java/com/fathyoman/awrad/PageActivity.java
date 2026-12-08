@@ -2938,6 +2938,14 @@ public class PageActivity extends Activity {
         return Math.max(36, Math.min(96, v));
     }
 
+    /* 1.490: the supervisor panel's «تكبير/تصغير شريط الخط» still owns the height of the font strip
+       (sh_<pageId>); the in-page «الخط −/+» chips own the page's text size, in stepPageFont below. */
+    public void stepStrip(int deltaDp) {
+        int v = Math.max(36, Math.min(96, stripH() + deltaDp));
+        getSharedPreferences("awrad_ui", MODE_PRIVATE).edit().putInt("sh_" + pageId, v).apply();
+        recreateKeepingScroll();
+    }
+
     /* 1.490 (Fathy via Main): «الخط −/+» on the page strip moves the page's own text size by two
        points a tap, not the strip height. The first tap starts from the size the page is drawn at
        (its own saved size, else the global one) and writes a page-level size, so the button keeps
