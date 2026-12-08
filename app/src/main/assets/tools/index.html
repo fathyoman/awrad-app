@@ -3634,6 +3634,26 @@ function renderGiftBox(allDone){
   </div>`;
 }
 
+/* 1.491 (Fathy): a deleted built-in wird stays deleted. The seeders below re-create any built-in
+   item they cannot find, so a delete was undone on the very next render: the card vanished and came
+   straight back. The delete path now records the id in state.removed, and every seeder skips it.
+   state.removed is saved with the same state as the items, so it survives a redraw, reopening the
+   screen and restarting the app. */
+function awRemovedMap(){
+  if (!state.removed || typeof state.removed !== 'object' || Array.isArray(state.removed)) state.removed = {};
+  return state.removed;
+}
+function awIsRemoved(id){
+  return !!(id && state.removed && typeof state.removed === 'object' && state.removed[id]);
+}
+function awMarkRemoved(id){
+  if (!id) return;
+  awRemovedMap()[id] = 1;
+}
+function awClearRemoved(id){
+  try { if (id && state.removed && typeof state.removed === 'object') delete state.removed[id]; } catch(e){}
+}
+
 function ensureRotatingDayWird(){
   try {
     if (!Array.isArray(state.items)) state.items = [];
@@ -3649,6 +3669,7 @@ function ensureRotatingDayWird(){
     var dow = new Date().getDay();
     var sp = DAY_SPECS[dow] || DAY_SPECS[0];
     var id = 'w_day_rotating';
+    if (awIsRemoved(id)) return;
     var found = state.items.find(function(x){ return x.id === id; });
     if (!found) {
       state.items.unshift({
@@ -3715,6 +3736,7 @@ function ensureWeekdaySurahWirds(){
     var changed = false;
     specs.forEach(function(sp){
       if (AW_RESTRICTED && awIsThursdayOnly(sp)) return;
+      if (awIsRemoved(sp.id)) return;
       var found = state.items.find(function(x){ return x.id === sp.id || x.name === sp.name; });
       if (!found) {
         var item = { id: sp.id, name: sp.name, target: sp.target, note: sp.note, days: sp.days.slice() };
@@ -3746,7 +3768,7 @@ function awEnsureV412(){
   if (!Array.isArray(state.items)) state.items = [];
   if (!AW_RESTRICTED && !state.v412Defaults) {
     ['الوظيفة صباحا','الجوهرة','الذخيرة','الصلاة الأبجدية','الوظيفة مساء'].forEach(function(n, i){
-      if (!state.items.some(function(x){ return x && x.name === n; })) state.items.push({ id:'d412_'+i, name:n, target:1, note:'' });
+      if (!awIsRemoved('d412_'+i) && !state.items.some(function(x){ return x && x.name === n; })) state.items.push({ id:'d412_'+i, name:n, target:1, note:'' });
     });
     state.v412Defaults = true; ch = true;
   }
@@ -3766,7 +3788,7 @@ function awEnsureV412(){
       var nid = ni === 0 ? 'w_name_div' : 'w_name_div_' + ni;
       var nmx = 'اسمك بالتقسيم: ' + an[ni].n, vx = Math.max(1, +an[ni].v || 1);
       var dx = state.items.find(function(x){ return x && x.id === nid; });
-      if (!dx) { state.items.push({ id:nid, name:nmx, target:vx, note:'' }); ch = true; }
+      if (!dx && !awIsRemoved(nid)) { state.items.push({ id:nid, name:nmx, target:vx, note:'' }); ch = true; }
       else if (dx.name !== nmx || dx.target !== vx) { dx.name = nmx; dx.target = vx; ch = true; }
     }
     var keepN = an.length;
@@ -4905,6 +4927,7 @@ todayList.addEventListener('click', e => {
         var i2 = state.items.findIndex(function(x){ return x && x.id === id; });
         if (i2 < 0) { showToast('الورد غير موجود'); return; }
         const removed = state.items.splice(i2, 1)[0];
+        awMarkRemoved(id); /* 1.491: keep it deleted - the seeders must not put it back */
         try { var _B = window.AwBridge || (window.parent && window.parent.AwBridge); if (_B && _B.wirdRemindClear) _B.wirdRemindClear(id); } catch(_e){}
         try {
           Object.keys(state.log || {}).forEach(function(dayK){
