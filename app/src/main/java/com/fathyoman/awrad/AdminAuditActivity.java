@@ -151,6 +151,26 @@ public class AdminAuditActivity extends Activity {
                     }
                 }));
 
+        box.addView(Ui.row(this, R.drawable.ic_star, "سجل خلصت الورد (بالأيام)",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        wirdLogPicker();
+                    }
+                }));
+
+        box.addView(Ui.row(this, R.drawable.ic_info, "تقرير الأسبوع",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        new ImgBuilder(AdminAuditActivity.this)
+                                .setTitle("تقرير الأسبوع")
+                                .setMessage(weeklyReport())
+                                .setPositiveButton("تم", null)
+                                .show();
+                    }
+                }));
+
         box.addView(Ui.row(this, R.drawable.ic_history, "تاريخ الصفحة والرجوع",
                 new View.OnClickListener() {
                     @Override
@@ -432,6 +452,84 @@ public class AdminAuditActivity extends Activity {
                 .setMessage(sb.toString())
                 .setPositiveButton("تم", null)
                 .show();
+    }
+
+    // ------------------------------------------------------------------ wird log + week
+
+    private void wirdLogPicker() {
+        final JSONArray ids = Data.pageIds();
+        if (ids.length() == 0) {
+            Toast.makeText(this, "لا توجد صفحات", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[ids.length()];
+        for (int i = 0; i < ids.length(); i++) {
+            String id = ids.optString(i);
+            int streak = Data.wirdStreak(id);
+            labels[i] = Data.pageLabel(id) + (streak > 0 ? "  ·  " + streak + " يوم ورا بعض" : "");
+        }
+        new ImgBuilder(this)
+                .setTitle("سجل خلصت الورد")
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        showWirdLog(ids.optString(which));
+                    }
+                })
+                .show();
+    }
+
+    private void showWirdLog(String pageId) {
+        JSONArray days = Data.wirdDoneDays(pageId);
+        StringBuilder sb = new StringBuilder();
+        sb.append("أيام اتسجلت فيها «خلصت الورد»: ").append(days.length()).append('\n');
+        sb.append("أيام ورا بعض: ").append(Data.wirdStreak(pageId)).append('\n');
+        if (Data.wirdDoneToday(pageId)) {
+            sb.append("النهاردة: مسجّل ✓\n");
+        } else {
+            sb.append("النهاردة: لسه\n");
+        }
+        sb.append('\n');
+        for (int i = 0; i < Math.min(30, days.length()); i++) {
+            sb.append("• ").append(days.optString(i)).append('\n');
+        }
+        new ImgBuilder(this)
+                .setTitle("«" + Data.pageLabel(pageId) + "»")
+                .setMessage(sb.toString())
+                .setPositiveButton("تم", null)
+                .show();
+    }
+
+    /** What changed in the last seven days, and what still needs a look. */
+    private String weeklyReport() {
+        StringBuilder sb = new StringBuilder();
+        long weekAgo = System.currentTimeMillis() - 7L * 24 * 3600 * 1000;
+        JSONArray hist = Data.pageHistory(null);
+        java.util.LinkedHashSet<String> pages = new java.util.LinkedHashSet<>();
+        int edits = 0;
+        for (int i = 0; i < hist.length(); i++) {
+            JSONObject e = hist.optJSONObject(i);
+            if (e == null || e.optLong("ts") < weekAgo) {
+                continue;
+            }
+            edits++;
+            String pid = e.optString("page", "");
+            if (pid.length() > 0 && pages.size() < 60) {
+                pages.add(pid);
+            }
+        }
+        sb.append("آخر 7 أيام\n");
+        sb.append("تعديلات نص مسجّلة: ").append(edits).append('\n');
+        sb.append("صفحات اتعدلت: ").append(pages.size()).append('\n');
+        for (String pid : pages) {
+            sb.append("• ").append(Data.pageLabel(pid)).append('\n');
+        }
+        sb.append('\n').append("محتاج مراجعة\n");
+        sb.append("صفحات مالهاش صف: ").append(Data.pagesWithoutRow().length()).append('\n');
+        sb.append("صفوف بتشاور على صفحة ناقصة: ").append(Data.rowsWithMissingPage().length()).append('\n');
+        sb.append("نسخ محلية للرجوع: ").append(Backup.localBackups().size()).append('\n');
+        sb.append('\n').append("حالة النشر\n").append(pendingSummary());
+        return sb.toString();
     }
 
     // ------------------------------------------------------------------ page history

@@ -84,6 +84,7 @@ public final class AdminFab {
             items.add(undoLabel);
         }
         items.add("استعادة الصفحة الأصلية");
+        items.add(Data.wirdDoneToday(pid) ? "شيل علامة خلصت الورد النهاردة" : "خلصت الورد النهاردة");
         items.add("تصدير الصفحة PDF");
         items.add("شاشة المشرف");
         final String[] arr = items.toArray(new String[0]);
@@ -148,6 +149,11 @@ public final class AdminFab {
                             if (Data.undo()) {
                                 a.recreate();
                             }
+                        } else if (choice.startsWith("خلصت الورد") || choice.startsWith("شيل علامة")) {
+                            boolean done = choice.startsWith("خلصت");
+                            Data.setWirdDoneToday(pid, done);
+                            Toast.makeText(a, done ? "اتسجلت خلصت الورد النهاردة" : "اتشالت علامة النهاردة",
+                                    Toast.LENGTH_SHORT).show();
                         } else if (choice.equals("تصدير الصفحة PDF")) {
                             a.exportPdf();
                             return;

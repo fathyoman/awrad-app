@@ -861,6 +861,96 @@ public final class Data {
         }
     }
 
+    // ---------------------------------------------------------------- wird done log
+
+    private static String today() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        return f.format(new java.util.Date());
+    }
+
+    private static JSONObject wirdLog() {
+        try {
+            return new JSONObject(prefs.getString("wirdDone", "{}"));
+        } catch (Throwable e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Marks today as done for this wird (or clears it when done is false). */
+    public static void setWirdDoneToday(String pageId, boolean done) {
+        if (pageId == null || pageId.length() == 0) {
+            return;
+        }
+        try {
+            JSONObject all = wirdLog();
+            JSONArray days = all.optJSONArray(pageId);
+            JSONArray next = new JSONArray();
+            String t = today();
+            for (int i = 0; days != null && i < days.length(); i++) {
+                String d = days.optString(i);
+                if (d.length() > 0 && !d.equals(t)) {
+                    next.put(d);
+                }
+            }
+            if (done) {
+                next.put(t);
+            }
+            all.put(pageId, next);
+            prefs.edit().putString("wirdDone", all.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static boolean wirdDoneToday(String pageId) {
+        JSONArray days = wirdLog().optJSONArray(pageId);
+        for (int i = 0; days != null && i < days.length(); i++) {
+            if (today().equals(days.optString(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Days this wird was marked done, newest first. */
+    public static JSONArray wirdDoneDays(String pageId) {
+        JSONArray out = new JSONArray();
+        JSONArray days = wirdLog().optJSONArray(pageId);
+        java.util.List<String> list = new java.util.ArrayList<>();
+        for (int i = 0; days != null && i < days.length(); i++) {
+            String d = days.optString(i);
+            if (d.length() > 0) {
+                list.add(d);
+            }
+        }
+        java.util.Collections.sort(list);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            out.put(list.get(i));
+        }
+        return out;
+    }
+
+    /** How many days in a row this wird was marked done, counting back from today. */
+    public static int wirdStreak(String pageId) {
+        java.util.Set<String> days = new java.util.HashSet<>();
+        JSONArray a = wirdDoneDays(pageId);
+        for (int i = 0; i < a.length(); i++) {
+            days.add(a.optString(i));
+        }
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        int streak = 0;
+        for (int i = 0; i < 3650; i++) {
+            String d = f.format(c.getTime());
+            if (days.contains(d)) {
+                streak++;
+            } else if (i > 0) {
+                break;
+            }
+            c.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        }
+        return streak;
+    }
+
     // ---------------------------------------------------------------- blocks
 
     /** Empties one block of a page (the block stays as a cleared marker, undo restores it). */
