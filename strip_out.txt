@@ -1,0 +1,23 @@
+mushaf words=77881
+files=285 changed=241 marks_removed=389607 marks_kept_in_verses=11540 pages_with_verses=62 verse_pairs=163 brackets_added=3 skeleton_identical=yes
+  U+064E ARABIC FATHA                             178204
+  U+0650 ARABIC KASRA                             73328
+  U+0652 ARABIC SUKUN                             55108
+  U+064F ARABIC DAMMA                             43986
+  U+0651 ARABIC SHADDA                            27615
+  U+064D ARABIC KASRATAN                          4315
+  U+064B ARABIC FATHATAN                          3732
+  U+064C ARABIC DAMMATAN                          2855
+  U+0670 ARABIC LETTER SUPERSCRIPT ALEF           348
+  U+0653 ARABIC MADDAH ABOVE                      36
+  U+06D6 ARABIC SMALL HIGH LIGATURE SAD WITH LAM WITH ALEF MAKSURA 30
+  U+06DA ARABIC SMALL HIGH JEEM                   27
+  U+06E1 ARABIC SMALL HIGH DOTLESS HEAD OF KHAH   9
+  U+06D7 ARABIC SMALL HIGH LIGATURE QAF WITH LAM WITH ALEF MAKSURA 9
+  U+0656 ARABIC SUBSCRIPT ALEF                    2
+  U+06DB ARABIC SMALL HIGH THREE DOTS             2
+  U+0657 ARABIC INVERTED DAMMA                    1
+corrections: {'close_without_open': 9, 'open_without_close': 29, 'added_close_quran': 3, 'quran_text_no_brackets': 3}
+report: out/strip_report.tsv
+corrections: ./notes/corrections.tsv
+top files: [('text/kkk/s0.txt', 11989), ('text/vgyh/s0.txt', 9535), ('text/kkk/s1.txt', 9291), ('text/bbbbb/s0.txt', 9099), ('text/a666/s0.txt', 8977)]

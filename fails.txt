@@ -1,0 +1,6 @@
+FAIL A1_home: want MenuActivity got topResumedActivity=ActivityRecord{e03633 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+FAIL B1_diwan_page: want PageActivity got topResumedActivity=ActivityRecord{e03633 u0 com.android.launcher3/.uioverrides.QuickstepLauncher} t8}
+FAIL back_screen: the back screen is not the wird (no wird text in the dump)
+FAIL diwan_title: «الأبدال» is not in the drs2x dump
+FAIL notice: header=0 closed_body=0 open_body=0
+FAIL daily card: tapping it did not count (before=missing after=missing)
