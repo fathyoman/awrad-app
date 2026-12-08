@@ -18,8 +18,9 @@ env:
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
   ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
   ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
-  WANT_VC: "1422"
-  WANT_VN: "1.422"
+  # the oldest app that can read the content pack format: a floor for content.json, never
+  # the version of the build (that one is read from the apk itself).
+  PACK_MIN_VC: "1422"
 
 jobs:
   publish:
@@ -238,9 +239,8 @@ jobs:
           python3 -c "import json;d=json.load(open('app/src/main/assets/titles.json',encoding='utf-8'))['pages'];assert all(d.get(k) for k in ('gggg','shrat','slah','softa')), 'titles missing'"
 
       - name: build and gate
-        env:
-          VERSION_CODE: '1422'
-          VERSION_NAME: '1.422'
+        # the version comes from version.txt, which build.sh reads and which wins over any
+        # env here: no version constant lives in this file.
         run: |
           set -e
           export BT="$ANDROID_HOME/build-tools/33.0.2"
@@ -286,7 +286,18 @@ jobs:
           GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
         run: |
           set -e
-          VC=$WANT_VC VN=$WANT_VN SHA=$SHA SIZE=$SIZE python3 - <<'PY'
+          # the version in apk.json is the one inside the apk, never a constant in this file:
+          # a hardcoded 1422 once went live next to a 1.492 apk (Main, 09:11).
+          AAPT2="$ANDROID_HOME/build-tools/33.0.2/aapt2"
+          BADGING=$("$AAPT2" dump badging /tmp/new/awrad.apk)
+          VC=$(printf '%s\n' "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
+          VN=$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
+          [ -n "$VC" ] && [ -n "$VN" ] || { echo "GATE: no versionCode/versionName in the apk"; exit 1; }
+          echo "apk versionCode=$VC versionName=$VN"
+          echo "APK_VC=$VC" >> "$GITHUB_ENV"; echo "APK_VN=$VN" >> "$GITHUB_ENV"
+          # never publish the same version twice, never go backwards
+          [ "$VC" -gt "${PREV_VC:-0}" ] || { echo "GATE: apk versionCode $VC is not newer than the live ${PREV_VC:-0}"; exit 1; }
+          VC=$VC VN=$VN SHA=$SHA SIZE=$SIZE python3 - <<'PY'
           import json, os, time
           json.dump({
               "versionCode": int(os.environ["VC"]),
@@ -298,6 +309,7 @@ jobs:
           }, open("/tmp/new/apk.json", "w"), indent=2)
           PY
           cat /tmp/new/apk.json
+          python3 tools/check_apk_json.py --apk /tmp/new/awrad.apk --json /tmp/new/apk.json
           if ! gh release view app-latest -R "$UPDATES_REPO" >/dev/null 2>&1; then
             gh release create app-latest -R "$UPDATES_REPO" -t "آخر نسخة من التطبيق" -n "published channel build"
           fi
@@ -316,6 +328,8 @@ jobs:
           echo "json http=$c2"
           cat /tmp/v.json
           python3 -c "import json;d=json.load(open('/tmp/v.json'));print('parsed', d['versionCode'], d['versionName'], d['sha256'])"
+          # the public json must carry the version of the public apk
+          python3 tools/check_apk_json.py --apk /tmp/v.apk --json /tmp/v.json
           [ "$c1" = "200" ] && [ "$c2" = "200" ] || { echo "not 200"; exit 1; }
           [ "$vsha" = "$SHA" ] || { echo "published sha mismatch"; exit 1; }
           prev="https://github.com/$UPDATES_REPO/releases/download/apk-prev/apk.json"
@@ -394,7 +408,7 @@ jobs:
             gh release view "content-archive-$LIVEV" -R "$UPDATES_REPO" >/dev/null 2>&1 || \
               gh release create "content-archive-$LIVEV" -R "$UPDATES_REPO" -t "content v$LIVEV (archived)" -n "the pack that was live before v$((LIVEV+1))"
             gh release upload "content-archive-$LIVEV" /tmp/live.json /tmp/live.zip -R "$UPDATES_REPO" --clobber
-            printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":1422}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" > /tmp/content.json
+            printf '{"version":%d,"url":"https://github.com/%s/releases/download/content-latest/tools.zip","sha256":"%s","size":%s,"minVersionCode":%s}\n' "$((LIVEV+1))" "$UPDATES_REPO" "$SHA" "$SIZE" "$PACK_MIN_VC" > /tmp/content.json
             cat /tmp/content.json
             gh release upload content-latest /tmp/tools.zip -R "$UPDATES_REPO" --clobber
             gh release upload content-latest /tmp/content.json -R "$UPDATES_REPO" --clobber
@@ -403,7 +417,7 @@ jobs:
               sleep 5
               curl -sSfL -o /tmp/g.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM$i"
               curl -sSfL -o /tmp/g.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM$i"
-              if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==$((LIVEV+1)) and d['sha256']=='$SHA' and d['minVersionCode']==1422"; then echo "content v$((LIVEV+1)) verified"; break; fi
+              if [ "$(sha256sum /tmp/g.zip | cut -d' ' -f1)" = "$SHA" ] && python3 -c "import json;d=json.load(open('/tmp/g.json'));assert d['version']==$((LIVEV+1)) and d['sha256']=='$SHA' and d['minVersionCode']==int('$PACK_MIN_VC')"; then echo "content v$((LIVEV+1)) verified"; break; fi
             done
             cat /tmp/g.json
           fi
@@ -416,7 +430,7 @@ jobs:
           set -e
           {
             echo "status=$JOB_STATUS"
-            echo "built sha=$SHA size=$SIZE versionCode=$WANT_VC versionName=$WANT_VN"
+            echo "built sha=$SHA size=$SIZE versionCode=${APK_VC:-?} versionName=${APK_VN:-?}"
             echo "content kept=$CONTENT_KEPT new=$CONTENT_NEW previous live=$PREV_VC"
             apk="https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk"
             js="https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json"
