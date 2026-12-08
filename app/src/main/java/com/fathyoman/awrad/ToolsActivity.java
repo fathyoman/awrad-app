@@ -49,6 +49,25 @@ public class ToolsActivity extends Activity {
             + "var b=document.createElement('b');b.textContent=String(d[k].v);s.appendChild(sm);s.appendChild(b);"
             + "row.appendChild(s)}})();";
 
+    /** Tells the day-wird frame the names changed, so it recomputes at once instead of at its 2.5s timer. */
+    static final String NAMES_NOTIFY_JS =
+            "(function(){try{var f=document.getElementById('wirdFrame');"
+            + "if(f&&f.contentWindow)f.contentWindow.postMessage({type:'aw:names'},'*');}catch(e){}})();";
+
+    /** Re-pushes the name-scale match after the user edits his name (nothing used to call this). */
+    static void refreshNames() {
+        final WebView v = sWeb;
+        if (v == null) {
+            return;
+        }
+        v.post(new Runnable() {
+            @Override
+            public void run() {
+                pushNames(v);
+            }
+        });
+    }
+
     /** Pushes the user's name-scale match into the wird card capsules, computing it if needed. */
     static void pushNames(final WebView v) {
         try {
@@ -82,7 +101,7 @@ public class ToolsActivity extends Activity {
                         .append(",\"v\":").append(m.values[i]).append('}');
             }
             sb.append("];");
-            v.evaluateJavascript(sb.toString() + NAMES_JS, null);
+            v.evaluateJavascript(sb.toString() + NAMES_JS + NAMES_NOTIFY_JS, null);
         } catch (Throwable ignored) {
         }
     }

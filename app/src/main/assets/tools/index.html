@@ -2964,7 +2964,17 @@ function awEnsureV412(){
   }
   return ch;
 }
-setTimeout(function(){ try{ if (awEnsureV412()) { save(); renderToday({skipEnsure:true}); } }catch(e){} }, 2500);
+function awNamesApply(){ try{ if (awEnsureV412()) { save(); renderToday({skipEnsure:true}); } }catch(e){} }
+setTimeout(awNamesApply, 2500);
+/* الأسماء كانت تُقرأ مرة واحدة بعد 2.5 ثانية، فإن وصلت بعدها أو تغيّر الاسم بعد الحفظ لا شيء يعيدها */
+var _awNamesTries = 0;
+var _awNamesPoll = setInterval(function(){
+  try{
+    var _an = window.parent && window.parent.__awNames;
+    if (_an && _an.length) { clearInterval(_awNamesPoll); awNamesApply(); return; }
+    if (++_awNamesTries >= 20) clearInterval(_awNamesPoll);
+  }catch(_e){ clearInterval(_awNamesPoll); }
+}, 700);
 
 try{ ensureRotatingDayWird(); }catch(e){}
 try{ ensureWeekdaySurahWirds(); }catch(e){}
@@ -5668,6 +5678,8 @@ window.addEventListener('message', (e) => {
     if(state.settings.fontScale === undefined) state.settings.fontScale = 1;
     applyTheme(); applyFontScale(); renderDates(); renderQuote(); renderToday();
     if(historyPage.classList.contains('open')) renderHistory();
+  } else if(d.type === 'aw:names'){
+    awNamesApply();
   } else if(d.type === 'wird:openHistory'){
     historyPage.classList.add('open');
     try { renderHistory({light:true}); } catch(e){ try{ renderHistory(); }catch(e2){} }

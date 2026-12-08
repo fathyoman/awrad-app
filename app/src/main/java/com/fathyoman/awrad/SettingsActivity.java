@@ -931,6 +931,7 @@ public class SettingsActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         Data.setUsername(input.getText().toString());
+                        ToolsActivity.refreshNames(); // the wird must show the new names at once
                         recreate();
                     }
                 })
