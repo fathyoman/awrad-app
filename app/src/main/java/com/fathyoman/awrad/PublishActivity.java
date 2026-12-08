@@ -132,6 +132,39 @@ public class PublishActivity extends Activity {
         pending = Ui.text(this, "", 15f, Ui.GOLD);
         pending.setGravity(Gravity.RIGHT);
         box.addView(pending, lp());
+
+        /* 1.490 (Fathy via Main): the two views that were only reachable from the audit screen -
+           what is about to be published, and rolling the last publish back - on the publish screen. */
+        TextView whatWill = Ui.chip(this, "اللي هيتنشر", Theme.withAlpha(Theme.accent(), 0x35));
+        whatWill.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new ImgBuilder(PublishActivity.this)
+                        .setTitle("اللي هيتنشر")
+                        .setMessage(AdminAuditActivity.pendingDetail(PublishActivity.this))
+                        .setPositiveButton("تم", null)
+                        .show();
+            }
+        });
+        box.addView(whatWill, lp());
+        TextView undoLast = Ui.chip(this, "تراجع عن آخر نشر", 0x55B03030);
+        undoLast.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new ImgBuilder(PublishActivity.this)
+                        .setTitle("تراجع عن آخر نشر")
+                        .setMessage("هيترجع آخر نشر اتعمل، والتغيير يوصل للمستخدمين مع التحديث التلقائي. متأكد؟")
+                        .setPositiveButton("تراجع", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                doRollback();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
+        box.addView(undoLast, lp());
         status = Ui.text(this, "", 14f, Theme.text());
         status.setGravity(Gravity.RIGHT);
         box.addView(status, lp());
@@ -207,14 +240,6 @@ public class PublishActivity extends Activity {
                 }).start();
             }
         });
-        TextView back = Ui.chip(this, "تراجع عن آخر نشر", 0x55B03030);
-        back.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                doRollback();
-            }
-        });
-        box.addView(back, lp());
         TextView sync = Ui.chip(this, "افحص تحديثات المحتوى الآن", Theme.withAlpha(Theme.accent(), 0x35));
         sync.setOnClickListener(new View.OnClickListener() {
             @Override
