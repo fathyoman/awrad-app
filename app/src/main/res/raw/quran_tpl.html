@@ -299,6 +299,16 @@ header button:hover{background:color-mix(in srgb,var(--acc) 15%,var(--bg2))}
 .rec-item .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0}
 .rec-item.on .dot{background:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .rec-item span{flex:1;font-size:.92rem}
+/* 1.428 (Fathy): the slow-scroll arrow and its speed button over the reader */
+#floatTools{position:fixed;left:12px;bottom:calc(var(--player-h) + 78px);z-index:55;display:none;flex-direction:column;gap:8px}
+#floatTools.on{display:flex}
+#floatTools button{width:48px;height:48px;border:0;border-radius:14px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);color:var(--text);font-size:1.15rem;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.12);border:1px solid color-mix(in srgb,var(--acc) 12%,transparent);transition:transform .15s,background .2s}
+#floatTools button:active{transform:scale(.9)}
+#floatTools button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+#spdPop{position:fixed;left:70px;bottom:calc(var(--player-h) + 78px);z-index:56;display:none;flex-direction:column;gap:4px;background:var(--card);border:1px solid color-mix(in srgb,var(--acc) 25%,transparent);border-radius:14px;padding:8px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+#spdPop.on{display:flex}
+#spdPop button{border:0;background:transparent;color:var(--text);font:inherit;padding:8px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+#spdPop button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
 /* Toast */
 #toast{
   position:fixed;bottom:calc(var(--player-h) + 20px);left:50%;transform:translateX(-50%) translateY(20px);
@@ -343,6 +353,15 @@ header button:hover{background:color-mix(in srgb,var(--acc) 15%,var(--bg2))}
       <button id="pstop" title="إيقاف">⏹</button>
     </div>
   </div>
+</div>
+<div id="floatTools">
+  <button id="ftScroll" title="تمرير بطيء للقراءة">⬇</button>
+  <button id="ftSpeed" title="سرعة التمرير">⚡</button>
+</div>
+<div id="spdPop">
+  <button data-sp="40">بطيء</button>
+  <button data-sp="23">متوسط</button>
+  <button data-sp="12">سريع</button>
 </div>
 <div id="sheet"><div id="sbody"></div></div>
 <div id="toast"></div>
@@ -547,6 +566,8 @@ function render(a){
   $('#back').style.visibility=view=='home'?'hidden':'visible';
   if(view=='home'){$('#ttl').textContent='القرآن الكريم';home();window.scrollTo(0,home.y||0)}
   else{$('#ttl').textContent=Q[cur-1].n;read(a)}
+  var ft=$('#floatTools');
+  if(ft){if(view==='read'){ft.classList.add('on')}else{ft.classList.remove('on');stopAutoScroll();$('#spdPop').classList.remove('on')}}
 }
 $('#back').onclick=function(){go('home')};
 var THEMES=[
@@ -560,22 +581,33 @@ var THEMES=[
 ];
 
 /* Auto-scroll for reading */
-var autoScroll={on:false,timer:null,speed:28};
+var autoScroll={on:false,raf:null,speed:__SCSPD__||23,last:0,acc:0};
+/* 1.441 (Fathy): the three speeds were one speed in practice - setInterval(1px) is clamped by
+   the web view, so 40/28/16 all moved the page at the same rate. The scroll now runs on
+   requestAnimationFrame and converts elapsed time to pixels: speed is milliseconds per pixel,
+   so 60 / 35 / 15 really are three different speeds (and the motion is smoother). */
 function startAutoScroll(){
-  if(autoScroll.timer)return;
-  autoScroll.on=true;
+  if(autoScroll.raf)return;
+  autoScroll.on=true;autoScroll.last=0;autoScroll.acc=0;
   var btn=$('#ftScroll');if(btn)btn.classList.add('on');
-  autoScroll.timer=setInterval(function(){
-    window.scrollBy(0,1);
-    // stop near bottom
+  function step(ts){
+    if(!autoScroll.on)return;
+    if(!autoScroll.last)autoScroll.last=ts;
+    var dt=ts-autoScroll.last;autoScroll.last=ts;
+    if(dt>200)dt=200;                    // the tab was hidden; do not jump
+    autoScroll.acc+=dt;
+    var px=Math.floor(autoScroll.acc/autoScroll.speed);
+    if(px>0){autoScroll.acc-=px*autoScroll.speed;window.scrollBy(0,px)}
     if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-8){
-      stopAutoScroll();toast('وصلت لنهاية الصفحة');
+      stopAutoScroll();toast('وصلت لنهاية الصفحة');return;
     }
-  },autoScroll.speed);
+    autoScroll.raf=requestAnimationFrame(step);
+  }
+  autoScroll.raf=requestAnimationFrame(step);
 }
 function stopAutoScroll(){
   autoScroll.on=false;
-  if(autoScroll.timer){clearInterval(autoScroll.timer);autoScroll.timer=null}
+  if(autoScroll.raf){cancelAnimationFrame(autoScroll.raf);autoScroll.raf=null}
   var btn=$('#ftScroll');if(btn)btn.classList.remove('on');
 }
 function toggleAutoScroll(){
@@ -632,8 +664,8 @@ function sheet(){
     '<div class="row"><b>التمرير البطيء</b><div class="seg" id="scgo"><button id="scbtn">'+(autoScroll.on?'إيقاف':'ابدأ')+'</button></div></div>'+
     '<div class="row"><b>سرعته</b><div class="seg" id="scspd">'+
       '<button data-sp="40" class="'+(autoScroll.speed===40?'on':'')+'">بطيء</button>'+
-      '<button data-sp="28" class="'+(autoScroll.speed===28?'on':'')+'">متوسط</button>'+
-      '<button data-sp="16" class="'+(autoScroll.speed===16?'on':'')+'">أسرع</button>'+
+      '<button data-sp="23" class="'+(autoScroll.speed===23?'on':'')+'">متوسط</button>'+
+      '<button data-sp="12" class="'+(autoScroll.speed===12?'on':'')+'">سريع</button>'+
     '</div></div>'+
     '<div class="row"><b>المقرئ <small style="font-weight:400;opacity:.7">(يحتاج إنترنت إلا إذا نزّلته)</small></b><div class="rec-list">'+rhtml+'</div></div>'+
     '<div class="row"><b>تنزيل المصحف كاملًا بصوت هذا المقرئ</b><div class="about" id="dlst" style="margin-bottom:8px">…</div>'+
@@ -649,15 +681,14 @@ function sheet(){
     };
   });
   $('#scbtn').onclick=function(){toggleAutoScroll();$('#scbtn').textContent=autoScroll.on?'إيقاف':'ابدأ'};
+  b.querySelectorAll('#scspd button').forEach(function(x){x.classList.toggle('on',+x.dataset.sp===autoScroll.speed)});
   $('#fm').onclick=function(){setFs(-2)};
   $('#fp').onclick=function(){setFs(2)};
   $('#cl').onclick=function(){sh.classList.remove('on')};
   b.querySelectorAll('#scspd button').forEach(function(x){
     x.onclick=function(){
-      autoScroll.speed=+x.dataset.sp;
+      setScSpeed(+x.dataset.sp);
       b.querySelectorAll('#scspd button').forEach(function(y){y.classList.remove('on')});x.classList.add('on');
-      if(autoScroll.on){stopAutoScroll();startAutoScroll()}
-      toast('سرعة التمرير محدّثة');
     };
   });
   b.querySelectorAll('.rec-item').forEach(function(el){
@@ -740,6 +771,23 @@ fitRead();
 // the reader font arrives asynchronously: measure again once it is really applied
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fitRead()});
 window.addEventListener('load',function(){fitRead()});
+
+/* 1.428 (Fathy): the arrow is back over the reader with a speed button beside it; the speed is
+   the same setting the app settings screen writes (40 بطيء / 28 متوسط / 16 سريع). */
+function scSpdMark(){var p=$('#spdPop');if(!p)return;p.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.sp===autoScroll.speed)})}
+function setScSpeed(ms){
+  autoScroll.speed=+ms||23;
+  try{localStorage.setItem('aw_scspd',autoScroll.speed)}catch(e){}
+  try{if(window.AwQ&&AwQ.setScrollSpeed)AwQ.setScrollSpeed(autoScroll.speed)}catch(e){}
+  scSpdMark();
+  if(autoScroll.on){stopAutoScroll();startAutoScroll()}
+  toast('سرعة التمرير: '+(autoScroll.speed>=32?'بطيء':(autoScroll.speed<=17?'سريع':'متوسط')));
+}
+$('#ftScroll').onclick=toggleAutoScroll;
+$('#ftSpeed').onclick=function(e){e.stopPropagation();var p=$('#spdPop');p.classList.toggle('on');scSpdMark()};
+$('#spdPop').querySelectorAll('button').forEach(function(b){b.onclick=function(){setScSpeed(+b.dataset.sp);$('#spdPop').classList.remove('on')}});
+document.addEventListener('click',function(e){var p=$('#spdPop');if(p&&p.classList.contains('on')&&!p.contains(e.target)&&e.target.id!=='ftSpeed')p.classList.remove('on')});
+scSpdMark();
 </script>
 </body>
 </html>

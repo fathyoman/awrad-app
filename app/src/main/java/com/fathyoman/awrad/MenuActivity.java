@@ -29,6 +29,7 @@ import org.json.JSONObject;
  *  the two section buttons at the bottom, and a hand-rolled side drawer
  *  (icon + left-edge swipe) with the original section banners in order. */
 public class MenuActivity extends Activity {
+    private android.widget.ListView drawerList;
 
     private static final String HOME_BG = "img/home_photo.jpg";
     private static final String DRAWER_HEADER = "img/ggf_4.webp";
@@ -472,6 +473,11 @@ public class MenuActivity extends Activity {
             }
         });
 
+        // 1.423: which of the three menu looks to draw (Fathy picks one)
+        String mstyle = getIntent() == null ? null : getIntent().getStringExtra("menu_style");
+        if (mstyle != null && mstyle.length() > 0) {
+            Banners.menuStyle = mstyle;
+        }
         buildDrawer();
 
         toolsLayer = new FrameLayout(this);
@@ -837,6 +843,7 @@ public class MenuActivity extends Activity {
                 toggleDrawer();
             }
         });
+        burger.setContentDescription("القائمة");
         bar.addView(burger);
 
         TextView label = Ui.text(this, "القائمة", 27f, 0xFFF5F0E1);
@@ -1691,6 +1698,12 @@ public class MenuActivity extends Activity {
         }
         if (ThemeMenu.on()) {
             ThemeMenu.styleRow(this, row, rowPos, rs, kind);
+            // 1.429 (Fathy): the plank look has no icon box; the small square peeking at the row's
+            // left edge was this ImageView. Hide it instead of leaving an empty box.
+            ImageView tic = (ImageView) row.findViewWithTag("i");
+            if (tic != null) {
+                tic.setVisibility(View.GONE);
+            }
         }
     }
 
@@ -1928,13 +1941,8 @@ public class MenuActivity extends Activity {
         list.setDividerHeight(0);
         list.setCacheColorHint(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(Skin.c(0x00000000)));
-        list.setAdapter(Banners.adapter(this, Data.leftChildren(), new Banners.Opener() {
-            @Override
-            public void open(JSONObject item) {
-                closeDrawer();
-                openEntry(item);
-            }
-        }, null, true, 0.104f, true));
+        drawerList = list;
+        buildDrawerAdapter(); // 1.453: the 100dp floor in Banners.row sets the drawer plank height
         panel.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,
@@ -1942,6 +1950,51 @@ public class MenuActivity extends Activity {
         plp.gravity = Gravity.LEFT;
         root.addView(panel, plp);
         panel.setTranslationX(-leftWidth);
+    }
+
+    /** Drawer rows; rebuilt in place so a supervisor action never closes the drawer. */
+    private void buildDrawerAdapter() {
+        if (drawerList == null) {
+            return;
+        }
+        drawerList.setAdapter(Banners.adapter(this, Data.leftChildren(), new Banners.Opener() {
+            @Override
+            public void open(JSONObject item) {
+                closeDrawer();
+                openEntry(item);
+            }
+        }, new Banners.LongPress() {
+            @Override
+            public void longPress(JSONObject item) {
+                // supervisor: long-press a drawer row to move it up/down or delete it with its page
+                if (Data.adminSessionActive()) {
+                    AdminFab.entryMenu(MenuActivity.this, null, item, new Runnable() {
+                        @Override
+                        public void run() {
+                            refreshDrawerInPlace();
+                        }
+                    });
+                }
+            }
+        }, true, 0.104f, true, true));
+    }
+
+    /**
+     * 1.490 (Fathy): after a supervisor action the drawer stays open where it was - the same
+     * scroll position, the row gone from its place, no recreate and no jump to the home screen.
+     */
+    private void refreshDrawerInPlace() {
+        if (drawerList == null) {
+            return;
+        }
+        int first = drawerList.getFirstVisiblePosition();
+        android.view.View top = drawerList.getChildAt(0);
+        int off = top == null ? 0 : top.getTop();
+        buildDrawerAdapter();
+        drawerList.setSelectionFromTop(first, off);
+        if (!open) {
+            openDrawer();
+        }
     }
 
     private void toggleBoard() {
@@ -2034,11 +2087,16 @@ public class MenuActivity extends Activity {
                 downY = ev.getY();
                 startTx = panel.getTranslationX();
                 startTxB = rightHost.getTranslationX();
+                edgeTap = true; // 1.456: a tap inside the edge strip is not a drag
                 dragging = !open && !boardOpen && downX < Ui.dp(this, 28);
                 draggingBoard = !open && !boardOpen
                         && downX > getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 28);
                 break;
             case MotionEvent.ACTION_MOVE:
+                if (Math.abs(ev.getX() - downX) > Ui.dp(this, 8)
+                        || Math.abs(ev.getY() - downY) > Ui.dp(this, 8)) {
+                    edgeTap = false;
+                }
                 if (dragging) {
                     float dx = ev.getX() - downX;
                     if (!open && Math.abs(dx) > Math.abs(ev.getY() - downY)) {
@@ -2060,6 +2118,12 @@ public class MenuActivity extends Activity {
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
+                if (dragging && edgeTap) {
+                    /* 1.456 (Fathy): the 28dp edge strip used to swallow a plain tap, so the ☰
+                       button never got its click. A tap with no movement goes through. */
+                    dragging = false;
+                    break;
+                }
                 if (dragging) {
                     dragging = false;
                     if (panel.getTranslationX() > -leftWidth / 2f) {
@@ -2083,6 +2147,7 @@ public class MenuActivity extends Activity {
         return super.dispatchTouchEvent(ev);
     }
 
+    private boolean edgeTap;
     private boolean outsideTap;
     private float tapX, tapY;
     private FrameLayout toolsLayer;
@@ -2210,6 +2275,7 @@ public class MenuActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         ToolsActivity.inlineResult(req, res, data);
+        AdminFab.rowImageResult(this, req, res, data);
         super.onActivityResult(req, res, data);
     }
 

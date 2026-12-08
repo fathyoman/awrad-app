@@ -72,7 +72,9 @@ public class PageActivity extends Activity {
     private int pendingImageIndex = -1;
     private String pendingInlinePath = null;
     private LinearLayout editBar;
+    private boolean previewMode;
     private static final int REQ_INLINE_IMAGE = 31;
+    private static final int REQ_PDF = 34;
     private static final int REQ_REPLACE_IMAGE = 32;
 
     @Override
@@ -110,7 +112,14 @@ public class PageActivity extends Activity {
             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         pageId = getIntent().getStringExtra("page");
+        previewMode = getIntent().getBooleanExtra("preview", false);
         if (pageId == null) {
+            finish();
+            return;
+        }
+        if (Data.isDeletedPage(pageId) && !Data.adminSessionActive()) {
+            // the supervisor deleted this page together with its row: nothing left to open
+            android.widget.Toast.makeText(this, "الصفحة دي اتشالت", android.widget.Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -156,7 +165,7 @@ public class PageActivity extends Activity {
         File overBg = Data.overlayFile(bg);
         Bitmap bgBitmap = null;
         if (overBg != null) {
-            bgBitmap = BitmapFactory.decodeFile(overBg.getAbsolutePath());
+            bgBitmap = decodeFileSampled(overBg.getAbsolutePath(), 1440);
         } else if (bg.length() > 0) {
             bgBitmap = decodeAsset(bg);
         }
@@ -177,6 +186,18 @@ public class PageActivity extends Activity {
                 reciteTouchMs = android.os.SystemClock.uptimeMillis();
                 if (autoScrolling && e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
                     stopAutoScroll();
+                }
+                // 1.430 (Fathy): a tap anywhere outside the edit box saves the edit, the same as a
+                // second tap on the pencil. Only the explicit cancel button throws it away.
+                if (inlineEditor != null && e.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    int[] loc = new int[2];
+                    inlineEditor.getLocationOnScreen(loc);
+                    float x = e.getRawX(), y = e.getRawY();
+                    if (x < loc[0] || x > loc[0] + inlineEditor.getWidth()
+                            || y < loc[1] || y > loc[1] + inlineEditor.getHeight()) {
+                        saveInlineEdit();
+                        return true;
+                    }
                 }
                 if (narrOpen && narrFollow && NarrService.playing
                         && e.getAction() == android.view.MotionEvent.ACTION_MOVE) {
@@ -215,7 +236,17 @@ public class PageActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int pad = Ui.dp(this, 8);
-        content.setPadding(pad, pad, pad, Ui.dp(this, 90));
+        /* 1.457 (audit 1.9): the page starts under the status bar, so the cover title was cut at
+           the top edge. Inset the content by the status bar height - display only. */
+        int statusBar = 0;
+        try {
+            int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+            if (id > 0) {
+                statusBar = getResources().getDimensionPixelSize(id);
+            }
+        } catch (Throwable ignored) {
+        }
+        content.setPadding(pad, pad + statusBar, pad, Ui.dp(this, 90));
         if (isMushafPage()) {
             content.setBackgroundColor(0xFFFBF7EA);
         }
@@ -320,7 +351,7 @@ public class PageActivity extends Activity {
                     ctl2.setOrientation(LinearLayout.HORIZONTAL);
                     ctl2.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
                     String[] lab2 = {"الخط \u2212", "الخط +"};
-                    final int[] dl2 = {-6, 6};
+                    final int[] dl2 = {-2, 2};
                     for (int q = 0; q < 2; q++) {
                         TextView cb = sizeChip(lab2[q]);
                         cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
@@ -328,7 +359,7 @@ public class PageActivity extends Activity {
                         cb.setOnClickListener(new View.OnClickListener() {
                             @Override
                             public void onClick(View v) {
-                                stepStrip(dd);
+                                stepPageFont(dd);
                             }
                         });
                         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 32));
@@ -351,6 +382,10 @@ public class PageActivity extends Activity {
         if (hasTexts) {
             column.addView(fontRow(), new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, stripH())));
+            if (Data.pageHasBlockSizes(pageId)) {
+                column.addView(ownSizeNote(), new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 19)));
+            }
         }
         column.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -372,6 +407,18 @@ public class PageActivity extends Activity {
                 @Override
                 public void run() {
                     scrollView.scrollTo(0, savedPos);
+                }
+            });
+        }
+
+        if (keepScrollPage != null && keepScrollPage.equals(pageId) && keepScrollY >= 0) {
+            final int ky = keepScrollY;
+            keepScrollPage = null;
+            keepScrollY = -1;
+            scrollView.post(new Runnable() {
+                @Override
+                public void run() {
+                    scrollView.scrollTo(0, ky);
                 }
             });
         }
@@ -419,10 +466,26 @@ public class PageActivity extends Activity {
 
         buildNarrBar(root);
         fabRoot = root;
-        StarFab.attach(this, root);
+        if (!previewMode) {
+            StarFab.attach(this, root); // preview: read-only, no supervisor tools
+        }
         fabShown = Data.adminSessionActive();
         setContentView(root);
         setTitle("");
+    }
+
+    /**
+     * 1.458: comparison form for page and bar titles: no diacritics, no tatweel, alef forms and
+     * ya/ta-marbuta folded, spacing unified. Used only to decide which drawn line repeats a title.
+     */
+    private static String normTitle(String s) {
+        if (s == null) {
+            return "";
+        }
+        String t = s.replaceAll("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED\\u0640]", "");
+        t = t.replace('\u0623', '\u0627').replace('\u0625', '\u0627').replace('\u0622', '\u0627')
+                .replace('\u0671', '\u0627').replace('\u0649', '\u064A').replace('\u0629', '\u0647');
+        return t.replaceAll("[ \\t\\u00A0\\u200E\\u200F]+", " ").trim();
     }
 
     // ============================================================ narration (read aloud)
@@ -1088,6 +1151,13 @@ public class PageActivity extends Activity {
         }
         float padDp = style == null ? 8f : (float) style.optDouble("pad", 8);
         boolean center = (style != null && style.optBoolean("center", false)) || Data.textAlign() == 1;
+        // 1.430 (Fathy): a block the reader aligned itself wins over the shipped centring.
+        final int ownAlign = Data.align(pageId, index);
+        if (ownAlign == 0) {
+            center = false;
+        } else if (ownAlign == 1) {
+            center = true;
+        }
         float size = Data.pageFontSize(pageId);
         if (size <= 0) {
             size = Data.fontSize();
@@ -1110,10 +1180,75 @@ public class PageActivity extends Activity {
         // tall empty band above «معاني الكلمات» (the gap on الجوهرة النورانية). Trim the trailing
         // blank lines for display only: the stored text and the admin editor keep it as it is.
         body = body.replaceAll("[ \\t\\u00A0\\r\\n]+$", "");
+        /* 1.457 (audit 1.9): «قال :» and «قالوا :» carry a space before the colon in the data.
+           The stored text stays untouched; only what is drawn is cleaned. */
+        body = body.replaceAll("[ \\t\\u00A0]+:", ":");
+        if (index == 0) {
+            /* 1.457 (audit 1.9): the page title is already in the cover image, and the same words
+               were drawn again as the first line of the text. Drop that one line for display. */
+            /* 1.458 (audit 1.9): the same words also sit in the reader's top bar, and 1.457 only
+               compared them with the stored page title, so a page whose bar text differs kept the
+               repeated line. Compare the first three lines against both the stored page title and
+               the bar text, normalised; only the matching line goes, and only from what is drawn. */
+            /* 1.459 (Main): a stored title only. Data.pageTitle falls back to a name built from the
+               page's own first line (twasl, vbn have no stored title), and comparing against that
+               deleted real text. With no stored title nothing is dropped. */
+            java.util.List<String> wanted = new java.util.ArrayList<>();
+            String tTitle = normTitle(Data.storedTitle(pageId));
+            if (tTitle.length() >= 3) {
+                wanted.add(tTitle);
+            }
+            String tBar = normTitle(Data.barTitle(pageId));
+            if (tBar.length() >= 3 && !wanted.contains(tBar)) {
+                wanted.add(tBar);
+            }
+            if (!wanted.isEmpty()) {
+                String[] lines = body.split("\n", -1);
+                StringBuilder kept = new StringBuilder();
+                boolean firstKept = true;
+                boolean dropped = false;
+                int seen = 0;
+                for (int i = 0; i < lines.length; i++) {
+                    String lineNorm = normTitle(lines[i]);
+                    if (!dropped && seen < 3 && lineNorm.length() > 0) {
+                        seen++;
+                        if (wanted.contains(lineNorm)) {
+                            dropped = true;
+                            continue;
+                        }
+                    }
+                    if (!firstKept) {
+                        kept.append('\n');
+                    }
+                    kept.append(lines[i]);
+                    firstKept = false;
+                }
+                if (dropped) {
+                    body = kept.toString();
+                }
+            }
+        }
+        // 1.428 (Fathy): the source pages carry long runs of spaces/NBSP right before a full
+        // stop, so the TextView breaks the line and the dot ends up alone. Join the dot to the
+        // word before it, and drop a line that holds nothing but a dot, for display only: the
+        // stored text and the admin editor keep it as it is.
+        body = body.replaceAll("[ \\t\\u00A0]{2,}\\.", ".");
+        body = body.replaceAll("(?m)^[ \\t\\u00A0]*\\.[ \\t\\u00A0]*\\n", "");
         renderedChars += body.length();
         Data.log("render " + pageId + " #" + index + " len=" + body.length() + " head="
                 + body.substring(0, Math.min(60, body.length())).replace('\n', '|'));
         boolean bold = style == null || style.optBoolean("bold", true);
+        // 1.489: a block's own look from the published st|page|index item wins over the shipped one.
+        JSONObject ownLook = Data.blockStyle(pageId, index);
+        if (ownLook != null) {
+            float ownSize = (float) ownLook.optDouble("s", 0);
+            if (ownSize > 0) {
+                size = ownSize;
+            }
+            if (ownLook.has("b")) {
+                bold = ownLook.optInt("b", 0) == 1;
+            }
+        }
         int chunk = 12000;
         // split-long mode (section 2): render each paragraph as its own view
         java.util.List<String> pieces = new java.util.ArrayList<>();
@@ -1182,11 +1317,20 @@ public class PageActivity extends Activity {
             });
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
             tv.setTextColor(readerTextColor());
+            if (ownLook != null) {
+                String ownColor = ownLook.optString("c", "");
+                if (ownColor.length() > 0) {
+                    try {
+                        tv.setTextColor(android.graphics.Color.parseColor(ownColor));
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
             tv.setTypeface(Data.typeface(), bold ? Typeface.BOLD : Typeface.NORMAL);
             tv.setTextDirection(View.TEXT_DIRECTION_RTL);
             int al = Data.textAlign();
-            tv.setGravity(center ? Gravity.CENTER
-                    : (al == 2 ? (Gravity.LEFT | Gravity.TOP) : (Gravity.RIGHT | Gravity.TOP)));
+            tv.setGravity(ownAlign == 2 ? (Gravity.LEFT | Gravity.TOP)
+                    : (center ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
             if (al == 3 && android.os.Build.VERSION.SDK_INT >= 26) {
                 tv.setJustificationMode(android.text.Layout.JUSTIFICATION_MODE_INTER_WORD);
             }
@@ -1338,7 +1482,7 @@ public class PageActivity extends Activity {
                     public void onClick(View v) {
                         Data.restorePage(pageId);
                         toast("تمت استعادة النص الأصلي");
-                        recreate();
+                        recreateKeepingScroll();
                     }
                 });
                 contentBox.addView(warn, new LinearLayout.LayoutParams(
@@ -1466,7 +1610,7 @@ public class PageActivity extends Activity {
                 }
                 Bitmap b = null;
                 try {
-                    b = f != null ? BitmapFactory.decodeFile(f.getAbsolutePath())
+                    b = f != null ? decodeFileSampled(f.getAbsolutePath(), 900)
                             : loadSampled(path, 900);
                 } catch (Throwable ignored) {
                 }
@@ -1541,6 +1685,19 @@ public class PageActivity extends Activity {
             empty.setPadding(0, Ui.dp(this, 40), 0, 0);
             contentBox.addView(empty);
         }
+        /* 1.492 (Fathy 77088178): the analysis is the last block of the page, under the wird
+           text and under every block that follows it. It is read here, once, from the content
+           pack, so it lands in the same place every time and after everything else; a page the
+           pack has no analysis for draws nothing at all - no heading, no separator, no space. */
+        try {
+            org.json.JSONObject tahlil = ExplainActivity.has(this, pageId)
+                    ? ExplainActivity.load(this, pageId) : null;
+            if (tahlil != null) {
+                addExplain(tahlil);
+            }
+        } catch (Throwable e) {
+            Data.log("tahlil: " + e);
+        }
     }
 
     /**
@@ -1549,6 +1706,29 @@ public class PageActivity extends Activity {
      * which a script fills verbatim from named dictionaries; nothing is typed by hand.
      * Hidden from readers until gharib/index.json says publish (admins always see it).
      */
+    /**
+     * 1.492 (Fathy 77088178): the page's analysis («التحليل») is the last block of the wird page,
+     * under its text and everything that follows it, for every reader. It comes from the content
+     * pack, tahlil/&lt;page&gt;.json, page by page. A page the pack has no analysis for draws no
+     * section at all - no heading, no separator, no placeholder, no message.
+     */
+    private void addExplain(org.json.JSONObject root) {
+        try {
+            if (root == null) {
+                return;
+            }
+            View sep = new View(this);
+            sep.setBackgroundColor(0x33C9A227);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 1));
+            slp.setMargins(0, Ui.dp(this, 20), 0, Ui.dp(this, 8));
+            contentBox.addView(sep, slp);
+            ExplainActivity.fill(this, contentBox, root, pageId, true);
+        } catch (Throwable e) {
+            Data.log("explain inline: " + e);
+        }
+    }
+
     private void addGharib() {
         try {
             boolean admin = Data.adminSessionActive() && !Extras.editLocked();
@@ -1566,7 +1746,6 @@ public class PageActivity extends Activity {
                 return;
             }
             JSONArray its = d.optJSONArray("items");
-            final JSONArray un = d.optJSONArray("un");
             // Fathy 61290447 + 61313551: readers get the block when the page has at least one
             // card, draft or not. A page that carries only the "unconfirmed" word list shows
             // nothing to a reader instead of a bare title. Admins still see everything.
@@ -1683,11 +1862,7 @@ public class PageActivity extends Activity {
                     });
                     card.addView(more);
                 }
-                TextView sr = Ui.text(this, ((qeel && !it.optString("s").contains("مخطوطة")) ? "من الإنترنت، المصدر: " : "المصدر: ") + it.optString("s")
-                        + (qeel && it.optString("url").length() > 0 ? "\n" + it.optString("url") : ""), 12f, 0xFF5A6B64);
-                sr.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                sr.setTextDirection(View.TEXT_DIRECTION_RTL);
-                card.addView(sr);
+                // Fathy: no source line on any card, whatever the source (1.491 review).
                 if (admin) {
                     TextView ed = Ui.textImg(this, "تعديل ▾", 14f, 0xFF0E5A44);
                     ed.setTypeface(tf, Typeface.BOLD);
@@ -1717,30 +1892,8 @@ public class PageActivity extends Activity {
                 dis.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 4));
                 contentBox.addView(dis);
             }
-            if ((un != null && un.length() > 0) || admin) {
-                StringBuilder sb = new StringBuilder("غير مؤكد (لم يُتأكد من معناها بعد): ");
-                for (int i = 0; un != null && i < un.length(); i++) {
-                    sb.append(i > 0 ? "، " : "").append(un.optString(i));
-                }
-                if (admin) {
-                    sb.append("\n(اضغط هنا لتعديل القائمة أو إضافة معنى لكلمة منها)");
-                }
-                TextView u = Ui.text(this, sb.toString(), Math.max(14f, base - 4f), 0xFF7A6A52);
-                u.setTypeface(tf);
-                u.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                u.setTextDirection(View.TEXT_DIRECTION_RTL);
-                u.setLineSpacing(0, 1.35f);
-                u.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 24));
-                if (admin) {
-                    u.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            gharibUnMenu();
-                        }
-                    });
-                }
-                contentBox.addView(u);
-            }
+            // Fathy: the "غير مؤكد" line and its word list are gone from the page.
+            // The words stay in the data (un) and in the admin tools; readers never see them.
             addGharibNotice(tf, base);
         } catch (Exception e) {
             Data.log("gharib " + pageId + ": " + e);
@@ -1880,10 +2033,7 @@ public class PageActivity extends Activity {
                 m.setTextDirection(View.TEXT_DIRECTION_RTL);
                 m.setLineSpacing(0, 1.35f);
                 card.addView(m);
-                TextView sr = Ui.text(this, "المصدر: " + it.optString("s") + (it.optInt("u", 0) > 0 ? "  (غير مؤكد)" : ""), 12f, 0xFF5A6B64);
-                sr.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                sr.setTextDirection(View.TEXT_DIRECTION_RTL);
-                card.addView(sr);
+                // Fathy: no source line on any card (1.491 review).
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 lp.setMargins(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
@@ -2170,6 +2320,10 @@ public class PageActivity extends Activity {
             toast("التعديل مقفول. افتحه من مركز التحكم");
             return;
         }
+        if (Data.isPageLocked(pageId)) {
+            toast("الصفحة دي مقفولة. افتحها من قايمة الصفحة");
+            return;
+        }
         final JSONObject edit = Data.pageImageEdit(pageId, index);
         boolean deleted = edit != null && edit.optBoolean("deleted", false);
         boolean hasEdit = edit != null;
@@ -2258,7 +2412,7 @@ public class PageActivity extends Activity {
             File f = Data.overlayFile(path);
             Bitmap b = null;
             try {
-                b = f != null ? BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+                b = f != null ? decodeFileSampled(f.getAbsolutePath(), 1200) : null;
             } catch (Throwable ignored) {
             }
             if (b == null) {
@@ -2317,6 +2471,19 @@ public class PageActivity extends Activity {
     // ------------------------------------------------------------- inline edit
 
     /** Swaps one text block for an editable field in place and shows the save bar. */
+    /** Supervisor: writes this page out as a PDF through the system file picker. */
+    public void exportPdf() {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/pdf");
+        i.putExtra(Intent.EXTRA_TITLE, Data.pageLabel(pageId) + ".pdf");
+        try {
+            startActivityForResult(i, REQ_PDF);
+        } catch (Throwable e) {
+            toast("الجهاز مش بيدعم حفظ PDF");
+        }
+    }
+
     public void startInlineEdit(int index) {
         if (contentBox == null) {
             return;
@@ -2352,14 +2519,52 @@ public class PageActivity extends Activity {
         int p = Ui.dp(this, 10);
         ed.setPadding(p, p, p, p);
 
+        // 1.430 (Fathy): the editor fills the page and opens right-aligned, with a right / center /
+        // left bar above it; the choice is stored with the edit.
+        LinearLayout edWrap = new LinearLayout(this);
+        edWrap.setOrientation(LinearLayout.VERTICAL);
+        edWrap.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        LinearLayout edBar = new LinearLayout(this);
+        edBar.setOrientation(LinearLayout.HORIZONTAL);
+        edBar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        edBar.setGravity(Gravity.CENTER);
+        final int[] alignOpts = {0, 1, 2};
+        final String[] alignNames = {"يمين", "وسط", "شمال"};
+        final EditText edRef = ed;
+        final int alignIdx = idx;
+        for (int ai = 0; ai < alignOpts.length; ai++) {
+            final int aVal = alignOpts[ai];
+            TextView ab = new TextView(this);
+            ab.setText(alignNames[ai]);
+            ab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            ab.setGravity(Gravity.CENTER);
+            ab.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6));
+            ab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    edRef.setGravity(aVal == 2 ? (Gravity.LEFT | Gravity.TOP)
+                            : (aVal == 1 ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
+                    Data.setAlign(pageId, alignIdx, aVal);
+                }
+            });
+            edBar.addView(ab);
+        }
+        edWrap.addView(edBar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        edWrap.addView(ed, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        ed.setGravity(Data.align(pageId, index) == 2 ? (Gravity.LEFT | Gravity.TOP)
+                : (Data.align(pageId, index) == 1 ? Gravity.CENTER : (Gravity.RIGHT | Gravity.TOP)));
         View old = blockViews.get(index);
         if (old != null && old.getParent() == contentBox) {
             int pos = contentBox.indexOfChild(old);
             contentBox.removeView(old);
-            contentBox.addView(ed, pos);
+            contentBox.addView(edWrap, pos, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             blockViews.remove(index);
         } else {
-            contentBox.addView(ed);
+            contentBox.addView(edWrap, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         inlineEditor = ed;
         inlineIndex = index;
@@ -2676,15 +2881,46 @@ public class PageActivity extends Activity {
     private int bannerShownDp = 0;
 
     /** Height (dp) of the font strip under the banner; admin steps it per page (Fathy 33092600). */
+    /* 1.490 (Fathy via Main): every rebuild of the page puts the reader back where they were
+       standing. recreate() alone fell back to the saved reading position, and a page opened from
+       the side menu carries top=true, so a size tap threw the reader back to the top. */
+    private static int keepScrollY = -1;
+    private static String keepScrollPage = null;
+
+    private void recreateKeepingScroll() {
+        if (scrollView != null && pageId != null) {
+            keepScrollY = scrollView.getScrollY();
+            keepScrollPage = pageId;
+        }
+        recreate();
+    }
+
     private int stripH() {
         int v = getSharedPreferences("awrad_ui", MODE_PRIVATE).getInt("sh_" + pageId, 48);
         return Math.max(36, Math.min(96, v));
     }
 
+    /* 1.490: the supervisor panel's «تكبير/تصغير شريط الخط» still owns the height of the font strip
+       (sh_<pageId>); the in-page «الخط −/+» chips own the page's text size, in stepPageFont below. */
     public void stepStrip(int deltaDp) {
         int v = Math.max(36, Math.min(96, stripH() + deltaDp));
         getSharedPreferences("awrad_ui", MODE_PRIVATE).edit().putInt("sh_" + pageId, v).apply();
-        recreate();
+        recreateKeepingScroll();
+    }
+
+    /* 1.490 (Fathy via Main): «الخط −/+» on the page strip moves the page's own text size by two
+       points a tap, not the strip height. The first tap starts from the size the page is drawn at
+       (its own saved size, else the global one) and writes a page-level size, so the button keeps
+       the last word over the global size. */
+    public void stepPageFont(int deltaPt) {
+        float base = Data.pageFontSize(pageId);
+        if (base <= 0) {
+            base = Data.fontSize();
+        }
+        float v = Math.max(14f, Math.min(44f, base + deltaPt));
+        Data.setPageFontSize(pageId, v);
+        toast("حجم خط الصفحة: " + (int) v);
+        recreateKeepingScroll();
     }
 
     private int bannerH() {
@@ -2697,7 +2933,7 @@ public class PageActivity extends Activity {
         int base = bannerShownDp > 0 ? bannerShownDp : bannerH();
         int v = Math.max(40, Math.min(240, base + deltaDp));
         getSharedPreferences("awrad_ui", MODE_PRIVATE).edit().putInt("bh_" + pageId, v).apply();
-        recreate();
+        recreateKeepingScroll();
     }
 
     public boolean isEditingInline() {
@@ -2708,69 +2944,31 @@ public class PageActivity extends Activity {
         if (inlineEditor == null) {
             return;
         }
-        final String text = inlineEditor.getText().toString();
-        final int index = inlineIndex;
-        // فحص مقارنة بالنصوص الموثقة قبل الحفظ (صفحات السور القرآنية مستثناة)
-        if (surahNumberForSpell() == 0 && text.trim().length() > 3) {
-            toast("جارٍ فحص النص قبل الحفظ…");
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    final Verify.Result vr = Verify.check(PageActivity.this, text);
-                    runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (isFinishing()) {
-                                return;
-                            }
-                            if (vr.fixes.isEmpty()) {
-                                commitInlineEdit(text, index);
-                            } else {
-                                showPresaveFixes(text, index, vr);
-                            }
-                        }
-                    });
-                }
-            }).start();
-            return;
-        }
-        commitInlineEdit(text, index);
+        /* 1.439 (Fathy): leaving the edit mode saves. No dialog, no condition, no exception for
+           the supervisor: the pre-save wording review is a separate tool that is opened on
+           purpose, never a step on the way to saving. */
+        commitInlineEdit(inlineEditor.getText().toString(), inlineIndex);
     }
 
     private void commitInlineEdit(String text, int index) {
         closeInlineEditor();
-        Data.setText(pageId, index, text);
+        /* 1.447 (Fathy): the toast says the edit is saved only when the file on disk really
+           holds it. A failed write keeps the text as a draft and says so. */
+        boolean ok = Data.setText(pageId, index, text);
+        if (!ok) {
+            Extras.saveDraft(pageId, index, text);
+            Extras.audit("text save FAILED " + pageId + "#" + index + " (" + text.length() + " chars)");
+            page = Data.page(pageId);
+            fillContent();
+            toast("تعذّر الحفظ — النص محفوظ كمسودة، اضغط النص تاني وجرّب");
+            return;
+        }
         Extras.clearDraft(pageId, index);
         Extras.markEdited(pageId);
         Extras.audit("text saved " + pageId + "#" + index + " (" + text.length() + " chars)");
         page = Data.page(pageId);
         fillContent();
         toast("تم حفظ التعديل");
-    }
-
-    private void showPresaveFixes(final String text, final int index, Verify.Result vr) {
-        StringBuilder sb = new StringBuilder();
-        int n = Math.min(4, vr.fixes.size());
-        for (int i = 0; i < n; i++) {
-            Verify.Fix f = vr.fixes.get(i);
-            sb.append("«").append(f.wrong).append("» ← «").append(f.right)
-                    .append("» («").append(f.source).append("»)\n");
-        }
-        if (vr.fixes.size() > n) {
-            sb.append("… و").append(vr.fixes.size() - n).append(" أخرى\n");
-        }
-        sb.append("\nلم يُغيَّر أي حرف تلقائيًا. يمكن تطبيق التصحيح واحدًا واحدًا من أداة التدقيق، أو الحفظ كما هو.");
-        new ImgBuilder(this)
-                .setTitle("ملاحظات قبل الحفظ (" + vr.fixes.size() + ")")
-                .setMessage(sb.toString())
-                .setPositiveButton("حفظ على أي حال", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        commitInlineEdit(text, index);
-                    }
-                })
-                .setNegativeButton("رجوع للتعديل", null)
-                .show();
     }
 
     public void cancelInlineEdit() {
@@ -2981,27 +3179,32 @@ public class PageActivity extends Activity {
         return c;
     }
 
+    /* 1.490 (Fathy via Main): A-/A+ write the same page-level size as «الخط −/+», two points a tap,
+       so the two controls in the page never fight each other, and the number shows the size the page
+       is actually drawn at rather than the global one. */
     private void stepFont(TextView value, int dir) {
-        int cur = (int) Data.fontSize();
-        int idx = 0;
-        int best = Integer.MAX_VALUE;
-        for (int i = 0; i < FONT_SIZES.length; i++) {
-            int d = Math.abs(FONT_SIZES[i] - cur);
-            if (d < best) {
-                best = d;
-                idx = i;
-            }
+        float base = Data.pageFontSize(pageId);
+        if (base <= 0) {
+            base = Data.fontSize();
         }
-        idx += dir;
-        if (idx < 0) {
-            idx = 0;
-        }
-        if (idx >= FONT_SIZES.length) {
-            idx = FONT_SIZES.length - 1;
-        }
-        Data.setFontSize(FONT_SIZES[idx]);
-        value.setText(String.valueOf(FONT_SIZES[idx]));
-        recreate();
+        float v = Math.max(14f, Math.min(44f, base + dir * 2));
+        Data.setPageFontSize(pageId, v);
+        value.setText(String.valueOf((int) v));
+        recreateKeepingScroll();
+    }
+
+    /* 1.490 (Fathy via Main): a quiet line under the strip, no button, so the reader is not surprised
+       that the page size buttons leave the blocks with their own size alone. */
+    private View ownSizeNote() {
+        TextView t = new TextView(this);
+        t.setText("فيه أجزاء بمقاس خاص");
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        boolean lp = lum(effectiveBg()) > 140;
+        t.setTextColor(lp ? 0xFF5B5B5B : 0xFF9FB3C8);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setBackgroundColor(lp ? darker(effectiveBg(), 0.9f) : 0xFF0E1622);
+        return t;
     }
 
     private View fontRow() {
@@ -3014,7 +3217,7 @@ public class PageActivity extends Activity {
         row.setBackgroundColor(stripColor);
         row.setGravity(Gravity.CENTER_VERTICAL);
 
-        row.addView(narrStripIcon(), new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 44)));
+        row.addView(narrStripIcon(), new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 48)));
 
         final boolean surahPg = surahNumber() != 0;
         if (surahPg) {
@@ -3023,7 +3226,7 @@ public class PageActivity extends Activity {
                     reciteToggle();
                 }
             });
-            row.addView(reciterChip(), new LinearLayout.LayoutParams(0, Ui.dp(this, 38), 1f));
+            row.addView(reciterChip(), new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1f));
         } else {
             View flex = new View(this);
             row.addView(flex, new LinearLayout.LayoutParams(0, 1, 1f));
@@ -3031,14 +3234,19 @@ public class PageActivity extends Activity {
 
         // font-size control (Fathy, 29103145): obvious chips on a dark slim
         // strip - A- , current size (tap for the classic dropdown), A+ -
-        // same size scale as before, persisted via Data.setFontSize
+        // 1.490: A-/A+ persist a page-level size (Data.setPageFontSize), the same key the
+        // strip's «الخط −/+» writes, and the number shows the size the page is drawn at
         final LinearLayout fontBox = new LinearLayout(this);
         fontBox.setOrientation(LinearLayout.HORIZONTAL);
         fontBox.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         fontBox.setGravity(Gravity.CENTER_VERTICAL);
 
         final TextView value = new ImgText(this);
-        value.setText(String.valueOf((int) Data.fontSize()));
+        float effSize = Data.pageFontSize(pageId);
+        if (effSize <= 0) {
+            effSize = Data.fontSize();
+        }
+        value.setText(String.valueOf((int) effSize));
         value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         value.setTextColor(Data.goldenMode() || lum(effectiveBg()) <= 140 ? 0xFFF5F0E1 : 0xFF111111);
         value.setTypeface(Typeface.DEFAULT_BOLD);
@@ -3048,15 +3256,19 @@ public class PageActivity extends Activity {
 
         final TextView minus = sizeChip("A-");
         final TextView plus = sizeChip("A+");
+        minus.setContentDescription("تصغير الخط");
+        plus.setContentDescription("تكبير الخط");
+        value.setContentDescription("حجم الخط");
 
+        /* 1.456 (stage 3): every chip in the strip is a 48dp touch target, not 38dp. */
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 50), Ui.dp(this, 38));
+                Ui.dp(this, 50), Ui.dp(this, 48));
         clp.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
         fontBox.addView(minus, clp);
         fontBox.addView(value, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 38)));
+                LinearLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 48)));
         LinearLayout.LayoutParams clp2 = new LinearLayout.LayoutParams(
-                Ui.dp(this, 50), Ui.dp(this, 38));
+                Ui.dp(this, 50), Ui.dp(this, 48));
         clp2.setMargins(Ui.dp(this, 3), 0, Ui.dp(this, 3), 0);
         fontBox.addView(plus, clp2);
 
@@ -3112,21 +3324,13 @@ public class PageActivity extends Activity {
                 pm.show();
             }
         });
-        if (ExplainActivity.has(this, pageId)) {
-            // pages with an analysis file get «الشرح»; the caption «تكبير الخط» gives way for room
-            fcap.setVisibility(View.GONE);
-            TextView expl = sizeChip("الشرح");
-            expl.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    Intent ei = new Intent(PageActivity.this, ExplainActivity.class);
-                    ei.putExtra(ExplainActivity.EXTRA_PAGE, pageId);
-                    startActivity(ei);
-                }
-            });
-            row.addView(expl, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 38)));
-        }
-        row.addView(ovf, new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 38)));
+        // 1.425 (Fathy): the explanation is no longer a button that opens another screen - it is
+        // drawn inside this page, under «معاني الكلمات», for every reader (see addExplain()).
+        ovf.setContentDescription("خيارات الصفحة");
+        LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 48), Ui.dp(this, 48));
+        olp.setMargins(Ui.dp(this, 6), 0, Ui.dp(this, 6), 0); // 1.456: the ⋯ no longer sits on the edge
+        row.addView(ovf, olp);
 
         minus.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -3150,9 +3354,9 @@ public class PageActivity extends Activity {
                 menu.setOnMenuItemClickListener(new android.widget.PopupMenu.OnMenuItemClickListener() {
                     @Override
                     public boolean onMenuItemClick(android.view.MenuItem item) {
-                        Data.setFontSize(item.getItemId());
+                        Data.setPageFontSize(pageId, item.getItemId());
                         value.setText(String.valueOf(item.getItemId()));
-                        recreate();
+                        recreateKeepingScroll();
                         return true;
                     }
                 });
@@ -3186,8 +3390,7 @@ public class PageActivity extends Activity {
     private static final java.util.Map<String, int[][]> INLINE_COUNTERS = new java.util.HashMap<String, int[][]>();
 
     static {
-        INLINE_COUNTERS.put("wazefa", new int[][]{{0, 66}, {2, 1}, {3, 100}, {4, 1}, {5, 1}, {6, 100}});
-        INLINE_COUNTERS.put("almotr", new int[][]{{0, 129}});
+        // 1.430 (Fathy): the counters belong to the daily wird page only, not to the book pages.
     }
 
     private int inlineCounterTarget(int block) {
@@ -3484,7 +3687,7 @@ public class PageActivity extends Activity {
     private void ensureFab() {
         if (fabRoot != null && Data.adminSessionActive() != fabShown) {
             fabShown = Data.adminSessionActive();
-            recreate();
+            recreateKeepingScroll();
         }
     }
 
@@ -3645,6 +3848,27 @@ public class PageActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        AdminFab.rowImageResult(this, req, res, data);
+        if (req == REQ_PDF) {
+            if (res != RESULT_OK || data == null || data.getData() == null) {
+                return;
+            }
+            try {
+                byte[] pdf = PdfExport.render(pageId, Data.pageLabel(pageId));
+                java.io.OutputStream out = getContentResolver().openOutputStream(data.getData());
+                if (out == null) {
+                    toast("تعذر الحفظ");
+                    return;
+                }
+                out.write(pdf);
+                out.flush();
+                out.close();
+                toast("تم حفظ PDF");
+            } catch (Throwable e) {
+                toast("تعذر الحفظ");
+            }
+            return;
+        }
         if (req == REQ_INLINE_IMAGE) {
             if (res != RESULT_OK || data == null || data.getData() == null) {
                 return;
@@ -3702,14 +3926,15 @@ public class PageActivity extends Activity {
         String rel = Data.addPageImage(pageId, uri, ext);
         toast(rel != null ? "تمت إضافة الصورة" : "لم تتم الإضافة");
         if (rel != null) {
-            recreate();
+            recreateKeepingScroll();
         }
     }
 
     @Override
     public void onBackPressed() {
         if (inlineEditor != null) {
-            cancelInlineEdit();
+            // 1.430 (Fathy): leaving the edit mode saves; only the explicit cancel button drops it.
+            saveInlineEdit();
             return;
         }
         super.onBackPressed();
@@ -3844,7 +4069,27 @@ public class PageActivity extends Activity {
         boolean on = !Extras.readingMode();
         Extras.setReadingMode(on);
         toast(on ? "وضع القراءة: أخفيت شريط التحكم" : "وضع القراءة متوقف");
-        recreate();
+        recreateKeepingScroll();
+    }
+
+    /** Decodes a file with inSampleSize so a 4000px photo never lands full size in memory. */
+    private static Bitmap decodeFileSampled(String path, int maxW) {
+        try {
+            BitmapFactory.Options probe = new BitmapFactory.Options(); // inSampleSize needs the bounds first
+            probe.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, probe);
+            int sample = 1;
+            int w = probe.outWidth;
+            while (maxW > 0 && w / (sample * 2) >= maxW) {
+                sample *= 2;
+            }
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inSampleSize = sample;
+            return BitmapFactory.decodeFile(path, o);
+        } catch (Throwable e) {
+            Data.log("decode sampled failed: " + path + " " + e);
+            return null;
+        }
     }
 
     /** Full-screen view of a page image; tap to close. */
@@ -3853,7 +4098,7 @@ public class PageActivity extends Activity {
     private final java.util.List<Integer> galleryIdx = new java.util.ArrayList<Integer>();
     private int fillGen;
     private static final java.util.concurrent.ExecutorService PHOTO_POOL =
-            java.util.concurrent.Executors.newSingleThreadExecutor();
+            java.util.concurrent.Executors.newFixedThreadPool(3);
 
     /** Saves the original image bytes to Pictures/Awrad in the phone's gallery. */
     private boolean savePhoto(int idx) {

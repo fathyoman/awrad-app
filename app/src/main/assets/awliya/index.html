@@ -180,6 +180,7 @@ details>*:not(summary){padding-left:14px;padding-right:14px}
 <script>
 (function(){
 var E=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
+
 var V=document.getElementById('v'),T=document.getElementById('tt'),Q=document.getElementById('q'),SR=document.getElementById('sr');
 var stack=[],cur=null,byId={},secOf={};
 /* admin card delete (edit A): the app keeps a local list of deleted ids (AwlBridge); every render skips them, so packs/updates cannot bring them back */
@@ -187,7 +188,7 @@ var AWL0=JSON.parse(JSON.stringify(AWL.secs)),ALL={},DEL={},ADM=false,tmr=0;
 AWL0.forEach(function(s){s.g.forEach(function(g){g.c.forEach(function(c){ALL[c[0]]=c[1]})})});
 function bq(){try{ADM=!!(window.AwlBridge&&AwlBridge.admin()===true)}catch(e){ADM=false}DEL={};try{JSON.parse(AwlBridge.deleted()).forEach(function(i){DEL[i]=1})}catch(e){}}
 function build(){AWL.secs=[];byId={};AWL0.forEach(function(s){var gs=[];s.g.forEach(function(g){var cs=g.c.filter(function(c){return !DEL[c[0]]});if(cs.length){var ng={};for(var k in g)ng[k]=g[k];ng.c=cs;gs.push(ng)}});if(gs.length){var ns={};for(var k in s)ns[k]=s[k];ns.g=gs;AWL.secs.push(ns)}});
- AWL.secs.forEach(function(s){s.g.forEach(function(g){g.c.forEach(function(c){byId[c[0]]={f:g.f,n:c[1],s:c[2],th:c[3],sec:s.id,g:g.t}})})})}
+ AWL.secs.forEach(function(s){s.g.forEach(function(g){g.c.forEach(function(c){byId[c[0]]={f:g.f,n:c[1],s:c[2],th:c[3],k:c[4],sec:s.id,g:g.t}})})})}
 function secIdx(id){for(var i=0;i<AWL.secs.length;i++){if(AWL.secs[i].id===id)return i}return -1}
 function ndel(){var n=0;Object.keys(DEL).forEach(function(i){if(ALL[i])n++});return n}
 var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
@@ -220,7 +221,7 @@ function card(id){
  var m=byId[id];if(!m)return;SR.style.display='none';
  load(m.f,function(){
   var c=AWC[m.f][id];if(!c)return;
-  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var h='<div class="dh"><h2>'+E(c.n)+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
+  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var kk=;var h='<div class="dh"><h2>'+E(c.n)+kk+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
   show(h,c.n);cur={t:'card',a:id};
   var b=V.querySelector('details.bio');if(b)b.open=true;
   V.querySelectorAll('.photos img').forEach(function(im){im.onclick=function(){awlView(im)}});

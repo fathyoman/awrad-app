@@ -108,6 +108,7 @@ man['_root'] = hashlib.sha256(('\n'.join(lines) + '\n').encode()).hexdigest()
 
 dump(p2, pages2_path)
 dump(man, manifest_path)
+
 print('diwan: texts +%d, images +%d, pages +%d (%d total), menu rows %d (+%d after %s), manifest ids %d, root %s'
       % (copied, imgs, len(added), len(p2['pages']), len(menu), len(rows), anchor,
          len([k for k in man if not k.startswith('_')]), man['_root'][:12]))

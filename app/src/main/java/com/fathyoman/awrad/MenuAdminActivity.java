@@ -118,6 +118,49 @@ public class MenuAdminActivity extends Activity {
             }
         };
         list.setAdapter(adapter);
+        // supervisor: hold a row and drag it up/down to reorder (the ▲▼ buttons stay as they are)
+        list.setOnTouchListener(new View.OnTouchListener() {
+            private float downY;
+            private long downAt;
+            private int from = -1;
+            private boolean dragging;
+
+            @Override
+            public boolean onTouch(View v, android.view.MotionEvent e) {
+                switch (e.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        downY = e.getY();
+                        downAt = System.currentTimeMillis();
+                        from = list.pointToPosition((int) e.getX(), (int) e.getY());
+                        dragging = false;
+                        return false; // let a plain tap reach the row's own buttons
+                    case android.view.MotionEvent.ACTION_MOVE:
+                        if (!dragging) {
+                            boolean held = System.currentTimeMillis() - downAt > 350;
+                            boolean moved = Math.abs(e.getY() - downY) > Ui.dp(MenuAdminActivity.this, 18);
+                            if (from < 0 || !held || !moved) {
+                                return false;
+                            }
+                            dragging = true;
+                            Data.saveUndo(); // one undo point for the whole drag
+                        }
+                        int to = list.pointToPosition((int) e.getX(), (int) e.getY());
+                        if (to >= 0 && to != from) {
+                            dragTo(from, to);
+                            from = to;
+                        }
+                        return true;
+                    case android.view.MotionEvent.ACTION_UP:
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                        boolean was = dragging;
+                        dragging = false;
+                        from = -1;
+                        return was;
+                    default:
+                        return false;
+                }
+            }
+        });
         root.addView(list, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -180,6 +223,28 @@ public class MenuAdminActivity extends Activity {
             JSONObject b = items.optJSONObject(target);
             items.put(idx, b);
             items.put(target, a);
+            persist();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Moves the row at one position to another (used by the drag), saving once per crossing. */
+    private void dragTo(int from, int to) {
+        if (from < 0 || to < 0 || from >= items.length() || to >= items.length() || from == to) {
+            return;
+        }
+        try {
+            java.util.ArrayList<Object> order = new java.util.ArrayList<>();
+            for (int i = 0; i < items.length(); i++) {
+                order.add(items.get(i));
+            }
+            Object moving = order.remove(from);
+            order.add(to, moving);
+            JSONArray next = new JSONArray();
+            for (Object o : order) {
+                next.put(o);
+            }
+            items = next;
             persist();
         } catch (Exception ignored) {
         }

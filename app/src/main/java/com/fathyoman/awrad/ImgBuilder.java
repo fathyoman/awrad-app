@@ -41,6 +41,7 @@ public final class ImgBuilder {
     private DialogInterface.OnMultiChoiceClickListener multiL;
     private DialogInterface.OnDismissListener dismissL;
     private DialogInterface.OnCancelListener cancelL;
+    private Integer posFill;
 
     public ImgBuilder(Context c) {
         ctx = c;
@@ -56,6 +57,9 @@ public final class ImgBuilder {
     public ImgBuilder setNegativeButton(CharSequence t, DialogInterface.OnClickListener l) { neg = t; negL = l; return this; }
     public ImgBuilder setNeutralButton(CharSequence t, DialogInterface.OnClickListener l) { neu = t; neuL = l; return this; }
     public ImgBuilder setPositiveButton(int r, DialogInterface.OnClickListener l) { return setPositiveButton(ctx.getString(r), l); }
+
+    /** Fill colour of the positive button; the default is the green used everywhere else. */
+    public ImgBuilder setPositiveColor(int color) { posFill = color; return this; }
     public ImgBuilder setNegativeButton(int r, DialogInterface.OnClickListener l) { return setNegativeButton(ctx.getString(r), l); }
     public ImgBuilder setItems(CharSequence[] it, DialogInterface.OnClickListener l) { items = it; itemsL = l; return this; }
     public ImgBuilder setAdapter(ListAdapter a, DialogInterface.OnClickListener l) { adapter = a; itemsL = l; return this; }
@@ -177,7 +181,8 @@ public final class ImgBuilder {
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
             row.setPadding(0, dp(8), 0, 0);
-            if (pos != null) d.bPos = addBtn(row, d, pos, posL, AlertDialog.BUTTON_POSITIVE, 0xFF2E6F5E);
+            if (pos != null) d.bPos = addBtn(row, d, pos, posL, AlertDialog.BUTTON_POSITIVE,
+                    posFill == null ? 0xFF2E6F5E : posFill);
             if (neu != null) d.bNeu = addBtn(row, d, neu, neuL, AlertDialog.BUTTON_NEUTRAL, 0xFF3A3326);
             if (neg != null) d.bNeg = addBtn(row, d, neg, negL, AlertDialog.BUTTON_NEGATIVE, 0xFF3A3326);
             box.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,

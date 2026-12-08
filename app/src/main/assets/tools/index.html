@@ -3193,18 +3193,17 @@ window.__awGo=function(code){
 [data-theme="dark"] .card .ord-wrap .ord-num{background:#0f2a1f;border-color:#0f2a1f;color:#a9bfae}
 .card .name{text-align:center;font-family:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif;font-size:calc(22px * var(--wird-scale,1));line-height:2;padding:14px 4px 6px;margin-bottom:6px}
 .card .counter-row{justify-content:center}
-.card .note-badge{text-align:center}
+.card .note-badge{text-align:right}
 .card .actions{padding:12px 14px 16px}
 /* v9: النص المضاف كبير وواضح مثل صفحة الأذكار، والأيقونات والأزرار كما هي */
 /* batch-e1: larger check circle + larger bottom icons, no arrows/complete-btn */
 .card .name{font-size:calc(18px * var(--wird-scale,1));line-height:1.8;padding:8px 4px 4px}
-.card .note-badge.aw-long-text{font-family:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif!important;font-size:calc(21px * var(--wird-scale,1))!important;line-height:2.15!important;max-height:none!important;overflow:visible!important;text-align:center!important;color:var(--text)!important;background:transparent!important;border:none!important;padding:8px 2px!important;margin-top:8px!important;white-space:pre-wrap}
+.card .note-badge.aw-long-text{font-family:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif!important;font-size:calc(21px * var(--wird-scale,1))!important;line-height:2.15!important;max-height:none!important;overflow:visible!important;text-align:right!important;color:var(--text)!important;background:transparent!important;border:none!important;padding:8px 2px!important;margin-top:8px!important;white-space:pre-wrap}
 
   .card .note-badge.aw-long-text.aw-text-edit{max-height:none;outline:none;-webkit-tap-highlight-color:transparent;cursor:text;user-select:text;-webkit-user-select:text}
   .card .note-badge.aw-long-text.aw-text-edit:empty:before{content:attr(data-ph);opacity:.5}
   .aw-te-resetline{text-align:center;margin-top:2px}
   .aw-te-resetline button{background:none;border:none;color:var(--text);opacity:.55;font-family:inherit;font-size:12px;padding:6px 10px;min-height:32px;text-decoration:underline;cursor:pointer}
-  body.aw-editing-text #wirdTimerFab{display:none!important}
   .actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--border);background:transparent}
   [data-theme="dark"] .actions{border-top-color:#0f2a1f}
   .complete-btn{background:linear-gradient(135deg,#0e7490,#155e75);border:1px solid #22d3ee;color:#ecfeff;font-family:inherit;font-size:13px;font-weight:800;padding:10px 16px;border-radius:14px;cursor:pointer;white-space:nowrap;transition:.15s;box-shadow:0 6px 16px rgba(8,145,178,.28)}
@@ -3229,74 +3228,6 @@ window.__awGo=function(code){
   .card .actions,.actions{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}
   .card .actions .mini-btn,.actions .mini-btn{flex:1 1 0;min-width:0;max-width:72px;padding:12px 4px;text-align:center}
   .card .mini-btn[data-act="del"]{min-width:0;min-height:0}
-  /* سبحة عائمة — ثابتة بدون حركة عائمة */
-  #wirdTimerFab{
-    position:fixed;right:16px;left:auto;bottom:88px;z-index:2147483000;
-    width:58px;height:58px;border-radius:50%;
-    background:linear-gradient(145deg,#071c14,#0f2a1f);
-    border:2px solid #1b3d2e;
-    color:#a5f3fc;font-family:inherit;font-size:13px;font-weight:900;
-    display:flex;align-items:center;justify-content:center;cursor:pointer;
-    box-shadow:0 8px 28px rgba(4,20,14,.45), inset 0 1px 0 rgba(255,255,255,.06);
-    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
-    overflow:visible;
-  }
-  #wirdTimerFab::before{
-    content:'';position:absolute;inset:-5px;border-radius:50%;
-    border:1.5px dashed rgba(34,211,238,.35);pointer-events:none;
-  }
-  #wirdTimerFab::after{
-    content:'● ● ●';position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);
-    font-size:7px;letter-spacing:2px;color:#22d3ee;opacity:.85;pointer-events:none;
-  }
-  #wirdTimerFab:active{transform:scale(.92)}
-  #wirdTimerFab.expanded{
-    width:176px;height:176px;border-radius:50%;
-    left:50%;bottom:50%;transform:translate(-50%,50%);
-    background:
-      radial-gradient(circle at 50% 50%, rgba(8,51,68,.15) 0 34%, transparent 35%),
-      radial-gradient(circle at 35% 28%,#67e8f9 0%,#0e7490 48%,#04392d 100%);
-    border:4px solid rgba(165,243,252,.55);
-    color:#ecfeff;font-size:44px;font-weight:900;letter-spacing:.01em;
-    box-shadow:0 22px 70px rgba(8,145,178,.5),0 0 0 12px rgba(34,211,238,.12),0 0 70px rgba(34,211,238,.2);
-    animation:none;
-    user-select:none;-webkit-user-select:none;touch-action:manipulation;
-  }
-  #wirdTimerFab.expanded::before{
-    inset:-10px;border:2px solid rgba(103,232,249,.25);
-    box-shadow:0 0 0 6px rgba(8,145,178,.12);
-  }
-  #wirdTimerFab.expanded::after{display:none}
-  #wirdTimerFab.expanded:active{transform:translate(-50%,50%) scale(.94);animation:none}
-  @keyframes wirdFloat{
-    0%,100%{transform:translate(-50%,50%) translateY(0)}
-    50%{transform:translate(-50%,50%) translateY(0)}
-  }
-  #wirdTimerBackdrop{
-    position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147482900;background:rgba(7,28,20,.45);
-    backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;
-  }
-  #wirdTimerBackdrop.show{opacity:1;pointer-events:auto}
-  #wirdTimerControls{
-    position:fixed;left:50%;bottom:16%;transform:translateX(-50%);
-    z-index:2147483100;display:none;gap:10px;align-items:center;
-  }
-  #wirdTimerControls.show{display:flex}
-  #wirdTimerControls button{
-    font-family:inherit;font-size:14px;font-weight:700;padding:11px 18px;
-    border-radius:999px;border:1.5px solid var(--border);background:var(--card);
-    color:var(--text);cursor:pointer;box-shadow:var(--shadow);
-  }
-  #wirdTimerControls button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
-  #wirdTimerControls button:active{transform:scale(.95)}
-  #wirdTimerHint{
-    position:fixed;left:50%;bottom:calc(50% + 100px);top:auto;transform:translateX(-50%);
-    z-index:2147483100;display:none;color:#fff;font-size:14px;font-weight:700;
-    text-shadow:0 2px 10px rgba(0,0,0,.5);opacity:.9;
-    pointer-events:none;-webkit-user-select:none;user-select:none;
-    max-width:min(78vw,300px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;
-  }
-  #wirdTimerHint.show{display:block}
   .lifetime-box{background:var(--card);border-radius:18px;padding:16px;margin:18px 0 24px;box-shadow:var(--shadow);border:1.5px solid var(--primary-border)}
   .lifetime-box h3{font-size:15px;font-weight:800;color:var(--primary);margin-bottom:4px}
   .lifetime-box .lt-sub{font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5}
@@ -3518,16 +3449,6 @@ window.__awGo=function(code){
   </div>
 </div>
 
-<!-- سبحة عائمة -->
-<div id="wirdTimerBackdrop"></div>
-<div id="wirdTimerHint">اضغط الدائرة للتسبيح</div>
-<button type="button" id="wirdTimerFab" title="سبحة — اضغط للتسبيح"><span style="font-size:11px;line-height:1.1;text-align:center">سبحة<br><span style="font-size:15px">◉</span></span></button>
-<div id="wirdTimerControls">
-  <button type="button" id="wirdTimerReset">تصفير</button>
-  <button type="button" class="primary" id="wirdTimerToggle">−1</button>
-  <button type="button" id="wirdTimerClose">إغلاق</button>
-</div>
-
 <div class="toast" id="toast"></div>
 <div class="confetti-container" id="confetti"></div>
 
@@ -3634,6 +3555,26 @@ function renderGiftBox(allDone){
   </div>`;
 }
 
+/* 1.491 (Fathy): a deleted built-in wird stays deleted. The seeders below re-create any built-in
+   item they cannot find, so a delete was undone on the very next render: the card vanished and came
+   straight back. The delete path now records the id in state.removed, and every seeder skips it.
+   state.removed is saved with the same state as the items, so it survives a redraw, reopening the
+   screen and restarting the app. */
+function awRemovedMap(){
+  if (!state.removed || typeof state.removed !== 'object' || Array.isArray(state.removed)) state.removed = {};
+  return state.removed;
+}
+function awIsRemoved(id){
+  return !!(id && state.removed && typeof state.removed === 'object' && state.removed[id]);
+}
+function awMarkRemoved(id){
+  if (!id) return;
+  awRemovedMap()[id] = 1;
+}
+function awClearRemoved(id){
+  try { if (id && state.removed && typeof state.removed === 'object') delete state.removed[id]; } catch(e){}
+}
+
 function ensureRotatingDayWird(){
   try {
     if (!Array.isArray(state.items)) state.items = [];
@@ -3649,6 +3590,7 @@ function ensureRotatingDayWird(){
     var dow = new Date().getDay();
     var sp = DAY_SPECS[dow] || DAY_SPECS[0];
     var id = 'w_day_rotating';
+    if (awIsRemoved(id)) return;
     var found = state.items.find(function(x){ return x.id === id; });
     if (!found) {
       state.items.unshift({
@@ -3715,6 +3657,7 @@ function ensureWeekdaySurahWirds(){
     var changed = false;
     specs.forEach(function(sp){
       if (AW_RESTRICTED && awIsThursdayOnly(sp)) return;
+      if (awIsRemoved(sp.id)) return;
       var found = state.items.find(function(x){ return x.id === sp.id || x.name === sp.name; });
       if (!found) {
         var item = { id: sp.id, name: sp.name, target: sp.target, note: sp.note, days: sp.days.slice() };
@@ -3746,7 +3689,7 @@ function awEnsureV412(){
   if (!Array.isArray(state.items)) state.items = [];
   if (!AW_RESTRICTED && !state.v412Defaults) {
     ['الوظيفة صباحا','الجوهرة','الذخيرة','الصلاة الأبجدية','الوظيفة مساء'].forEach(function(n, i){
-      if (!state.items.some(function(x){ return x && x.name === n; })) state.items.push({ id:'d412_'+i, name:n, target:1, note:'' });
+      if (!awIsRemoved('d412_'+i) && !state.items.some(function(x){ return x && x.name === n; })) state.items.push({ id:'d412_'+i, name:n, target:1, note:'' });
     });
     state.v412Defaults = true; ch = true;
   }
@@ -3766,7 +3709,7 @@ function awEnsureV412(){
       var nid = ni === 0 ? 'w_name_div' : 'w_name_div_' + ni;
       var nmx = 'اسمك بالتقسيم: ' + an[ni].n, vx = Math.max(1, +an[ni].v || 1);
       var dx = state.items.find(function(x){ return x && x.id === nid; });
-      if (!dx) { state.items.push({ id:nid, name:nmx, target:vx, note:'' }); ch = true; }
+      if (!dx && !awIsRemoved(nid)) { state.items.push({ id:nid, name:nmx, target:vx, note:'' }); ch = true; }
       else if (dx.name !== nmx || dx.target !== vx) { dx.name = nmx; dx.target = vx; ch = true; }
     }
     var keepN = an.length;
@@ -4905,6 +4848,7 @@ todayList.addEventListener('click', e => {
         var i2 = state.items.findIndex(function(x){ return x && x.id === id; });
         if (i2 < 0) { showToast('الورد غير موجود'); return; }
         const removed = state.items.splice(i2, 1)[0];
+        awMarkRemoved(id); /* 1.491: keep it deleted - the seeders must not put it back */
         try { var _B = window.AwBridge || (window.parent && window.parent.AwBridge); if (_B && _B.wirdRemindClear) _B.wirdRemindClear(id); } catch(_e){}
         try {
           Object.keys(state.log || {}).forEach(function(dayK){
@@ -6525,146 +6469,6 @@ function awWirdOpenPage(pid){
   try { parent.postMessage({type:'wird:openPage', page:String(pid)}, '*'); } catch(e){}
 }
 
-/* ── سبحة عائمة: تسبيح مستقل، أو يُسجَّل في المربع المحدد فقط ── */
-(function(){
-  var COUNT = 0;
-  var fab = document.getElementById('wirdTimerFab');
-  var backdrop = document.getElementById('wirdTimerBackdrop');
-  var controls = document.getElementById('wirdTimerControls');
-  var hint = document.getElementById('wirdTimerHint');
-  var btnDec = document.getElementById('wirdTimerToggle');
-  var btnReset = document.getElementById('wirdTimerReset');
-  var btnClose = document.getElementById('wirdTimerClose');
-  if(!fab) return;
-  if(typeof window._wirdSelectedId === 'undefined') window._wirdSelectedId = null;
-
-  function selectedName(){
-    try{
-      var id = window._wirdSelectedId;
-      if(!id) return '';
-      var it = (state.items||[]).find(function(x){ return x.id===id; });
-      return it ? it.name : '';
-    }catch(e){ return ''; }
-  }
-  function paintHint(){
-    if(!hint) return;
-    var id = window._wirdSelectedId;
-    if(id){
-      var nm = selectedName();
-      if(nm && nm.length > 18) nm = nm.slice(0, 18).trim() + '…';
-      hint.textContent = '📿 ' + (nm || 'مربع محدد');
-    } else {
-      hint.textContent = 'سبحة حرّة';
-    }
-  }
-  window._wirdPaintTasbihHint = paintHint;
-
-  function paint(){
-    if(fab.classList.contains('expanded')) fab.textContent = String(COUNT);
-    else { if(COUNT>0){ fab.textContent = String(COUNT); } else { fab.innerHTML = '<span style="font-size:11px;line-height:1.1;text-align:center">سبحة<br><span style="font-size:15px">◉</span></span>'; } }
-    paintHint();
-  }
-  function expand(){
-    fab.classList.add('expanded');
-    if(backdrop) backdrop.classList.add('show');
-    if(controls) controls.classList.add('show');
-    if(hint) hint.classList.add('show');
-    try {
-      fab.style.zIndex = '2147483000';
-      if(backdrop) backdrop.style.zIndex = '2147482900';
-      if(controls) controls.style.zIndex = '2147483100';
-      if(hint) hint.style.zIndex = '2147483100';
-      document.documentElement.style.overflow = 'hidden';
-      document.body.style.overflow = 'hidden';
-    } catch(eZ){}
-    paint();
-  }
-  function collapse(){
-    fab.classList.remove('expanded');
-    if(backdrop) backdrop.classList.remove('show');
-    if(controls) controls.classList.remove('show');
-    if(hint) hint.classList.remove('show');
-    try {
-      document.documentElement.style.overflow = '';
-      document.body.style.overflow = '';
-    } catch(eZ){}
-    paint();
-  }
-  /* يحدّث رقم المربع على الشاشة بدون إعادة رسم كاملة */
-  function paintCardCount(id, val, delta){
-    try{
-      var card = document.querySelector('#todayList .card[data-id="'+id+'"]');
-      if(!card) return;
-      var inp = card.querySelector('input.count');
-      if(inp) inp.value = String(val);
-      var item = (state.items||[]).find(function(x){ return x.id===id; });
-      var target = item && item.target ? item.target : 0;
-      var bar = card.querySelector('.card-progress > i');
-      if(bar && target > 0){
-        bar.style.width = Math.min(100, Math.round((val / target) * 100)) + '%';
-      }
-      try { awRefreshProgForId(id, delta == null ? 1 : delta); } catch(eC){}
-    }catch(e){}
-  }
-  function applyIncToSelected(){
-    var id = window._wirdSelectedId;
-    if(!id) return; /* بدون تحديد: سبحة فقط */
-    try{
-      var rec = getRec(id);
-      rec.count = Math.max(0, (rec.count || 0) + 1);
-      save();
-      paintCardCount(id, rec.count);
-      try{ parent.postMessage({type:'wirdStateUpdated'}, '*'); }catch(e){}
-    }catch(e){}
-  }
-  function applyDecToSelected(){
-    /* الإنقاص من زر −1 يخص السبحة فقط — لا يمس المربع (حسب طلب المستخدم: التسبيح فقط يُنفَّذ في المربع) */
-  }
-  function inc(){
-    COUNT++;
-    paint();
-    applyIncToSelected();
-    try{ if(navigator.vibrate) navigator.vibrate(18); }catch(e){}
-    if(COUNT % 100 === 0){
-      try{ showToast('🎉 ' + COUNT + ' تسبيحة'); }catch(e){}
-      try{ if(navigator.vibrate) navigator.vibrate([40,30,40,30,80]); }catch(e){}
-    } else if(COUNT % 33 === 0){
-      try{ if(navigator.vibrate) navigator.vibrate([30,20,30]); }catch(e){}
-    }
-  }
-  function dec(){
-    if(COUNT <= 0) return;
-    COUNT--;
-    paint();
-    /* لا يغيّر عدد المربع */
-  }
-  fab.addEventListener('click', function(e){
-    e.stopPropagation();
-    if(!fab.classList.contains('expanded')){
-      expand();
-      return;
-    }
-    inc();
-  });
-  if(btnDec) btnDec.addEventListener('click', function(e){
-    e.stopPropagation();
-    dec();
-  });
-  if(btnReset) btnReset.addEventListener('click', function(e){
-    e.stopPropagation();
-    COUNT = 0;
-    paint();
-    try{ showToast('تم تصفير السبحة فقط'); }catch(e){}
-  });
-  if(btnClose) btnClose.addEventListener('click', function(e){
-    e.stopPropagation();
-    collapse();
-  });
-  if(backdrop) backdrop.addEventListener('click', function(){
-    collapse();
-  });
-  paint();
-})();
 
 applyTheme();
 applyFontScale();
@@ -18096,11 +17900,14 @@ __PLANETARY_END__
         function deleteCard(sectionId, index) {
             const cards = getCards(sectionId);
             if (!cards) return;
-            if (!confirm('هل ترغب في حذف هذا الذكر؟')) return;
+             // 1.430 (Fathy): the X deletes at once - no confirm and no editor. The card goes to the
+             // recycle bin, so it can still be brought back from there.
+             try{ var gone = cards[index]; if (gone) trashPush('card', { sectionId: sectionId, card: gone }, 'ذكر: ' + String(gone.text||'').slice(0,30)); }catch(e){}
+            
             cards.splice(index, 1);
             saveData();
             renderAll();
-            showToast('تم حذف الذكر');
+            showToast('تم حذف الذكر — موجود في السلة');
         }
 
         function resetCard(sectionId, index) {
@@ -26158,7 +25965,7 @@ var st=document.createElement('style');st.id='aw50-css';st.textContent=`
 button[onclick^="awOpenTool("]{padding:16px 14px!important;font-size:17px!important;font-weight:800!important;border-radius:18px!important;gap:14px!important;background:linear-gradient(135deg,hsl(var(--bh,160) 45% 20%),#04140e)!important;border:1px solid hsl(var(--bh,160) 50% 40%/.55)!important;box-shadow:0 4px 16px #0006;margin-bottom:2px}
 button[onclick^="awOpenTool("]>span:first-child{font-size:30px;line-height:1;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:14px;background:hsl(var(--bh,160) 50% 30%/.6)}
 button[onclick^="awOpenTool("]:active{transform:scale(.97)}
-body:has(#awToolsModal.flex) #awFabMenu,body:has(#awToolsModal.flex) #awFabMain,body:has(#awToolsModal.flex) #awTimerFab,body:has(#awToolsModal.flex) #awScrollFab,body:has(#awToolsModal.flex) #wirdTimerFab{display:none!important}
+body:has(#awToolsModal.flex) #awFabMenu,body:has(#awToolsModal.flex) #awFabMain,body:has(#awToolsModal.flex) #awTimerFab,body:has(#awToolsModal.flex) #awScrollFab{display:none!important}
 body.aw-theme-light #awToolsModal{background:linear-gradient(#f8fafc,#e8eee4)!important;color:#071c14}
 body.aw-theme-light #awToolsModal .awp-hero h1{color:#071c14;text-shadow:none}
 body.aw-theme-light #awToolsModal .awp-head{background:#f8fafcdd}
@@ -26275,7 +26082,7 @@ function addCss51(){
  s.textContent=''
  +'#aw51Thumb{position:fixed;left:0;right:0;bottom:0;z-index:120;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:#04140ef2;backdrop-filter:blur(10px);border-top:1px solid #1b3d2e}'
  +'#aw51Thumb button{flex:1;min-height:52px;border-radius:14px;font-weight:800;font-size:16px;border:none}'
- +'body.aw51-onehand #awFabMenu,body.aw51-onehand #awFabMain,body.aw51-onehand #awTimerFab,body.aw51-onehand #awScrollFab,body.aw51-onehand #wirdTimerFab{top:auto!important;bottom:92px!important;transform:scale(1.12)}'
+ +'body.aw51-onehand #awFabMenu,body.aw51-onehand #awFabMain,body.aw51-onehand #awTimerFab,body.aw51-onehand #awScrollFab{top:auto!important;bottom:92px!important;transform:scale(1.12)}'
  +'body.aw51-elder button{min-height:50px}'
  +'body.aw51-elder button[onclick^="awOpenTool("]{font-size:20px!important}'
  +'body.aw51-elder button[onclick^="awOpenTool("]>span:first-child{font-size:34px}'

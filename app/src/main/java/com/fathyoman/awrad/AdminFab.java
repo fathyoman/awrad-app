@@ -67,14 +67,27 @@ public final class AdminFab {
         java.util.List<String> items = new java.util.ArrayList<>();
         items.add("تعديل نص");
         items.add("إضافة نص جديد");
+        items.add("شكل البلوك (عريض/حجم/لون/محاذاة)");
+        items.add("مسح بلوك");
+        items.add("تحريك بلوك لأعلى");
+        items.add("تحريك بلوك لأسفل");
+        items.add("إضافة عنوان");
+        items.add("إضافة دعاء");
+        items.add("إضافة فاصل");
         items.add("تغيير ترويسة الصفحة من المكتبة");
         items.add("تغيير خلفية الصفحة من المكتبة");
         items.add("إعادة تسمية الصفحة");
+        items.add(Data.isPageLocked(pid) ? "فك قفل الصفحة" : "قفل الصفحة");
+        items.add("دمج صفحة تانية في الصفحة دي");
+        items.add("انسخ محتوى الصفحة دي إلى صفحة تانية");
         items.add(hideLabel);
         if (undoLabel != null) {
             items.add(undoLabel);
         }
         items.add("استعادة الصفحة الأصلية");
+        items.add(Data.wirdDoneToday(pid) ? "شيل علامة خلصت الورد النهاردة" : "خلصت الورد النهاردة");
+        items.add("مشاركة الصفحة كصورة");
+        items.add("تصدير الصفحة PDF");
         items.add("شاشة المشرف");
         final String[] arr = items.toArray(new String[0]);
         new ImgBuilder(a)
@@ -87,12 +100,51 @@ public final class AdminFab {
                             pickBlock(a);
                         } else if (choice.equals("إضافة نص جديد")) {
                             a.startInlineEdit(a.fabTextCount());
+                        } else if (choice.equals("شكل البلوك (عريض/حجم/لون/محاذاة)")) {
+                            stylePicker(a);
+                        } else if (choice.equals("مسح بلوك")) {
+                            pickBlockThen(a, "مسح بلوك", 1);
+                        } else if (choice.equals("تحريك بلوك لأعلى")) {
+                            pickBlockThen(a, "تحريك بلوك لأعلى", 2);
+                        } else if (choice.equals("تحريك بلوك لأسفل")) {
+                            pickBlockThen(a, "تحريك بلوك لأسفل", 3);
+                        } else if (choice.equals("إضافة عنوان")) {
+                            Data.addBlock(pid, "عنوان");
+                            Toast.makeText(a, "أُضيف عنوان في آخر الصفحة", Toast.LENGTH_SHORT).show();
+                            a.recreate();
+                        } else if (choice.equals("إضافة دعاء")) {
+                            Data.addBlock(pid, "اللهم ");
+                            Toast.makeText(a, "أُضيف بلوك دعاء في آخر الصفحة", Toast.LENGTH_SHORT).show();
+                            a.recreate();
+                        } else if (choice.equals("إضافة فاصل")) {
+                            Data.addBlock(pid, "————");
+                            Toast.makeText(a, "أُضيف فاصل في آخر الصفحة", Toast.LENGTH_SHORT).show();
+                            a.recreate();
                         } else if (choice.equals("تغيير ترويسة الصفحة من المكتبة")) {
                             artPicker(a, pid, "banner");
                         } else if (choice.equals("تغيير خلفية الصفحة من المكتبة")) {
                             artPicker(a, pid, "bg");
+                        } else if (choice.equals("قفل الصفحة") || choice.equals("فك قفل الصفحة")) {
+                            boolean lock = choice.equals("قفل الصفحة");
+                            Data.setPageLocked(pid, lock);
+                            Toast.makeText(a, lock ? "اتقفلت الصفحة" : "اتفتحت الصفحة",
+                                    Toast.LENGTH_SHORT).show();
                         } else if (choice.equals("إعادة تسمية الصفحة")) {
                             renameDialog(a, pid, a);
+                        } else if (choice.equals("دمج صفحة تانية في الصفحة دي")) {
+                            pickPage(a, "اختار الصفحة اللي تتدمج", new PagePick() {
+                                @Override
+                                public void picked(String from) {
+                                    mergeDialog(a, from, pid);
+                                }
+                            });
+                        } else if (choice.equals("انسخ محتوى الصفحة دي إلى صفحة تانية")) {
+                            pickPage(a, "اختار الصفحة الهدف", new PagePick() {
+                                @Override
+                                public void picked(String to) {
+                                    copyDialog(a, pid, to);
+                                }
+                            });
                         } else if (choice.startsWith("إخفاء") || choice.startsWith("إظهار")) {
                             Data.setHidden(pid, !Data.isHidden(pid));
                             Toast.makeText(a, Data.isHidden(pid) ? "أُخفيت الصفحة" : "ظهرت الصفحة",
@@ -101,6 +153,16 @@ public final class AdminFab {
                             if (Data.undo()) {
                                 a.recreate();
                             }
+                        } else if (choice.startsWith("خلصت الورد") || choice.startsWith("شيل علامة")) {
+                            boolean done = choice.startsWith("خلصت");
+                            Data.setWirdDoneToday(pid, done);
+                            Toast.makeText(a, done ? "اتسجلت خلصت الورد النهاردة" : "اتشالت علامة النهاردة",
+                                    Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("مشاركة الصفحة كصورة")) {
+                            PageImage.share(a, pid);
+                        } else if (choice.equals("تصدير الصفحة PDF")) {
+                            a.exportPdf();
+                            return;
                         } else if (choice.equals("استعادة الصفحة الأصلية")) {
                             Data.restorePage(pid);
                             a.recreate();
@@ -108,6 +170,138 @@ public final class AdminFab {
                             a.startActivity(new Intent(a, PageAdminActivity.class)
                                     .putExtra("page", pid));
                         }
+                    }
+                })
+                .show();
+    }
+
+    /** Picks a block and applies one of: 1 clear, 2 move up, 3 move down. */
+    private static void pickBlockThen(final PageActivity a, final String title, final int what) {
+        final String pid = a.fabPageId();
+        final int n = Data.blockCount(pid);
+        if (n == 0) {
+            Toast.makeText(a, "لا توجد بلوكات في هذه الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] items = new String[n];
+        for (int i = 0; i < n; i++) {
+            String head = Data.text(pid, i);
+            items[i] = "الجزء " + (i + 1) + ": "
+                    + head.substring(0, Math.min(24, head.length())).replace('\n', ' ');
+        }
+        new ImgBuilder(a)
+                .setTitle(title)
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        boolean ok;
+                        if (what == 1) {
+                            ok = Data.deleteBlock(pid, which);
+                        } else {
+                            ok = Data.moveBlock(pid, which, what == 2 ? -1 : 1);
+                        }
+                        Toast.makeText(a, ok ? "تم. التراجع متاح." : "مش هينفع",
+                                Toast.LENGTH_SHORT).show();
+                        if (ok) {
+                            a.recreate();
+                        }
+                    }
+                })
+                .show();
+    }
+
+    /** 1.489: per-block look, stored as data and published as st|page|index. */
+    private static void stylePicker(final PageActivity a) {
+        final String pid = a.fabPageId();
+        final int n = Data.blockCount(pid);
+        if (n == 0) {
+            Toast.makeText(a, "لا توجد بلوكات في هذه الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] items = new String[n];
+        for (int i = 0; i < n; i++) {
+            String head = Data.text(pid, i);
+            items[i] = "الجزء " + (i + 1) + ": "
+                    + head.substring(0, Math.min(24, head.length())).replace('\n', ' ');
+        }
+        new ImgBuilder(a)
+                .setTitle("شكل البلوك")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        styleMenu(a, pid, which);
+                    }
+                })
+                .show();
+    }
+
+    private static void styleMenu(final PageActivity a, final String pid, final int idx) {
+        JSONObject st = Data.blockStyle(pid, idx);
+        int b = st == null ? -1 : (st.has("b") ? st.optInt("b", 0) : -1);
+        float sz = st == null ? 0 : (float) st.optDouble("s", 0);
+        String col = st == null ? "" : st.optString("c", "");
+        int al = Data.align(pid, idx);
+        String[] items = {
+                "عريض: " + (b == -1 ? "زي الأصل" : (b == 1 ? "مفعّل" : "مقفول")),
+                "الحجم: " + (sz <= 0 ? "زي الأصل" : ((int) sz) + " نقطة"),
+                "اللون: " + (col.length() == 0 ? "زي الأصل" : col),
+                "المحاذاة: " + (al == 1 ? "وسط" : (al == 2 ? "شمال" : "يمين")),
+                "مسح شكل البلوك"};
+        new ImgBuilder(a)
+                .setTitle("الجزء " + (idx + 1))
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        JSONObject cur = Data.blockStyle(pid, idx);
+                        JSONObject next;
+                        try {
+                            next = cur == null ? new JSONObject() : new JSONObject(cur.toString());
+                        } catch (Throwable e) {
+                            next = new JSONObject();
+                        }
+                        if (which == 3) {
+                            Data.setAlign(pid, idx, (Data.align(pid, idx) + 1) % 3);
+                        } else {
+                            try {
+                                if (which == 0) {
+                                    int b = next.has("b") ? next.optInt("b", 0) : -1;
+                                    int nb = b == -1 ? 1 : (b == 1 ? 0 : -1);
+                                    if (nb == -1) {
+                                        next.remove("b");
+                                    } else {
+                                        next.put("b", nb);
+                                    }
+                                } else if (which == 1) {
+                                    float sz = (float) next.optDouble("s", 0);
+                                    if (sz <= 0) {
+                                        sz = Data.pageFontSize(pid) > 0 ? Data.pageFontSize(pid) : Data.fontSize();
+                                    }
+                                    sz = sz + 1;
+                                    if (sz > 40) {
+                                        sz = 12;
+                                    }
+                                    next.put("s", sz);
+                                } else if (which == 2) {
+                                    String[] cols = {"", "#2E5A3C", "#6B4A1E", "#8C2B2B", "#1F3F6B"};
+                                    int at = 0;
+                                    for (int i = 0; i < cols.length; i++) {
+                                        if (cols[i].equals(next.optString("c", ""))) {
+                                            at = i;
+                                        }
+                                    }
+                                    at = (at + 1) % cols.length;
+                                    if (cols[at].length() == 0) {
+                                        next.remove("c");
+                                    } else {
+                                        next.put("c", cols[at]);
+                                    }
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                            Data.setBlockStyle(pid, idx, which == 4 ? null : next);
+                        }
+                        Toast.makeText(a, "تم. التراجع متاح.", Toast.LENGTH_SHORT).show();
+                        a.recreate();
                     }
                 })
                 .show();
@@ -283,6 +477,203 @@ public final class AdminFab {
                 .show();
     }
 
+    /** Supervisor: the row title's own colour and size; both empty puts the app's look back. */
+    private static void labelDialog(final Activity a, final String id, final Runnable refresh) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        final EditText col = new EditText(a);
+        col.setHint("اللون مثل #C9A227، وفاضي = لون التطبيق");
+        int c = Data.rowLabelColor(id);
+        if (c != 0) {
+            col.setText(String.format("#%06X", 0xFFFFFF & c));
+        }
+        final EditText siz = new EditText(a);
+        siz.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        siz.setHint("حجم الاسم بالنقطة (10 إلى 48)، وفاضي = حجم التطبيق");
+        int s = Data.rowLabelSize(id);
+        if (s > 0) {
+            siz.setText(String.valueOf(s));
+        }
+        box.addView(col);
+        box.addView(siz);
+        new ImgBuilder(a)
+                .setTitle("لون اسم الصف وحجمه")
+                .setView(box)
+                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        int color = 0;
+                        String t = col.getText().toString().trim();
+                        if (t.length() > 0) {
+                            try {
+                                color = android.graphics.Color.parseColor(
+                                        t.startsWith("#") ? t : "#" + t);
+                            } catch (Exception ignored) {
+                                color = 0;
+                            }
+                        }
+                        int size = 0;
+                        try {
+                            size = Integer.parseInt(siz.getText().toString().trim());
+                        } catch (Exception ignored) {
+                        }
+                        Data.setRowLabelColor(id, color);
+                        Data.setRowLabelSize(id, size);
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    /** Supervisor: the row picture's own scale in percent, separate from the row height. */
+    private static void imageSizeDialog(final Activity a, final String id, final Runnable refresh) {
+        final EditText e = new EditText(a);
+        e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        e.setGravity(android.view.Gravity.CENTER);
+        int cur = Data.rowImageSize(id);
+        e.setText(String.valueOf(cur > 0 ? cur : 100));
+        e.setHint("النسبة: 100 زي الأصل، من 40 لـ220");
+        int pad = Ui.dp(a, 14);
+        e.setPadding(pad, pad, pad, pad);
+        new ImgBuilder(a)
+                .setTitle("حجم صورة الصف")
+                .setView(e)
+                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        int pct = 100;
+                        try {
+                            pct = Integer.parseInt(e.getText().toString().trim());
+                        } catch (Exception ignored) {
+                        }
+                        Data.setRowImageSize(id, pct);
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    /** Supervisor: the row shows this number instead of its position; empty puts the position back. */
+    private static void numberDialog(final Activity a, final String id, final Runnable refresh) {
+        final EditText e = new EditText(a);
+        e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        e.setGravity(android.view.Gravity.CENTER);
+        int cur = Data.rowNumber(id);
+        if (cur > 0) {
+            e.setText(String.valueOf(cur));
+        }
+        e.setHint("الرقم اللي يظهر على الصف");
+        int pad = Ui.dp(a, 14);
+        e.setPadding(pad, pad, pad, pad);
+        new ImgBuilder(a)
+                .setTitle("تعديل العدد")
+                .setView(e)
+                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        int n = 0;
+                        try {
+                            String t = e.getText().toString().trim();
+                            n = t.length() == 0 ? 0 : Integer.parseInt(t);
+                        } catch (Exception ignored) {
+                        }
+                        Data.setRowNumber(id, n);
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    // ---------------------------------------------------------------- row picture
+
+    static final int REQ_ROW_IMAGE = 41;
+    private static String pendingRowImage;
+
+    /** Opens the phone's picture picker for one row; the result comes back through rowImageResult. */
+    private static void startRowImagePick(Activity a, String rowId) {
+        pendingRowImage = rowId;
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            a.startActivityForResult(i, REQ_ROW_IMAGE);
+        } catch (Throwable e) {
+            pendingRowImage = null;
+            Toast.makeText(a, "مفيش تطبيق صور", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    static final int REQ_ROW_BACK = 42;
+    private static String pendingRowBack;
+
+    /** 1.490: opens the phone's picture picker for one row's background (rb|<rowId>). */
+    private static void startRowBackPick(Activity a, String rowId) {
+        pendingRowBack = rowId;
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            a.startActivityForResult(i, REQ_ROW_BACK);
+        } catch (Throwable e) {
+            pendingRowBack = null;
+            Toast.makeText(a, "مفيش تطبيق صور", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Called from onActivityResult by the screens that show rows. */
+    public static void rowImageResult(Activity a, int req, int res, Intent data) {
+        if (req != REQ_ROW_IMAGE && req != REQ_ROW_BACK) {
+            return;
+        }
+        final boolean back = req == REQ_ROW_BACK;
+        String rid = back ? pendingRowBack : pendingRowImage;
+        if (back) {
+            pendingRowBack = null;
+        } else {
+            pendingRowImage = null;
+        }
+        if (rid == null || res != Activity.RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        android.net.Uri uri = data.getData();
+        String ext = "png";
+        String mime = a.getContentResolver().getType(uri);
+        if (mime != null && mime.indexOf('/') > 0 && mime.indexOf('/') < mime.length() - 1) {
+            String e = mime.substring(mime.indexOf('/') + 1).toLowerCase(java.util.Locale.US);
+            if (e.equals("jpeg") || e.equals("jpg") || e.equals("png") || e.equals("webp")) {
+                ext = e;
+            }
+        }
+        String rel = Data.saveRowImage(rid, uri, ext, back ? "back" : "row");
+        if (rel == null) {
+            Toast.makeText(a, "مقدرتش أقرا الصورة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (back) {
+            Data.setRowBack(rid, rel);
+            Toast.makeText(a, "اتغيرت خلفية الزرار. التراجع متاح.", Toast.LENGTH_SHORT).show();
+        } else {
+            Data.setRowImage(rid, rel);
+            Toast.makeText(a, "اتغيرت صورة الصف. التراجع متاح.", Toast.LENGTH_SHORT).show();
+        }
+        a.recreate();
+    }
+
     // ---------------------------------------------------------------- entries
 
     /** Long-press menu for one list entry during an admin session. */
@@ -296,9 +687,21 @@ public final class AdminFab {
         items.add("نقل لأعلى");
         items.add("نقل لأسفل");
         items.add(Data.isPinned(id) ? "إلغاء التثبيت" : "تثبيت في الأعلى");
+        items.add("نسخ الصف");
+        items.add("صف جديد تحته");
         if (Data.canUndo()) {
             items.add("تراجع عن آخر تعديل");
         }
+        items.add("تعديل العدد");
+        items.add("حجم صورة الصف");
+        items.add("لون اسم الصف وحجمه");
+        if (Data.rowImage(id) != null) {
+            items.add("استعادة صورة الصف");
+        } else {
+            items.add("غيّر صورة الصف");
+        }
+        items.add(Data.rowBack(id) != null ? "استعادة خلفية الزرار" : "تغيير خلفية الزرار");
+        items.add("حذف الصف والصفحة");
         final String[] arr = items.toArray(new String[0]);
         new ImgBuilder(a)
                 .setTitle("إدارة العنصر")
@@ -318,6 +721,41 @@ public final class AdminFab {
                             Data.setPinned(id, choice.equals("تثبيت في الأعلى"));
                         } else if (choice.equals("تراجع عن آخر تعديل")) {
                             Data.undo();
+                        } else if (choice.equals("نسخ الصف")) {
+                            String nid = Data.copyRowEntry(parentId, id);
+                            Toast.makeText(a, nid != null ? "اتنسخ الصف تحت الأصل"
+                                    : "مقدرتش أنسخ الصف", Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("صف جديد تحته")) {
+                            String nid = Data.addRowBelow(parentId, id);
+                            Toast.makeText(a, nid != null ? "اتضاف صف جديد تحت الصف"
+                                    : "مقدرتش أضيف الصف", Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("لون اسم الصف وحجمه")) {
+                            labelDialog(a, id, refresh);
+                            return;
+                        } else if (choice.equals("حجم صورة الصف")) {
+                            imageSizeDialog(a, id, refresh);
+                            return;
+                        } else if (choice.equals("تعديل العدد")) {
+                            numberDialog(a, id, refresh);
+                            return;
+                        } else if (choice.equals("غيّر صورة الصف")) {
+                            startRowImagePick(a, id);
+                        } else if (choice.equals("استعادة صورة الصف")) {
+                            Data.setRowImage(id, null);
+                            Toast.makeText(a, "رجعت صورة الصف الأصلية. التراجع متاح.",
+                                    Toast.LENGTH_SHORT).show();
+                            if (refresh != null) {
+                                refresh.run();
+                            }
+                        } else if (choice.equals("تغيير خلفية الزرار")) {
+                            startRowBackPick(a, id);
+                        } else if (choice.equals("استعادة خلفية الزرار")) {
+                            Data.setRowBack(id, null);
+                            Toast.makeText(a, "رجعت خلفية الزرار الأصلية. التراجع متاح.",
+                                    Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("حذف الصف والصفحة")) {
+                            deleteRowDialog(a, item, refresh);
+                            return;
                         }
                         if (refresh != null) {
                             refresh.run();
@@ -326,6 +764,168 @@ public final class AdminFab {
                         }
                     }
                 })
+                .show();
+    }
+
+    /** Supervisor: delete a drawer row and the page it opens, naming any other row that uses that page. */
+    private static void deleteRowDialog(final Activity a, final JSONObject item, final Runnable refresh) {
+        final String rowId = item.optString("id", "");
+        final String pid = item.optString("page", "");
+        final String title = Data.entryTitle(item, 0);
+        final java.util.List<String> mine = Data.subtreeIds(rowId);
+        /* 1.490 (review): a section carries its children with it, so every page in the subtree is
+           checked, not only the row's own page - otherwise a child page another row still opens
+           would be deleted from under that row. */
+        java.util.List<String> blocked = new java.util.ArrayList<>();
+        for (String sid : mine) {
+            String sp = Data.rowPage(sid);
+            if (sp.length() == 0) {
+                continue;
+            }
+            java.util.List<String> refs = Data.referrersToPage(sp, mine);
+            if (refs.size() > 0) {
+                String label = Data.entryTitle(Data.menuNode(sid), 0);
+                blocked.add("صفحة «" + Data.pageLabel(sp) + "» (صف «" + label + "») مفتوحة من: "
+                        + join(refs));
+            }
+        }
+        if (blocked.size() > 0) {
+            StringBuilder bm = new StringBuilder();
+            for (String one : blocked) {
+                if (bm.length() > 0) {
+                    bm.append('\n');
+                }
+                bm.append("• ").append(one);
+            }
+            bm.append("\nاحذف الصف التاني الأول، وبعدين ارجع للصف ده.");
+            new ImgBuilder(a)
+                    .setTitle("مش هينفع الحذف")
+                    .setMessage(bm.toString())
+                    .setPositiveButton("تم", null)
+                    .show();
+            return;
+        }
+        String msg;
+        if (pid.length() == 0) {
+            msg = "«" + title + "» قسم فيه " + Math.max(0, mine.size() - 1)
+                    + " صف تحته. هيختفي هو وكل اللي تحته، وصفحاتهم تتشال من القوائم.";
+        } else {
+            msg = "«" + title + "» بيفتح صفحة فيها " + Data.pageCharCount(pid)
+                    + " حرف. الصف والصفحة هيتشالوا من التطبيق.";
+        }
+        msg += " تقدر ترجع بالتراجع.";
+        new ImgBuilder(a)
+                .setTitle("حذف الصف والصفحة")
+                .setMessage(msg)
+                .setPositiveButton("حذف", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (!Data.deleteEntryAndPage(rowId)) {
+                            Toast.makeText(a, "مش هينفع الحذف: صفحة من الصف ده مفتوحة من صف تاني.",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Toast.makeText(a, "تم الحذف. تقدر ترجع من «تراجع عن آخر تعديل».",
+                                Toast.LENGTH_LONG).show();
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .setPositiveColor(0xFFB00020)
+                .show();
+    }
+
+    private static String join(java.util.List<String> l) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : l) {
+            if (sb.length() > 0) {
+                sb.append("، ");
+            }
+            sb.append(s);
+        }
+        return sb.toString();
+    }
+
+    /** Called with the page the supervisor picked from the full page list. */
+    private interface PagePick {
+        void picked(String pageId);
+    }
+
+    /** Lists every page by its reader title and hands back the chosen id. */
+    private static void pickPage(final Activity a, final String title, final PagePick cb) {
+        final org.json.JSONArray ids = Data.pageIds();
+        if (ids.length() == 0) {
+            Toast.makeText(a, "لا توجد صفحات", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[ids.length()];
+        for (int i = 0; i < ids.length(); i++) {
+            labels[i] = Data.pageLabel(ids.optString(i));
+        }
+        new ImgBuilder(a)
+                .setTitle(title)
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        cb.picked(ids.optString(which));
+                    }
+                })
+                .show();
+    }
+
+    /** Supervisor: fold one page into another, its rows repointed, the emptied page dropped. */
+    private static void mergeDialog(final Activity a, final String from, final String to) {
+        if (from.equals(to)) {
+            Toast.makeText(a, "دي نفس الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new ImgBuilder(a)
+                .setTitle("دمج صفحتين")
+                .setMessage("نص «" + Data.pageLabel(from) + "» (" + Data.blockCount(from)
+                        + " جزء) هيتضاف في آخر «" + Data.pageLabel(to)
+                        + "»، وصفوف الصفحة المختارة هتشاور على الصفحة دي، والصفحة المختارة تتشال من القوايم. التراجع متاح.")
+                .setPositiveButton("دمج", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        boolean ok = Data.mergePages(from, to);
+                        Toast.makeText(a, ok ? "تم الدمج. التراجع متاح." : "مش هينفع",
+                                Toast.LENGTH_LONG).show();
+                        a.recreate();
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    /** Supervisor: copy one page's text onto another (replace or append), one undo step. */
+    private static void copyDialog(final Activity a, final String from, final String to) {
+        if (from.equals(to)) {
+            Toast.makeText(a, "دي نفس الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final DialogInterface.OnClickListener doCopy = new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface d, int which) {
+                boolean append = which == DialogInterface.BUTTON_NEUTRAL;
+                boolean ok = Data.copyPageInto(from, to, append, true);
+                Toast.makeText(a, ok ? "تم النسخ. التراجع متاح." : "مش هينفع",
+                        Toast.LENGTH_LONG).show();
+                a.recreate();
+            }
+        };
+        new ImgBuilder(a)
+                .setTitle("نسخ صفحة")
+                .setMessage("«" + Data.pageLabel(from) + "» فيها " + Data.blockCount(from)
+                        + " جزء، و«" + Data.pageLabel(to) + "» فيها " + Data.blockCount(to)
+                        + " جزء. «استبدال» بيشيل نص الهدف، و«إضافة» بتحط المنسوخ في آخره. الترويسة والخلفية وحجم الخط بيتنسخوا معاها. التراجع متاح."
+                        + (Data.pageEdited(to) ? "\n\nخد بالك: الصفحة الهدف فيها تعديلات يدوية، والاستبدال هيشيلها." : ""))
+                .setPositiveButton("استبدال", doCopy)
+                .setNeutralButton("إضافة في آخر الهدف", doCopy)
+                .setNegativeButton("إلغاء", null)
                 .show();
     }
 

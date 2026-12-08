@@ -1,0 +1,367 @@
+name: test-423
+# Builds 1.423 exactly like channel-push-423 up to the gates, publishes nothing, then runs the
+# apk on an emulator with one page analysis laid in like a content pack would
+# (files/content/tahlil/<page>.json) and takes screenshots of the explain section on real pages.
+on:
+  push:
+    branches: [test-423]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  UPDATES_REPO: fathyoman/awrad-updates
+  KEY_ALIAS: awrad
+  ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+  ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+  ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+  WANT_VC: "1423"
+  WANT_VN: "1.423"
+
+concurrency:
+  group: test-423
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: unpack source
+        run: |
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+
+      - name: android sdk
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-33" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: assets
+        run: |
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
+          done
+          git checkout -- app/src/main/assets/tools 2>/dev/null || true
+          git checkout HEAD -- app/src/main/assets/sufi
+          echo "tools awWirdPullAdds=$(grep -c awWirdPullAdds app/src/main/assets/tools/index.html || true)"
+          test -f app/src/main/assets/pages.json
+
+      - name: awliya pack
+        run: |
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/awliya.zip'); z.extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: strip tashkeel in the asset files
+        run: |
+          set -eo pipefail
+          # Fathy's rule is zero tashkeel except the Quran pages, and it applies to every file the
+          # app draws text from, not only the meanings and the page texts. These files are unpacked
+          # from the asset zips above, so the strip lives here; build.sh rewrites integrity.json
+          # after it, so the app's own hash check stays valid. The Quran (assets/quran) and the
+          # proofreader corpora (assets/tools) are never touched (Main 07:00).
+          mkdir -p out
+          python3 tools/strip_tashkeel_assets.py . --write --with-json-texts \
+            --report out/assets_strip_report.tsv | tee out/assets_strip_out.txt
+          python3 - <<'PY' 2>&1 | tee out/assets_gate_out.txt
+          import glob, os
+          O = '\uFD3F'; C = '\uFD3E'
+          keep = {0x0654, 0x0655}
+          # Main 10:00: harakat only (U+064B-0652, U+0670); tatweel U+0640 is kashida, left alone
+          ranges = [(0x064B,0x0652),(0x0670,0x0670)]
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          def left(path):
+              inside = False; n = 0
+              for ch in open(path, encoding='utf-8', errors='replace').read():
+                  if ch == O: inside = True
+                  elif ch == C: inside = False
+                  elif is_mark(ord(ch)) and not inside: n += 1
+              return n
+          A = 'app/src/main/assets'
+          targets = ['awliya', 'sufi', 'maqamat', 'relics', 'books_catalog.json', 'library',
+                     'titles.json', 'text/absence_notice.txt',
+                     'text/irshad/irshad.json', 'text/jihad/additions.json']
+          bad = 0
+          for t in targets:
+              p = os.path.join(A, t)
+              BIN = ('.webp', '.png', '.jpg', '.jpeg', '.gif', '.mp3', '.ogg', '.ttf', '.otf', '.bin', '.apk')
+              ok = lambda f: os.path.isfile(f) and not f.lower().endswith(BIN) and '/assets/tools/' not in f.replace(os.sep, '/')
+              files = [p] if ok(p) else [f for f in glob.glob(p + '/**/*', recursive=True) if ok(f)]
+              n = sum(left(f) for f in files)
+              print('left outside verses: %-28s %d' % (t, n))
+              if n:
+                  bad += 1
+          if bad:
+              raise SystemExit('tashkeel left in %d targets' % bad)
+          print('asset strip gate ok')
+          PY
+
+      - name: signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keys/release.jks"
+          echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
+          echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
+
+      - name: merged meanings
+        run: |
+          # the asset pack still carries the old gharib dir and it overwrites the merged one
+          rm -rf app/src/main/assets/gharib
+          git checkout HEAD -- app/src/main/assets/gharib
+          echo "gharib files after restore: $(ls app/src/main/assets/gharib/*.json | wc -l)"
+
+      - name: diwan pages
+        run: |
+          mkdir -p out
+          python3 tools/apply_diwan.py . | tee out/diwan_apply.txt
+          python3 - <<'PY'
+          import json
+          p2 = json.load(open('app/src/main/assets/pages2.json', encoding='utf-8'))
+          man = json.load(open('app/src/main/assets/manifest.json', encoding='utf-8'))
+          print('pages', len(p2['pages']), 'menu', len(p2['menu']), 'manifest ids', len([k for k in man if not k.startswith('_')]))
+          p1 = json.load(open('app/src/main/assets/pages.json', encoding='utf-8'))
+          missing = sorted(set(p1['pages']) - set(p2['pages']))
+          assert not missing, 'diwan merge lost pages: %s' % missing[:5]
+          assert len(p2['menu']) >= len(p1['menu']), 'diwan menu rows went missing'
+          assert p2['pages']['drs2x']['banner'] == 'img/diwan_6.webp', 'drs2x banner is wrong'
+          PY
+
+      - name: strip tashkeel in the meanings
+        run: |
+          python3 tools/strip_gharib.py . --write --report out/gharib_strip_report.tsv | tee out/gharib_strip_out.txt
+          python3 - <<'PY'
+          import glob, json, re
+          M = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]')
+          left_m = left_w = left_f = left_un = cards = verses = 0
+          for f in sorted(glob.glob('app/src/main/assets/gharib/*.json')):
+              if f.endswith('index.json'):
+                  continue
+              d = json.load(open(f, encoding='utf-8'))
+              for it in d.get('items') or []:
+                  cards += 1
+                  m = it.get('m') or ''
+                  if '\uFD3F' in m:
+                      verses += 1
+                  if M.search(m):
+                      left_m += 1
+                  if M.search(it.get('w') or ''):
+                      left_w += 1
+                  for fm in it.get('f') or []:
+                      if M.search(fm or ''):
+                          left_f += 1
+              for u in d.get('un') or []:
+                  if M.search(u or ''):
+                      left_un += 1
+          print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w, 'f_with_marks', left_f, 'un_with_marks', left_un)
+          assert left_m == 0, 'tashkeel left in %d meanings' % left_m
+          assert left_w == 0, 'tashkeel left in %d headwords' % left_w
+          assert left_f == 0, 'tashkeel left in %d search forms' % left_f
+          assert left_un == 0, 'tashkeel left in %d unconfirmed words' % left_un
+          PY
+
+      - name: strip the repeated headword from the meanings
+        run: |
+          python3 tools/strip_meaning_prefix.py . --write --report out/meaning_prefix_report.tsv | tee out/meaning_prefix_out.txt
+
+      - name: strip tashkeel
+        run: |
+          cp -a app/src/main/assets/text /tmp/text_orig
+          python3 tools/strip_tashkeel.py . --write --report out/strip_report.tsv | tee out/strip_out.txt
+          cp notes/corrections.tsv out/corrections.tsv
+          python3 - <<'PY'
+          import glob, os
+          O = '\uFD3F'; C = '\uFD3E'
+          keep = {0x0654, 0x0655}
+          ranges = [(0x0610,0x061A),(0x064B,0x0653),(0x0656,0x065F),(0x0670,0x0670),
+                    (0x06D6,0x06DC),(0x06DF,0x06E4),(0x06E7,0x06E8),(0x06EA,0x06ED)]
+          def is_mark(cp):
+              return cp not in keep and any(lo <= cp <= hi for lo, hi in ranges)
+          def bare(s):
+              return ''.join(ch for ch in s if not is_mark(ord(ch)) and ch not in (O, C))
+          def spans(s):
+              out = []; i = 0
+              while True:
+                  a = s.find(O, i)
+                  if a < 0: break
+                  b = s.find(C, a + 1)
+                  if b < 0: break
+                  out.append((a, b + 1)); i = b + 1
+              return out
+          outside = inside = pages = added = 0
+          bad = []
+          for f in sorted(glob.glob('app/src/main/assets/text/*/*.txt')):
+              new = open(f, encoding='utf-8').read()
+              rel = os.path.relpath(f, 'app/src/main/assets/text')
+              orig = open('/tmp/text_orig/' + rel, encoding='utf-8').read()
+              mask = bytearray(len(new))
+              sp = spans(new)
+              for a, b in sp:
+                  for k in range(a, b): mask[k] = 1
+              outside += sum(1 for i, ch in enumerate(new) if is_mark(ord(ch)) and not mask[i])
+              inside += sum(1 for i, ch in enumerate(new) if is_mark(ord(ch)) and mask[i])
+              if sp: pages += 1
+              added += new.count(C) - orig.count(C)
+              if bare(orig) != bare(new):
+                  bad.append(rel)
+          print(f'marks_outside_verses={outside} marks_in_verses={inside} pages_with_verses={pages} '
+                f'brackets_added={added} letters_changed={len(bad)}')
+          open('out/verse_check.txt', 'w').write(
+              f'outside={outside} inside={inside} pages={pages} added={added} bad={bad[:5]}\n')
+          assert outside == 0, 'marks are still outside the verses'
+          assert inside > 0, 'the verse marks are not in the texts'
+          assert added == 3, 'the three mushaf-matched closing brackets are not in place'
+          assert not bad, 'the letters changed, not just the marks'
+          PY
+
+      - name: page titles
+        run: |
+          python3 tools/add_page_titles.py .
+          python3 -c "import json;d=json.load(open('app/src/main/assets/titles.json',encoding='utf-8'))['pages'];assert all(d.get(k) for k in ('gggg','shrat','slah','softa')), 'titles missing'"
+
+      - name: build and gate
+        env:
+          VERSION_CODE: '1423'
+          VERSION_NAME: '1.423'
+        run: |
+          set -e
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          export PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+          python3 tools/check_manifest.py .
+          bash build.sh
+          python3 tools/verify_apk.py build/awrad.apk
+          # the meanings gate: the apk must carry the tree, every count read from the tree
+          python3 tools/check_gharib_apk.py build/awrad.apk
+          mkdir -p /tmp/new && cp build/awrad.apk /tmp/new/awrad.apk
+          sha256sum /tmp/new/awrad.apk | tee /tmp/sha.txt
+          echo "SIZE=$(stat -c %s /tmp/new/awrad.apk)" >> "$GITHUB_ENV"
+          echo "SHA=$(sha256sum /tmp/new/awrad.apk | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: the apk
+        run: |
+          mkdir -p /tmp/out && cp build/awrad.apk /tmp/out/awrad.apk
+          sha256sum /tmp/out/awrad.apk; stat -c%s /tmp/out/awrad.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk423
+          path: /tmp/out/awrad.apk
+          retention-days: 3
+
+  emu:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk423
+          path: /tmp/apk
+      - name: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: script
+        run: |
+          mkdir -p out
+          cat > /tmp/ui.sh <<'SH'
+          set -u
+          P=com.fathyoman.awrad
+          shot() { adb shell screencap -p /sdcard/s.png; adb pull /sdcard/s.png "out/$1.png" >/dev/null 2>&1; }
+          cur() { adb shell dumpsys activity activities 2>/dev/null | grep -m1 -E 'mResumedActivity|topResumedActivity' | sed 's/^ *//'; }
+          adb install -r -g /tmp/apk/awrad.apk | tee out/install.txt
+          adb root >/dev/null 2>&1; sleep 3
+          adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+          adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+          adb shell wm size | tee out/wm_size.txt
+          adb logcat -c >/dev/null 2>&1
+          adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 15
+          adb shell am force-stop $P; sleep 2
+          # lay the pack in like ContentChannel would: files/content/tahlil/<page>.json
+          UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
+          adb shell mkdir -p /data/data/$P/files/content/tahlil
+          python3 - <<'PY' > /tmp/tahlil_drs2x.json
+          import json
+          print(json.dumps({"page_id": "drs2x", "title": "تجربة الشرح",
+                            "intro": "مقدمة تجربة: أول فقرة تظهر قبل أي عنوان.",
+                            "sections": [{"title": "قسم أول",
+                                          "paragraphs": ["فقرة أولى.", "فقرة ثانية."]}]},
+                           ensure_ascii=False))
+          PY
+          adb push /tmp/tahlil_drs2x.json /data/data/$P/files/content/tahlil/drs2x.json | tail -1
+          adb shell chown -R $UID_APP:$UID_APP /data/data/$P/files/content
+          adb shell restorecon -R /data/data/$P/files/content 2>&1 | tail -1
+          adb shell ls /data/data/$P/files/content/tahlil | wc -l | tee out/pack_count.txt
+          # page with an analysis file: «التحليل» is the last block, so scroll down to it
+          adb shell am start -n $P/.PageActivity --es page drs2x >/dev/null 2>&1; sleep 10
+          shot a1_drs2x_page
+          for k in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 600 300; sleep 1; done
+          sleep 2
+          shot b1_tahlil_bottom
+          adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_a1.xml >/dev/null 2>&1
+          grep -c 'text="التحليل' out/dump_a1.xml > out/tahlil_heading_count.txt 2>&1
+          cat out/tahlil_heading_count.txt
+          for k in 1 2; do adb shell input swipe 540 1900 540 600 300; sleep 1; shot b$((k+1))_tahlil_more$k; done
+          adb shell input keyevent 4; sleep 2
+          # a real wird page the pack has no analysis for: no heading, no separator, no space
+          adb shell am start -n $P/.PageActivity --es page drs1 >/dev/null 2>&1; sleep 10
+          for k in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 600 300; sleep 1; done
+          sleep 2
+          shot d1_drs1_no_tahlil
+          adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_d1.xml >/dev/null 2>&1
+          grep -c 'text="التحليل' out/dump_d1.xml > out/drs1_heading_count.txt 2>&1
+          cat out/drs1_heading_count.txt
+          # a second page without a file
+          adb shell am start -n $P/.PageActivity --es page nbc >/dev/null 2>&1; sleep 8
+          shot f1_nbc_no_tahlil
+          adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_f1.xml >/dev/null 2>&1
+          grep -c 'text="التحليل' out/dump_f1.xml > out/nbc_heading_count.txt 2>&1
+          adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
+          echo done > out/verdict.txt
+          SH
+          bash -n /tmp/ui.sh && echo "syntax ok"
+      - name: run emulator
+        if: always()
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: bash /tmp/ui.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots423
+          path: out
+      - name: publish results
+        if: always()
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b test-423-results
+          git add -A
+          git -c user.email=ci@example.com -c user.name=ci commit -qm "test 423 [skip ci]" || true
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" test-423-results

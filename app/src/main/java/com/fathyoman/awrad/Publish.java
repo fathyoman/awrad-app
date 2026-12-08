@@ -292,11 +292,104 @@ public final class Publish {
                 }
             }
             // admin-owned layout: side menu order, hidden/pinned entries, theme values, panel button order
-            String[] lists = {"menu", "hidden", "pinned", "deleted"};
+            String[] lists = {"menu", "hidden", "pinned", "deleted", "removed"};
             for (String ln : lists) {
                 JSONArray la = overlay.optJSONArray(ln);
                 if (la != null) {
                     out.put("m|" + ln, canon(la));
+                }
+            }
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows != null) {
+                Iterator<String> it = rows.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    String rel = rows.optString(rid, "");
+                    if (rel.length() > 0) {
+                        out.put("ri|" + rid, rel);
+                    }
+                }
+            }
+            JSONObject rowL = overlay.optJSONObject("rowL");
+            if (rowL != null) {
+                Iterator<String> it = rowL.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int lv = rowL.optInt(rid, 0);
+                    if (lv != 0) {
+                        out.put("rl|" + rid, String.valueOf(lv));
+                    }
+                }
+            }
+            JSONObject rowF = overlay.optJSONObject("rowF");
+            if (rowF != null) {
+                Iterator<String> it = rowF.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int fv = rowF.optInt(rid, 0);
+                    if (fv > 0) {
+                        out.put("rf|" + rid, String.valueOf(fv));
+                    }
+                }
+            }
+            JSONObject rowS = overlay.optJSONObject("rowS");
+            if (rowS != null) {
+                Iterator<String> it = rowS.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int sv = rowS.optInt(rid, 0);
+                    if (sv > 0) {
+                        out.put("rs|" + rid, String.valueOf(sv));
+                    }
+                }
+            }
+            JSONObject rowB = overlay.optJSONObject("rowB");
+            if (rowB != null) {
+                Iterator<String> it = rowB.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    String rel = rowB.optString(rid, "");
+                    if (rel.length() > 0) {
+                        out.put("rb|" + rid, canon(rel));
+                    }
+                }
+            }
+            JSONObject rowN = overlay.optJSONObject("rowN");
+            if (rowN != null) {
+                Iterator<String> it = rowN.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int nv = rowN.optInt(rid, 0);
+                    if (nv > 0) {
+                        out.put("rn|" + rid, String.valueOf(nv));
+                    }
+                }
+            }
+            JSONObject rowH = overlay.optJSONObject("rowH");
+            if (rowH != null) {
+                Iterator<String> it = rowH.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int hv = rowH.optInt(rid, 0);
+                    if (hv > 0) {
+                        out.put("rh|" + rid, String.valueOf(hv));
+                    }
+                }
+            }
+            JSONObject styles = overlay.optJSONObject("styles");
+            if (styles != null) {
+                Iterator<String> it = styles.keys();
+                while (it.hasNext()) {
+                    String pid = it.next();
+                    JSONObject po = styles.optJSONObject(pid);
+                    if (po == null) {
+                        continue;
+                    }
+                    Iterator<String> ik = po.keys();
+                    while (ik.hasNext()) {
+                        String idx = ik.next();
+                        out.put("st|" + pid + "|" + idx, canon(po.get(idx)));
+                    }
                 }
             }
             JSONObject theme = overlay.optJSONObject("theme");
@@ -737,6 +830,22 @@ public final class Publish {
             sub(ov, "theme").put(part[1], v);
         } else if ("f".equals(part[0]) && v instanceof String) {
             Data.setFabOrder((String) v);
+        } else if ("ri".equals(part[0]) && v instanceof String) {
+            sub(ov, "rows").put(part[1], v);
+        } else if ("st".equals(part[0]) && v instanceof JSONObject) {
+            sub(sub(ov, "styles"), part[1]).put(part[2], v);
+        } else if ("rh".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowH").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rn".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowN").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rb".equals(part[0]) && v instanceof String) {
+            sub(ov, "rowB").put(part[1], v);
+        } else if ("rs".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowS").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rl".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowL").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rf".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowF").put(part[1], Integer.valueOf(((Number) v).intValue()));
         }
     }
 
@@ -771,6 +880,39 @@ public final class Publish {
             }
         } else if ("f".equals(part[0])) {
             Data.setFabOrder("");
+        } else if ("ri".equals(part[0])) {
+            if (ov.optJSONObject("rows") != null) {
+                ov.getJSONObject("rows").remove(part[1]);
+            }
+        } else if ("st".equals(part[0])) {
+            JSONObject so = ov.optJSONObject("styles") == null ? null : ov.getJSONObject("styles").optJSONObject(part[1]);
+            if (so != null) {
+                so.remove(part[2]);
+            }
+        } else if ("rh".equals(part[0])) {
+            if (ov.optJSONObject("rowH") != null) {
+                ov.getJSONObject("rowH").remove(part[1]);
+            }
+        } else if ("rn".equals(part[0])) {
+            if (ov.optJSONObject("rowN") != null) {
+                ov.getJSONObject("rowN").remove(part[1]);
+            }
+        } else if ("rb".equals(part[0])) {
+            if (ov.optJSONObject("rowB") != null) {
+                ov.getJSONObject("rowB").remove(part[1]);
+            }
+        } else if ("rs".equals(part[0])) {
+            if (ov.optJSONObject("rowS") != null) {
+                ov.getJSONObject("rowS").remove(part[1]);
+            }
+        } else if ("rl".equals(part[0])) {
+            if (ov.optJSONObject("rowL") != null) {
+                ov.getJSONObject("rowL").remove(part[1]);
+            }
+        } else if ("rf".equals(part[0])) {
+            if (ov.optJSONObject("rowF") != null) {
+                ov.getJSONObject("rowF").remove(part[1]);
+            }
         }
     }
 

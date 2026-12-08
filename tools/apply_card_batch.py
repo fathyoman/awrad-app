@@ -70,7 +70,7 @@ def main():
         for word, m, s, url in pages[page]:
             hit = next((it for it in items if (it.get("w") or "").strip() == word), None)
             if hit is None:
-                items.append({"w": word, "f": [word], "m": m, "s": s, "url": url})
+                items.append({"w": word, "f": [word], "m": m, "url": url})
                 added += 1
                 out.append((page, word, "added", 0))
                 continue
@@ -78,9 +78,6 @@ def main():
             if not (hit.get("m") or "").strip():
                 hit["m"] = m
                 changed.append("m")
-            if not (hit.get("s") or "").strip() and s:
-                hit["s"] = s
-                changed.append("s")
             if not (hit.get("url") or "").strip() and url:
                 hit["url"] = url
                 changed.append("url")

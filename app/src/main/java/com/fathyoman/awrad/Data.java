@@ -35,6 +35,9 @@ public final class Data {
     private static JSONObject overlay = null;   // files/overlay/overlay.json
     private static JSONObject theme = null;     // merged theme
     private static File overlayFile;
+    private static File undoDir;
+    /** How many edits the admin can step back through. */
+    private static final int UNDO_DEPTH = 10;
     private static File overlayDir;
     private static Typeface face;
     private static String faceName;
@@ -59,6 +62,15 @@ public final class Data {
         //noinspection ResultOfMethodCallIgnored
         overlayDir.mkdirs();
         overlayFile = new File(overlayDir, "overlay.json");
+        undoDir = new File(overlayDir, "undo");
+        // 1.492 (Fathy 77088178): the old page explanations are gone from the app and nothing
+        // reads them any more. A copy an older content pack installed sits in
+        // files/content/analysis and would never be shown; delete it once so no old text is
+        // left on the device. The new analysis is files/content/tahlil/<page>.json.
+        File oldAnalysis = new File(new File(app.getFilesDir(), "content"), "analysis");
+        if (oldAnalysis.exists()) {
+            deleteRec(oldAnalysis);
+        }
         try {
             try {
             root = new JSONObject(readAsset("pages2.json"));
@@ -106,9 +118,16 @@ public final class Data {
 
     // ---------------------------------------------------------------- assets
 
+    /* 1.474 (Main): the app's own title file is read from the APK only. A content pack may carry
+       an older titles.json, and it was overriding the shipped row titles (that is why a drawn row
+       could come back with no text title at all). Content still comes from the pack. */
+    private static boolean apkOnlyAsset(String path) {
+        return "titles.json".equals(path);
+    }
+
     public static String readAsset(String path) throws Exception {
-        // applied content packs win over the shipped assets
-        if (contentFile(path) != null) {
+        // applied content packs win over the shipped assets, except the app's own title file
+        if (!apkOnlyAsset(path) && contentFile(path) != null) {
             return new String(readAssetBytes(path), "UTF-8");
         }
         AssetManager am = app.getAssets();
@@ -168,11 +187,14 @@ public final class Data {
         }
     }
 
-    public static synchronized void save() {
+    /** Writes the overlay; true only when the file on disk really holds what we wrote. */
+    public static synchronized boolean save() {
+        boolean ok = false;
         try {
+            byte[] bytes = overlay.toString().getBytes("UTF-8");
             File tmp = new File(overlayDir, "overlay.tmp");
             FileOutputStream out = new FileOutputStream(tmp);
-            out.write(overlay.toString().getBytes("UTF-8"));
+            out.write(bytes);
             out.flush();
             out.getFD().sync();
             out.close();
@@ -195,11 +217,32 @@ public final class Data {
                     fo.close();
                 }
             }
-        } catch (Exception ignored) {
+            ok = savedBytesOk(bytes.length);
+        } catch (Exception e) {
+            log("overlay save failed: " + e);
+            ok = false;
         }
+        if (ok) {
+            /* every successful save of any kind - text, image, page, block - reaches the
+               auto-publish, so an admin edit is published within a minute (Fathy). */
+            try {
+                Publish.onSaved();
+            } catch (Throwable ignored) {
+            }
+        }
+        return ok;
+    }
+
+    /** Reads the overlay back: the size must match and the file must parse as JSON. */
+    private static boolean savedBytesOk(int expectLen) {
         try {
-            Publish.onSaved();
-        } catch (Throwable ignored) {
+            if (overlayFile == null || !overlayFile.isFile() || overlayFile.length() != expectLen) {
+                return false;
+            }
+            JSONObject back = readJsonFile(overlayFile);
+            return back.length() > 0 || overlay.length() == 0;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -473,13 +516,22 @@ public final class Data {
      *  menu title, then the class-derived label. Never a raw id or an image
      *  path on screen. */
     public static String pageTitle(String id) {
+        /* 1.475 (review): the order is Fathy's own rename from the admin overlay first, then the
+           shipped titles.json, then the menu row title, then the class label. pageTitle never read
+           customTitle at all, so a page renamed from admin kept showing the old title in the
+           drawer. The image-path guard only rejects a menu row title that is a file name - a title
+           Fathy typed is never a path, so his rename always wins. */
+        String c = customTitle(id);
+        if (c != null && c.length() > 0 && !looksLikePath(c)) {
+            return c;
+        }
         JSONObject pages = titles().optJSONObject("pages");
         String t = pages == null ? "" : pages.optString(id, "");
         if (t.length() > 0) {
             return t;
         }
         t = menuTitleOf(menu(), id);
-        if (t.length() > 0 && !t.startsWith("img/")) {
+        if (t.length() > 0 && !looksLikePath(t)) {
             return t;
         }
         return pageLabel(id);
@@ -523,6 +575,12 @@ public final class Data {
 
     /** Arabic title of a menu node (section), from titles.json. */
     public static String sectionTitle(String menuId) {
+        /* 1.476 (review): a section row has no page, so a rename from the item manager was
+           ignored here - sectionTitle only read titles.json. Fathy's rename comes first. */
+        String c = customTitle(menuId);
+        if (c != null && c.length() > 0 && !looksLikePath(c)) {
+            return c;
+        }
         JSONObject secs = titles().optJSONObject("sections");
         return secs == null ? "" : secs.optString(menuId, "");
     }
@@ -590,11 +648,32 @@ public final class Data {
 
     /** 1.422: bar title typed as text for pages whose bar image belonged to another page (first line of the poem, no tashkeel). */
     public static String barTitle(String id) {
+        JSONObject bar = titles().optJSONObject("bar");
+        String fromMap = bar == null ? "" : bar.optString(id, "");
+        if (fromMap.length() > 0) {
+            return fromMap;
+        }
         if ("gtii".equals(id)) {
             return "كرم الله من جاء";
         }
         if ("anwar".equals(id)) {
             return "انوار الحق";
+        }
+        return "";
+    }
+
+    /** 1.458: a title that is stored for this page - titles.json pages map, then the menu row -
+     *  and never one derived from the page's own first line (firstLineTitle). "" when the page has
+     *  no stored title, so a page named after its first line never loses that line on display. */
+    public static String storedTitle(String id) {
+        JSONObject pages = titles().optJSONObject("pages");
+        String t = pages == null ? "" : pages.optString(id, "");
+        if (t.length() > 0) {
+            return t;
+        }
+        t = menuTitleOf(menu(), id);
+        if (t.length() > 0 && !t.startsWith("img/")) {
+            return t;
         }
         return "";
     }
@@ -790,9 +869,617 @@ public final class Data {
         }
     }
 
-    public static void setText(String pageId, int index, String text) {
+    // ---------------------------------------------------------------- wird done log
+
+    private static String today() {
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        return f.format(new java.util.Date());
+    }
+
+    private static JSONObject wirdLog() {
+        try {
+            return new JSONObject(prefs.getString("wirdDone", "{}"));
+        } catch (Throwable e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Marks today as done for this wird (or clears it when done is false). */
+    public static void setWirdDoneToday(String pageId, boolean done) {
+        if (pageId == null || pageId.length() == 0) {
+            return;
+        }
+        try {
+            JSONObject all = wirdLog();
+            JSONArray days = all.optJSONArray(pageId);
+            JSONArray next = new JSONArray();
+            String t = today();
+            for (int i = 0; days != null && i < days.length(); i++) {
+                String d = days.optString(i);
+                if (d.length() > 0 && !d.equals(t)) {
+                    next.put(d);
+                }
+            }
+            if (done) {
+                next.put(t);
+            }
+            all.put(pageId, next);
+            prefs.edit().putString("wirdDone", all.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    public static boolean wirdDoneToday(String pageId) {
+        JSONArray days = wirdLog().optJSONArray(pageId);
+        for (int i = 0; days != null && i < days.length(); i++) {
+            if (today().equals(days.optString(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Days this wird was marked done, newest first. */
+    public static JSONArray wirdDoneDays(String pageId) {
+        JSONArray out = new JSONArray();
+        JSONArray days = wirdLog().optJSONArray(pageId);
+        java.util.List<String> list = new java.util.ArrayList<>();
+        for (int i = 0; days != null && i < days.length(); i++) {
+            String d = days.optString(i);
+            if (d.length() > 0) {
+                list.add(d);
+            }
+        }
+        java.util.Collections.sort(list);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            out.put(list.get(i));
+        }
+        return out;
+    }
+
+    /** How many days in a row this wird was marked done, counting back from today. */
+    public static int wirdStreak(String pageId) {
+        java.util.Set<String> days = new java.util.HashSet<>();
+        JSONArray a = wirdDoneDays(pageId);
+        for (int i = 0; i < a.length(); i++) {
+            days.add(a.optString(i));
+        }
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        int streak = 0;
+        for (int i = 0; i < 3650; i++) {
+            String d = f.format(c.getTime());
+            if (days.contains(d)) {
+                streak++;
+            } else if (i > 0) {
+                break;
+            }
+            c.add(java.util.Calendar.DAY_OF_MONTH, -1);
+        }
+        return streak;
+    }
+
+    // ---------------------------------------------------------------- blocks
+
+    /** Empties one block of a page (the block stays as a cleared marker, undo restores it). */
+    public static boolean deleteBlock(String pageId, int index) {
+        if (pageId == null || index < 0 || index >= blockCount(pageId)) {
+            return false;
+        }
+        return setText(pageId, index, "");
+    }
+
+    /** Swaps a block with its neighbour: the text moves, the block's own style stays where it is. */
+    public static boolean moveBlock(String pageId, int index, int delta) {
+        int n = blockCount(pageId);
+        int to = index + delta;
+        if (pageId == null || index < 0 || index >= n || to < 0 || to >= n) {
+            return false;
+        }
+        String a = text(pageId, index);
+        String b = text(pageId, to);
+        boolean ok = setText(pageId, index, b);
+        ok = setText(pageId, to, a) && ok;
+        return ok;
+    }
+
+    /** Appends one block of text at the end of a page. */
+    public static boolean addBlock(String pageId, String text) {
+        if (pageId == null || text == null || text.length() == 0) {
+            return false;
+        }
+        return setText(pageId, blockCount(pageId), text);
+    }
+
+    // ---------------------------------------------------------------- page lock
+
+    /** A locked page refuses every text change until the supervisor unlocks it. */
+    public static boolean isPageLocked(String pageId) {
+        if (pageId == null) {
+            return false;
+        }
+        try {
+            JSONArray a = new JSONArray(prefs.getString("lockedPages", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                if (pageId.equals(a.optString(i))) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    public static void setPageLocked(String pageId, boolean locked) {
+        if (pageId == null) {
+            return;
+        }
+        try {
+            JSONArray a = new JSONArray(prefs.getString("lockedPages", "[]"));
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < a.length(); i++) {
+                if (!pageId.equals(a.optString(i))) {
+                    next.put(a.optString(i));
+                }
+            }
+            if (locked) {
+                next.put(pageId);
+            }
+            prefs.edit().putString("lockedPages", next.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** True when the new text reached the disk. */
+    public static boolean setText(String pageId, int index, String text) {
+        if (isPageLocked(pageId)) {
+            return false;
+        }
+        String before = text(pageId, index);
         saveUndo();
         Overlay.setText(overlay, pageId, index, text);
+        boolean ok = save();
+        if (ok && !before.equals(text == null ? "" : text)) {
+            notePageEdit(pageId, index, before, text);
+        }
+        return ok;
+    }
+
+    /** Dated page history: what was changed, when, and the text it replaced. */
+    private static final int HIST_KEEP = 400;
+
+    private static void notePageEdit(String pageId, int index, String before, String after) {
+        try {
+            JSONArray a = new JSONArray(prefs.getString("pageHist", "[]"));
+            JSONObject e = new JSONObject();
+            e.put("ts", System.currentTimeMillis());
+            e.put("page", pageId);
+            e.put("index", index);
+            e.put("before", before == null ? "" : before);
+            e.put("after", after == null ? "" : after);
+            a.put(e);
+            while (a.length() > HIST_KEEP) {
+                a.remove(0);
+            }
+            prefs.edit().putString("pageHist", a.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Recorded edits newest first; pageId null gives the whole book. */
+    public static JSONArray pageHistory(String pageId) {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray a = new JSONArray(prefs.getString("pageHist", "[]"));
+            for (int i = a.length() - 1; i >= 0; i--) {
+                JSONObject e = a.optJSONObject(i);
+                if (e != null && (pageId == null || pageId.equals(e.optString("page")))) {
+                    out.put(e);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /** Puts one block back to the text it had before a recorded edit. */
+    public static boolean revertPageEdit(JSONObject e) {
+        if (e == null) {
+            return false;
+        }
+        String pid = e.optString("page", "");
+        int idx = e.optInt("index", -1);
+        if (pid.length() == 0 || idx < 0) {
+            return false;
+        }
+        return setText(pid, idx, e.optString("before", ""));
+    }
+
+    /**
+     * 1.490 (Fathy): a locked page can still go back through its history - the lock is opened for
+     * the revert alone and put back at once, so the page is never left unlocked by accident.
+     */
+    public static boolean revertPageEditUnlocking(JSONObject e) {
+        if (e == null) {
+            return false;
+        }
+        String pid = e.optString("page", "");
+        if (pid.length() == 0) {
+            return false;
+        }
+        boolean locked = isPageLocked(pid);
+        if (locked) {
+            setPageLocked(pid, false);
+        }
+        boolean ok = revertPageEdit(e);
+        if (locked) {
+            setPageLocked(pid, true);
+        }
+        return ok;
+    }
+
+    /** 1.430 (Fathy): the block's own alignment, 0 right / 1 center / 2 left. */
+    public static int align(String pageId, int index) {
+        return Overlay.alignAt(overlay, pageId, index);
+    }
+
+    public static void setAlign(String pageId, int index, int a) {
+        saveUndo();
+        Overlay.setAlign(overlay, pageId, index, a);
+        save();
+    }
+
+    /** 1.489: a row's own picture, picked from the phone, published as ri|<rowId>. */
+    public static String rowImage(String rowId) {
+        try {
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows == null || rowId == null || rowId.length() == 0) {
+                return null;
+            }
+            String rel = rows.optString(rowId, "");
+            return rel.length() == 0 ? null : rel;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /**
+     * 1.489: stores a picked picture for a row, scaled so the long side is at most 1440px.
+     * JPEG 88 normally, PNG when the file may carry transparency.
+     */
+    public static String saveRowImage(String rowId, Uri uri, String ext) {
+        return saveRowImage(rowId, uri, ext, "row");
+    }
+
+    /** 1.490: the same scaling and storage with a tag in the file name, so a row picture and a row
+     *  background never overwrite each other. */
+    public static String saveRowImage(String rowId, Uri uri, String ext, String tag) {
+        try {
+            File dir = new File(overlayDir, "images");
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            InputStream in = app.getContentResolver().openInputStream(uri);
+            if (in == null) {
+                return null;
+            }
+            android.graphics.BitmapFactory.decodeStream(in, null, bounds);
+            in.close();
+            int sample = 1;
+            while (bounds.outWidth / sample > 2880 || bounds.outHeight / sample > 2880) {
+                sample *= 2;
+            }
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = sample;
+            o.inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888;
+            in = app.getContentResolver().openInputStream(uri);
+            if (in == null) {
+                return null;
+            }
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in, null, o);
+            in.close();
+            if (b == null) {
+                return null;
+            }
+            int longSide = Math.max(b.getWidth(), b.getHeight());
+            if (longSide > 1440) {
+                float k = 1440f / longSide;
+                b = android.graphics.Bitmap.createScaledBitmap(b,
+                        Math.max(1, Math.round(b.getWidth() * k)),
+                        Math.max(1, Math.round(b.getHeight() * k)), true);
+            }
+            boolean alpha = "png".equals(ext) || "webp".equals(ext);
+            String name = rowId + "_" + tag + "_" + System.currentTimeMillis()
+                    + (alpha ? ".png" : ".jpg");
+            File dst = new File(dir, name);
+            FileOutputStream fos = new FileOutputStream(dst);
+            b.compress(alpha ? android.graphics.Bitmap.CompressFormat.PNG
+                    : android.graphics.Bitmap.CompressFormat.JPEG, alpha ? 100 : 88, fos);
+            fos.close();
+            return "overlay/images/" + name;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static void setRowImage(String rowId, String rel) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows == null) {
+                rows = new JSONObject();
+                overlay.put("rows", rows);
+            }
+            if (rel == null || rel.length() == 0) {
+                rows.remove(rowId);
+            } else {
+                rows.put(rowId, rel);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.490: the row title's own colour (0 = the app's), published as rl|<rowId>. */
+    public static int rowLabelColor(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowL");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            return o.optInt(rowId, 0);
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    public static void setRowLabelColor(String rowId, int color) {
+        rowLabelPut("rowL", rowId, color);
+    }
+
+    /** 1.490: the row title's own size in dp (0 = the app's ladder), published as rf|<rowId>. */
+    public static int rowLabelSize(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowF");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            int v = o.optInt(rowId, 0);
+            return v >= 10 && v <= 48 ? v : 0;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    public static void setRowLabelSize(String rowId, int dp) {
+        rowLabelPut("rowF", rowId, dp >= 10 && dp <= 48 ? dp : 0);
+    }
+
+    /** One overlay map entry for a row's title look; 0 clears it. */
+    private static void rowLabelPut(String map, String rowId, int v) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject(map);
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put(map, o);
+            }
+            if (v == 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, v);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.490: the row picture's own scale in percent (0 = not set, 100 = as drawn), as rs|<rowId>. */
+    public static int rowImageSize(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowS");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            int v = o.optInt(rowId, 0);
+            return v >= 40 && v <= 220 ? v : 0;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    /** 1.490: stores the row picture's scale in the overlay so it publishes with the next pack. */
+    public static void setRowImageSize(String rowId, int pct) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject("rowS");
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put("rowS", o);
+            }
+            if (pct <= 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, Math.max(40, Math.min(220, pct)));
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.490: a row's own background picture (published as rb|<rowId>), separate from ri|<rowId>. */
+    public static String rowBack(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowB");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return null;
+            }
+            String rel = o.optString(rowId, "");
+            return rel.length() == 0 ? null : rel;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** 1.490: stores the row background in the overlay so it publishes with the next pack. */
+    public static void setRowBack(String rowId, String rel) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject("rowB");
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put("rowB", o);
+            }
+            if (rel == null || rel.length() == 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, rel);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.490: the number a row shows instead of its position (0 = show the position), as rn|<rowId>. */
+    public static int rowNumber(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowN");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            return Math.max(0, o.optInt(rowId, 0));
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    /** 1.490: stores the row's own number in the overlay so it publishes with the next pack. */
+    public static void setRowNumber(String rowId, int n) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject("rowN");
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put("rowN", o);
+            }
+            if (n <= 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, n);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.490: a side-menu row's own height in dp (0 = default), published as rh|<rowId>. */
+    public static int rowHeight(String rowId) {
+        try {
+            JSONObject h = overlay.optJSONObject("rowH");
+            if (h == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            int v = h.optInt(rowId, 0);
+            return v >= 40 && v <= 260 ? v : 0;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    /** 1.490: stores a row height in the overlay so it publishes with the next pack. 0 clears it. */
+    public static void setRowHeight(String rowId, int dp) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject h = overlay.optJSONObject("rowH");
+            if (h == null) {
+                h = new JSONObject();
+                overlay.put("rowH", h);
+            }
+            if (dp <= 0) {
+                h.remove(rowId);
+            } else {
+                h.put(rowId, Math.max(40, Math.min(260, dp)));
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.489: a block's own look (bold / size / colour), published as st|page|index. */
+    public static JSONObject blockStyle(String pageId, int index) {
+        try {
+            JSONObject all = overlay.optJSONObject("styles");
+            JSONObject po = all == null ? null : all.optJSONObject(pageId);
+            return po == null ? null : po.optJSONObject(String.valueOf(index));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** True when at least one block of this page carries its own size - a deliberate override that
+     *  the page-level size buttons leave alone, so the reader is told about it. */
+    public static boolean pageHasBlockSizes(String pageId) {
+        try {
+            JSONObject all = overlay.optJSONObject("styles");
+            JSONObject po = all == null ? null : all.optJSONObject(pageId);
+            if (po == null) {
+                return false;
+            }
+            java.util.Iterator<String> it = po.keys();
+            while (it.hasNext()) {
+                JSONObject o = po.optJSONObject(it.next());
+                if (o != null && o.optDouble("s", 0) > 0) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /** Passing null (or an empty object) puts the block back to the shipped look. */
+    public static void setBlockStyle(String pageId, int index, JSONObject st) {
+        if (pageId == null || index < 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject all = overlay.optJSONObject("styles");
+            if (all == null) {
+                all = new JSONObject();
+                overlay.put("styles", all);
+            }
+            JSONObject po = all.optJSONObject(pageId);
+            if (po == null) {
+                po = new JSONObject();
+                all.put(pageId, po);
+            }
+            if (st == null || st.length() == 0) {
+                po.remove(String.valueOf(index));
+            } else {
+                po.put(String.valueOf(index), st);
+            }
+        } catch (Throwable ignored) {
+        }
         save();
     }
 
@@ -1122,20 +1809,81 @@ public final class Data {
     // ---------------------------------------------------------------- admin tools
 
     /** One-level undo: snapshot the overlay before each admin mutation. */
+    /** Keeps the last UNDO_DEPTH pre-edit snapshots on disk (u1 = newest). */
     public static void saveUndo() {
         try {
-            prefs.edit().putString("undoOverlay", overlay.toString()).apply();
+            if (undoDir == null) {
+                return;
+            }
+            if (!undoDir.isDirectory() && !undoDir.mkdirs()) {
+                return;
+            }
+            for (int i = UNDO_DEPTH - 1; i >= 1; i--) {
+                File from = new File(undoDir, "u" + i + ".json");
+                if (from.isFile()) {
+                    File to = new File(undoDir, "u" + (i + 1) + ".json");
+                    //noinspection ResultOfMethodCallIgnored
+                    to.delete();
+                    //noinspection ResultOfMethodCallIgnored
+                    from.renameTo(to);
+                }
+            }
+            File tmp = new File(undoDir, "u1.tmp");
+            FileOutputStream o = new FileOutputStream(tmp);
+            o.write(overlay.toString().getBytes("UTF-8"));
+            o.flush();
+            o.getFD().sync();
+            o.close();
+            File f = new File(undoDir, "u1.json");
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(f);
         } catch (Throwable ignored) {
         }
     }
 
+    /** How many undo steps are stored right now. */
+    public static int undoDepth() {
+        int n = 0;
+        if (undoDir != null) {
+            for (int i = 1; i <= UNDO_DEPTH; i++) {
+                if (new File(undoDir, "u" + i + ".json").isFile()) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
     public static boolean canUndo() {
+        if (undoDepth() > 0) {
+            return true;
+        }
         return prefs.getString("undoOverlay", "").length() > 0;
     }
 
-    /** Restores the last pre-edit overlay snapshot. */
+    /** Steps back one edit; each call walks one snapshot further (up to UNDO_DEPTH). */
     public static boolean undo() {
         try {
+            if (undoDir != null) {
+                for (int i = 1; i <= UNDO_DEPTH; i++) {
+                    File f = new File(undoDir, "u" + i + ".json");
+                    if (!f.isFile()) {
+                        continue;
+                    }
+                    JSONObject snap = readJsonFile(f);
+                    //noinspection ResultOfMethodCallIgnored
+                    f.delete();
+                    if (snap.length() == 0) {
+                        continue;
+                    }
+                    overlay = snap;
+                    save();
+                    theme = mergeTheme();
+                    return true;
+                }
+            }
             String snap = prefs.getString("undoOverlay", "");
             if (snap.length() == 0) {
                 return false;
@@ -1184,6 +1932,12 @@ public final class Data {
 
     public static void setHidden(String id, boolean hide) {
         saveUndo();
+        setHiddenNoUndo(id, hide);
+        save();
+    }
+
+    /** The work of setHidden without its own undo snapshot (callers snapshot once themselves). */
+    private static void setHiddenNoUndo(String id, boolean hide) {
         try {
             JSONArray h = overlay.optJSONArray("hidden");
             if (h == null) {
@@ -1200,14 +1954,23 @@ public final class Data {
                 next.put(id);
             }
             overlay.put("hidden", next);
-            save();
         } catch (Exception ignored) {
         }
     }
 
     /** Children with hidden entries removed (admin session sees everything). */
     public static JSONArray visibleChildren(String parentId) {
-        JSONArray kids = childrenOf(parentId);
+        JSONArray all = childrenOf(parentId);
+        // a row the supervisor deleted is gone for everyone, supervisor mode included;
+        // «تراجع عن آخر تعديل» puts it back (its page stays out of the lists meanwhile)
+        JSONArray kids = new JSONArray();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o == null || isRemoved(o.optString("id"))) {
+                continue;
+            }
+            kids.put(o);
+        }
         if (adminSessionActive()) {
             return kids;
         }
@@ -1313,6 +2076,35 @@ public final class Data {
         return false;
     }
 
+    /** True when the supervisor deleted this drawer row (its page goes too; undo restores both). */
+    public static boolean isRemoved(String id) {
+        JSONArray a = overlay.optJSONArray("removed");
+        if (a == null || id == null) {
+            return false;
+        }
+        for (int i = 0; i < a.length(); i++) {
+            if (id.equals(a.optString(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void setRemovedNoUndo(String id) {
+        if (id == null || id.length() == 0 || isRemoved(id)) {
+            return;
+        }
+        try {
+            JSONArray a = overlay.optJSONArray("removed");
+            if (a == null) {
+                a = new JSONArray();
+                overlay.put("removed", a);
+            }
+            a.put(id);
+        } catch (Exception ignored) {
+        }
+    }
+
     /** Per-page body size set by the admin, or 0 for the reader default. */
     public static float pageFontSize(String pageId) {
         JSONObject o = Overlay.pageOver(overlay, pageId);
@@ -1373,10 +2165,27 @@ public final class Data {
                 t = new JSONObject();
                 overlay.put("titles", t);
             }
+            /* 1.476 (review): the drawer's item manager renames by the row id (m1) while
+               pageTitle() looks the title up by the page id (mokadma), so a rename from the drawer
+               never reached the page title. Store it under the page id the row opens as well. */
+            String pg = "";
+            try {
+                JSONObject node = findNode(menu(), id);
+                if (node != null) {
+                    pg = node.optString("page", "");
+                }
+            } catch (Throwable ignored) {
+            }
             if (name == null || name.length() == 0) {
                 t.remove(id);
+                if (pg.length() > 0 && !pg.equals(id)) {
+                    t.remove(pg);
+                }
             } else {
                 t.put(id, name);
+                if (pg.length() > 0 && !pg.equals(id)) {
+                    t.put(pg, name);
+                }
             }
             save();
         } catch (Exception ignored) {
@@ -1533,7 +2342,9 @@ public final class Data {
 
     public static String addPage(String name) {
         try {
-            String id = "user" + System.currentTimeMillis();
+            /* 1.490: the random tail keeps a deep copy (several pages in the same millisecond)
+               from reusing one id. Nothing reads the id format, only its uniqueness. */
+            String id = "user" + System.currentTimeMillis() + (int) (Math.random() * 900 + 100);
             JSONObject added = overlay.optJSONObject("added");
             if (added == null) {
                 added = new JSONObject();
@@ -1554,6 +2365,642 @@ public final class Data {
     }
 
     public static void deletePage(String id) {
+        saveUndo();
+        deletePageInner(id, true);
+        save();
+    }
+
+    /** Supervisor: deletes one drawer row together with the page(s) it opens, as one undoable step. */
+    /** The page a menu row opens, or "" when the row is a section. */
+    public static String rowPage(String rowId) {
+        JSONObject n = menuNode(rowId);
+        return n == null ? "" : n.optString("page", "");
+    }
+
+    /**
+     * 1.490 (review): refuses when a page in the row's subtree is still opened by a row outside
+     * it, so no screen can delete a page from under another row.
+     */
+    public static boolean deleteEntryAndPage(String rowId) {
+        java.util.List<String> mine = subtreeIds(rowId);
+        if (mine.isEmpty()) {
+            return false;
+        }
+        for (String id : mine) {
+            String pg = rowPage(id);
+            if (pg.length() > 0 && !referrersToPage(pg, mine).isEmpty()) {
+                return false;
+            }
+        }
+        saveUndo();
+        for (String id : mine) {
+            JSONObject n = menuNode(id);
+            String pg = n == null ? "" : n.optString("page", "");
+            if (pg.length() > 0) {
+                deletePageInner(pg, false);
+            }
+        }
+        setRemovedNoUndo(rowId);
+        save();
+        return true;
+    }
+
+    /** 1.490: puts a new node right below `afterId` among the same siblings. */
+    public static boolean insertNodeAfter(String parentId, String afterId, JSONObject node) {
+        try {
+            JSONArray copy = new JSONArray(menu().toString());
+            JSONArray siblings = copy;
+            if (parentId != null && parentId.length() > 0) {
+                JSONObject p = findNode(copy, parentId);
+                if (p == null) {
+                    return false;
+                }
+                siblings = p.optJSONArray("children");
+                if (siblings == null) {
+                    siblings = new JSONArray();
+                    p.put("children", siblings);
+                }
+            }
+            int at = siblings.length();
+            for (int i = 0; i < siblings.length(); i++) {
+                JSONObject o = siblings.optJSONObject(i);
+                if (o != null && afterId.equals(o.optString("id"))) {
+                    at = i + 1;
+                }
+            }
+            java.util.ArrayList<Object> list = new java.util.ArrayList<>();
+            for (int i = 0; i < siblings.length(); i++) {
+                list.add(siblings.get(i));
+            }
+            list.add(at, node);
+            JSONArray out = new JSONArray();
+            for (Object o : list) {
+                out.put(o);
+            }
+            if (parentId == null || parentId.length() == 0) {
+                setMenu(out);
+            } else {
+                JSONObject p = findNode(copy, parentId);
+                p.put("children", out);
+                setMenu(copy);
+            }
+            return true;
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    /** 1.490: copies a row, its subtree and every page under it; the copy sits right below. */
+    public static String copyRowEntry(String parentId, String rowId) {
+        try {
+            JSONObject src = menuNode(rowId);
+            if (src == null) {
+                return null;
+            }
+            String title = entryTitle(src, 0);
+            if (title == null || title.trim().length() == 0) {
+                title = "صف";
+            }
+            saveUndo();
+            JSONObject copy = copyNode(src, title + " (نسخة)");
+            if (copy == null || !insertNodeAfter(parentId, rowId, copy)) {
+                return null;
+            }
+            save();
+            return copy.optString("id");
+        } catch (Exception e) {
+            log("copyRowEntry failed: " + e);
+            return null;
+        }
+    }
+
+    /** One node of a copy: new id, new page with the same effective content, same row look. */
+    private static JSONObject copyNode(JSONObject src, String name) throws Exception {
+        String srcId = src.optString("id", "");
+        String id = "cp" + System.currentTimeMillis() + (int) (Math.random() * 900 + 100);
+        JSONObject out = new JSONObject(src.toString());
+        out.put("id", id);
+        out.put("name", name);
+        String oldPage = src.optString("page", "");
+        if (oldPage.length() > 0) {
+            String np = copyPage(oldPage, name);
+            if (np == null) {
+                return null;
+            }
+            out.put("page", np);
+            /* the row's own look travels with the copy; the number does not, because it is the
+               row's label, not its content */
+            copyRowKey("rows", srcId, id);
+            copyRowKey("rowB", srcId, id);
+            copyRowKey("rowH", srcId, id);
+        }
+        JSONArray kids = src.optJSONArray("children");
+        if (kids != null && kids.length() > 0) {
+            JSONArray nk = new JSONArray();
+            for (int i = 0; i < kids.length(); i++) {
+                JSONObject k = kids.optJSONObject(i);
+                if (k == null) {
+                    continue;
+                }
+                JSONObject kc = copyNode(k, entryTitle(k, 0));
+                if (kc != null) {
+                    nk.put(kc);
+                }
+            }
+            out.put("children", nk);
+        }
+        return out;
+    }
+
+    /** Copies one overlay row map entry (picture / background / height) from one row id to another. */
+    private static void copyRowKey(String map, String fromId, String toId) {
+        try {
+            JSONObject o = overlay.optJSONObject(map);
+            if (o == null || fromId.length() == 0) {
+                return;
+            }
+            Object v = o.opt(fromId);
+            if (v == null) {
+                return;
+            }
+            o.put(toId, v);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 1.490: a brand-new empty row right below this one. */
+    public static String addRowBelow(String parentId, String rowId) {
+        try {
+            saveUndo();
+            String pid = addPage("صف جديد");
+            if (pid == null) {
+                return null;
+            }
+            JSONObject node = new JSONObject();
+            node.put("id", "nw" + System.currentTimeMillis());
+            node.put("name", "صف جديد");
+            node.put("page", pid);
+            node.put("children", new JSONArray());
+            if (!insertNodeAfter(parentId, rowId, node)) {
+                return null;
+            }
+            save();
+            return node.optString("id");
+        } catch (Exception e) {
+            log("addRowBelow failed: " + e);
+            return null;
+        }
+    }
+
+    /** Ids of a menu row and everything under it; empty when the row is not in the menu. */
+    public static java.util.List<String> subtreeIds(String rowId) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        JSONObject node = menuNode(rowId);
+        if (node != null) {
+            collectIds(node, out);
+        }
+        return out;
+    }
+
+    private static void collectIds(JSONObject node, java.util.List<String> out) {
+        String id = node.optString("id", "");
+        if (id.length() > 0 && !out.contains(id)) {
+            out.add(id);
+        }
+        JSONArray kids = node.optJSONArray("children");
+        if (kids == null) {
+            return;
+        }
+        for (int i = 0; i < kids.length(); i++) {
+            JSONObject o = kids.optJSONObject(i);
+            if (o != null) {
+                collectIds(o, out);
+            }
+        }
+    }
+
+    /** Titles of the rows outside `except` that open this page, so a delete can stop and name them. */
+    public static java.util.List<String> referrersToPage(String pageId, java.util.List<String> except) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (pageId != null && pageId.length() > 0) {
+            collectReferrers(menu(), pageId, except, out);
+        }
+        return out;
+    }
+
+    private static void collectReferrers(JSONArray arr, String pageId, java.util.List<String> except,
+            java.util.List<String> out) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String id = o.optString("id", "");
+            boolean skip = except != null && except.contains(id);
+            if (!skip && pageId.equals(o.optString("page", ""))) {
+                String t = entryTitle(o, i);
+                if (!out.contains(t)) {
+                    out.add(t);
+                }
+            }
+            collectReferrers(o.optJSONArray("children"), pageId, except, out);
+        }
+    }
+
+    /** How many times a literal string appears in the whole book (all pages, all blocks). */
+    public static int countInBook(String find) {
+        if (find == null || find.length() == 0) {
+            return 0;
+        }
+        int hits = 0;
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            String pid = ids.optString(i);
+            int n = blockCount(pid);
+            for (int b = 0; b < n; b++) {
+                String t = text(pid, b);
+                int from = 0;
+                while (true) {
+                    int at = t.indexOf(find, from);
+                    if (at < 0) {
+                        break;
+                    }
+                    hits++;
+                    from = at + find.length();
+                }
+            }
+        }
+        return hits;
+    }
+
+    /** Replaces a literal string everywhere in the book; returns {blocks changed, replacements}. */
+    public static int[] replaceInBook(String find, String repl) {
+        if (find == null || find.length() == 0) {
+            return new int[]{0, 0};
+        }
+        saveUndo();
+        int blocks = 0;
+        int hits = 0;
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            String pid = ids.optString(i);
+            int n = blockCount(pid);
+            for (int b = 0; b < n; b++) {
+                String t = text(pid, b);
+                if (t.length() == 0 || t.indexOf(find) < 0) {
+                    continue;
+                }
+                StringBuilder sb = new StringBuilder();
+                int from = 0;
+                while (true) {
+                    int at = t.indexOf(find, from);
+                    if (at < 0) {
+                        sb.append(t.substring(from));
+                        break;
+                    }
+                    sb.append(t, from, at).append(repl == null ? "" : repl);
+                    from = at + find.length();
+                    hits++;
+                }
+                Overlay.setText(overlay, pid, b, sb.toString());
+                blocks++;
+            }
+        }
+        if (blocks > 0) {
+            save();
+        }
+        return new int[]{blocks, hits};
+    }
+
+    /** Readable characters on a page (every block), for the supervisor's delete dialog. */
+    public static int pageCharCount(String pageId) {
+        try {
+            JSONArray tx = page(pageId).optJSONArray("texts");
+            if (tx == null) {
+                return 0;
+            }
+            int n = 0;
+            for (int i = 0; i < tx.length(); i++) {
+                n += text(pageId, i).length();
+            }
+            return n;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    // ---------------------------------------------------------------- merge / copy / audit
+
+    /** Blocks of a page as the reader sees them (overlay merged over the shipped page). */
+    public static int blockCount(String pageId) {
+        JSONArray tx = page(pageId).optJSONArray("texts");
+        return tx == null ? 0 : tx.length();
+    }
+
+    private static JSONObject overlayPage(String pageId) throws Exception {
+        JSONObject pages = overlay.optJSONObject("pages");
+        if (pages == null) {
+            pages = new JSONObject();
+            overlay.put("pages", pages);
+        }
+        JSONObject o = pages.optJSONObject(pageId);
+        if (o == null) {
+            o = new JSONObject();
+            pages.put(pageId, o);
+        }
+        return o;
+    }
+
+    /**
+     * Supervisor: appends every block of one page to the end of another, then points that page's
+     * rows at the target and drops the emptied page. One undo snapshot for the whole step.
+     */
+    public static boolean mergePages(String fromId, String toId) {
+        if (fromId == null || toId == null || fromId.equals(toId)
+                || isPageLocked(fromId) || isPageLocked(toId)) {
+            return false;
+        }
+        saveUndo();
+        int base = blockCount(toId);
+        int n = blockCount(fromId);
+        for (int i = 0; i < n; i++) {
+            String t = text(fromId, i);
+            if (i == 0 && t.length() > 0) {
+                t = "\n" + t; // joining two pages needs an explicit break
+            }
+            Overlay.setText(overlay, toId, base + i, t);
+        }
+        repointRows(fromId, toId);
+        deletePageInner(fromId, false);
+        save();
+        return true;
+    }
+
+    /**
+     * Supervisor: copies one page's text onto another - replace the target's blocks or append them -
+     * optionally with the banner, background and body size. One undo snapshot for the whole step.
+     */
+    public static boolean copyPageInto(String fromId, String toId, boolean append, boolean withLook) {
+        if (fromId == null || toId == null || fromId.equals(toId)
+                || isPageLocked(toId)) {
+            return false;
+        }
+        saveUndo();
+        int n = blockCount(fromId);
+        if (!append) {
+            int old = blockCount(toId);
+            for (int i = 0; i < old; i++) {
+                Overlay.setText(overlay, toId, i, "");
+            }
+        }
+        int base = append ? blockCount(toId) : 0;
+        for (int i = 0; i < n; i++) {
+            String t = text(fromId, i);
+            if (append && i == 0 && t.length() > 0) {
+                t = "\n" + t;
+            }
+            Overlay.setText(overlay, toId, base + i, t);
+        }
+        if (withLook) {
+            try {
+                JSONObject src = page(fromId);
+                JSONObject dst = overlayPage(toId);
+                for (String f : new String[]{"banner", "bg"}) {
+                    if (src.has(f) && !src.isNull(f)) {
+                        dst.put(f, src.opt(f));
+                    }
+                }
+                float fs = pageFontSize(fromId);
+                if (fs > 0) {
+                    dst.put("fontSize", (double) fs);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        save();
+        return true;
+    }
+
+    /** Points every row that opens one page at another (two rows may share the target: that is fine). */
+    private static void repointRows(String fromId, String toId) {
+        try {
+            JSONArray copy = new JSONArray(menu().toString());
+            repoint(copy, fromId, toId);
+            setMenu(copy);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void repoint(JSONArray arr, String fromId, String toId) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            if (fromId.equals(o.optString("page", ""))) {
+                try {
+                    o.put("page", toId);
+                } catch (Exception ignored) {
+                }
+            }
+            repoint(o.optJSONArray("children"), fromId, toId);
+        }
+    }
+
+    /** Pages no row opens (read-only report). */
+    public static JSONArray pagesWithoutRow() {
+        JSONArray out = new JSONArray();
+        java.util.Set<String> used = new java.util.HashSet<>();
+        collectPages(menu(), used);
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            String id = ids.optString(i);
+            if (used.contains(id) || isDeletedPage(id)) {
+                continue;
+            }
+            try {
+                JSONObject o = new JSONObject();
+                o.put("id", id);
+                o.put("label", pageLabel(id));
+                out.put(o);
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    private static void collectPages(JSONArray arr, java.util.Set<String> out) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String p = o.optString("page", "");
+            if (p.length() > 0) {
+                out.add(p);
+            }
+            collectPages(o.optJSONArray("children"), out);
+        }
+    }
+
+    /** Rows that point at a page which no longer exists (read-only report). */
+    /** 1.490: pages the supervisor can have emptied (edited or added) that carry no text at all. */
+    public static JSONArray emptyPages() {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray ids = new JSONArray();
+            JSONObject pages = overlay.optJSONObject("pages");
+            if (pages != null) {
+                java.util.Iterator<String> it = pages.keys();
+                while (it.hasNext()) {
+                    ids.put(it.next());
+                }
+            }
+            JSONObject added = overlay.optJSONObject("added");
+            if (added != null) {
+                java.util.Iterator<String> it = added.keys();
+                while (it.hasNext()) {
+                    ids.put(it.next());
+                }
+            }
+            for (int i = 0; i < ids.length(); i++) {
+                String id = ids.optString(i);
+                JSONObject pg = page(id);
+                JSONArray tx = pg == null ? null : pg.optJSONArray("texts");
+                int n = tx == null ? 0 : tx.length();
+                boolean has = false;
+                for (int k = 0; k < n; k++) {
+                    String t = text(id, k);
+                    if (t != null && t.trim().length() > 0) {
+                        has = true;
+                        break;
+                    }
+                }
+                if (!has) {
+                    JSONObject o = new JSONObject();
+                    o.put("id", id);
+                    o.put("label", pageLabel(id));
+                    out.put(o);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /** 1.490: overlay pictures the content points at that are not on this phone. */
+    public static JSONArray missingImageRefs() {
+        JSONArray out = new JSONArray();
+        try {
+            java.util.LinkedHashMap<String, String> refs = new java.util.LinkedHashMap<>();
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows != null) {
+                java.util.Iterator<String> it = rows.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    refs.put(rows.optString(rid, ""), "صورة الصف «" + rowName(rid) + "»");
+                }
+            }
+            JSONObject rowB = overlay.optJSONObject("rowB");
+            if (rowB != null) {
+                java.util.Iterator<String> it = rowB.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    refs.put(rowB.optString(rid, ""), "خلفية الصف «" + rowName(rid) + "»");
+                }
+            }
+            collectPageRefs(overlay.optJSONObject("pages"), refs);
+            collectPageRefs(overlay.optJSONObject("added"), refs);
+            for (java.util.Map.Entry<String, String> e : refs.entrySet()) {
+                String rel = e.getKey();
+                if (rel == null || !rel.startsWith("overlay/")) {
+                    continue;
+                }
+                File f = overlayFile(rel);
+                if (f == null || !f.exists()) {
+                    JSONObject o = new JSONObject();
+                    o.put("label", e.getValue());
+                    o.put("rel", rel);
+                    out.put(o);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    private static String rowName(String rid) {
+        JSONObject n = menuNode(rid);
+        return n == null ? rid : entryTitle(n, 0);
+    }
+
+    private static void collectPageRefs(JSONObject pages, java.util.LinkedHashMap<String, String> refs) {
+        if (pages == null) {
+            return;
+        }
+        java.util.Iterator<String> it = pages.keys();
+        while (it.hasNext()) {
+            String pid = it.next();
+            JSONObject o = pages.optJSONObject(pid);
+            if (o == null) {
+                continue;
+            }
+            String banner = o.optString("banner", "");
+            if (banner.length() > 0) {
+                refs.put(banner, "بانر صفحة «" + pageLabel(pid) + "»");
+            }
+            String bg = o.optString("bg", "");
+            if (bg.length() > 0) {
+                refs.put(bg, "خلفية صفحة «" + pageLabel(pid) + "»");
+            }
+        }
+    }
+
+    public static JSONArray rowsWithMissingPage() {
+        JSONArray out = new JSONArray();
+        java.util.Set<String> have = new java.util.HashSet<>();
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            have.add(ids.optString(i));
+        }
+        missingRows(menu(), have, out);
+        return out;
+    }
+
+    private static void missingRows(JSONArray arr, java.util.Set<String> have, JSONArray out) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String p = o.optString("page", "");
+            if (p.length() > 0 && !have.contains(p)) {
+                try {
+                    JSONObject e = new JSONObject();
+                    e.put("id", o.optString("id"));
+                    e.put("page", p);
+                    e.put("label", entryTitle(o, i));
+                    out.put(e);
+                } catch (Exception ignored) {
+                }
+            }
+            missingRows(o.optJSONArray("children"), have, out);
+        }
+    }
+
+    private static void deletePageInner(String id, boolean hideEntries) {
         JSONObject added = overlay.optJSONObject("added");
         if (added != null) {
             added.remove(id);
@@ -1572,8 +3019,9 @@ public final class Data {
         } catch (Exception ignored) {
         }
         // take its menu entries out of the lists too, so nothing opens an empty page
-        hideEntriesForPage(null, id);
-        save();
+        if (hideEntries) {
+            hideEntriesForPage(null, id);
+        }
     }
 
     private static void hideEntriesForPage(String parentId, String pageId) {
@@ -1584,7 +3032,7 @@ public final class Data {
                 continue;
             }
             if (pageId.equals(o.optString("page", ""))) {
-                setHidden(o.optString("id"), true);
+                setHiddenNoUndo(o.optString("id"), true);
             }
             if (o.optJSONArray("children") != null) {
                 hideEntriesForPage(o.optString("id"), pageId);
@@ -1791,6 +3239,23 @@ public final class Data {
 
     public static void setLineSpacing(float v) {
         prefs.edit().putFloat("lineSpacing", v).apply();
+    }
+
+    /** 1.428 (Fathy): the Quran reader's slow-scroll step in ms between 1px steps (40/28/16). */
+    public static int scrollSpeedMs() {
+        int ms = prefs.getInt("scrollSpeedMs", 35);
+        // 1.441: the old 40/28/16 ladder never changed the real speed; move a saved value onto
+        // the new 60/35/15 ladder so the stored setting and the reader agree.
+        if (ms == 60) return 40;
+        if (ms == 35) return 23;
+        if (ms == 15) return 12;
+        if (ms == 28) return 23;
+        if (ms == 16) return 12;
+        return ms;
+    }
+
+    public static void setScrollSpeedMs(int ms) {
+        prefs.edit().putInt("scrollSpeedMs", ms <= 0 ? 23 : ms).apply();
     }
 
     public static boolean keepScreen() {
@@ -2175,7 +3640,21 @@ public final class Data {
     }
 
     public static boolean adminSessionActive() {
-        return System.currentTimeMillis() < prefs.getLong("adminUntil", 0);
+        // «شوف التطبيق كمستخدم» hides every supervisor tool for a few minutes without ending the session
+        return !userViewActive() && System.currentTimeMillis() < prefs.getLong("adminUntil", 0);
+    }
+
+    /** Supervisor preview: the app behaves like a user's until this moment (the session is kept). */
+    public static void startUserView(int minutes) {
+        prefs.edit().putLong("userViewUntil", System.currentTimeMillis() + minutes * 60000L).apply();
+    }
+
+    public static boolean userViewActive() {
+        return System.currentTimeMillis() < prefs.getLong("userViewUntil", 0);
+    }
+
+    public static void endUserView() {
+        prefs.edit().remove("userViewUntil").apply();
     }
 
     public static void endAdminSession() {

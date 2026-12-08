@@ -91,7 +91,7 @@ jobs:
           python3 tools/check_manifest.py .
           bash build.sh
           python3 tools/verify_apk.py build/awrad.apk
-          python3 -c "import zipfile, json; z = zipfile.ZipFile('build/awrad.apk'); d = json.loads(z.read('assets/pages2.json')); print('apk pages', len(d['pages']), 'menu', len(d['menu'])); assert len(d['pages']) == 284, 'diwan merge missing from the APK'"
+          python3 -c "import zipfile, json; z = zipfile.ZipFile('build/awrad.apk'); d = json.loads(z.read('assets/pages2.json')); print('apk pages', len(d['pages']), 'menu', len(d['menu'])); t = json.load(open('app/src/main/assets/pages2.json', encoding='utf-8')); assert sorted(d['pages']) == sorted(t['pages']), 'the apk page map is not the tree map'"
           sha256sum build/awrad.apk | tee /tmp/sha.txt
 
       - uses: actions/upload-artifact@v4

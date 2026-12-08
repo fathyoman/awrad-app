@@ -583,6 +583,17 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        // 1.428 (Fathy): the reader's slow-scroll speed, the same setting the reader's speed button writes
+        card.addView(divider());
+        LinearLayout scspd = row(card, R.drawable.ic_scroll_down, "سرعة التمرير", null);
+        dropValue(scspd, scrollSpeedName(Data.scrollSpeedMs()));
+        scspd.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                scrollSpeedDialog();
+            }
+        });
+
         TextView sample = new TextView(this);
         sample.setText("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ");
         sample.setTextSize(TypedValue.COMPLEX_UNIT_SP, Data.fontSize());
@@ -2558,6 +2569,26 @@ public class SettingsActivity extends Activity {
         v.setBackground(bg);
         int pad = Ui.dp(this, 12);
         v.setPadding(pad, pad, pad, pad);
+    }
+
+    /** 1.428 (Fathy): 40 بطيء / 28 متوسط / 16 سريع - ms between the reader's 1px steps. */
+    private static String scrollSpeedName(int ms) {
+        return ms >= 32 ? "بطيء" : (ms <= 17 ? "سريع" : "متوسط");
+    }
+
+    private void scrollSpeedDialog() {
+        final int[] opts = {40, 23, 12};
+        final String[] names = {"بطيء", "متوسط", "سريع"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("سرعة التمرير")
+                .setItems(names, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        Data.setScrollSpeedMs(opts[which]);
+                        recreate();
+                    }
+                })
+                .show();
     }
 
     private void sliderDialog(String title, int max, int start,

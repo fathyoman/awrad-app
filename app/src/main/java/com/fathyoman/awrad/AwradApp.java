@@ -75,6 +75,7 @@ public class AwradApp extends Application {
             public void onActivityStarted(android.app.Activity x) { }
             public void onActivityResumed(final android.app.Activity x) {
                 try { Absence.noteOpen(x); } catch (Throwable ignored) { }
+                try { Backup.autoIfDue(); } catch (Throwable ignored) { }
                 Integer sv = skinOf.get(x);
                 if (sv != null && sv != Skin.version()) {
                     skinOf.put(x, Skin.version());
@@ -93,12 +94,25 @@ public class AwradApp extends Application {
             public void onActivitySaveInstanceState(android.app.Activity x, android.os.Bundle b) { }
             public void onActivityDestroyed(android.app.Activity x) { }
         });
+        /* 1.448 (speed): the two page JSONs are parsed on a worker; Data.init is synchronized, so
+           any later caller waits for the finished root instead of parsing it on the UI thread. */
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Data.init(AwradApp.this);
+                } catch (Throwable ignored) {
+                }
+            }
+        }, "data-init").start();
         try {
-            Data.init(this);
+            // 1.451: the parse is the worker's job now. Every activity calls Data.init itself
+            // (synchronized, root != null returns at once), so nothing here waits for the JSON.
             Extras.init(this);
             Theme.init(this);
             Extras.rescheduleAll();
             Backup.scrubLocal();
+            Backup.autoIfDue(); // النسخة اليومية التلقائية: مرة كل 24 ساعة، آخر 7 نسخ محلية
             Update.token(this); // moves an old read token out of the backed-up prefs
         } catch (Throwable ignored) {
         }

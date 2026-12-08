@@ -17,6 +17,11 @@ if src and cur != src:
     print('restored', rel, 'from src_bundle.json (the assets pack had replaced it)')
 PY
 
+echo "== bundle drift"
+# the bundle is only a carrier: unpack keeps newer tree copies, so a stale bundle cannot
+# undo an edit - but it should still be refreshed before pushing (python3 unpack.py --pack)
+python3 unpack.py --check || echo "WARNING: src_bundle.json is stale (python3 unpack.py --pack)"
+
 echo "== manifest audit"
 python3 tools/check_manifest.py .
 
@@ -33,6 +38,14 @@ KEY_ALIAS="${KEY_ALIAS:-awrad}"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
+
+echo "== book sections"
+# The two delivered books (المنهاج النوراني / المنوال الرباني) shipped as pages with no
+# menu row, so nothing opened them; this puts a section row per book on the menu.
+# restore_book_pages.py runs first: it puts back the twelve printed pages the merge had
+# folded into their topic page, so each one has a page entry and a row of its own again.
+python3 tools/restore_book_pages.py .
+python3 tools/apply_book_sections.py .
 
 echo "== integrity manifest"
 # Runtime file-integrity baseline (feature-list section 13): sha256 of every
@@ -65,6 +78,20 @@ echo "== aapt2 link"
 # which also stops Data.init from dropping a content pack from an older build)
 VC="${VERSION_CODE:-1}"
 VN="${VERSION_NAME:-1.0}"
+# version.txt wins when it is there: the version this build carries is a repo fact, so bumping it
+# does not need an edit to .github/workflows (the PAT cannot update workflow files).
+if [ -f version.txt ]; then
+  # version.txt holds the version exactly as it must appear in versionName ("1.478").
+  # versionCode is the same line with every non-digit dropped, so the two cannot drift
+  # apart again: six releases shipped versionName "1477" instead of "1.477".
+  _ver=$(head -n1 version.txt | tr -d ' \t\r\n')
+  if [ -n "$_ver" ]; then
+    VN="$_ver"
+    VC=$(printf '%s' "$_ver" | tr -cd '0-9')
+    [ -n "$VC" ] || { echo "FAIL: no digits in version.txt: $_ver"; exit 1; }
+    echo "== version from version.txt: $VC / $VN"
+  fi
+fi
 sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VN\"/" \
     "$APP/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
@@ -75,7 +102,7 @@ sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
   -A "$APP/assets" \
   --min-sdk-version 21 \
   --target-sdk-version 33 \
-  --version-code "${VERSION_CODE:-1}" --version-name "${VERSION_NAME:-1.0}" \
+  --version-code "$VC" --version-name "$VN" \
   "$OUT/res.zip"
 
 echo "== javac"
@@ -118,4 +145,11 @@ fi
   --out "$OUT/awrad.apk" "$OUT/aligned.apk"
 
 "$BT/apksigner" verify --print-certs "$OUT/awrad.apk" | head -5
+
+echo "== version check"
+BADGING=$("$BT/aapt2" dump badging "$OUT/awrad.apk" | head -1)
+echo "$BADGING"
+case "$BADGING" in *"versionCode='$VC'"*) ;; *) echo "FAIL: versionCode is not $VC"; exit 1;; esac
+case "$BADGING" in *"versionName='$VN'"*) ;; *) echo "FAIL: versionName is not $VN"; exit 1;; esac
+
 ls -l "$OUT/awrad.apk"

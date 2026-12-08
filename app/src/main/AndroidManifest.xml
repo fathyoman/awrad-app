@@ -59,6 +59,7 @@
         <activity android:name=".PageActivity" android:parentActivityName=".MainActivity" />
         <activity android:name=".SettingsActivity" android:parentActivityName=".MainActivity" />
         <activity android:name=".AdminHubActivity" android:exported="false" />
+        <activity android:name=".AdminAuditActivity" android:parentActivityName=".AdminHubActivity" />
         <activity android:name=".FeedbackActivity" android:exported="false" />
         <activity android:name=".AdminActivity" android:parentActivityName=".SettingsActivity" />
         <activity android:name=".CenterActivity" android:parentActivityName=".SettingsActivity" />

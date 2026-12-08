@@ -361,4 +361,18 @@ public class NotebookActivity extends Activity {
             Toast.makeText(this, "تعذر حفظ الملف", Toast.LENGTH_SHORT).show();
         }
     }
+    @Override
+    protected void onDestroy() {
+        try {
+            if (web != null) {
+                web.stopLoading();
+                web.loadUrl("about:blank");
+                web.destroy();
+                web = null;
+            }
+        } catch (Throwable ignored) {
+        }
+        super.onDestroy();
+    }
+
 }
