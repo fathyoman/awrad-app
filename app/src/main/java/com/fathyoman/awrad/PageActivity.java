@@ -72,6 +72,7 @@ public class PageActivity extends Activity {
     private int pendingImageIndex = -1;
     private String pendingInlinePath = null;
     private LinearLayout editBar;
+    private boolean previewMode;
     private static final int REQ_INLINE_IMAGE = 31;
     private static final int REQ_REPLACE_IMAGE = 32;
 
@@ -110,7 +111,14 @@ public class PageActivity extends Activity {
             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         pageId = getIntent().getStringExtra("page");
+        previewMode = getIntent().getBooleanExtra("preview", false);
         if (pageId == null) {
+            finish();
+            return;
+        }
+        if (Data.isDeletedPage(pageId) && !Data.adminSessionActive()) {
+            // the supervisor deleted this page together with its row: nothing left to open
+            android.widget.Toast.makeText(this, "الصفحة دي اتشالت", android.widget.Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -441,7 +449,9 @@ public class PageActivity extends Activity {
 
         buildNarrBar(root);
         fabRoot = root;
-        StarFab.attach(this, root);
+        if (!previewMode) {
+            StarFab.attach(this, root); // preview: read-only, no supervisor tools
+        }
         fabShown = Data.adminSessionActive();
         setContentView(root);
         setTitle("");

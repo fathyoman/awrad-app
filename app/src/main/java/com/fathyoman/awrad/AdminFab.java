@@ -70,6 +70,8 @@ public final class AdminFab {
         items.add("تغيير ترويسة الصفحة من المكتبة");
         items.add("تغيير خلفية الصفحة من المكتبة");
         items.add("إعادة تسمية الصفحة");
+        items.add("دمج صفحة تانية في الصفحة دي");
+        items.add("انسخ محتوى الصفحة دي إلى صفحة تانية");
         items.add(hideLabel);
         if (undoLabel != null) {
             items.add(undoLabel);
@@ -93,6 +95,20 @@ public final class AdminFab {
                             artPicker(a, pid, "bg");
                         } else if (choice.equals("إعادة تسمية الصفحة")) {
                             renameDialog(a, pid, a);
+                        } else if (choice.equals("دمج صفحة تانية في الصفحة دي")) {
+                            pickPage(a, "اختار الصفحة اللي تتدمج", new PagePick() {
+                                @Override
+                                public void picked(String from) {
+                                    mergeDialog(a, from, pid);
+                                }
+                            });
+                        } else if (choice.equals("انسخ محتوى الصفحة دي إلى صفحة تانية")) {
+                            pickPage(a, "اختار الصفحة الهدف", new PagePick() {
+                                @Override
+                                public void picked(String to) {
+                                    copyDialog(a, pid, to);
+                                }
+                            });
                         } else if (choice.startsWith("إخفاء") || choice.startsWith("إظهار")) {
                             Data.setHidden(pid, !Data.isHidden(pid));
                             Toast.makeText(a, Data.isHidden(pid) ? "أُخفيت الصفحة" : "ظهرت الصفحة",
@@ -299,6 +315,7 @@ public final class AdminFab {
         if (Data.canUndo()) {
             items.add("تراجع عن آخر تعديل");
         }
+        items.add("حذف الصف والصفحة");
         final String[] arr = items.toArray(new String[0]);
         new ImgBuilder(a)
                 .setTitle("إدارة العنصر")
@@ -318,6 +335,9 @@ public final class AdminFab {
                             Data.setPinned(id, choice.equals("تثبيت في الأعلى"));
                         } else if (choice.equals("تراجع عن آخر تعديل")) {
                             Data.undo();
+                        } else if (choice.equals("حذف الصف والصفحة")) {
+                            deleteRowDialog(a, item, refresh);
+                            return;
                         }
                         if (refresh != null) {
                             refresh.run();
@@ -326,6 +346,144 @@ public final class AdminFab {
                         }
                     }
                 })
+                .show();
+    }
+
+    /** Supervisor: delete a drawer row and the page it opens, naming any other row that uses that page. */
+    private static void deleteRowDialog(final Activity a, final JSONObject item, final Runnable refresh) {
+        final String rowId = item.optString("id", "");
+        final String pid = item.optString("page", "");
+        final String title = Data.entryTitle(item, 0);
+        final java.util.List<String> mine = Data.subtreeIds(rowId);
+        if (pid.length() > 0) {
+            java.util.List<String> refs = Data.referrersToPage(pid, mine);
+            if (refs.size() > 0) {
+                new ImgBuilder(a)
+                        .setTitle("مش هينفع الحذف")
+                        .setMessage("الصفحة دي مفتوحة من صف تاني: " + join(refs)
+                                + ". احذف الصف التاني الأول، وبعدين ارجع للصف ده.")
+                        .setPositiveButton("تم", null)
+                        .show();
+                return;
+            }
+        }
+        String msg;
+        if (pid.length() == 0) {
+            msg = "«" + title + "» قسم فيه " + Math.max(0, mine.size() - 1)
+                    + " صف تحته. هيختفي هو وكل اللي تحته، وصفحاتهم تتشال من القوائم.";
+        } else {
+            msg = "«" + title + "» بيفتح صفحة فيها " + Data.pageCharCount(pid)
+                    + " حرف. الصف والصفحة هيتشالوا من التطبيق.";
+        }
+        msg += " تقدر ترجع بالتراجع.";
+        new ImgBuilder(a)
+                .setTitle("حذف الصف والصفحة")
+                .setMessage(msg)
+                .setPositiveButton("حذف", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        Data.deleteEntryAndPage(rowId);
+                        Toast.makeText(a, "تم الحذف. تقدر ترجع من «تراجع عن آخر تعديل».",
+                                Toast.LENGTH_LONG).show();
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .setPositiveColor(0xFFB00020)
+                .show();
+    }
+
+    private static String join(java.util.List<String> l) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : l) {
+            if (sb.length() > 0) {
+                sb.append("، ");
+            }
+            sb.append(s);
+        }
+        return sb.toString();
+    }
+
+    /** Called with the page the supervisor picked from the full page list. */
+    private interface PagePick {
+        void picked(String pageId);
+    }
+
+    /** Lists every page by its reader title and hands back the chosen id. */
+    private static void pickPage(final Activity a, final String title, final PagePick cb) {
+        final org.json.JSONArray ids = Data.pageIds();
+        if (ids.length() == 0) {
+            Toast.makeText(a, "لا توجد صفحات", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[ids.length()];
+        for (int i = 0; i < ids.length(); i++) {
+            labels[i] = Data.pageLabel(ids.optString(i));
+        }
+        new ImgBuilder(a)
+                .setTitle(title)
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        cb.picked(ids.optString(which));
+                    }
+                })
+                .show();
+    }
+
+    /** Supervisor: fold one page into another, its rows repointed, the emptied page dropped. */
+    private static void mergeDialog(final Activity a, final String from, final String to) {
+        if (from.equals(to)) {
+            Toast.makeText(a, "دي نفس الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        new ImgBuilder(a)
+                .setTitle("دمج صفحتين")
+                .setMessage("نص «" + Data.pageLabel(from) + "» (" + Data.blockCount(from)
+                        + " جزء) هيتضاف في آخر «" + Data.pageLabel(to)
+                        + "»، وصفوف الصفحة المختارة هتشاور على الصفحة دي، والصفحة المختارة تتشال من القوايم. التراجع متاح.")
+                .setPositiveButton("دمج", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        boolean ok = Data.mergePages(from, to);
+                        Toast.makeText(a, ok ? "تم الدمج. التراجع متاح." : "مش هينفع",
+                                Toast.LENGTH_LONG).show();
+                        a.recreate();
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    /** Supervisor: copy one page's text onto another (replace or append), one undo step. */
+    private static void copyDialog(final Activity a, final String from, final String to) {
+        if (from.equals(to)) {
+            Toast.makeText(a, "دي نفس الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final DialogInterface.OnClickListener doCopy = new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface d, int which) {
+                boolean append = which == DialogInterface.BUTTON_NEUTRAL;
+                boolean ok = Data.copyPageInto(from, to, append, true);
+                Toast.makeText(a, ok ? "تم النسخ. التراجع متاح." : "مش هينفع",
+                        Toast.LENGTH_LONG).show();
+                a.recreate();
+            }
+        };
+        new ImgBuilder(a)
+                .setTitle("نسخ صفحة")
+                .setMessage("«" + Data.pageLabel(from) + "» فيها " + Data.blockCount(from)
+                        + " جزء، و«" + Data.pageLabel(to) + "» فيها " + Data.blockCount(to)
+                        + " جزء. «استبدال» بيشيل نص الهدف، و«إضافة» بتحط المنسوخ في آخره. الترويسة والخلفية وحجم الخط بيتنسخوا معاها. التراجع متاح."
+                        + (Data.pageEdited(to) ? "\n\nخد بالك: الصفحة الهدف فيها تعديلات يدوية، والاستبدال هيشيلها." : ""))
+                .setPositiveButton("استبدال", doCopy)
+                .setNeutralButton("إضافة في آخر الهدف", doCopy)
+                .setNegativeButton("إلغاء", null)
                 .show();
     }
 

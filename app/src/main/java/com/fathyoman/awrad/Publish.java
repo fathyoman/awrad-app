@@ -292,7 +292,7 @@ public final class Publish {
                 }
             }
             // admin-owned layout: side menu order, hidden/pinned entries, theme values, panel button order
-            String[] lists = {"menu", "hidden", "pinned", "deleted"};
+            String[] lists = {"menu", "hidden", "pinned", "deleted", "removed"};
             for (String ln : lists) {
                 JSONArray la = overlay.optJSONArray(ln);
                 if (la != null) {

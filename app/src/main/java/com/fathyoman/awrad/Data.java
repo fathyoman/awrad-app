@@ -1328,6 +1328,12 @@ public final class Data {
 
     public static void setHidden(String id, boolean hide) {
         saveUndo();
+        setHiddenNoUndo(id, hide);
+        save();
+    }
+
+    /** The work of setHidden without its own undo snapshot (callers snapshot once themselves). */
+    private static void setHiddenNoUndo(String id, boolean hide) {
         try {
             JSONArray h = overlay.optJSONArray("hidden");
             if (h == null) {
@@ -1344,14 +1350,23 @@ public final class Data {
                 next.put(id);
             }
             overlay.put("hidden", next);
-            save();
         } catch (Exception ignored) {
         }
     }
 
     /** Children with hidden entries removed (admin session sees everything). */
     public static JSONArray visibleChildren(String parentId) {
-        JSONArray kids = childrenOf(parentId);
+        JSONArray all = childrenOf(parentId);
+        // a row the supervisor deleted is gone for everyone, supervisor mode included;
+        // «تراجع عن آخر تعديل» puts it back (its page stays out of the lists meanwhile)
+        JSONArray kids = new JSONArray();
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject o = all.optJSONObject(i);
+            if (o == null || isRemoved(o.optString("id"))) {
+                continue;
+            }
+            kids.put(o);
+        }
         if (adminSessionActive()) {
             return kids;
         }
@@ -1455,6 +1470,35 @@ public final class Data {
             }
         }
         return false;
+    }
+
+    /** True when the supervisor deleted this drawer row (its page goes too; undo restores both). */
+    public static boolean isRemoved(String id) {
+        JSONArray a = overlay.optJSONArray("removed");
+        if (a == null || id == null) {
+            return false;
+        }
+        for (int i = 0; i < a.length(); i++) {
+            if (id.equals(a.optString(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void setRemovedNoUndo(String id) {
+        if (id == null || id.length() == 0 || isRemoved(id)) {
+            return;
+        }
+        try {
+            JSONArray a = overlay.optJSONArray("removed");
+            if (a == null) {
+                a = new JSONArray();
+                overlay.put("removed", a);
+            }
+            a.put(id);
+        } catch (Exception ignored) {
+        }
     }
 
     /** Per-page body size set by the admin, or 0 for the reader default. */
@@ -1715,6 +1759,299 @@ public final class Data {
     }
 
     public static void deletePage(String id) {
+        saveUndo();
+        deletePageInner(id, true);
+        save();
+    }
+
+    /** Supervisor: deletes one drawer row together with the page(s) it opens, as one undoable step. */
+    public static void deleteEntryAndPage(String rowId) {
+        java.util.List<String> mine = subtreeIds(rowId);
+        if (mine.isEmpty()) {
+            return;
+        }
+        saveUndo();
+        for (String id : mine) {
+            JSONObject n = menuNode(id);
+            String pg = n == null ? "" : n.optString("page", "");
+            if (pg.length() > 0) {
+                deletePageInner(pg, false);
+            }
+        }
+        setRemovedNoUndo(rowId);
+        save();
+    }
+
+    /** Ids of a menu row and everything under it; empty when the row is not in the menu. */
+    public static java.util.List<String> subtreeIds(String rowId) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        JSONObject node = menuNode(rowId);
+        if (node != null) {
+            collectIds(node, out);
+        }
+        return out;
+    }
+
+    private static void collectIds(JSONObject node, java.util.List<String> out) {
+        String id = node.optString("id", "");
+        if (id.length() > 0 && !out.contains(id)) {
+            out.add(id);
+        }
+        JSONArray kids = node.optJSONArray("children");
+        if (kids == null) {
+            return;
+        }
+        for (int i = 0; i < kids.length(); i++) {
+            JSONObject o = kids.optJSONObject(i);
+            if (o != null) {
+                collectIds(o, out);
+            }
+        }
+    }
+
+    /** Titles of the rows outside `except` that open this page, so a delete can stop and name them. */
+    public static java.util.List<String> referrersToPage(String pageId, java.util.List<String> except) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (pageId != null && pageId.length() > 0) {
+            collectReferrers(menu(), pageId, except, out);
+        }
+        return out;
+    }
+
+    private static void collectReferrers(JSONArray arr, String pageId, java.util.List<String> except,
+            java.util.List<String> out) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String id = o.optString("id", "");
+            boolean skip = except != null && except.contains(id);
+            if (!skip && pageId.equals(o.optString("page", ""))) {
+                String t = entryTitle(o, i);
+                if (!out.contains(t)) {
+                    out.add(t);
+                }
+            }
+            collectReferrers(o.optJSONArray("children"), pageId, except, out);
+        }
+    }
+
+    /** Readable characters on a page (every block), for the supervisor's delete dialog. */
+    public static int pageCharCount(String pageId) {
+        try {
+            JSONArray tx = page(pageId).optJSONArray("texts");
+            if (tx == null) {
+                return 0;
+            }
+            int n = 0;
+            for (int i = 0; i < tx.length(); i++) {
+                n += text(pageId, i).length();
+            }
+            return n;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    // ---------------------------------------------------------------- merge / copy / audit
+
+    /** Blocks of a page as the reader sees them (overlay merged over the shipped page). */
+    public static int blockCount(String pageId) {
+        JSONArray tx = page(pageId).optJSONArray("texts");
+        return tx == null ? 0 : tx.length();
+    }
+
+    private static JSONObject overlayPage(String pageId) throws Exception {
+        JSONObject pages = overlay.optJSONObject("pages");
+        if (pages == null) {
+            pages = new JSONObject();
+            overlay.put("pages", pages);
+        }
+        JSONObject o = pages.optJSONObject(pageId);
+        if (o == null) {
+            o = new JSONObject();
+            pages.put(pageId, o);
+        }
+        return o;
+    }
+
+    /**
+     * Supervisor: appends every block of one page to the end of another, then points that page's
+     * rows at the target and drops the emptied page. One undo snapshot for the whole step.
+     */
+    public static boolean mergePages(String fromId, String toId) {
+        if (fromId == null || toId == null || fromId.equals(toId)) {
+            return false;
+        }
+        saveUndo();
+        int base = blockCount(toId);
+        int n = blockCount(fromId);
+        for (int i = 0; i < n; i++) {
+            String t = text(fromId, i);
+            if (i == 0 && t.length() > 0) {
+                t = "\n" + t; // joining two pages needs an explicit break
+            }
+            Overlay.setText(overlay, toId, base + i, t);
+        }
+        repointRows(fromId, toId);
+        deletePageInner(fromId, false);
+        save();
+        return true;
+    }
+
+    /**
+     * Supervisor: copies one page's text onto another - replace the target's blocks or append them -
+     * optionally with the banner, background and body size. One undo snapshot for the whole step.
+     */
+    public static boolean copyPageInto(String fromId, String toId, boolean append, boolean withLook) {
+        if (fromId == null || toId == null || fromId.equals(toId)) {
+            return false;
+        }
+        saveUndo();
+        int n = blockCount(fromId);
+        if (!append) {
+            int old = blockCount(toId);
+            for (int i = 0; i < old; i++) {
+                Overlay.setText(overlay, toId, i, "");
+            }
+        }
+        int base = append ? blockCount(toId) : 0;
+        for (int i = 0; i < n; i++) {
+            String t = text(fromId, i);
+            if (append && i == 0 && t.length() > 0) {
+                t = "\n" + t;
+            }
+            Overlay.setText(overlay, toId, base + i, t);
+        }
+        if (withLook) {
+            try {
+                JSONObject src = page(fromId);
+                JSONObject dst = overlayPage(toId);
+                for (String f : new String[]{"banner", "bg"}) {
+                    if (src.has(f) && !src.isNull(f)) {
+                        dst.put(f, src.opt(f));
+                    }
+                }
+                float fs = pageFontSize(fromId);
+                if (fs > 0) {
+                    dst.put("fontSize", (double) fs);
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        save();
+        return true;
+    }
+
+    /** Points every row that opens one page at another (two rows may share the target: that is fine). */
+    private static void repointRows(String fromId, String toId) {
+        try {
+            JSONArray copy = new JSONArray(menu().toString());
+            repoint(copy, fromId, toId);
+            setMenu(copy);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void repoint(JSONArray arr, String fromId, String toId) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            if (fromId.equals(o.optString("page", ""))) {
+                try {
+                    o.put("page", toId);
+                } catch (Exception ignored) {
+                }
+            }
+            repoint(o.optJSONArray("children"), fromId, toId);
+        }
+    }
+
+    /** Pages no row opens (read-only report). */
+    public static JSONArray pagesWithoutRow() {
+        JSONArray out = new JSONArray();
+        java.util.Set<String> used = new java.util.HashSet<>();
+        collectPages(menu(), used);
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            String id = ids.optString(i);
+            if (used.contains(id) || isDeletedPage(id)) {
+                continue;
+            }
+            try {
+                JSONObject o = new JSONObject();
+                o.put("id", id);
+                o.put("label", pageLabel(id));
+                out.put(o);
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    private static void collectPages(JSONArray arr, java.util.Set<String> out) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String p = o.optString("page", "");
+            if (p.length() > 0) {
+                out.add(p);
+            }
+            collectPages(o.optJSONArray("children"), out);
+        }
+    }
+
+    /** Rows that point at a page which no longer exists (read-only report). */
+    public static JSONArray rowsWithMissingPage() {
+        JSONArray out = new JSONArray();
+        java.util.Set<String> have = new java.util.HashSet<>();
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            have.add(ids.optString(i));
+        }
+        missingRows(menu(), have, out);
+        return out;
+    }
+
+    private static void missingRows(JSONArray arr, java.util.Set<String> have, JSONArray out) {
+        if (arr == null) {
+            return;
+        }
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String p = o.optString("page", "");
+            if (p.length() > 0 && !have.contains(p)) {
+                try {
+                    JSONObject e = new JSONObject();
+                    e.put("id", o.optString("id"));
+                    e.put("page", p);
+                    e.put("label", entryTitle(o, i));
+                    out.put(e);
+                } catch (Exception ignored) {
+                }
+            }
+            missingRows(o.optJSONArray("children"), have, out);
+        }
+    }
+
+    private static void deletePageInner(String id, boolean hideEntries) {
         JSONObject added = overlay.optJSONObject("added");
         if (added != null) {
             added.remove(id);
@@ -1733,8 +2070,9 @@ public final class Data {
         } catch (Exception ignored) {
         }
         // take its menu entries out of the lists too, so nothing opens an empty page
-        hideEntriesForPage(null, id);
-        save();
+        if (hideEntries) {
+            hideEntriesForPage(null, id);
+        }
     }
 
     private static void hideEntriesForPage(String parentId, String pageId) {
@@ -1745,7 +2083,7 @@ public final class Data {
                 continue;
             }
             if (pageId.equals(o.optString("page", ""))) {
-                setHidden(o.optString("id"), true);
+                setHiddenNoUndo(o.optString("id"), true);
             }
             if (o.optJSONArray("children") != null) {
                 hideEntriesForPage(o.optString("id"), pageId);

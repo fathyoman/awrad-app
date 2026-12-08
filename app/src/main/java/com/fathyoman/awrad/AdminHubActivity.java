@@ -84,6 +84,7 @@ public class AdminHubActivity extends Activity {
         add(card, R.drawable.ic_gear, "مركز التحكم", "الإحصائيات والأدوات العامة", CenterActivity.class);
         add(card, R.drawable.ic_scroll_down, "النشر للمستخدمين", "ارفع تعديلاتك لتصل كل التطبيقات", PublishActivity.class);
         add(card, R.drawable.ic_sort, "إدارة الأقسام والقوائم", "إخفاء وإعادة تسمية وترتيب", MenuAdminActivity.class);
+        add(card, R.drawable.ic_search, "بحث وفحص ومعاينة", "بحث، تقارير، معاينة، نسخة كاملة، رجوع لنقطة", AdminAuditActivity.class);
         add(card, R.drawable.ic_forward, "بلاغات ومقترحات", "ما يرسله المستخدمون من داخل التطبيق", FeedbackActivity.class);
         add(card, R.drawable.ic_history, "سجل المشرف والتشخيص", "سجل العمليات وآخر الأخطاء", LogActivity.class);
         add(card, R.drawable.ic_scroll_down, "محتوى الصفحات", "النسخة المنزّلة، فحص القناة، الرجوع للأصول", ContentAdminActivity.class);

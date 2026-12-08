@@ -1946,7 +1946,15 @@ public class MenuActivity extends Activity {
                 closeDrawer();
                 openEntry(item);
             }
-        }, null, true, 0.104f, true, true)); // 1.453: the 100dp floor in Banners.row sets the drawer plank height
+        }, new Banners.LongPress() {
+            @Override
+            public void longPress(JSONObject item) {
+                // supervisor: long-press a drawer row to move it up/down or delete it with its page
+                if (Data.adminSessionActive()) {
+                    AdminFab.entryMenu(MenuActivity.this, null, item, null);
+                }
+            }
+        }, true, 0.104f, true, true)); // 1.453: the 100dp floor in Banners.row sets the drawer plank height
         panel.addView(list, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,
