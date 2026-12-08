@@ -88,8 +88,10 @@ jobs:
           p2 = json.load(open('app/src/main/assets/pages2.json', encoding='utf-8'))
           man = json.load(open('app/src/main/assets/manifest.json', encoding='utf-8'))
           print('pages', len(p2['pages']), 'menu', len(p2['menu']), 'manifest ids', len([k for k in man if not k.startswith('_')]))
-          assert len(p2['pages']) == 284, 'diwan pages are not in pages2'
-          assert len(p2['menu']) == 210, 'diwan menu rows are not in pages2'
+          p1 = json.load(open('app/src/main/assets/pages.json', encoding='utf-8'))
+          missing = sorted(set(p1['pages']) - set(p2['pages']))
+          assert not missing, 'diwan merge lost pages: %s' % missing[:5]
+          assert len(p2['menu']) >= len(p1['menu']), 'diwan menu rows went missing'
           assert p2['pages']['drs2x']['banner'] == 'img/diwan_6.webp', 'drs2x banner is wrong'
           PY
 
