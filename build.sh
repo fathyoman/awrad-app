@@ -161,4 +161,12 @@ echo "$BADGING"
 case "$BADGING" in *"versionCode='$VC'"*) ;; *) echo "FAIL: versionCode is not $VC"; exit 1;; esac
 case "$BADGING" in *"versionName='$VN'"*) ;; *) echo "FAIL: versionName is not $VN"; exit 1;; esac
 
+echo "== content inventory (blocking)"
+# 1.492-1.494 each shipped something that was there before and was gone after: a blank
+# awliya page, twelve drawer titles turned into page numbers, the analysis and the
+# meanings missing. tools/content_inventory.json is the list of what a build must still
+# carry. Nothing writes it except a deliberate `write` run in its own commit.
+python3 tools/content_inventory.py check --apk "$OUT/awrad.apk" --repo . \
+  --inventory tools/content_inventory.json
+
 ls -l "$OUT/awrad.apk"
