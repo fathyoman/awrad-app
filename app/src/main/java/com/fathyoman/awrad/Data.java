@@ -2302,6 +2302,153 @@ public final class Data {
         return true;
     }
 
+    /** 1.490: puts a new node right below `afterId` among the same siblings. */
+    public static boolean insertNodeAfter(String parentId, String afterId, JSONObject node) {
+        try {
+            JSONArray copy = new JSONArray(menu().toString());
+            JSONArray siblings = copy;
+            if (parentId != null && parentId.length() > 0) {
+                JSONObject p = findNode(copy, parentId);
+                if (p == null) {
+                    return false;
+                }
+                siblings = p.optJSONArray("children");
+                if (siblings == null) {
+                    siblings = new JSONArray();
+                    p.put("children", siblings);
+                }
+            }
+            int at = siblings.length();
+            for (int i = 0; i < siblings.length(); i++) {
+                JSONObject o = siblings.optJSONObject(i);
+                if (o != null && afterId.equals(o.optString("id"))) {
+                    at = i + 1;
+                }
+            }
+            java.util.ArrayList<Object> list = new java.util.ArrayList<>();
+            for (int i = 0; i < siblings.length(); i++) {
+                list.add(siblings.get(i));
+            }
+            list.add(at, node);
+            JSONArray out = new JSONArray();
+            for (Object o : list) {
+                out.put(o);
+            }
+            if (parentId == null || parentId.length() == 0) {
+                setMenu(out);
+            } else {
+                JSONObject p = findNode(copy, parentId);
+                p.put("children", out);
+                setMenu(copy);
+            }
+            return true;
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    /** 1.490: copies a row, its subtree and every page under it; the copy sits right below. */
+    public static String copyRowEntry(String parentId, String rowId) {
+        try {
+            JSONObject src = menuNode(rowId);
+            if (src == null) {
+                return null;
+            }
+            String title = entryTitle(src, 0);
+            if (title == null || title.trim().length() == 0) {
+                title = "صف";
+            }
+            saveUndo();
+            JSONObject copy = copyNode(src, title + " (نسخة)");
+            if (copy == null || !insertNodeAfter(parentId, rowId, copy)) {
+                return null;
+            }
+            save();
+            return copy.optString("id");
+        } catch (Exception e) {
+            log("copyRowEntry failed: " + e);
+            return null;
+        }
+    }
+
+    /** One node of a copy: new id, new page with the same effective content, same row look. */
+    private static JSONObject copyNode(JSONObject src, String name) throws Exception {
+        String srcId = src.optString("id", "");
+        String id = "cp" + System.currentTimeMillis() + (int) (Math.random() * 900 + 100);
+        JSONObject out = new JSONObject(src.toString());
+        out.put("id", id);
+        out.put("name", name);
+        String oldPage = src.optString("page", "");
+        if (oldPage.length() > 0) {
+            String np = copyPage(oldPage, name);
+            if (np == null) {
+                return null;
+            }
+            out.put("page", np);
+            /* the row's own look travels with the copy; the number does not, because it is the
+               row's label, not its content */
+            copyRowKey("rows", srcId, id);
+            copyRowKey("rowB", srcId, id);
+            copyRowKey("rowH", srcId, id);
+        }
+        JSONArray kids = src.optJSONArray("children");
+        if (kids != null && kids.length() > 0) {
+            JSONArray nk = new JSONArray();
+            for (int i = 0; i < kids.length(); i++) {
+                JSONObject k = kids.optJSONObject(i);
+                if (k == null) {
+                    continue;
+                }
+                JSONObject kc = copyNode(k, entryTitle(k, 0));
+                if (kc != null) {
+                    nk.put(kc);
+                }
+            }
+            out.put("children", nk);
+        }
+        return out;
+    }
+
+    /** Copies one overlay row map entry (picture / background / height) from one row id to another. */
+    private static void copyRowKey(String map, String fromId, String toId) {
+        try {
+            JSONObject o = overlay.optJSONObject(map);
+            if (o == null || fromId.length() == 0) {
+                return;
+            }
+            Object v = o.opt(fromId);
+            if (v == null) {
+                return;
+            }
+            o.put(toId, v);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 1.490: a brand-new empty row right below this one. */
+    public static String addRowBelow(String parentId, String rowId) {
+        try {
+            saveUndo();
+            String pid = addPage("صف جديد");
+            if (pid == null) {
+                return null;
+            }
+            JSONObject node = new JSONObject();
+            node.put("id", "nw" + System.currentTimeMillis());
+            node.put("name", "صف جديد");
+            node.put("page", pid);
+            node.put("children", new JSONArray());
+            if (!insertNodeAfter(parentId, rowId, node)) {
+                return null;
+            }
+            save();
+            return node.optString("id");
+        } catch (Exception e) {
+            log("addRowBelow failed: " + e);
+            return null;
+        }
+    }
+
     /** Ids of a menu row and everything under it; empty when the row is not in the menu. */
     public static java.util.List<String> subtreeIds(String rowId) {
         java.util.List<String> out = new java.util.ArrayList<>();

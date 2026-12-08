@@ -601,6 +601,8 @@ public final class AdminFab {
         items.add("نقل لأعلى");
         items.add("نقل لأسفل");
         items.add(Data.isPinned(id) ? "إلغاء التثبيت" : "تثبيت في الأعلى");
+        items.add("نسخ الصف");
+        items.add("صف جديد تحته");
         if (Data.canUndo()) {
             items.add("تراجع عن آخر تعديل");
         }
@@ -631,6 +633,14 @@ public final class AdminFab {
                             Data.setPinned(id, choice.equals("تثبيت في الأعلى"));
                         } else if (choice.equals("تراجع عن آخر تعديل")) {
                             Data.undo();
+                        } else if (choice.equals("نسخ الصف")) {
+                            String nid = Data.copyRowEntry(parentId, id);
+                            Toast.makeText(a, nid != null ? "اتنسخ الصف تحت الأصل"
+                                    : "مقدرتش أنسخ الصف", Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("صف جديد تحته")) {
+                            String nid = Data.addRowBelow(parentId, id);
+                            Toast.makeText(a, nid != null ? "اتضاف صف جديد تحت الصف"
+                                    : "مقدرتش أضيف الصف", Toast.LENGTH_SHORT).show();
                         } else if (choice.equals("تعديل العدد")) {
                             numberDialog(a, id, refresh);
                             return;
