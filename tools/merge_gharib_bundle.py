@@ -68,7 +68,7 @@ def main():
         before["files"] += 1
         d = json.load(open(f, encoding="utf-8"))
         items = d.get("items") or []
-        r = sum(1 for x in items if not x.get("draft") and x.get("m") and x.get("s"))
+        r = sum(1 for x in items if not x.get("draft") and x.get("m"))
         before["ready"] += r
         before["draft"] += sum(1 for x in items if x.get("draft"))
         before["un"] += len(d.get("un") or [])
@@ -134,7 +134,7 @@ def main():
                 items.append(new)
                 continue
             old = items[hit]
-            old_ready = (not old.get("draft")) and bool(old.get("m")) and bool(old.get("s"))
+            old_ready = (not old.get("draft")) and bool(old.get("m"))
             new_ready = not new.get("draft")
             if new_ready and not old_ready:
                 items[hit] = new
@@ -156,7 +156,7 @@ def main():
         if "rv" not in data:
             data["rv"] = 0
         after["files"] += 1
-        ready = sum(1 for x in items if not x.get("draft") and x.get("m") and x.get("s"))
+        ready = sum(1 for x in items if not x.get("draft") and x.get("m"))
         after["ready"] += ready
         after["draft"] += sum(1 for x in items if x.get("draft"))
         after["un"] += len(un)
