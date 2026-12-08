@@ -165,6 +165,16 @@ public class PublishActivity extends Activity {
             }
         });
         box.addView(undoLast, lp());
+        /* 1.490 (Fathy via Main): the check lives here as a tool the supervisor presses himself.
+           The publish path itself is untouched - ending the session publishes straight away. */
+        TextView check = Ui.chip(this, "افحص قبل النشر", Theme.withAlpha(Theme.accent(), 0x35));
+        check.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                runCheck();
+            }
+        });
+        box.addView(check, lp());
         status = Ui.text(this, "", 14f, Theme.text());
         status.setGravity(Gravity.RIGHT);
         box.addView(status, lp());
@@ -305,30 +315,7 @@ public class PublishActivity extends Activity {
         }).start();
     }
 
-    /**
-     * 1.490 (Fathy via Main): a quick gate before publishing. It never blocks the publish - it
-     * names the problems and leaves the decision to the supervisor.
-     */
     private void doPublish() {
-        String warn = AdminAuditActivity.prePublishCheck(this);
-        if (warn.length() == 0) {
-            startPublish();
-            return;
-        }
-        new ImgBuilder(this)
-                .setTitle("قبل النشر")
-                .setMessage(warn)
-                .setPositiveButton("انشر برضه", new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface d, int w) {
-                        startPublish();
-                    }
-                })
-                .setNegativeButton("إلغاء", null)
-                .show();
-    }
-
-    private void startPublish() {
         work("بدأ النشر…", new java.util.concurrent.Callable<String>() {
             @Override
             public String call() {
@@ -346,6 +333,47 @@ public class PublishActivity extends Activity {
                 return err == null ? "تم النشر. سيصل المستخدمين مع التحديث التلقائي." : err;
             }
         });
+    }
+
+    /**
+     * 1.490 (Fathy via Main): a stand-alone check. It only reports - it never publishes and it
+     * never stands between the supervisor and the publish button.
+     */
+    private void runCheck() {
+        if (busy) {
+            return;
+        }
+        status.setText("أفحص الحزمة…");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final String warn;
+                try {
+                    warn = AdminAuditActivity.prePublishCheck(PublishActivity.this);
+                } catch (Throwable e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            status.setText("تعذر إتمام الفحص");
+                        }
+                    });
+                    return;
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        status.setText(warn.length() == 0 ? "الفحص: مفيش مشاكل" : "الفحص: فيه مشاكل، التفاصيل في الرسالة");
+                        new ImgBuilder(PublishActivity.this)
+                                .setTitle("فحص قبل النشر")
+                                .setMessage(warn.length() == 0
+                                        ? "مفيش مشاكل: كل الصفحات المعدّلة فيها نص، وكل صف بيشاور على صفحة موجودة، وكل الصور اللي بترفع مع الحزمة موجودة."
+                                        : warn)
+                                .setPositiveButton("تم", null)
+                                .show();
+                    }
+                });
+            }
+        }).start();
     }
 
     private void doRollback() {
