@@ -58,7 +58,7 @@ MANWAL = [
     ('mw13', 'm339', 'ختام الحضرة'),
     ('mw15', 'm340', 'ورد التلقين'),
     ('mwt06', 'm341', 'التغني'),
-    ('mwt07', 'm342', 'التوسل بأهل الخيرات'),
+    ('mwt07', 'm342', 'التوسل بأهل الخير'),
     ('mw19', 'm364', 'الذكرة'),
     ('mwt09', 'm344', 'الصوفي'),
     ('mwt10', 'm362', 'التصوف'),
@@ -143,6 +143,57 @@ def _page_file(pid):
     ts = e.get('texts') or []
     return os.path.join(A, ts[0]['file']) if ts else None
 
+# --- align to the pack the build actually carries ------------------------------------------
+# The pack CI downloads is the shipped assets (1.485). It names two pages differently from
+# the pack this file was first written against - row m341 opens mw16 (there is no mwt06),
+# row m336 opens mw08 (wazefa is a different ward, «الوظيفة الإخلاصية») - and it carries no
+# mn09/mn12/mn13/mn26/mn27/mn28. Read every row's page from the pack's own section children
+# and map the page ids below through that table, so nothing here can point at a page the
+# build does not carry.
+_pack_rows = {}
+
+
+def _take(_row):
+    if _row.get('id') and _row.get('page'):
+        _pack_rows.setdefault(_row['id'], _row['page'])
+
+
+for _r in p2.get('menu') or []:
+    _take(_r)                                  # a row already on the drawer (a second run)
+    for _ch in _r.get('children') or []:
+        _take(_ch)                             # a row still inside its book section (first run)
+
+PAGE_FIX = {}
+for _pid, _rid, _label in MINHAJ + MANWAL + SAFINA:
+    _pp = _pack_rows.get(_rid)
+    if _pp and _pp != _pid:
+        PAGE_FIX[_pid] = _pp
+        print('row %s: page %s -> %s (from the pack)' % (_rid, _pid, _pp))
+
+
+def _fix(pid):
+    return PAGE_FIX.get(pid, pid)
+
+
+MINHAJ = [(_fix(a), b, c) for a, b, c in MINHAJ]
+MANWAL = [(_fix(a), b, c) for a, b, c in MANWAL]
+SAFINA = [(_fix(a), b, c) for a, b, c in SAFINA]
+BOOKS = [(p, t, c, {'m300': MINHAJ, 'm330': MANWAL, 'm370': SAFINA}[p]) for p, t, c, _ in BOOKS]
+MERGE = {_fix(k): [_fix(v) for v in vs] for k, vs in MERGE.items()}
+DUPLICATE_PAGES = [_fix(p) for p in DUPLICATE_PAGES]
+SPLIT = {_fix(k): v for k, v in SPLIT.items()}
+APPEND_TAIL = {_fix(k): v for k, v in APPEND_TAIL.items()}
+# A continuation page the pack does not carry is skipped with a line in the log; the build
+# does not stop for it. A row's own page is different: that one is resolved from the pack
+# above, so a row that still has no page is a real fault and stays fatal.
+for _t in list(MERGE):
+    _gone = [s for s in MERGE[_t] if s not in pages]
+    if _gone:
+        print('merge %s: skipping pages the pack does not carry: %s' % (_t, ', '.join(_gone)))
+    MERGE[_t] = [s for s in MERGE[_t] if s in pages]
+    if not MERGE[_t]:
+        MERGE.pop(_t)
+
 for pid, heading in SPLIT.items():
     fp = _page_file(pid)
     if not fp or not os.path.exists(fp):
@@ -172,6 +223,7 @@ for pid, (src, mark) in APPEND_TAIL.items():
 SPLICE = {
     'aa18': [' البقرة ٢٤٦', ' آل عمران ١٨١', ' النساء ٧٧'],
 }
+SPLICE = {_fix(k): v for k, v in SPLICE.items()}
 COUNT_MARK = ' (ثلاثا).'
 
 for pid, refs in SPLICE.items():
