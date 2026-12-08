@@ -54,12 +54,12 @@ MINHAJ = [
 
 MANWAL = [
     ('mwt01', 'm331', 'مقدمة المنوال'),
-    ('wazefa', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
+    ('mw08', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
     ('mw13', 'm339', 'ختام الحضرة'),
     ('mw15', 'm340', 'ورد التلقين'),
-    ('mwt06', 'm341', 'التغني'),
+    ('mw16', 'm341', 'التغني'),
     ('mwt07', 'm342', 'التوسل بأهل الخير'),
-    ('mw19', 'm364', 'الذكرة'),
+    ('mwt08', 'm364', 'الذكرة'),
     ('mwt09', 'm344', 'الصوفي'),
     ('mwt10', 'm362', 'التصوف'),
     ('mwt11', 'm345', 'الصوفية'),
@@ -83,7 +83,7 @@ ZIKR = ('mwt08', 'mw19')
 MERGE = {
     'mn14': ['mn15', 'mn16', 'mn17'],                      # المنفرجة الباهرة, ص14-16
     'aa18': ['mn19', 'mn20', 'mn21', 'mn22', 'mn23', 'mn24'],  # حزب العناية, ص18-23 (row m26)
-    'wazefa': ['mw09', 'mw10'],                            # الوصية الإخلاصية, ص9-10
+    'mw08': ['mw09', 'mw10'],                              # الوصية الإخلاصية, ص9-10
     'mn08': ['mn09'],                                      # وصل, ص8
     'mn11': ['mn12', 'mn13'],                              # السلسلة العلية, ص11-12
     'mn25': ['mn26', 'mn27', 'mn28'],                      # النسبة الأحمدية, ص25-27
@@ -165,10 +165,14 @@ for _r in p2.get('menu') or []:
 
 PAGE_FIX = {}
 for _pid, _rid, _label in MINHAJ + MANWAL + SAFINA:
+    if _pid in pages:
+        continue                               # the id this file carries is in the pack: use it
     _pp = _pack_rows.get(_rid)
-    if _pp and _pp != _pid:
-        PAGE_FIX[_pid] = _pp
+    if _pp and _pp in pages:
+        PAGE_FIX[_pid] = _pp                   # the pack named this row's page differently
         print('row %s: page %s -> %s (from the pack)' % (_rid, _pid, _pp))
+    else:
+        print('row %s: page %s is not in the pack and no fallback page is known' % (_rid, _pid))
 
 
 def _fix(pid):
