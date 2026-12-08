@@ -932,12 +932,17 @@ public final class AdminFab {
     /** Supervisor: resize / recolor one drawer box, saved per box (Fathy 49528709-era edit via parent). */
     public static void rowLookDialog(final Activity a, final String key, final String title,
             final Runnable refresh) {
-        final String[] items = {"تكبير المربع", "تصغير المربع", "تغيير اللون", "إعادة الافتراضي"};
+        final String[] items = {"تكبير المربع", "تصغير المربع", "تغيير اللون", "إعادة الافتراضي",
+                "حذف الصف والصفحة"};
         new ImgBuilder(a)
                 .setTitle(title)
                 .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
+                        if (which == items.length - 1) {
+                            deleteRowWithPage(a, key, title, refresh);
+                            return;
+                        }
                         float s = Data.rowScale(key);
                         if (which == 0 || which == 1) {
                             s = which == 0 ? Math.min(1.6f, s + 0.15f) : Math.max(0.7f, s - 0.15f);
@@ -961,6 +966,63 @@ public final class AdminFab {
                         }
                     }
                 })
+                .setItemColors(new int[]{0, 0, 0, 0, 0xFFE06C6C})
+                .show();
+    }
+
+    /**
+     * Supervisor: the same delete the admin tools offer, reached from the drawer row's own
+     * menu. A row that lives in the menu loses itself and its page (Data.deleteEntryAndPage,
+     * which refuses when another row still opens that page and which leaves an undo point
+     * unless «الحذف النهائي» is on). A built-in row has no page of its own to delete, so it
+     * leaves the drawer instead and says so.
+     */
+    private static void deleteRowWithPage(final Activity a, final String key, final String title,
+            final Runnable refresh) {
+        final boolean builtIn = Data.menuNode(key) == null;
+        if (builtIn && !key.startsWith("n")) {
+            Toast.makeText(a, "مش قادر: الصف ده مش معروف", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        StringBuilder m = new StringBuilder();
+        if (builtIn) {
+            m.append("«").append(title).append("» صف أصلي في التطبيق: بيتشال من الدرج ومالوش طريق تاني، ")
+                    .append("ونص صفحته مش بيتمسح.");
+        } else {
+            m.append("«").append(title).append("» وصفحته بيتشالوا.");
+        }
+        m.append("\n\n").append(Data.finalDelete()
+                ? "الحذف نهائي: مفيش نقطة تراجع ترجّعهم."
+                : "تقدر ترجّعهم من «رجوع لنقطة».");
+        new ImgBuilder(a)
+                .setTitle("حذف: " + title)
+                .setMessage(m.toString())
+                .setPositiveButton("احذف", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        boolean ok;
+                        if (builtIn) {
+                            if (!Data.finalDelete()) {
+                                Data.saveUndo();
+                            }
+                            Data.setNativeHidden(Integer.parseInt(key.substring(1)), true);
+                            ok = true;
+                        } else {
+                            ok = Data.deleteEntryAndPage(key);
+                        }
+                        Toast.makeText(a, ok ? "اتحذف الصف وصفحته"
+                                : "مش قادر: الصفحة مستخدمة في صف تاني", Toast.LENGTH_LONG).show();
+                        if (ok) {
+                            if (refresh != null) {
+                                refresh.run();
+                            } else {
+                                a.recreate();
+                            }
+                        }
+                    }
+                })
+                .setPositiveColor(0xFF8B2E2E)
+                .setNegativeButton("إلغاء", null)
                 .show();
     }
 

@@ -12,6 +12,7 @@
    "hjPerm",
    "isAdmin",
    "locFix",
+   "openMaqamat",
    "planProgress",
    "ready",
    "shown"
@@ -334,7 +335,7 @@
    "class=\"card\"": 10
   }
  },
- "note": "1.494 (live, sha e2bf130f)",
+ "note": "1.495 (preview from 1.494 + the new tools page)",
  "pack": {
   "gharib/drs1.json": "a0ea6089b91c540c",
   "gharib/drs2.json": "f547297baf1ae544",
@@ -512,7 +513,7 @@
   "tools/fonts/tajawal-700-normal-33d0ac88.woff2": "33d0ac88246960c0",
   "tools/fonts/tajawal-800-normal-af463ee1.woff2": "af463ee17b3ea24d",
   "tools/fonts/tajawal-800-normal-e3a7907d.woff2": "e3a7907de1b544ca",
-  "tools/index.html": "90570bcb33465982",
+  "tools/index.html": "e567dd59b5c23670",
   "tools/jawahir.html": "16bb85e868335eb4",
   "tools/mufakkira.html": "0f004652fdf693fe",
   "tools/spell_corpus_a.js": "0b503a9ec3c6d498",
@@ -542,8 +543,8 @@
    "text": 238988
   },
   "tools/index.html": {
-   "tags": 8045,
-   "text": 2550057
+   "tags": 8047,
+   "text": 2550075
   },
   "tools/jawahir.html": {
    "tags": 317,
@@ -558,8 +559,8 @@
   "max_title_chars": 40
  },
  "source": {
-  "apk_sha256": "e2bf130fc2273dd99d99cd5b41561fec9abf3eb7cc5f265b682bbee934a25dc3",
-  "apk_size": 63247916,
+  "apk_sha256": "8cd2aed113c151afdc22a775cd3661449eff1bfc38085fd4a2d8bb930e357118",
+  "apk_size": 63238523,
   "versionName": null
  },
  "text_files": {

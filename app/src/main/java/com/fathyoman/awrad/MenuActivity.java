@@ -1752,7 +1752,7 @@ public class MenuActivity extends Activity {
         java.util.ArrayList<Object[]> rows = new java.util.ArrayList<Object[]>();
         for (int i = 0; i < ord.length; i++) {
             int k = ord[i];
-            if (k == 11 || k == 10 || k == 0) {
+            if (k == 11 || k == 10 || k == 0 || Data.nativeHidden(k)) {
                 continue;
             }
             rows.add(new Object[]{DrawerOrder.name(k), DrawerOrder.icon(k), k});

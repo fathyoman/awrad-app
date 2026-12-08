@@ -35,6 +35,7 @@ public final class ImgBuilder {
     private CharSequence pos, neg, neu;
     private DialogInterface.OnClickListener posL, negL, neuL;
     private CharSequence[] items;
+    private int[] itemColors;
     private DialogInterface.OnClickListener itemsL;
     private ListAdapter adapter;
     private boolean[] checked;
@@ -62,6 +63,8 @@ public final class ImgBuilder {
     public ImgBuilder setPositiveColor(int color) { posFill = color; return this; }
     public ImgBuilder setNegativeButton(int r, DialogInterface.OnClickListener l) { return setNegativeButton(ctx.getString(r), l); }
     public ImgBuilder setItems(CharSequence[] it, DialogInterface.OnClickListener l) { items = it; itemsL = l; return this; }
+    /** Per-item text colour, 0 = the normal cream; used to mark a destructive row. */
+    public ImgBuilder setItemColors(int[] c) { itemColors = c; return this; }
     public ImgBuilder setAdapter(ListAdapter a, DialogInterface.OnClickListener l) { adapter = a; itemsL = l; return this; }
     public ImgBuilder setMultiChoiceItems(CharSequence[] it, boolean[] c, DialogInterface.OnMultiChoiceClickListener l) {
         items = it; checked = c; multiL = l; return this;
@@ -146,6 +149,9 @@ public final class ImgBuilder {
                     mid.addView(r, rowLp());
                 } else {
                     ImgText r = row(String.valueOf(items[i]));
+                    if (itemColors != null && i < itemColors.length && itemColors[i] != 0) {
+                        r.setTextColor(itemColors[i]);
+                    }
                     r.setOnClickListener(new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {

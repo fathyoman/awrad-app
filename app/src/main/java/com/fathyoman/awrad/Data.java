@@ -2389,6 +2389,45 @@ public final class Data {
         prefs.edit().putBoolean("finalDelete", v).apply();
     }
 
+    /**
+     * A built-in drawer row the supervisor deleted. It lives in the overlay like every other
+     * edit, so saveUndo/undo restore it with the rest; the row's own page is app code and is
+     * not deleted, only its way in.
+     */
+    public static boolean nativeHidden(int k) {
+        JSONArray a = overlay.optJSONArray("hiddenNatives");
+        if (a == null) {
+            return false;
+        }
+        for (int i = 0; i < a.length(); i++) {
+            if (a.optInt(i, -1) == k) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void setNativeHidden(int k, boolean v) {
+        JSONArray a = overlay.optJSONArray("hiddenNatives");
+        JSONArray out = new JSONArray();
+        if (a != null) {
+            for (int i = 0; i < a.length(); i++) {
+                int x = a.optInt(i, -1);
+                if (x >= 0 && x != k) {
+                    out.put(x);
+                }
+            }
+        }
+        if (v) {
+            out.put(k);
+        }
+        try {
+            overlay.put("hiddenNatives", out);
+        } catch (Exception ignored) {
+        }
+        save();
+    }
+
     public static boolean deleteEntryAndPage(String rowId) {
         java.util.List<String> mine = subtreeIds(rowId);
         if (mine.isEmpty()) {
