@@ -19,6 +19,7 @@ Idempotent: running it twice changes nothing.
 
   python3 tools/apply_book_sections.py <project_root>
 """
+import hashlib
 import json
 import os
 import sys
@@ -26,63 +27,76 @@ import sys
 root = sys.argv[1] if len(sys.argv) > 1 else '.'
 A = os.path.join(root, 'app/src/main/assets')
 pages2_path = os.path.join(A, 'pages2.json')
+manifest_path = os.path.join(A, 'manifest.json')
 titles_path = os.path.join(A, 'titles.json')
 
-# (page id, row title) in printed order. The number is the printed page; the topic is the
-# one the book's own contents page puts on that page.
+# (page id, row id, row title) in printed order.
+# One row per topic, not per printed page: a page that continues the topic before it
+# (the book's own contents page lists only topic starts) has no row of its own, and its
+# text is appended to its topic's page by MERGE below. Rows whose text already exists as
+# a row above the books (الجوهرة النورانية / الذخيرة المعدة / الإستغاثة المرجوة / حزب
+# العناية) are not repeated inside a book.
 MINHAJ = [
     ('mn01', 'm301', 'الغلاف'),
     ('mn02', 'm302', 'صفحة المؤلف'),
-    ('mn03', 'm303', 'صفحة ٢ — الورد الإخلاصي'),
-    ('mn04', 'm304', 'صفحة ٣ — السادات ينتفع بهم في الدنيا وبعد الوفاة'),
+    ('mn03', 'm303', 'الورد الإخلاصي'),
+    ('mn04', 'm304', 'السادات ينتفع بهم في الدنيا وبعد الوفاة'),
     ('mn05', 'm305', 'القرآن يؤيد الحديث'),
-    ('mn06', 'm306', 'صفحة ٥ — عرض الأعمال علي الأقارب'),
+    ('mn06', 'm306', 'عرض الأعمال علي الأقارب'),
     ('mn07', 'm307', 'الصلاة علي النبي ﷺ تعرض عليه وهي من جملة الأعمال'),
     ('mn08', 'm308', 'وصل'),
-    ('mn10', 'm310', 'صفحة ٩ — ياإلهنا وإله كل شيء يالله'),
+    ('mn10', 'm310', 'ياإلهنا وإله كل شيء يا الله'),
     ('mn11', 'm311', 'السلسلة العلية'),
-    ('mn14', 'm314', 'صفحة ١٣ — المنفرجة الباهرة'),
-    ('mn15', 'm315', 'صفحة ١٤'),
-    ('mn16', 'm316', 'صفحة ١٥'),
-    ('mn17', 'm317', 'صفحة ١٦'),
-    ('mn18', 'm318', 'صفحة ١٧ — حزب العناية لمن رام الكفاية'),
-    ('mn19', 'm354', 'صفحة ١٨'),
-    ('mn20', 'm355', 'صفحة ١٩'),
-    ('mn21', 'm356', 'صفحة ٢٠'),
-    ('mn22', 'm357', 'صفحة ٢١'),
-    ('mn23', 'm358', 'صفحة ٢٢'),
-    ('mn24', 'm359', 'صفحة ٢٣'),
+    ('mn14', 'm314', 'المنفرجة الباهرة'),
     ('mn25', 'm319', 'النسبة الأحمدية'),
-    ('alzakera', 'm360', 'الذخيرة المعدة لكل ضائقة وشدة'),
-    ('alstkasa', 'm361', 'الإستغاثة المرجوة الإجابة'),
-    ('mn36', 'm323', 'تم بعون الله وحسن توفيقه'),
     ('mn37', 'm324', 'المحتويات'),
 ]
 
 MANWAL = [
     ('mwt01', 'm331', 'مقدمة المنوال'),
-    ('mw08', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
-    # These three pages are not part of any merged topic (their text is in no other page),
-    # so they keep their own row with the id and the label they shipped with. Dropping them
-    # left their text reachable only through search.
-    ('mw09', 'm337', 'صفحة ٧'),
-    ('mw10', 'm338', 'صفحة ٨'),
+    ('wazefa', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
     ('mw13', 'm339', 'ختام الحضرة'),
-    ('mw15', 'm340', 'صفحة ١٣ — ورد التلقين'),
-    ('mw16', 'm341', 'التغني'),
-    ('mwt07', 'm342', 'التوسل بأهل الخير'),
-    ('mwt08', 'm364', 'الذكرة'),
+    ('mw15', 'm340', 'ورد التلقين'),
+    ('mwt06', 'm341', 'التغني'),
+    ('mwt07', 'm342', 'التوسل بأهل الخيرات'),
+    ('mw19', 'm364', 'الذكرة'),
     ('mwt09', 'm344', 'الصوفي'),
     ('mwt10', 'm362', 'التصوف'),
     ('mwt11', 'm345', 'الصوفية'),
     ('mwt12', 'm348', 'المنظومة'),
     ('mwt13', 'm352', 'المولد النبوي الشريف'),
-    ('a444', 'm363', 'الجوهرة النورانية لمن ابتغى السعادة الأبدية'),
 ]
 
 SAFINA = [
     ('sf07', 'm372', 'النسبة الدسوقية'),
     ('sf09', 'm371', 'تخميس المضربة'),
+]
+
+# The الذكرة row: the content pack may already carry it as its own page (mwt08); when it does
+# not, the only copy is mw19, a delivered page that carries الذكرة + الصوفي + التصوف in one, and
+# it is cut at «الصوفي» below. Either way one row opens one page and no text is lost.
+ZIKR = ('mwt08', 'mw19')
+
+# page id -> the pages whose text continues it. Their text is appended to the topic page
+# (in printed order) and their own page entry is dropped, so the text is reachable once,
+# from the topic row, and does not come back as a second search hit.
+MERGE = {
+    'mn14': ['mn15', 'mn16', 'mn17'],                      # المنفرجة الباهرة, ص14-16
+    'aa18': ['mn19', 'mn20', 'mn21', 'mn22', 'mn23', 'mn24'],  # حزب العناية, ص18-23 (row m26)
+    'wazefa': ['mw09', 'mw10'],                            # الوصية الإخلاصية, ص9-10
+    'mn08': ['mn09'],                                      # وصل, ص8
+    'mn11': ['mn12', 'mn13'],                              # السلسلة العلية, ص11-12
+    'mn25': ['mn26', 'mn27', 'mn28'],                      # النسبة الأحمدية, ص25-27
+}
+
+# page entries whose text already sits inside a topic page above: the standalone entry is
+# a second copy of the same words, so it is dropped and the text stays reachable once.
+DUPLICATE_PAGES = [
+    'mn18',                  # حزب العناية ص17: same body as aa18, its 41 extra chars spliced below
+    'mw17', 'mw18',          # inside mwt07 التوسل بأهل الخير
+    'mw20', 'mw21', 'mw22',  # inside mwt11 الصوفية
+    'mw24', 'mw25',          # inside mwt12 المنظومة
+    'mw27', 'mw28',          # inside mwt13 المولد النبوي الشريف
 ]
 
 BOOKS = [
@@ -99,118 +113,209 @@ def dump(obj, path):
 
 with open(pages2_path, encoding='utf-8') as fh:
     p2 = json.load(fh)
+
+zikr = next((z for z in ZIKR if z in p2.get('pages', {})), 'mw19')
+if zikr != 'mw19':
+    MANWAL = [(zikr if pid == 'mw19' else pid, rid, label) for pid, rid, label in MANWAL]
+    SPLIT = {}
+    DUPLICATE_PAGES = DUPLICATE_PAGES + ['mw19']   # its three parts are mwt08 + mwt09 + mwt10
+    BOOKS = [(pid, t, c0, MANWAL if pid == 'm330' else rows) for pid, t, c0, rows in BOOKS]
 with open(titles_path, encoding='utf-8') as fh:
     titles = json.load(fh)
 
+pages = p2.get('pages', {})
+
+# A delivered page that carries more than one entry is cut at the heading of the entries
+# that already have a page of their own, so no two rows open the same page and no text is
+# lost (the cut part is the text of mwt09 / mwt10, which keep their own rows).
+SPLIT = {
+    'mw19': 'الصوفي',
+}
+
+# Closing lines that only exist on a page whose body is already the tail of another page:
+# append from the marker, so the words are kept once and not repeated.
+APPEND_TAIL = {
+    'alstkasa': ('mn36', 'تم بعون الله'),
+}
+
+def _page_file(pid):
+    e = pages.get(pid) or {}
+    ts = e.get('texts') or []
+    return os.path.join(A, ts[0]['file']) if ts else None
+
+for pid, heading in SPLIT.items():
+    fp = _page_file(pid)
+    if not fp or not os.path.exists(fp):
+        continue
+    body = open(fp, encoding='utf-8').read()
+    lines = body.split('\n')
+    cut = next((i for i, ln in enumerate(lines) if ln.strip() == heading), None)
+    if cut:
+        open(fp, 'w', encoding='utf-8').write('\n'.join(lines[:cut]).rstrip() + '\n')
+
+for pid, (src, mark) in APPEND_TAIL.items():
+    fp = _page_file(pid)
+    sfp = _page_file(src)
+    if not fp or not sfp or not os.path.exists(fp) or not os.path.exists(sfp):
+        continue
+    body = open(fp, encoding='utf-8').read()
+    srcbody = open(sfp, encoding='utf-8').read()
+    i = srcbody.find(mark)
+    if i < 0 or mark in body:
+        continue
+    open(fp, 'w', encoding='utf-8').write(body.rstrip() + '\n\n' + srcbody[i:].strip() + '\n')
+
+# Words that exist only on a page whose body is otherwise the same as the topic page: the
+# surah references and the «(ثلاثا)» where the topic page instead repeats the dhikr three
+# times. They go into the topic page at the place the printed page puts them, so that page
+# entry can be dropped with nothing lost.
+SPLICE = {
+    'aa18': [' البقرة ٢٤٦', ' آل عمران ١٨١', ' النساء ٧٧'],
+}
+COUNT_MARK = ' (ثلاثا).'
+
+for pid, refs in SPLICE.items():
+    fp = _page_file(pid)
+    if not fp or not os.path.exists(fp):
+        continue
+    lines = open(fp, encoding='utf-8').read().split('\n')
+    verses = [i for i, ln in enumerate(lines) if ln.strip().startswith('﴿')][:len(refs)]
+    if len(verses) < len(refs):
+        sys.exit('splice: %s has %d verse lines, need %d' % (pid, len(verses), len(refs)))
+    for ref, i in zip(refs, verses):
+        if not lines[i].rstrip().endswith('﴾'):
+            continue
+        if ref.strip() not in lines[i]:
+            lines[i] = lines[i].rstrip() + ref
+        k = i + 1
+        while k < len(lines) and not lines[k].strip():
+            k += 1
+        last = None
+        while k < len(lines) and lines[k].strip():
+            last = k
+            k += 1
+        if last is not None and 'ثلاثا' not in lines[last]:
+            lines[last] = lines[last].rstrip() + COUNT_MARK
+    open(fp, 'w', encoding='utf-8').write('\n'.join(lines))
+
+pages = p2.get('pages', {})
+for target, sources in MERGE.items():
+    tp = pages.get(target)
+    if tp is None:
+        sys.exit('merge target page missing: ' + target)
+    have = set(t.get('file') for t in tp.get('texts', []))
+    for src in sources:
+        sp = pages.get(src)
+        if sp is None:
+            continue
+        for tx in sp.get('texts', []):
+            if tx.get('file') not in have:
+                tp.setdefault('texts', []).append(tx)
+                have.add(tx.get('file'))
+        pages.pop(src, None)
+        titles.get('pages', {}).pop(src, None)
+
+for dup in DUPLICATE_PAGES:
+    pages.pop(dup, None)
+    titles.get('pages', {}).pop(dup, None)
+
+# The page texts above were written in place, so the recorded sha256/chars and the manifest
+# baseline are stale, and both are checked (verify_apk.py at build time, PageActivity on the
+# device). Recompute them from the files on disk, then the manifest root the app re-hashes.
+def _resync():
+    for pid in sorted(pages):
+        for tx in pages[pid].get('texts') or []:
+            fp = os.path.join(A, tx['file'])
+            if not os.path.exists(fp):
+                continue
+            blob = open(fp, 'rb').read()
+            tx['sha256'] = hashlib.sha256(blob).hexdigest()
+            tx['chars'] = len(blob.decode('utf-8'))
+    if not os.path.exists(manifest_path):
+        return
+    with open(manifest_path, encoding='utf-8') as fh:
+        man = json.load(fh)
+    lines = []
+    for pid in sorted(k for k in man if not k.startswith('_')):
+        for rec in man[pid]:
+            fp = os.path.join(A, rec['file'])
+            if not os.path.exists(fp):
+                continue
+            rec['sha256'] = hashlib.sha256(open(fp, 'rb').read()).hexdigest()
+            lines.append('%s  %s' % (rec['file'], rec['sha256']))
+    lines.sort()
+    man['_root'] = hashlib.sha256(('\n'.join(lines) + '\n').encode()).hexdigest()
+    dump(man, manifest_path)
+
+_resync()
+
 menu = p2['menu']
-ids = [row.get('id') for row in menu]
-sections_present = 'm300' in ids and 'm330' in ids
+ROWS = [(pid, rid, label) for _, _, _, pages in BOOKS for pid, rid, label in pages]
 
-# the row the two sections follow: the last diwan row when it is there, else the anchor
-# the diwan itself was inserted after
-anchor = 'm283' if 'm283' in ids else ('m170' if 'm170' in ids else None)
-at = (ids.index(anchor) + 1) if anchor else len(menu)
-
-missing = [(pid, label) for _, _, _, pages in BOOKS for pid, rid, label in pages
-           if pid not in p2['pages']]
+missing = [(pid, label) for pid, rid, label in ROWS if pid not in p2['pages']]
 if missing:
     sys.exit('book pages missing from pages2.json: ' + ', '.join(pid for pid, _ in missing))
 
-if sections_present:
-    # The sections are already on the menu (the content pack ships them). A row id is the
-    # key the app keeps that row's state under, so a row that stays keeps its id; a page
-    # that arrives later takes the id reserved for it. The child list is then made to match
-    # the book exactly: rows for a page that is no longer its own topic (its text moved into
-    # another page) are dropped, the page itself stays in pages2 and in search.
-    used = set(ids)
-    added = removed = renamed = created = 0
-    prev_parent = None
-    for parent_id, parent_title, _child0, pages in BOOKS:
-        row = next((r for r in menu if r.get('id') == parent_id), None)
-        if row is None:
-            # A book section the pack does not ship yet: same shape as the ones that are,
-            # placed right after the section before it, so the books stay in one block.
-            row = {
-                'id': parent_id,
-                'geom': {'h': 100.0, 'mt': 10.0, 'mb': 10.0},
-                'title': parent_title,
-                'children': [],
-            }
-            cur_ids = [r.get('id') for r in menu]
-            pos = (cur_ids.index(prev_parent) + 1) if prev_parent in cur_ids else at
-            menu.insert(pos, row)
-            used.add(parent_id)
-            titles.setdefault('sections', {})[parent_id] = parent_title
-            created += 1
-        prev_parent = parent_id
-        kids = row.setdefault('children', [])
-        by_page = {}
-        for k in kids:
-            by_page.setdefault(k.get('page'), k)
-        wanted = set(pid for pid, _rid, _label in pages)
-        kept = []
-        for k in kids:
-            if k.get('page') in wanted and by_page.get(k.get('page')) is k:
-                kept.append(k)
+# 1.470 (Fathy): the 27 rows are top-level rows in the same drawer list as everything else -
+# no book sections, no containers, no second screen. A row that carried children is re-parented
+# to the top level and its child list is dropped, so one tap opens the page (MenuActivity.openEntry
+# sends a row with children to SectionActivity and a row with a page straight to PageActivity).
+def walk(rows):
+    for r in rows:
+        yield r
+        for k in walk(r.get('children') or []):
+            yield k
+
+wanted_ids = set(rid for _pid, rid, _label in ROWS)
+wanted_pages = set(pid for pid, _rid, _label in ROWS)
+found = {}
+for r in walk(menu):
+    if r.get('id') in wanted_ids:
+        found.setdefault(r.get('id'), r)
+
+SECTIONS = ('m300', 'm330', 'm370')
+
+def strip(rows):
+    out = []
+    for r in rows:
+        # only the book's own rows and its section containers are removed here: a top-level row
+        # that happens to open the same page (m6 opens wazefa, the الوصية topic) is an original
+        # drawer row and stays exactly as it is
+        if r.get('id') in SECTIONS or r.get('id') in wanted_ids:
+            continue
+        kids = r.get('children')
+        if kids is not None:
+            kids = strip(kids)
+            if kids:
+                r['children'] = kids
             else:
-                removed += 1
-        kids[:] = kept
-        have = set(k.get('page') for k in kids)
-        for idx, (pid, rid, label) in enumerate(pages):
-            titles.setdefault('pages', {})
-            cur = titles['pages'].get(pid)
-            if not cur or cur.startswith('صفحة '):
-                titles['pages'][pid] = label
-            if pid in have:
-                k = by_page[pid]
-                if k.get('title') != label:
-                    k['title'] = label
-                    renamed += 1
-                continue
-            if rid in used:
-                sys.exit('row id %s is already used by another row' % rid)
-            used.add(rid)
-            kids.insert(min(idx, len(kids)), {
-                'id': rid,
-                'geom': {'h': 100.0, 'mt': 8.0, 'mb': 0.0},
-                'title': label,
-                'page': pid,
-            })
-            added += 1
-    dump(p2, pages2_path)
-    dump(titles, titles_path)
-    print('book sections present: %d row(s) added, %d renamed, %d dropped, %d section(s) created'
-          % (added, renamed, removed, created))
-    sys.exit(0)
+                r.pop('children', None)
+        out.append(r)
+    return out
 
-used_ids = set(ids)
-rows = []
-for parent_id, parent_title, child0, pages in BOOKS:
-    kids = []
-    n = int(child0[1:])
-    for pid, rid, label in pages:
-        if rid in used_ids:
-            sys.exit('row id %s is used twice' % rid)
-        used_ids.add(rid)
-        kids.append({
-            'id': rid,
-            'geom': {'h': 100.0, 'mt': 8.0, 'mb': 0.0},
-            'title': label,
-            'page': pid,
-        })
-        titles.setdefault('pages', {})[pid] = label
-        n += 1
-    rows.append({
-        'id': parent_id,
+menu[:] = strip(menu)
+for sid in SECTIONS:
+    titles.get('sections', {}).pop(sid, None)
+
+used = set(r.get('id') for r in menu)
+added = 0
+for pid, rid, label in ROWS:
+    if rid in used:
+        sys.exit('row id %s is used twice' % rid)
+    row = found.get(rid) or {}
+    row.update({
+        'id': rid,
         'geom': {'h': 100.0, 'mt': 10.0, 'mb': 10.0},
-        'title': parent_title,
-        'children': kids,
+        'title': 'img/book_%s.webp' % rid,
+        'page': pid,
     })
-    titles.setdefault('sections', {})[parent_id] = parent_title
+    row.pop('children', None)
+    menu.append(row)
+    used.add(rid)
+    added += 1
+    titles.setdefault('pages', {})[pid] = label
 
-menu[at:at] = rows
 dump(p2, pages2_path)
 dump(titles, titles_path)
-print('book sections: +%d rows (%s) after %s, pages %d, titles %d'
-      % (len(rows), ', '.join(r['title'] for r in rows), anchor,
-         sum(len(p) for _, _, _, p in BOOKS), len(titles.get('pages', {}))))
+print('book rows on the drawer: %d top-level rows (%d added), no sections, drawer rows %d'
+      % (len(ROWS), added, len(menu)))
