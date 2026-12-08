@@ -16,8 +16,6 @@ env:
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
   ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
   ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
-  WANT_VC: "1423"
-  WANT_VN: "1.423"
 
 concurrency:
   group: test-423
@@ -239,9 +237,7 @@ jobs:
           python3 -c "import json;d=json.load(open('app/src/main/assets/titles.json',encoding='utf-8'))['pages'];assert all(d.get(k) for k in ('gggg','shrat','slah','softa')), 'titles missing'"
 
       - name: build and gate
-        env:
-          VERSION_CODE: '1423'
-          VERSION_NAME: '1.423'
+        # the version comes from version.txt, which build.sh reads: no constant here.
         run: |
           set -e
           export BT="$ANDROID_HOME/build-tools/33.0.2"
