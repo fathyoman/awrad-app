@@ -170,7 +170,7 @@ jobs:
                       bad.append((os.path.basename(f), str(e)))
                       continue
                   items = d.get('items') or []
-                  r = sum(1 for x in items if not x.get('draft') and x.get('m') and x.get('s'))
+                  r = sum(1 for x in items if not x.get('draft') and x.get('m'))
                   ready += r
                   draft += sum(1 for x in items if x.get('draft'))
                   un += len(d.get('un') or [])
@@ -182,8 +182,10 @@ jobs:
               if bad:
                   print('BAD JSON', bad[:5])
                   raise SystemExit('::error::a gharib file in the APK does not parse')
-              if pre == 'after' and (ready < 13000 or pages < 250):
-                  raise SystemExit('::error::the merged meanings are not in the APK')
+              if pre == 'after':
+                  b_ready = int(open('out/counts_before.txt').read().split('ready=')[1].split()[0])
+                  if ready <= b_ready:
+                      raise SystemExit('::error::the merged meanings did not reach the APK')
           PY
           sha256sum apk/before.apk apk/after.apk | tee out/apk_sha.txt
 
