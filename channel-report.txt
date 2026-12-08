@@ -1,0 +1,31 @@
+status=success
+built sha=d2acb21b5208a52d42c339d8925cd36ce1831658e7d641f8c83ad7d7069f05f6 size=63243970 versionCode=1498 versionName=1.498
+content kept= new=23 previous live=1497
+app-latest awrad.apk http=200 size=63243970 sha=d2acb21b5208a52d42c339d8925cd36ce1831658e7d641f8c83ad7d7069f05f6
+app-latest apk.json http=200 body={  "versionCode": 1498,  "versionName": "1.498",  "sha256": "d2acb21b5208a52d42c339d8925cd36ce1831658e7d641f8c83ad7d7069f05f6",  "size": 63243970,  "channel": true,  "ts": 1796753863311}
+apk-prev apk.json http=200 body={  "versionCode": 1497,  "versionName": "1.497",  "sha256": "d592473f594b225f4a68e421c9903cb2f1e1f7c20f893da8dbb7646930bc4222",  "size": 63247916,  "channel": true,  "ts": 1796752471756}
+content-latest content.json http=200 body={"version":23,"url":"https://github.com/fathyoman/awrad-updates/releases/download/content-latest/tools.zip","sha256":"2df376655e5d824027ce368d3574d4fb547a5f64866bbbe2f5055284c9fdbab7","size":3380104,"minVersionCode":1422}
+--- strip out
+awliya: removed=14039 kept_in_verses=37 files=88
+sufi: removed=699 kept_in_verses=0 files=1
+maqamat: removed=470 kept_in_verses=0 files=1
+relics: removed=81 kept_in_verses=0 files=1
+books_catalog.json: removed=253 kept_in_verses=0 files=1
+library: removed=10 kept_in_verses=0 files=1
+titles.json: removed=2 kept_in_verses=0 files=1
+text/absence_notice.txt: removed=18 kept_in_verses=0 files=1
+text/irshad/irshad.json: removed=4924 kept_in_verses=14 files=1
+text/jihad/additions.json: removed=281 kept_in_verses=103 files=1
+total removed=20777 kept_in_verses=154 files_changed=95
+--- gate out
+left outside verses: awliya                       0
+left outside verses: sufi                         0
+left outside verses: maqamat                      0
+left outside verses: relics                       0
+left outside verses: books_catalog.json           0
+left outside verses: library                      0
+left outside verses: titles.json                  0
+left outside verses: text/absence_notice.txt      0
+left outside verses: text/irshad/irshad.json      0
+left outside verses: text/jihad/additions.json    0
+asset strip gate ok
