@@ -89,34 +89,21 @@ public class AdminHubActivity extends Activity {
         add(card, R.drawable.ic_history, "سجل المشرف والتشخيص", "سجل العمليات وآخر الأخطاء", LogActivity.class);
         add(card, R.drawable.ic_scroll_down, "محتوى الصفحات", "النسخة المنزّلة، فحص القناة، الرجوع للأصول", ContentAdminActivity.class);
 
+        // Fathy 80242296: this row used to write Data.setPassword, a store nothing authenticated
+        // against, so it said «اتحفظت» and the old password kept working. It now sets the PIN the
+        // admin gates actually read (Pin.check), so what is saved is what opens admin mode.
         LinearLayout pwRow = row(card, R.drawable.ic_shield, "كلمة سر المشرف",
-                Data.DEFAULT_PASSWORD.equals(Data.password()) ? "الافتراضية 1234 — غيّرها" : "مضبوطة");
+                Pin.has(this) ? "مضبوطة" : "الافتراضية " + Data.DEFAULT_PASSWORD + " — غيّرها");
         pwRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                final android.widget.EditText et = new android.widget.EditText(AdminHubActivity.this);
-                et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                        | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-                et.setGravity(Gravity.CENTER);
-                new ImgBuilder(AdminHubActivity.this)
-                        .setTitle("كلمة سر المشرف")
-                        .setMessage("تُطلب عند فتح وضع المشرف. أربع حروف على الأقل.")
-                        .setView(et)
-                        .setPositiveButton("حفظ", new android.content.DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(android.content.DialogInterface d, int w) {
-                                String p = et.getText().toString().trim();
-                                if (p.length() < 4) {
-                                    Toast.makeText(AdminHubActivity.this, "أربع حروف على الأقل", Toast.LENGTH_SHORT).show();
-                                    return;
-                                }
-                                Data.setPassword(p);
-                                Toast.makeText(AdminHubActivity.this, "اتحفظت كلمة سر المشرف", Toast.LENGTH_SHORT).show();
-                                recreate();
-                            }
-                        })
-                        .setNegativeButton("إلغاء", null)
-                        .show();
+                Pin.setPinDialog(AdminHubActivity.this, "كلمة سر المشرف", new Runnable() {
+                    public void run() {
+                        Toast.makeText(AdminHubActivity.this, "اتحفظت كلمة سر المشرف",
+                                Toast.LENGTH_SHORT).show();
+                        recreate();
+                    }
+                });
             }
         });
         LinearLayout devRow = row(card, R.drawable.ic_shield, "كلمة سر وضع المطور",

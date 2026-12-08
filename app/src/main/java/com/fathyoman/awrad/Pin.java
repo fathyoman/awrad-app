@@ -32,14 +32,20 @@ final class Pin {
     }
 
     static boolean check(Context c, String pin) {
+        // Fathy 80245372: a fresh install has no saved PIN, so the build's default opens it.
+        // Once the PIN is changed from the admin centre it lives here and the default stops working.
+        String stored = c.getSharedPreferences(PREF, 0).getString(KEY, null);
+        String want = stored != null ? stored : hash(Data.DEFAULT_PASSWORD);
         String h = hash(pin);
-        return h != null && h.equals(c.getSharedPreferences(PREF, 0).getString(KEY, ""));
+        return h != null && want != null && h.equals(want);
     }
 
     static void set(Context c, String pin) {
         String h = hash(pin);
         if (h != null) {
-            c.getSharedPreferences(PREF, 0).edit().putString(KEY, h).apply();
+            // commit, not apply: «اتحفظ» must mean on disk before the toast, so a change survives
+            // the app being closed right after it.
+            c.getSharedPreferences(PREF, 0).edit().putString(KEY, h).commit();
         }
     }
 
@@ -79,15 +85,13 @@ final class Pin {
         return true;
     }
 
-    /** Every admin gate calls this: set a PIN on first use, otherwise ask for it. */
+    /** Every admin gate calls this: asks for the PIN, which is the build default until it is changed. */
     static void gate(final Activity a, final Runnable ok) {
-        if (!has(a)) {
-            setPinDialog(a, "اضبط الرقم السري للإدارة (من 4 لـ 8 أرقام)", ok);
-            return;
-        }
         final EditText input = pinField(a, "الرقم السري");
         new ImgBuilder(a)
                 .setTitle("الإدارة")
+                .setMessage(has(a) ? null
+                        : "الرقم السري الافتراضي " + Data.DEFAULT_PASSWORD + " — غيّره من مركز المشرف.")
                 .setView(input)
                 .setPositiveButton("دخول", new DialogInterface.OnClickListener() {
                     @Override
@@ -114,7 +118,8 @@ final class Pin {
         return v;
     }
 
-    private static void setPinDialog(final Activity a, String title, final Runnable ok) {
+    /** Set or change the PIN: entered twice, 4-8 digits. Used by the admin centre row. */
+    static void setPinDialog(final Activity a, String title, final Runnable ok) {
         final EditText p1 = pinField(a, "الرقم السري الجديد");
         final EditText p2 = pinField(a, "تأكيد الرقم السري");
         final AlertDialog dlg = new ImgBuilder(a)

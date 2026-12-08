@@ -20,8 +20,8 @@ final class DevMode {
     private DevMode() {
     }
 
-    /** PLACEHOLDER: no password works until the real verifier is baked here. */
-    static final String VERIFIER = "PLACEHOLDER";
+    /** Fathy 80245372: the password a fresh install starts with (verifier for 213193, salt a1b2c3d4e5f60718293a4b5c). */
+    static final String VERIFIER = "a1b2c3d4e5f60718293a4b5c$9ad92e3459f5925f8ac96c2ea2479d2860f2e6f9e3603f803b434fe613d02bb8";
     static final int ROUNDS = 20000;
 
     /** Drawer tool rows (TOOLS row titles) shown only in the advanced edition. Empty on purpose for now. */
@@ -66,7 +66,9 @@ final class DevMode {
 
     /** 1.493: set the dev password from the app instead of baking it into the build. */
     static void setPassword(Context c, String pw) {
-        sp(c).edit().putString("verifier", makeVerifier(pw)).apply();
+        // commit, not apply: the change must be on disk before the screen says «اتحفظت».
+        sp(c).edit().putString("verifier", makeVerifier(pw)).commit();
+        loaded = false; // re-read the gate on the next on() instead of keeping the old answer
     }
 
     static boolean isDevOnlyTool(String title) {

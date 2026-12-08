@@ -27,7 +27,7 @@ import java.util.List;
  */
 public final class Data {
 
-    public static final String DEFAULT_PASSWORD = "1234";
+    public static final String DEFAULT_PASSWORD = "213193";
 
     private static Context app;
     private static SharedPreferences prefs;

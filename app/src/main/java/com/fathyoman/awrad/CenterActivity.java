@@ -821,23 +821,9 @@ public class CenterActivity extends Activity {
     // --------------------------------------------------------------- protection
 
     private void changePassword() {
-        final EditText in = new EditText(this);
-        in.setHint("كلمة المرور الجديدة");
-        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        new ImgBuilder(this).setTitle("كلمة مرور المشرف").setView(in)
-                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int w) {
-                        String p = in.getText().toString().trim();
-                        if (p.length() < 4) {
-                            toast("٤ أحرف على الأقل");
-                            return;
-                        }
-                        Data.setPassword(p);
-                        Extras.audit("admin password changed");
-                        toast("تم تغيير كلمة المرور");
-                    }
-                }).setNegativeButton("إلغاء", null).show();
+        // Fathy 80242296: this used to write Data.setPassword, a store no gate reads, so it said
+        // «تم تغيير كلمة المرور» and the old one kept working. It now changes the PIN itself.
+        Pin.changeDialog(this);
     }
 
     private void sessionMinutes() {
