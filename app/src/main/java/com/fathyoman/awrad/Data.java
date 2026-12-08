@@ -1216,6 +1216,63 @@ public final class Data {
         save();
     }
 
+    /** 1.490: the row title's own colour (0 = the app's), published as rl|<rowId>. */
+    public static int rowLabelColor(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowL");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            return o.optInt(rowId, 0);
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    public static void setRowLabelColor(String rowId, int color) {
+        rowLabelPut("rowL", rowId, color);
+    }
+
+    /** 1.490: the row title's own size in dp (0 = the app's ladder), published as rf|<rowId>. */
+    public static int rowLabelSize(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowF");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            int v = o.optInt(rowId, 0);
+            return v >= 10 && v <= 48 ? v : 0;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    public static void setRowLabelSize(String rowId, int dp) {
+        rowLabelPut("rowF", rowId, dp >= 10 && dp <= 48 ? dp : 0);
+    }
+
+    /** One overlay map entry for a row's title look; 0 clears it. */
+    private static void rowLabelPut(String map, String rowId, int v) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject(map);
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put(map, o);
+            }
+            if (v == 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, v);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
     /** 1.490: the row picture's own scale in percent (0 = not set, 100 = as drawn), as rs|<rowId>. */
     public static int rowImageSize(String rowId) {
         try {

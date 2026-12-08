@@ -477,6 +477,59 @@ public final class AdminFab {
                 .show();
     }
 
+    /** Supervisor: the row title's own colour and size; both empty puts the app's look back. */
+    private static void labelDialog(final Activity a, final String id, final Runnable refresh) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        final EditText col = new EditText(a);
+        col.setHint("اللون مثل #C9A227، وفاضي = لون التطبيق");
+        int c = Data.rowLabelColor(id);
+        if (c != 0) {
+            col.setText(String.format("#%06X", 0xFFFFFF & c));
+        }
+        final EditText siz = new EditText(a);
+        siz.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        siz.setHint("حجم الاسم بالنقطة (10 إلى 48)، وفاضي = حجم التطبيق");
+        int s = Data.rowLabelSize(id);
+        if (s > 0) {
+            siz.setText(String.valueOf(s));
+        }
+        box.addView(col);
+        box.addView(siz);
+        new ImgBuilder(a)
+                .setTitle("لون اسم الصف وحجمه")
+                .setView(box)
+                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        int color = 0;
+                        String t = col.getText().toString().trim();
+                        if (t.length() > 0) {
+                            try {
+                                color = android.graphics.Color.parseColor(
+                                        t.startsWith("#") ? t : "#" + t);
+                            } catch (Exception ignored) {
+                                color = 0;
+                            }
+                        }
+                        int size = 0;
+                        try {
+                            size = Integer.parseInt(siz.getText().toString().trim());
+                        } catch (Exception ignored) {
+                        }
+                        Data.setRowLabelColor(id, color);
+                        Data.setRowLabelSize(id, size);
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
     /** Supervisor: the row picture's own scale in percent, separate from the row height. */
     private static void imageSizeDialog(final Activity a, final String id, final Runnable refresh) {
         final EditText e = new EditText(a);
@@ -641,6 +694,7 @@ public final class AdminFab {
         }
         items.add("تعديل العدد");
         items.add("حجم صورة الصف");
+        items.add("لون اسم الصف وحجمه");
         if (Data.rowImage(id) != null) {
             items.add("استعادة صورة الصف");
         } else {
@@ -675,6 +729,9 @@ public final class AdminFab {
                             String nid = Data.addRowBelow(parentId, id);
                             Toast.makeText(a, nid != null ? "اتضاف صف جديد تحت الصف"
                                     : "مقدرتش أضيف الصف", Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("لون اسم الصف وحجمه")) {
+                            labelDialog(a, id, refresh);
+                            return;
                         } else if (choice.equals("حجم صورة الصف")) {
                             imageSizeDialog(a, id, refresh);
                             return;

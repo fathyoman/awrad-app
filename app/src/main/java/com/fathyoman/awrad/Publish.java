@@ -310,6 +310,28 @@ public final class Publish {
                     }
                 }
             }
+            JSONObject rowL = overlay.optJSONObject("rowL");
+            if (rowL != null) {
+                Iterator<String> it = rowL.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int lv = rowL.optInt(rid, 0);
+                    if (lv != 0) {
+                        out.put("rl|" + rid, String.valueOf(lv));
+                    }
+                }
+            }
+            JSONObject rowF = overlay.optJSONObject("rowF");
+            if (rowF != null) {
+                Iterator<String> it = rowF.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int fv = rowF.optInt(rid, 0);
+                    if (fv > 0) {
+                        out.put("rf|" + rid, String.valueOf(fv));
+                    }
+                }
+            }
             JSONObject rowS = overlay.optJSONObject("rowS");
             if (rowS != null) {
                 Iterator<String> it = rowS.keys();
@@ -820,6 +842,10 @@ public final class Publish {
             sub(ov, "rowB").put(part[1], v);
         } else if ("rs".equals(part[0]) && v instanceof Number) {
             sub(ov, "rowS").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rl".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowL").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rf".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowF").put(part[1], Integer.valueOf(((Number) v).intValue()));
         }
     }
 
@@ -878,6 +904,14 @@ public final class Publish {
         } else if ("rs".equals(part[0])) {
             if (ov.optJSONObject("rowS") != null) {
                 ov.getJSONObject("rowS").remove(part[1]);
+            }
+        } else if ("rl".equals(part[0])) {
+            if (ov.optJSONObject("rowL") != null) {
+                ov.getJSONObject("rowL").remove(part[1]);
+            }
+        } else if ("rf".equals(part[0])) {
+            if (ov.optJSONObject("rowF") != null) {
+                ov.getJSONObject("rowF").remove(part[1]);
             }
         }
     }

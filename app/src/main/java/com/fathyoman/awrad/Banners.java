@@ -334,13 +334,19 @@ public final class Banners {
     }
 
     static Bitmap drawerRow(Activity a, String title, int w, int h, int tint) {
+        return drawerRow(a, title, w, h, tint, 0, 0);
+    }
+
+    /** 1.490: the drawn row takes the supervisor's own title colour (rl|) and size (rf|) when set. */
+    static Bitmap drawerRow(Activity a, String title, int w, int h, int tint, int color, int sizeDp) {
         if (w <= 0 || h <= 0) {
             return null;
         }
         if (drawnCache == null) {
             drawnCache = plankCacheBytes();
         }
-        String key = "d" + w + "x" + h + ":" + tint + ":" + title + "@" + Skin.version();
+        String key = "d" + w + "x" + h + ":" + tint + ":" + color + ":" + sizeDp + ":"
+                + title + "@" + Skin.version();
         Bitmap hit = drawnCache.get(key);
         if (hit != null) {
             return hit;
@@ -358,7 +364,7 @@ public final class Banners {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setTypeface(TextPlank.face(a, menuStyle));
         p.setTextAlign(Paint.Align.CENTER);
-        p.setColor(letterColor());
+        p.setColor(color != 0 ? color : letterColor());
         p.setShadowLayer(3f, 0f, 2f, 0xCC000000);
         p.setSubpixelText(true);
         boolean big = BIG_ROW.equals(title == null ? "" : title.trim());
@@ -377,9 +383,11 @@ public final class Banners {
            1.460b (Main): the size is kept as large as the title allows - 30dp, then 28dp, then
            26dp, two lines; when even 26dp needs three lines that one row grows taller instead of
            cutting the title, and the ellipsis is the very last resort. */
-        Plank pl = big
+        Plank pl = sizeDp > 0
+                ? layPlank(a, p, title, maxW, new float[]{Ui.dp(a, sizeDp)})
+                : (big
                 ? layPlank(a, p, title, maxW, new float[]{Ui.dp(a, 34), Ui.dp(a, 32), Ui.dp(a, 30)})
-                : layPlank(a, p, title, maxW);
+                : layPlank(a, p, title, maxW));
         java.util.List<String> lines = pl.lines;
         if (lines != null && lines.size() > 0) {
             Paint.FontMetrics fm = p.getFontMetrics();
@@ -952,7 +960,8 @@ public final class Banners {
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {
-                    own = drawerRow(a, tc, rowW, rowH, drawnTint(pgc, idc));
+                    own = drawerRow(a, tc, rowW, rowH, drawnTint(pgc, idc),
+                            Data.rowLabelColor(idc), Data.rowLabelSize(idc));
                 }
             }
             View tp;
