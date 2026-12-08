@@ -1220,6 +1220,27 @@ public final class Data {
         }
     }
 
+    /** True when at least one block of this page carries its own size - a deliberate override that
+     *  the page-level size buttons leave alone, so the reader is told about it. */
+    public static boolean pageHasBlockSizes(String pageId) {
+        try {
+            JSONObject all = overlay.optJSONObject("styles");
+            JSONObject po = all == null ? null : all.optJSONObject(pageId);
+            if (po == null) {
+                return false;
+            }
+            java.util.Iterator<String> it = po.keys();
+            while (it.hasNext()) {
+                JSONObject o = po.optJSONObject(it.next());
+                if (o != null && o.optDouble("s", 0) > 0) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     /** Passing null (or an empty object) puts the block back to the shipped look. */
     public static void setBlockStyle(String pageId, int index, JSONObject st) {
         if (pageId == null || index < 0) {

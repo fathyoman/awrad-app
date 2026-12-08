@@ -382,6 +382,10 @@ public class PageActivity extends Activity {
         if (hasTexts) {
             column.addView(fontRow(), new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, stripH())));
+            if (Data.pageHasBlockSizes(pageId)) {
+                column.addView(ownSizeNote(), new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 19)));
+            }
         }
         column.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -3217,6 +3221,20 @@ public class PageActivity extends Activity {
         Data.setPageFontSize(pageId, v);
         value.setText(String.valueOf((int) v));
         recreateKeepingScroll();
+    }
+
+    /* 1.490 (Fathy via Main): a quiet line under the strip, no button, so the reader is not surprised
+       that the page size buttons leave the blocks with their own size alone. */
+    private View ownSizeNote() {
+        TextView t = new TextView(this);
+        t.setText("فيه أجزاء بمقاس خاص");
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        boolean lp = lum(effectiveBg()) > 140;
+        t.setTextColor(lp ? 0xFF5B5B5B : 0xFF9FB3C8);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setBackgroundColor(lp ? darker(effectiveBg(), 0.9f) : 0xFF0E1622);
+        return t;
     }
 
     private View fontRow() {
