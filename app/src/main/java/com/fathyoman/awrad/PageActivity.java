@@ -351,7 +351,7 @@ public class PageActivity extends Activity {
                     ctl2.setOrientation(LinearLayout.HORIZONTAL);
                     ctl2.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
                     String[] lab2 = {"الخط \u2212", "الخط +"};
-                    final int[] dl2 = {-6, 6};
+                    final int[] dl2 = {-2, 2};
                     for (int q = 0; q < 2; q++) {
                         TextView cb = sizeChip(lab2[q]);
                         cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
@@ -359,7 +359,7 @@ public class PageActivity extends Activity {
                         cb.setOnClickListener(new View.OnClickListener() {
                             @Override
                             public void onClick(View v) {
-                                stepStrip(dd);
+                                stepPageFont(dd);
                             }
                         });
                         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 32));
@@ -2934,9 +2934,18 @@ public class PageActivity extends Activity {
         return Math.max(36, Math.min(96, v));
     }
 
-    public void stepStrip(int deltaDp) {
-        int v = Math.max(36, Math.min(96, stripH() + deltaDp));
-        getSharedPreferences("awrad_ui", MODE_PRIVATE).edit().putInt("sh_" + pageId, v).apply();
+    /* 1.490 (Fathy via Main): «الخط −/+» on the page strip moves the page's own text size by two
+       points a tap, not the strip height. The first tap starts from the size the page is drawn at
+       (its own saved size, else the global one) and writes a page-level size, so the button keeps
+       the last word over the global size. */
+    public void stepPageFont(int deltaPt) {
+        float base = Data.pageFontSize(pageId);
+        if (base <= 0) {
+            base = Data.fontSize();
+        }
+        float v = Math.max(14f, Math.min(44f, base + deltaPt));
+        Data.setPageFontSize(pageId, v);
+        toast("حجم خط الصفحة: " + (int) v);
         recreateKeepingScroll();
     }
 
