@@ -75,6 +75,7 @@ public class AwradApp extends Application {
             public void onActivityStarted(android.app.Activity x) { }
             public void onActivityResumed(final android.app.Activity x) {
                 try { Absence.noteOpen(x); } catch (Throwable ignored) { }
+                try { Backup.autoIfDue(); } catch (Throwable ignored) { }
                 Integer sv = skinOf.get(x);
                 if (sv != null && sv != Skin.version()) {
                     skinOf.put(x, Skin.version());
@@ -111,6 +112,7 @@ public class AwradApp extends Application {
             Theme.init(this);
             Extras.rescheduleAll();
             Backup.scrubLocal();
+            Backup.autoIfDue(); // النسخة اليومية التلقائية: مرة كل 24 ساعة، آخر 7 نسخ محلية
             Update.token(this); // moves an old read token out of the backed-up prefs
         } catch (Throwable ignored) {
         }

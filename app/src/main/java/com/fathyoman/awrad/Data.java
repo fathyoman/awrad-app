@@ -863,9 +863,64 @@ public final class Data {
 
     /** True when the new text reached the disk. */
     public static boolean setText(String pageId, int index, String text) {
+        String before = text(pageId, index);
         saveUndo();
         Overlay.setText(overlay, pageId, index, text);
-        return save();
+        boolean ok = save();
+        if (ok && !before.equals(text == null ? "" : text)) {
+            notePageEdit(pageId, index, before, text);
+        }
+        return ok;
+    }
+
+    /** Dated page history: what was changed, when, and the text it replaced. */
+    private static final int HIST_KEEP = 400;
+
+    private static void notePageEdit(String pageId, int index, String before, String after) {
+        try {
+            JSONArray a = new JSONArray(prefs.getString("pageHist", "[]"));
+            JSONObject e = new JSONObject();
+            e.put("ts", System.currentTimeMillis());
+            e.put("page", pageId);
+            e.put("index", index);
+            e.put("before", before == null ? "" : before);
+            e.put("after", after == null ? "" : after);
+            a.put(e);
+            while (a.length() > HIST_KEEP) {
+                a.remove(0);
+            }
+            prefs.edit().putString("pageHist", a.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Recorded edits newest first; pageId null gives the whole book. */
+    public static JSONArray pageHistory(String pageId) {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray a = new JSONArray(prefs.getString("pageHist", "[]"));
+            for (int i = a.length() - 1; i >= 0; i--) {
+                JSONObject e = a.optJSONObject(i);
+                if (e != null && (pageId == null || pageId.equals(e.optString("page")))) {
+                    out.put(e);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /** Puts one block back to the text it had before a recorded edit. */
+    public static boolean revertPageEdit(JSONObject e) {
+        if (e == null) {
+            return false;
+        }
+        String pid = e.optString("page", "");
+        int idx = e.optInt("index", -1);
+        if (pid.length() == 0 || idx < 0) {
+            return false;
+        }
+        return setText(pid, idx, e.optString("before", ""));
     }
 
     /** 1.430 (Fathy): the block's own alignment, 0 right / 1 center / 2 left. */
@@ -1840,6 +1895,71 @@ public final class Data {
         }
     }
 
+    /** How many times a literal string appears in the whole book (all pages, all blocks). */
+    public static int countInBook(String find) {
+        if (find == null || find.length() == 0) {
+            return 0;
+        }
+        int hits = 0;
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            String pid = ids.optString(i);
+            int n = blockCount(pid);
+            for (int b = 0; b < n; b++) {
+                String t = text(pid, b);
+                int from = 0;
+                while (true) {
+                    int at = t.indexOf(find, from);
+                    if (at < 0) {
+                        break;
+                    }
+                    hits++;
+                    from = at + find.length();
+                }
+            }
+        }
+        return hits;
+    }
+
+    /** Replaces a literal string everywhere in the book; returns {blocks changed, replacements}. */
+    public static int[] replaceInBook(String find, String repl) {
+        if (find == null || find.length() == 0) {
+            return new int[]{0, 0};
+        }
+        saveUndo();
+        int blocks = 0;
+        int hits = 0;
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            String pid = ids.optString(i);
+            int n = blockCount(pid);
+            for (int b = 0; b < n; b++) {
+                String t = text(pid, b);
+                if (t.length() == 0 || t.indexOf(find) < 0) {
+                    continue;
+                }
+                StringBuilder sb = new StringBuilder();
+                int from = 0;
+                while (true) {
+                    int at = t.indexOf(find, from);
+                    if (at < 0) {
+                        sb.append(t.substring(from));
+                        break;
+                    }
+                    sb.append(t, from, at).append(repl == null ? "" : repl);
+                    from = at + find.length();
+                    hits++;
+                }
+                Overlay.setText(overlay, pid, b, sb.toString());
+                blocks++;
+            }
+        }
+        if (blocks > 0) {
+            save();
+        }
+        return new int[]{blocks, hits};
+    }
+
     /** Readable characters on a page (every block), for the supervisor's delete dialog. */
     public static int pageCharCount(String pageId) {
         try {
@@ -2691,7 +2811,21 @@ public final class Data {
     }
 
     public static boolean adminSessionActive() {
-        return System.currentTimeMillis() < prefs.getLong("adminUntil", 0);
+        // «شوف التطبيق كمستخدم» hides every supervisor tool for a few minutes without ending the session
+        return !userViewActive() && System.currentTimeMillis() < prefs.getLong("adminUntil", 0);
+    }
+
+    /** Supervisor preview: the app behaves like a user's until this moment (the session is kept). */
+    public static void startUserView(int minutes) {
+        prefs.edit().putLong("userViewUntil", System.currentTimeMillis() + minutes * 60000L).apply();
+    }
+
+    public static boolean userViewActive() {
+        return System.currentTimeMillis() < prefs.getLong("userViewUntil", 0);
+    }
+
+    public static void endUserView() {
+        prefs.edit().remove("userViewUntil").apply();
     }
 
     public static void endAdminSession() {

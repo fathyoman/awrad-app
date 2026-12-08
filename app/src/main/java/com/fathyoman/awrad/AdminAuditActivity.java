@@ -94,6 +94,27 @@ public class AdminAuditActivity extends Activity {
                     }
                 }));
 
+        box.addView(Ui.row(this, R.drawable.ic_search, "بحث واستبدال في الكتاب كله",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        replaceDialog();
+                    }
+                }));
+
+        box.addView(Ui.row(this, R.drawable.ic_lock, "شوف التطبيق كمستخدم (5 دقايق)",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        Data.startUserView(5);
+                        Toast.makeText(AdminAuditActivity.this,
+                                "أدوات المشرف اتقفلت 5 دقايق، والجلسة لسه شغالة.",
+                                Toast.LENGTH_LONG).show();
+                        startActivity(new Intent(AdminAuditActivity.this, MenuActivity.class));
+                        finish();
+                    }
+                }));
+
         box.addView(Ui.row(this, R.drawable.ic_display, "معاينة زي المستخدم",
                 new View.OnClickListener() {
                     @Override
@@ -102,13 +123,13 @@ public class AdminAuditActivity extends Activity {
                     }
                 }));
 
-        box.addView(Ui.row(this, R.drawable.ic_info, "اللي هيتنشر (من غير رفع)",
+        box.addView(Ui.row(this, R.drawable.ic_info, "اللي هيتنشر ومقارنة بالمنشور",
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         new ImgBuilder(AdminAuditActivity.this)
-                                .setTitle("اللي هيتنشر")
-                                .setMessage(pendingSummary())
+                                .setTitle("اللي هيتنشر (مقارنة بالمنشور)")
+                                .setMessage(pendingDetail())
                                 .setPositiveButton("تم", null)
                                 .show();
                     }
@@ -130,6 +151,14 @@ public class AdminAuditActivity extends Activity {
                     }
                 }));
 
+        box.addView(Ui.row(this, R.drawable.ic_history, "تاريخ الصفحة والرجوع",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        historyPagePicker();
+                    }
+                }));
+
         box.addView(Ui.row(this, R.drawable.ic_save, "تنزيل نسخة كاملة على التليفون",
                 new View.OnClickListener() {
                     @Override
@@ -145,6 +174,67 @@ public class AdminAuditActivity extends Activity {
                         historyDialog();
                     }
                 }));
+    }
+
+    // ------------------------------------------------------------------ replace
+
+    private void replaceDialog() {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = Ui.dp(this, 12);
+        form.setPadding(pad, pad, pad, pad);
+        final android.widget.EditText find = new android.widget.EditText(this);
+        find.setHint("الكلمة المطلوبة");
+        find.setTextDirection(View.TEXT_DIRECTION_RTL);
+        find.setTextColor(Theme.text());
+        final android.widget.EditText repl = new android.widget.EditText(this);
+        repl.setHint("البديل (سيبه فاضي لو عايز تشيلها)");
+        repl.setTextDirection(View.TEXT_DIRECTION_RTL);
+        repl.setTextColor(Theme.text());
+        form.addView(find);
+        form.addView(repl);
+        new ImgBuilder(this)
+                .setTitle("بحث واستبدال في الكتاب كله")
+                .setView(form)
+                .setPositiveButton("استبدال", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        final String f = find.getText().toString();
+                        final String r = repl.getText().toString();
+                        if (f.length() == 0) {
+                            Toast.makeText(AdminAuditActivity.this, "اكتب الكلمة الأول",
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        final int n = Data.countInBook(f);
+                        if (n == 0) {
+                            Toast.makeText(AdminAuditActivity.this, "مش موجودة في أي صفحة",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        new ImgBuilder(AdminAuditActivity.this)
+                                .setTitle("تأكيد الاستبدال")
+                                .setMessage("«" + f + "» موجودة " + n
+                                        + " مرة في الكتاب كله. تتبدل بـ«"
+                                        + (r.length() == 0 ? "فراغ" : r)
+                                        + "» في كل الصفحات؟ التراجع متاح.")
+                                .setPositiveButton("نفّذ", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d2, int w2) {
+                                        int[] res = Data.replaceInBook(f, r);
+                                        Toast.makeText(AdminAuditActivity.this,
+                                                "اتغيّر " + res[0] + " جزء، و" + res[1]
+                                                        + " استبدال. التراجع متاح.",
+                                                Toast.LENGTH_LONG).show();
+                                    }
+                                })
+                                .setNegativeButton("إلغاء", null)
+                                .show();
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
     }
 
     // -------------------------------------------------------------- preview / pending
@@ -192,6 +282,99 @@ public class AdminAuditActivity extends Activity {
             sb.append("تعذر الحساب");
         }
         return sb.toString();
+    }
+
+    /** Every pending item, grouped and named, compared with the last published pack. */
+    private String pendingDetail() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(pendingSummary()).append('\n');
+        JSONObject applied = null;
+        try {
+            applied = new JSONObject(getSharedPreferences("awrad_publish", MODE_PRIVATE)
+                    .getString("appliedMap", "{}"));
+        } catch (Throwable ignored) {
+        }
+        java.util.TreeMap<String, String> now = Publish.items(Data.overlayRef());
+        java.util.List<String> edited = new java.util.ArrayList<>();
+        java.util.List<String> added = new java.util.ArrayList<>();
+        java.util.List<String> dropped = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, String> e : now.entrySet()) {
+            String was = applied == null ? null : applied.optString(e.getKey(), null);
+            if (was == null) {
+                added.add(itemLabel(e.getKey()));
+            } else if (!was.equals(sha256(e.getValue()))) {
+                edited.add(itemLabel(e.getKey()));
+            }
+        }
+        if (applied != null) {
+            java.util.Iterator<String> it = applied.keys();
+            while (it.hasNext()) {
+                String k = it.next();
+                if (!now.containsKey(k)) {
+                    dropped.add(itemLabel(k));
+                }
+            }
+        }
+        sb.append('\n').append("معدّل عندك ومش منشور: ").append(edited.size()).append('\n');
+        appendList(sb, edited, 20);
+        sb.append('\n').append("جديد لسه ما اتنشرش: ").append(added.size()).append('\n');
+        appendList(sb, added, 20);
+        sb.append('\n').append("هيتشال من المنشور: ").append(dropped.size()).append('\n');
+        appendList(sb, dropped, 20);
+        return sb.toString();
+    }
+
+    private void appendList(StringBuilder sb, java.util.List<String> items, int max) {
+        for (int i = 0; i < Math.min(max, items.size()); i++) {
+            sb.append("• ").append(items.get(i)).append('\n');
+        }
+        if (items.size() > max) {
+            sb.append("… و").append(items.size() - max).append(" غيرهم").append('\n');
+        }
+    }
+
+    /** A readable name for one publish key (t|page|index, p|page|field, m|list, ...). */
+    private String itemLabel(String key) {
+        String[] part = key.split("\\|", 3);
+        try {
+            if ("t".equals(part[0]) && part.length == 3) {
+                return "نص «" + Data.pageLabel(part[1]) + "» جزء " + (Integer.parseInt(part[2]) + 1);
+            }
+            if ("p".equals(part[0]) && part.length == 3) {
+                return "إعداد «" + Data.pageLabel(part[1]) + "» (" + part[2] + ")";
+            }
+            if ("a".equals(part[0]) && part.length > 1) {
+                return "صفحة جديدة: " + Data.pageLabel(part[1]);
+            }
+            if ("ti".equals(part[0]) && part.length > 1) {
+                return "عنوان: " + part[1];
+            }
+            if ("m".equals(part[0]) && part.length > 1) {
+                return "القايمة والترتيب (" + part[1] + ")";
+            }
+            if ("th".equals(part[0]) && part.length > 1) {
+                return "الثيم (" + part[1] + ")";
+            }
+            if ("f".equals(part[0])) {
+                return "ترتيب الأزرار";
+            }
+        } catch (Throwable ignored) {
+        }
+        return key;
+    }
+
+    private String sha256(String text) {
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] d = md.digest(text.getBytes("UTF-8"));
+            StringBuilder sb = new StringBuilder();
+            for (byte b : d) {
+                sb.append(String.format("%02x", b));
+            }
+            return sb.toString();
+        } catch (Throwable e) {
+            return "";
+        }
     }
 
     private int len(JSONArray a) {
@@ -248,6 +431,78 @@ public class AdminAuditActivity extends Activity {
                 .setTitle("صفوف بتشاور على صفحة ناقصة (" + list.length() + ")")
                 .setMessage(sb.toString())
                 .setPositiveButton("تم", null)
+                .show();
+    }
+
+    // ------------------------------------------------------------------ page history
+
+    private void historyPagePicker() {
+        final JSONArray ids = Data.pageIds();
+        if (ids.length() == 0) {
+            Toast.makeText(this, "لا توجد صفحات", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[ids.length()];
+        for (int i = 0; i < ids.length(); i++) {
+            labels[i] = Data.pageLabel(ids.optString(i));
+        }
+        new ImgBuilder(this)
+                .setTitle("تاريخ أي صفحة؟")
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        showHistory(ids.optString(which));
+                    }
+                })
+                .show();
+    }
+
+    private void showHistory(final String pageId) {
+        final JSONArray hist = Data.pageHistory(pageId);
+        if (hist.length() == 0) {
+            Toast.makeText(this, "مفيش تعديلات مسجّلة على الصفحة دي", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] items = new String[hist.length()];
+        for (int i = 0; i < hist.length(); i++) {
+            JSONObject e = hist.optJSONObject(i);
+            if (e == null) {
+                items[i] = "";
+                continue;
+            }
+            String after = e.optString("after", "").replace('\n', ' ');
+            items[i] = Backup.stamp(e.optLong("ts")) + " · الجزء "
+                    + (e.optInt("index", 0) + 1) + " · "
+                    + after.substring(0, Math.min(28, after.length()));
+        }
+        new ImgBuilder(this)
+                .setTitle("تاريخ «" + Data.pageLabel(pageId) + "»")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        final JSONObject e = hist.optJSONObject(which);
+                        if (e == null) {
+                            return;
+                        }
+                        String before = e.optString("before", "").replace('\n', ' ');
+                        new ImgBuilder(AdminAuditActivity.this)
+                                .setTitle("رجوع لهذا التعديل")
+                                .setMessage("الجزء " + (e.optInt("index", 0) + 1)
+                                        + " هيرجع للنص اللي كان قبل التعديل:\n"
+                                        + before.substring(0, Math.min(120, before.length())))
+                                .setPositiveButton("رجوع", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d2, int w2) {
+                                        boolean ok = Data.revertPageEdit(e);
+                                        Toast.makeText(AdminAuditActivity.this,
+                                                ok ? "تم الرجوع" : "مش هينفع",
+                                                Toast.LENGTH_LONG).show();
+                                    }
+                                })
+                                .setNegativeButton("إلغاء", null)
+                                .show();
+                    }
+                })
                 .show();
     }
 

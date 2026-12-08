@@ -17,6 +17,11 @@ if src and cur != src:
     print('restored', rel, 'from src_bundle.json (the assets pack had replaced it)')
 PY
 
+echo "== bundle drift"
+# the bundle is only a carrier: unpack keeps newer tree copies, so a stale bundle cannot
+# undo an edit - but it should still be refreshed before pushing (python3 unpack.py --pack)
+python3 unpack.py --check || echo "WARNING: src_bundle.json is stale (python3 unpack.py --pack)"
+
 echo "== manifest audit"
 python3 tools/check_manifest.py .
 
