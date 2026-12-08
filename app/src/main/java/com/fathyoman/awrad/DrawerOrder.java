@@ -16,7 +16,7 @@ final class DrawerOrder {
     private DrawerOrder() {
     }
 
-    private static final int[] DEFAULT = {12, 0, 4, 6, 7, 9, 11, 13, 14, 15}; // 10 أورادي أُزيلت (42698524)؛ 7 = بطاقة المصحف البيضاء باقية (42879887: أزال عنصر القائمة السفلي فقط)
+    private static final int[] DEFAULT = {12, 0, 4, 6, 7, 9, 11, 13, 14}; // 10 أورادي أُزيلت (42698524)؛ 7 = بطاقة المصحف البيضاء باقية (42879887: أزال عنصر القائمة السفلي فقط)
 
     static String name(int k) {
         switch (k) {
@@ -30,7 +30,6 @@ final class DrawerOrder {
             case 10: return "أورادي";
             case 13: return "جهاد النفس";
             case 14: return "إرشاد";
-            case 15: return "الجواهر الخمس";
             default: return "المفكرة";
         }
     }
@@ -47,7 +46,6 @@ final class DrawerOrder {
             case 10: return R.drawable.ic_dr_bookmark;
             case 13: return R.drawable.ic_dr_sparkle;
             case 14: return R.drawable.ic_dr_book;
-            case 15: return R.drawable.ic_dr_gem;
             default: return R.drawable.ic_dr_pencil;
         }
     }

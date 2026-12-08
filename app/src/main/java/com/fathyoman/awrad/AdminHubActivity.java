@@ -92,8 +92,9 @@ public class AdminHubActivity extends Activity {
         // Fathy 80242296: this row used to write Data.setPassword, a store nothing authenticated
         // against, so it said «اتحفظت» and the old password kept working. It now sets the PIN the
         // admin gates actually read (Pin.check), so what is saved is what opens admin mode.
+        // The row never prints the PIN or names a default one: set or not set.
         LinearLayout pwRow = row(card, R.drawable.ic_shield, "كلمة سر المشرف",
-                Pin.has(this) ? "مضبوطة" : "الافتراضية " + Data.DEFAULT_PASSWORD + " — غيّرها");
+                Pin.has(this) ? "مضبوطة" : "مش مضبوطة");
         pwRow.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -117,7 +118,7 @@ public class AdminHubActivity extends Activity {
                 et.setGravity(Gravity.CENTER);
                 new ImgBuilder(AdminHubActivity.this)
                         .setTitle("كلمة سر وضع المطور")
-                        .setMessage("هي اللي تفتح وضع المطور، بدل الكلمة المبنية في النسخة.")
+                        .setMessage("هي اللي تفتح وضع المطور.")
                         .setView(et)
                         .setPositiveButton("حفظ", new android.content.DialogInterface.OnClickListener() {
                             @Override

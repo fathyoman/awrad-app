@@ -330,12 +330,9 @@
   },
   "tools/index.html": {
    "awOpenTool('": 33
-  },
-  "tools/jawahir.html": {
-   "class=\"card\"": 10
   }
  },
- "note": "1.495 (preview from 1.494 + the new tools page)",
+ "note": "1.498 (the four pages Fathy asked for are gone)",
  "pack": {
   "gharib/drs1.json": "a0ea6089b91c540c",
   "gharib/drs2.json": "f547297baf1ae544",
@@ -513,8 +510,7 @@
   "tools/fonts/tajawal-700-normal-33d0ac88.woff2": "33d0ac88246960c0",
   "tools/fonts/tajawal-800-normal-af463ee1.woff2": "af463ee17b3ea24d",
   "tools/fonts/tajawal-800-normal-e3a7907d.woff2": "e3a7907de1b544ca",
-  "tools/index.html": "e567dd59b5c23670",
-  "tools/jawahir.html": "16bb85e868335eb4",
+  "tools/index.html": "a0f513623d64a432",
   "tools/mufakkira.html": "0f004652fdf693fe",
   "tools/spell_corpus_a.js": "0b503a9ec3c6d498",
   "tools/spell_corpus_b.js": "7ffa67b0bf14e0bc",
@@ -543,12 +539,8 @@
    "text": 238988
   },
   "tools/index.html": {
-   "tags": 8047,
-   "text": 2550075
-  },
-  "tools/jawahir.html": {
-   "tags": 317,
-   "text": 22675
+   "tags": 7329,
+   "text": 2401872
   },
   "tools/mufakkira.html": {
    "tags": 295,

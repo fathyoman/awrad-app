@@ -132,9 +132,6 @@ public class MenuActivity extends Activity {
             {"الأذكار والتسبيح", "sidebarGo('dhikr')"},
             {"المفكرة الروحانية", "awOpenTool('awShowJournal')"},
             {"حفظ القرآن", "awOpenTool('awHubHifz')"},
-            {"توكل", "sidebarGo('tawakul')"},
-            {"ما هو واجب", "sidebarGoEso('wajib')"},
-            {"الرقية الشرعية", "sidebarGoEso('ruqyah')"},
             {"مواعيد الصلاة واتجاه القبلة", "sidebarGo('plus');AWP.go('pray')"},
             {"برنامج الأوراد", "awOpenTool('awShowPlanner')"},
             {"مكتبة الأوراد", "awOpenTool('awShowLibrary')"},
@@ -1784,7 +1781,6 @@ public class MenuActivity extends Activity {
             case 12: c = AwliyaActivity.class; break;
             case 13: c = JihadActivity.class; break;
             case 14: c = IrshadActivity.class; break;
-            case 15: c = JawahirActivity.class; break;
             default:
                 Intent i = new Intent(this, LibraryActivity.class);
                 i.putExtra("index", true);

@@ -37,7 +37,6 @@ MARKERS = {
     'maqamat/index.html': ['class="card"'],
     'sufi/index.html': ['class="card"'],
     'tools/index.html': ["awOpenTool('"],
-    'tools/jawahir.html': ['class="card"'],
 }
 
 

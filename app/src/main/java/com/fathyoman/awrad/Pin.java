@@ -102,10 +102,10 @@ final class Pin {
     /** Every admin gate calls this: asks for the PIN, which is the build default until it is changed. */
     static void gate(final Activity a, final Runnable ok) {
         final EditText input = pinField(a, "الرقم السري");
+        // No default PIN is printed or hinted on this screen: it is an input field only.
         new ImgBuilder(a)
                 .setTitle("الإدارة")
-                .setMessage(has(a) ? null
-                        : "الرقم السري الافتراضي " + Data.DEFAULT_PASSWORD + " — غيّره من مركز المشرف.")
+                .setMessage(null)
                 .setView(input)
                 .setPositiveButton("دخول", new DialogInterface.OnClickListener() {
                     @Override
