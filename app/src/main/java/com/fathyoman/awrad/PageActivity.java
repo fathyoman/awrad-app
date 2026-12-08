@@ -1456,7 +1456,8 @@ public class PageActivity extends Activity {
             return;
         }
         contentBox.removeAllViews();
-        addNameScaleBoxes();
+        // 1.494 (Fathy 80098286): the two name-scale boxes (الجبار 206 / الرؤوف 292)
+        // are off. The method stays for the day he wants them back; nothing else draws them.
         gallery.clear();
         gallerySrc.clear();
         galleryIdx.clear();

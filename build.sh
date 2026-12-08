@@ -25,9 +25,14 @@ python3 unpack.py --check || echo "WARNING: src_bundle.json is stale (python3 un
 echo "== manifest audit"
 python3 tools/check_manifest.py .
 
-echo "== js syntax (report only for now)"
-# the awliya page shipped blank from 1.424 because one inline script never parsed
-python3 tools/check_js_syntax.py . || true
+echo "== js syntax (blocking)"
+# the awliya page shipped blank in 1.492 because one inline script never parsed
+python3 tools/check_js_syntax.py . --strict
+
+echo "== pages render"
+# every html page must still render at least 80% of the content it had when the
+# baseline was taken: a page that parses but draws nothing fails here
+python3 tools/check_pages_render.py .
 
 export JAVA_HOME="${JAVA_HOME:-$HOME/android/jdk-17.0.21.1+2}"
 export PATH="$JAVA_HOME/bin:$PATH"
