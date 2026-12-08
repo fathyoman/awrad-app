@@ -3205,26 +3205,17 @@ public class PageActivity extends Activity {
         return c;
     }
 
+    /* 1.490 (Fathy via Main): A-/A+ write the same page-level size as «الخط −/+», two points a tap,
+       so the two controls in the page never fight each other, and the number shows the size the page
+       is actually drawn at rather than the global one. */
     private void stepFont(TextView value, int dir) {
-        int cur = (int) Data.fontSize();
-        int idx = 0;
-        int best = Integer.MAX_VALUE;
-        for (int i = 0; i < FONT_SIZES.length; i++) {
-            int d = Math.abs(FONT_SIZES[i] - cur);
-            if (d < best) {
-                best = d;
-                idx = i;
-            }
+        float base = Data.pageFontSize(pageId);
+        if (base <= 0) {
+            base = Data.fontSize();
         }
-        idx += dir;
-        if (idx < 0) {
-            idx = 0;
-        }
-        if (idx >= FONT_SIZES.length) {
-            idx = FONT_SIZES.length - 1;
-        }
-        Data.setFontSize(FONT_SIZES[idx]);
-        value.setText(String.valueOf(FONT_SIZES[idx]));
+        float v = Math.max(14f, Math.min(44f, base + dir * 2));
+        Data.setPageFontSize(pageId, v);
+        value.setText(String.valueOf((int) v));
         recreateKeepingScroll();
     }
 
@@ -3255,14 +3246,19 @@ public class PageActivity extends Activity {
 
         // font-size control (Fathy, 29103145): obvious chips on a dark slim
         // strip - A- , current size (tap for the classic dropdown), A+ -
-        // same size scale as before, persisted via Data.setFontSize
+        // 1.490: A-/A+ persist a page-level size (Data.setPageFontSize), the same key the
+        // strip's «الخط −/+» writes, and the number shows the size the page is drawn at
         final LinearLayout fontBox = new LinearLayout(this);
         fontBox.setOrientation(LinearLayout.HORIZONTAL);
         fontBox.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         fontBox.setGravity(Gravity.CENTER_VERTICAL);
 
         final TextView value = new ImgText(this);
-        value.setText(String.valueOf((int) Data.fontSize()));
+        float effSize = Data.pageFontSize(pageId);
+        if (effSize <= 0) {
+            effSize = Data.fontSize();
+        }
+        value.setText(String.valueOf((int) effSize));
         value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         value.setTextColor(Data.goldenMode() || lum(effectiveBg()) <= 140 ? 0xFFF5F0E1 : 0xFF111111);
         value.setTypeface(Typeface.DEFAULT_BOLD);
@@ -3370,7 +3366,7 @@ public class PageActivity extends Activity {
                 menu.setOnMenuItemClickListener(new android.widget.PopupMenu.OnMenuItemClickListener() {
                     @Override
                     public boolean onMenuItemClick(android.view.MenuItem item) {
-                        Data.setFontSize(item.getItemId());
+                        Data.setPageFontSize(pageId, item.getItemId());
                         value.setText(String.valueOf(item.getItemId()));
                         recreateKeepingScroll();
                         return true;
