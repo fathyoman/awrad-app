@@ -135,7 +135,6 @@ SPLIT = {
 # Closing lines that only exist on a page whose body is already the tail of another page:
 # append from the marker, so the words are kept once and not repeated.
 APPEND_TAIL = {
-    'alstkasa': ('mn36', 'تم بعون الله'),
 }
 
 def _page_file(pid):
