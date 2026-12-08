@@ -67,6 +67,12 @@ public final class AdminFab {
         java.util.List<String> items = new java.util.ArrayList<>();
         items.add("تعديل نص");
         items.add("إضافة نص جديد");
+        items.add("مسح بلوك");
+        items.add("تحريك بلوك لأعلى");
+        items.add("تحريك بلوك لأسفل");
+        items.add("إضافة عنوان");
+        items.add("إضافة دعاء");
+        items.add("إضافة فاصل");
         items.add("تغيير ترويسة الصفحة من المكتبة");
         items.add("تغيير خلفية الصفحة من المكتبة");
         items.add("إعادة تسمية الصفحة");
@@ -78,6 +84,7 @@ public final class AdminFab {
             items.add(undoLabel);
         }
         items.add("استعادة الصفحة الأصلية");
+        items.add("تصدير الصفحة PDF");
         items.add("شاشة المشرف");
         final String[] arr = items.toArray(new String[0]);
         new ImgBuilder(a)
@@ -90,6 +97,24 @@ public final class AdminFab {
                             pickBlock(a);
                         } else if (choice.equals("إضافة نص جديد")) {
                             a.startInlineEdit(a.fabTextCount());
+                        } else if (choice.equals("مسح بلوك")) {
+                            pickBlockThen(a, "مسح بلوك", 1);
+                        } else if (choice.equals("تحريك بلوك لأعلى")) {
+                            pickBlockThen(a, "تحريك بلوك لأعلى", 2);
+                        } else if (choice.equals("تحريك بلوك لأسفل")) {
+                            pickBlockThen(a, "تحريك بلوك لأسفل", 3);
+                        } else if (choice.equals("إضافة عنوان")) {
+                            Data.addBlock(pid, "عنوان");
+                            Toast.makeText(a, "أُضيف عنوان في آخر الصفحة", Toast.LENGTH_SHORT).show();
+                            a.recreate();
+                        } else if (choice.equals("إضافة دعاء")) {
+                            Data.addBlock(pid, "اللهم ");
+                            Toast.makeText(a, "أُضيف بلوك دعاء في آخر الصفحة", Toast.LENGTH_SHORT).show();
+                            a.recreate();
+                        } else if (choice.equals("إضافة فاصل")) {
+                            Data.addBlock(pid, "————");
+                            Toast.makeText(a, "أُضيف فاصل في آخر الصفحة", Toast.LENGTH_SHORT).show();
+                            a.recreate();
                         } else if (choice.equals("تغيير ترويسة الصفحة من المكتبة")) {
                             artPicker(a, pid, "banner");
                         } else if (choice.equals("تغيير خلفية الصفحة من المكتبة")) {
@@ -123,12 +148,50 @@ public final class AdminFab {
                             if (Data.undo()) {
                                 a.recreate();
                             }
+                        } else if (choice.equals("تصدير الصفحة PDF")) {
+                            a.exportPdf();
+                            return;
                         } else if (choice.equals("استعادة الصفحة الأصلية")) {
                             Data.restorePage(pid);
                             a.recreate();
                         } else {
                             a.startActivity(new Intent(a, PageAdminActivity.class)
                                     .putExtra("page", pid));
+                        }
+                    }
+                })
+                .show();
+    }
+
+    /** Picks a block and applies one of: 1 clear, 2 move up, 3 move down. */
+    private static void pickBlockThen(final PageActivity a, final String title, final int what) {
+        final String pid = a.fabPageId();
+        final int n = Data.blockCount(pid);
+        if (n == 0) {
+            Toast.makeText(a, "لا توجد بلوكات في هذه الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] items = new String[n];
+        for (int i = 0; i < n; i++) {
+            String head = Data.text(pid, i);
+            items[i] = "الجزء " + (i + 1) + ": "
+                    + head.substring(0, Math.min(24, head.length())).replace('\n', ' ');
+        }
+        new ImgBuilder(a)
+                .setTitle(title)
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        boolean ok;
+                        if (what == 1) {
+                            ok = Data.deleteBlock(pid, which);
+                        } else {
+                            ok = Data.moveBlock(pid, which, what == 2 ? -1 : 1);
+                        }
+                        Toast.makeText(a, ok ? "تم. التراجع متاح." : "مش هينفع",
+                                Toast.LENGTH_SHORT).show();
+                        if (ok) {
+                            a.recreate();
                         }
                     }
                 })

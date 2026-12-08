@@ -74,6 +74,7 @@ public class PageActivity extends Activity {
     private LinearLayout editBar;
     private boolean previewMode;
     private static final int REQ_INLINE_IMAGE = 31;
+    private static final int REQ_PDF = 34;
     private static final int REQ_REPLACE_IMAGE = 32;
 
     @Override
@@ -2472,6 +2473,19 @@ public class PageActivity extends Activity {
     // ------------------------------------------------------------- inline edit
 
     /** Swaps one text block for an editable field in place and shows the save bar. */
+    /** Supervisor: writes this page out as a PDF through the system file picker. */
+    public void exportPdf() {
+        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.setType("application/pdf");
+        i.putExtra(Intent.EXTRA_TITLE, Data.pageLabel(pageId) + ".pdf");
+        try {
+            startActivityForResult(i, REQ_PDF);
+        } catch (Throwable e) {
+            toast("الجهاز مش بيدعم حفظ PDF");
+        }
+    }
+
     public void startInlineEdit(int index) {
         if (contentBox == null) {
             return;
@@ -3795,6 +3809,26 @@ public class PageActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_PDF) {
+            if (res != RESULT_OK || data == null || data.getData() == null) {
+                return;
+            }
+            try {
+                byte[] pdf = PdfExport.render(pageId, Data.pageLabel(pageId));
+                java.io.OutputStream out = getContentResolver().openOutputStream(data.getData());
+                if (out == null) {
+                    toast("تعذر الحفظ");
+                    return;
+                }
+                out.write(pdf);
+                out.flush();
+                out.close();
+                toast("تم حفظ PDF");
+            } catch (Throwable e) {
+                toast("تعذر الحفظ");
+            }
+            return;
+        }
         if (req == REQ_INLINE_IMAGE) {
             if (res != RESULT_OK || data == null || data.getData() == null) {
                 return;

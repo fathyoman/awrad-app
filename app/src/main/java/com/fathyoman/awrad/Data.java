@@ -861,6 +861,38 @@ public final class Data {
         }
     }
 
+    // ---------------------------------------------------------------- blocks
+
+    /** Empties one block of a page (the block stays as a cleared marker, undo restores it). */
+    public static boolean deleteBlock(String pageId, int index) {
+        if (pageId == null || index < 0 || index >= blockCount(pageId)) {
+            return false;
+        }
+        return setText(pageId, index, "");
+    }
+
+    /** Swaps a block with its neighbour: the text moves, the block's own style stays where it is. */
+    public static boolean moveBlock(String pageId, int index, int delta) {
+        int n = blockCount(pageId);
+        int to = index + delta;
+        if (pageId == null || index < 0 || index >= n || to < 0 || to >= n) {
+            return false;
+        }
+        String a = text(pageId, index);
+        String b = text(pageId, to);
+        boolean ok = setText(pageId, index, b);
+        ok = setText(pageId, to, a) && ok;
+        return ok;
+    }
+
+    /** Appends one block of text at the end of a page. */
+    public static boolean addBlock(String pageId, String text) {
+        if (pageId == null || text == null || text.length() == 0) {
+            return false;
+        }
+        return setText(pageId, blockCount(pageId), text);
+    }
+
     // ---------------------------------------------------------------- page lock
 
     /** A locked page refuses every text change until the supervisor unlocks it. */
