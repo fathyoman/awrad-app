@@ -1,0 +1,16 @@
+{
+  "version": "2.00",
+  "apk_sha256": "PUT THE SHA256 OF THE BUILT APK HERE",
+  "reviewer": "اسم المراجع التاني",
+  "builder": "اللي بنى",
+  "full_version_ok": false,
+  "checked": {
+    "pages_open": false,
+    "drawer_rows": false,
+    "cards": false,
+    "sections": false,
+    "size": false
+  },
+  "signed_at": "2026-12-09T00:00:00+02:00",
+  "note": "حراسة 5: النشر مش بيعدّي غير لما الملف ده يتنسخ على reviews/<version>.json ويتمضى بمراجع غير اللي بنى وغير اللي رفع، وبعد ما يتأكد من النسخة الكاملة على تليفونه."
+}
