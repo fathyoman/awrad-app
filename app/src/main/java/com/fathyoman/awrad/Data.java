@@ -1216,6 +1216,42 @@ public final class Data {
         save();
     }
 
+    /** 1.490: the row picture's own scale in percent (0 = not set, 100 = as drawn), as rs|<rowId>. */
+    public static int rowImageSize(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowS");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            int v = o.optInt(rowId, 0);
+            return v >= 40 && v <= 220 ? v : 0;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    /** 1.490: stores the row picture's scale in the overlay so it publishes with the next pack. */
+    public static void setRowImageSize(String rowId, int pct) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject("rowS");
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put("rowS", o);
+            }
+            if (pct <= 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, Math.max(40, Math.min(220, pct)));
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
     /** 1.490: a row's own background picture (published as rb|<rowId>), separate from ri|<rowId>. */
     public static String rowBack(String rowId) {
         try {

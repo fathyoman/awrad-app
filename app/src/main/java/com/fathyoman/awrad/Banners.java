@@ -963,6 +963,13 @@ public final class Banners {
                 ImageView iv = new ImageView(a);
                 iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 iv.setImageBitmap(own);
+                /* 1.490: the row picture's own scale (rs|<rowId>), separate from the row height */
+                int rpc = Data.rowImageSize(idc);
+                if (rpc > 0 && rpc != 100) {
+                    float rk = rpc / 100f;
+                    iv.setScaleX(rk);
+                    iv.setScaleY(rk);
+                }
                 if (isBanner && rowW > 0) {
                     iv.setBackgroundDrawable(new android.graphics.drawable.BitmapDrawable(
                             a.getResources(), baseRow(a, rowW, rowH)));

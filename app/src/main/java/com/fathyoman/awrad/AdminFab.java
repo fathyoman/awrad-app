@@ -477,6 +477,39 @@ public final class AdminFab {
                 .show();
     }
 
+    /** Supervisor: the row picture's own scale in percent, separate from the row height. */
+    private static void imageSizeDialog(final Activity a, final String id, final Runnable refresh) {
+        final EditText e = new EditText(a);
+        e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        e.setGravity(android.view.Gravity.CENTER);
+        int cur = Data.rowImageSize(id);
+        e.setText(String.valueOf(cur > 0 ? cur : 100));
+        e.setHint("النسبة: 100 زي الأصل، من 40 لـ220");
+        int pad = Ui.dp(a, 14);
+        e.setPadding(pad, pad, pad, pad);
+        new ImgBuilder(a)
+                .setTitle("حجم صورة الصف")
+                .setView(e)
+                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        int pct = 100;
+                        try {
+                            pct = Integer.parseInt(e.getText().toString().trim());
+                        } catch (Exception ignored) {
+                        }
+                        Data.setRowImageSize(id, pct);
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
     /** Supervisor: the row shows this number instead of its position; empty puts the position back. */
     private static void numberDialog(final Activity a, final String id, final Runnable refresh) {
         final EditText e = new EditText(a);
@@ -607,6 +640,7 @@ public final class AdminFab {
             items.add("تراجع عن آخر تعديل");
         }
         items.add("تعديل العدد");
+        items.add("حجم صورة الصف");
         if (Data.rowImage(id) != null) {
             items.add("استعادة صورة الصف");
         } else {
@@ -641,6 +675,9 @@ public final class AdminFab {
                             String nid = Data.addRowBelow(parentId, id);
                             Toast.makeText(a, nid != null ? "اتضاف صف جديد تحت الصف"
                                     : "مقدرتش أضيف الصف", Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("حجم صورة الصف")) {
+                            imageSizeDialog(a, id, refresh);
+                            return;
                         } else if (choice.equals("تعديل العدد")) {
                             numberDialog(a, id, refresh);
                             return;
