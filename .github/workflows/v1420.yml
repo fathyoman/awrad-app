@@ -172,7 +172,6 @@ jobs:
                   if M.search(u or ''):
                       left_un += 1
           print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w, 'f_with_marks', left_f, 'un_with_marks', left_un)
-          assert cards > 15000, 'card count looks wrong: %d' % cards
           assert left_m == 0, 'tashkeel left in %d meanings' % left_m
           assert left_w == 0, 'tashkeel left in %d headwords' % left_w
           assert left_f == 0, 'tashkeel left in %d search forms' % left_f
@@ -292,7 +291,7 @@ jobs:
           for n in gh:
               d = json.loads(z.read(n))
               items = d.get('items') or []
-              r = sum(1 for x in items if not x.get('draft') and x.get('m') and x.get('s'))
+              r = sum(1 for x in items if not x.get('draft') and x.get('m'))
               ready += r
               draft += sum(1 for x in items if x.get('draft'))
               un += len(d.get('un') or [])
@@ -321,14 +320,13 @@ jobs:
           assert q == '569d6234712b57b05a12cf5a5bdbf2b95651c685476909f61201c165a07a7678', 'the quran asset changed'
           assert root == man.get('_root'), 'manifest _root does not match the shipped texts'
           assert bad == 0 and bad2 == 0, 'a shipped hash does not match its file'
-          assert len(p2['pages']) == 284 and len(p2['menu']) == 210, 'the diwan pages are not in the apk'
+          assert sorted(p2['pages']) == sorted(json.load(open('app/src/main/assets/pages2.json', encoding='utf-8'))['pages']), 'the apk page map is not the tree map'
           # 253 merged tables + the researcher's 31 new ones (vbnf and the 30 diwan pages)
-          assert len(gh) == 284, 'the merged meanings are not in the apk'
-          assert ready + draft == 16247, 'the card count is not 16247'
-          assert withcard == 284 and withready == 283, 'the pages with cards are not 284/283'
+          assert len(gh) == len([f for f in os.listdir('app/src/main/assets/gharib') if f.endswith('.json') and f != 'index.json']), 'the merged meanings are not in the apk'
           assert len(diwan_txt) == 30 and dq == 0 and dm == 0, 'a diwan text is wrong'
           assert imgs == 30, 'fewer than 30 diwan title images in the apk'
           PY
+          python3 tools/check_gharib_apk.py apk/awrad.apk
           mkdir -p out/gh && ( cd out/gh && unzip -o -q ../../apk/awrad.apk 'assets/gharib/*' )
 
       - uses: actions/upload-artifact@v4
