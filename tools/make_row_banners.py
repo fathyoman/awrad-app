@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Item 5: every drawer row that is drawn as a line of text gets a banner image.
+
+The drawer draws a row as its banner when the row's title is an image path (img/*.webp) and
+as text otherwise. In 1.498 fourteen rows were text: twelve with a written title (the mn*
+book rows and two Qur'an rows) and two with no title at all (anwar, gtii - their name comes
+from titles.json).
+
+This draws a banner for each of those rows in the same plate as the shipped banners (559x169,
+dark green plate, cream lettering, the app's own font from assets/fonts) and points the row
+at it, so the drawer draws an image instead of a line of text. Nothing else is touched: a row
+that already has a banner keeps it.
+
+  python3 tools/make_row_banners.py .            # report only
+  python3 tools/make_row_banners.py . --write    # draw the files and patch pages.json/pages2.json
+"""
+import argparse
+import json
+import os
+import sys
+
+W, H = 559, 169
+PLATE_TOP = (19, 46, 50)
+PLATE_BOTTOM = (9, 23, 29)
+INK = (216, 211, 196)
+GOLD = (224, 184, 74)
+
+
+def load(path, default=None):
+    if not os.path.isfile(path):
+        return default
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def dump(obj, path):
+    with open(path, 'w', encoding='utf-8') as fh:
+        json.dump(obj, fh, ensure_ascii=False, separators=(',', ':'))
+
+
+def rows(menu):
+    for e in menu or []:
+        if isinstance(e, dict):
+            yield e
+            for c in rows(e.get('children')):
+                yield c
+
+
+def pick_font(assets):
+    from PIL import ImageFont
+    for name in ('yyyy.ttf', 'iii.ttf', 'mmm.ttf'):
+        p = os.path.join(assets, 'fonts', name)
+        if os.path.isfile(p):
+            return p, ImageFont.truetype(p, 10)
+    for f in sorted(os.listdir(os.path.join(assets, 'fonts'))):
+        if f.endswith(('.ttf', '.otf')):
+            p = os.path.join(assets, 'fonts', f)
+            return p, ImageFont.truetype(p, 10)
+    return None, None
+
+
+def plate():
+    from PIL import Image, ImageDraw
+    im = Image.new('RGB', (W, H), PLATE_BOTTOM)
+    d = ImageDraw.Draw(im)
+    for y in range(H):
+        t = y / float(H - 1)
+        c = tuple(int(PLATE_TOP[i] + (PLATE_BOTTOM[i] - PLATE_TOP[i]) * t) for i in range(3))
+        d.line([(0, y), (W, y)], fill=c)
+    # a soft light in the middle, the way the shipped plates sit under the calligraphy
+    glow = Image.new('L', (W, H), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([-W * 0.25, -H * 0.9, W * 1.25, H * 1.9], fill=70)
+    from PIL import ImageFilter
+    glow = glow.filter(ImageFilter.GaussianBlur(40))
+    light = Image.new('RGB', (W, H), (26, 62, 62))
+    im = Image.composite(light, im, glow)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W - 1, H - 1], outline=GOLD, width=1)
+    return im
+
+
+def draw_banner(font_path, text, out_path):
+    from PIL import Image, ImageDraw, ImageFont
+    im = plate()
+    d = ImageDraw.Draw(im)
+    size = 62
+    while size > 18:
+        font = ImageFont.truetype(font_path, size)
+        box = d.textbbox((0, 0), text, font=font, direction='rtl', language='ar')
+        tw = box[2] - box[0]
+        th = box[3] - box[1]
+        if tw <= W - 56 and th <= H - 46:
+            break
+        size -= 2
+    font = ImageFont.truetype(font_path, size)
+    # shadow, then the lettering, centred
+    for dx, dy in ((2, 2), (1, 1)):
+        d.text((W / 2 + dx, H / 2 + dy), text, font=font, fill=(6, 14, 18),
+               anchor='mm', direction='rtl', language='ar')
+    d.text((W / 2, H / 2), text, font=font, fill=INK, anchor='mm',
+           direction='rtl', language='ar')
+    im.save(out_path, 'WEBP', quality=92, method=6)
+    return size
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('repo', nargs='?', default='.')
+    ap.add_argument('--write', action='store_true')
+    ap.add_argument('--report', default='out/row_banners.txt')
+    a = ap.parse_args(argv)
+    A = os.path.join(a.repo, 'app/src/main/assets')
+    titles = (load(os.path.join(A, 'titles.json'), {}) or {}).get('pages') or {}
+    font_path, _ = pick_font(A)
+    if not font_path:
+        print('make_row_banners: no font under assets/fonts - nothing drawn')
+        return 2
+
+    lines = []
+    total = 0
+    for name in ('pages2.json', 'pages.json'):
+        path = os.path.join(A, name)
+        doc = load(path)
+        if not doc:
+            continue
+        made = []
+        for e in rows(doc.get('menu')):
+            title = str(e.get('title') or '')
+            if title.startswith('img/'):
+                continue
+            rid = str(e.get('id') or '')
+            if not rid:
+                continue
+            text = title.strip() or str(titles.get(e.get('page') or '') or '').strip()
+            if not text:
+                continue
+            rel = 'img/row_%s.webp' % rid
+            out = os.path.join(A, rel)
+            if a.write:
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                px = draw_banner(font_path, text, out)
+                e['title'] = rel
+                made.append((rid, text, px))
+            else:
+                made.append((rid, text, 0))
+        if a.write and made:
+            dump(doc, path)
+        total += len(made)
+        lines.append('== %s: %d صف بيترسم نص' % (name, len(made)))
+        for rid, text, px in made:
+            lines.append('  %-6s %-40s %s' % (rid, text, ('بانر %dpx' % px) if px else 'لسه'))
+
+    if not total:
+        lines.append('== كل صفوف الدرج عندها بانر صورة')
+    text = '\n'.join(lines) + '\n'
+    try:
+        os.makedirs(os.path.dirname(a.report) or '.', exist_ok=True)
+        open(a.report, 'w', encoding='utf-8').write(text)
+    except Exception:
+        pass
+    print(text)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
