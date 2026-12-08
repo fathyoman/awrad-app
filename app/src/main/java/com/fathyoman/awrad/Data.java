@@ -2334,7 +2334,9 @@ public final class Data {
 
     public static String addPage(String name) {
         try {
-            String id = "user" + System.currentTimeMillis();
+            /* 1.490: the random tail keeps a deep copy (several pages in the same millisecond)
+               from reusing one id. Nothing reads the id format, only its uniqueness. */
+            String id = "user" + System.currentTimeMillis() + (int) (Math.random() * 900 + 100);
             JSONObject added = overlay.optJSONObject("added");
             if (added == null) {
                 added = new JSONObject();
