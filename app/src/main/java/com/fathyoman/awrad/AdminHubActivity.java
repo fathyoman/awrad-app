@@ -89,6 +89,86 @@ public class AdminHubActivity extends Activity {
         add(card, R.drawable.ic_history, "سجل المشرف والتشخيص", "سجل العمليات وآخر الأخطاء", LogActivity.class);
         add(card, R.drawable.ic_scroll_down, "محتوى الصفحات", "النسخة المنزّلة، فحص القناة، الرجوع للأصول", ContentAdminActivity.class);
 
+        LinearLayout pwRow = row(card, R.drawable.ic_shield, "كلمة سر المشرف",
+                Data.DEFAULT_PASSWORD.equals(Data.password()) ? "الافتراضية 1234 — غيّرها" : "مضبوطة");
+        pwRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final android.widget.EditText et = new android.widget.EditText(AdminHubActivity.this);
+                et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                et.setGravity(Gravity.CENTER);
+                new ImgBuilder(AdminHubActivity.this)
+                        .setTitle("كلمة سر المشرف")
+                        .setMessage("تُطلب عند فتح وضع المشرف. أربع حروف على الأقل.")
+                        .setView(et)
+                        .setPositiveButton("حفظ", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                String p = et.getText().toString().trim();
+                                if (p.length() < 4) {
+                                    Toast.makeText(AdminHubActivity.this, "أربع حروف على الأقل", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                Data.setPassword(p);
+                                Toast.makeText(AdminHubActivity.this, "اتحفظت كلمة سر المشرف", Toast.LENGTH_SHORT).show();
+                                recreate();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
+        LinearLayout devRow = row(card, R.drawable.ic_shield, "كلمة سر وضع المطور",
+                DevMode.noPassword(this) ? "مش مضبوطة — وضع المطور مقفول" : "مضبوطة");
+        devRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final android.widget.EditText et = new android.widget.EditText(AdminHubActivity.this);
+                et.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                        | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                et.setGravity(Gravity.CENTER);
+                new ImgBuilder(AdminHubActivity.this)
+                        .setTitle("كلمة سر وضع المطور")
+                        .setMessage("هي اللي تفتح وضع المطور، بدل الكلمة المبنية في النسخة.")
+                        .setView(et)
+                        .setPositiveButton("حفظ", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                String p = et.getText().toString().trim();
+                                if (p.length() < 4) {
+                                    Toast.makeText(AdminHubActivity.this, "أربع حروف على الأقل", Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                DevMode.setPassword(AdminHubActivity.this, p);
+                                Toast.makeText(AdminHubActivity.this, "اتحفظت كلمة سر وضع المطور", Toast.LENGTH_SHORT).show();
+                                recreate();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
+        final boolean fdOn = Data.finalDelete();
+        LinearLayout fdRow = row(card, R.drawable.ic_close, "حذف نهائي",
+                fdOn ? "شغّال: المحذوف مابيرجعش" : "مقفول: المحذوف يرجع بالتراجع");
+        fdRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new ImgBuilder(AdminHubActivity.this)
+                        .setTitle(Data.finalDelete() ? "إلغاء الحذف النهائي" : "تشغيل الحذف النهائي")
+                        .setMessage("لما يكون شغّال، حذف أي صف بيشيل صفحته ومابيسيبش نقطة تراجع ترجّعه.")
+                        .setPositiveButton("تمام", new android.content.DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(android.content.DialogInterface d, int w) {
+                                Data.setFinalDelete(!Data.finalDelete());
+                                recreate();
+                            }
+                        })
+                        .setNegativeButton("إلغاء", null)
+                        .show();
+            }
+        });
         LinearLayout shr = row(card, R.drawable.ic_forward, "مشاركة التطبيق", "آخر نسخة منشورة عبر المشاركة، بلا توكنات");
         shr.setOnClickListener(new View.OnClickListener() {
             @Override

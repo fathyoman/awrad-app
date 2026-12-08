@@ -105,11 +105,10 @@ public final class Data {
         } catch (Exception ignored) {
         }
         if (contentBase() != vc) {
-            if (hasContent()) {
-                clearContent();
-            }
+            /* 1.493 (Fathy): an app update no longer wipes the content pack. The pack stays where
+               it is and keeps working; ContentUpdater still fetches a newer one by version, and
+               ContentChannel drops it only when it is unusable. */
             setContentBase(vc);
-            setAppliedContentVersion(0);
             // a crash report from an older build must not greet the first launch of a new one
             clearCrash();
             app.getSharedPreferences("awrad", 0).edit().putBoolean("safe", false).putBoolean("launching", false).apply();
@@ -2381,6 +2380,15 @@ public final class Data {
      * 1.490 (review): refuses when a page in the row's subtree is still opened by a row outside
      * it, so no screen can delete a page from under another row.
      */
+    /** 1.493 (Fathy): "حذف نهائي" — a delete does not leave an undo point behind. */
+    public static boolean finalDelete() {
+        return prefs.getBoolean("finalDelete", false);
+    }
+
+    public static void setFinalDelete(boolean v) {
+        prefs.edit().putBoolean("finalDelete", v).apply();
+    }
+
     public static boolean deleteEntryAndPage(String rowId) {
         java.util.List<String> mine = subtreeIds(rowId);
         if (mine.isEmpty()) {
@@ -2392,7 +2400,9 @@ public final class Data {
                 return false;
             }
         }
-        saveUndo();
+        if (!finalDelete()) {
+            saveUndo();
+        }
         for (String id : mine) {
             JSONObject n = menuNode(id);
             String pg = n == null ? "" : n.optString("page", "");

@@ -960,7 +960,11 @@ public final class Banners {
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {
-                    own = drawerRow(a, tc, rowW, rowH, drawnTint(pgc, idc),
+                    /* 1.493: a saved row height (rh|rowId or drow_) can be shorter than the drawn
+                       title needs, which cut the text. A drawn row gets a floor; banner rows are
+                       untouched because they only scale inside the row. */
+                    int needH = Math.max(Ui.dp(a, 72), rowH);
+                    own = drawerRow(a, tc, rowW, needH, drawnTint(pgc, idc),
                             Data.rowLabelColor(idc), Data.rowLabelSize(idc));
                 }
             }

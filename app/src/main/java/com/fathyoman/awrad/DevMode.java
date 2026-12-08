@@ -38,7 +38,7 @@ final class DevMode {
 
     static boolean on(Context c) {
         if (!loaded) {
-            DEV_MODE = sp(c).getBoolean("on", false) && !isPlaceholder();
+            DEV_MODE = sp(c).getBoolean("on", false) && !noPassword(c);
             loaded = true;
         }
         return DEV_MODE;
@@ -46,6 +46,27 @@ final class DevMode {
 
     static boolean isPlaceholder() {
         return VERIFIER.indexOf('$') < 0;
+    }
+
+    /** 1.493: a verifier saved from the admin centre wins over the baked constant. */
+    static String verifier(Context c) {
+        try {
+            String v = sp(c).getString("verifier", null);
+            if (v != null && v.indexOf('$') > 0) {
+                return v;
+            }
+        } catch (Throwable ignored) {
+        }
+        return VERIFIER;
+    }
+
+    static boolean noPassword(Context c) {
+        return verifier(c).indexOf('$') < 0;
+    }
+
+    /** 1.493: set the dev password from the app instead of baking it into the build. */
+    static void setPassword(Context c, String pw) {
+        sp(c).edit().putString("verifier", makeVerifier(pw)).apply();
     }
 
     static boolean isDevOnlyTool(String title) {
@@ -58,12 +79,13 @@ final class DevMode {
     }
 
     static boolean unlock(Context c, String pw) {
-        if (isPlaceholder() || pw == null || pw.length() == 0) {
+        String vf = verifier(c);
+        if (vf.indexOf('$') < 0 || pw == null || pw.length() == 0) {
             return false;
         }
-        int i = VERIFIER.indexOf('$');
-        String salt = VERIFIER.substring(0, i);
-        String want = VERIFIER.substring(i + 1);
+        int i = vf.indexOf('$');
+        String salt = vf.substring(0, i);
+        String want = vf.substring(i + 1);
         if (!constEq(hash(salt, pw), want)) {
             return false;
         }
@@ -75,7 +97,7 @@ final class DevMode {
 
     /** Unlock after a successful fingerprint/face check (the gate is armed only after a correct password). */
     static void unlockBio(Context c) {
-        if (isPlaceholder()) {
+        if (noPassword(c)) {
             return;
         }
         sp(c).edit().putBoolean("on", true).apply();

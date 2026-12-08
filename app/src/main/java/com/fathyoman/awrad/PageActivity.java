@@ -1689,14 +1689,34 @@ public class PageActivity extends Activity {
            text and under every block that follows it. It is read here, once, from the content
            pack, so it lands in the same place every time and after everything else; a page the
            pack has no analysis for draws nothing at all - no heading, no separator, no space. */
-        try {
-            org.json.JSONObject tahlil = ExplainActivity.has(this, pageId)
-                    ? ExplainActivity.load(this, pageId) : null;
-            if (tahlil != null) {
-                addExplain(tahlil);
-            }
-        } catch (Throwable e) {
-            Data.log("tahlil: " + e);
+        /* 1.493: the analysis is read off the UI thread again, the way 1.448 did it, and kept in
+           a small cache so a rebuilt page does not read and parse the same JSON on the main
+           thread. The sequence guard drops a load a rebuilt page has already overtaken. */
+        final String tId = pageId;
+        final int tSeq = ++tahlilSeq;
+        org.json.JSONObject cachedT;
+        synchronized (TAHLIL_CACHE) { cachedT = TAHLIL_CACHE.get(tId); }
+        if (cachedT != null) {
+            try { addExplain(cachedT); } catch (Throwable e) { Data.log("tahlil: " + e); }
+        } else if (ExplainActivity.has(this, tId)) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    final org.json.JSONObject root = ExplainActivity.load(PageActivity.this, tId);
+                    if (root != null) {
+                        synchronized (TAHLIL_CACHE) { TAHLIL_CACHE.put(tId, root); }
+                    }
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (root != null && tSeq == tahlilSeq && !isFinishing()
+                                    && !isDestroyed() && contentBox != null) {
+                                try { addExplain(root); } catch (Throwable e) { Data.log("tahlil: " + e); }
+                            }
+                        }
+                    });
+                }
+            }, "tahlil-load").start();
         }
     }
 
@@ -1712,6 +1732,12 @@ public class PageActivity extends Activity {
      * pack, tahlil/&lt;page&gt;.json, page by page. A page the pack has no analysis for draws no
      * section at all - no heading, no separator, no placeholder, no message.
      */
+    /** 1.493: one parsed analysis per page, read once and reused on every rebuild. */
+    private static final java.util.HashMap<String, org.json.JSONObject> TAHLIL_CACHE =
+            new java.util.HashMap<String, org.json.JSONObject>();
+    /** bumped on every content build so a late load from an older build is dropped. */
+    private int tahlilSeq;
+
     private void addExplain(org.json.JSONObject root) {
         try {
             if (root == null) {

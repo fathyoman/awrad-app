@@ -221,7 +221,7 @@ function card(id){
  var m=byId[id];if(!m)return;SR.style.display='none';
  load(m.f,function(){
   var c=AWC[m.f][id];if(!c)return;
-  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var kk=;var h='<div class="dh"><h2>'+E(c.n)+kk+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
+  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var kk='';var h='<div class="dh"><h2>'+E(c.n)+kk+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
   show(h,c.n);cur={t:'card',a:id};
   var b=V.querySelector('details.bio');if(b)b.open=true;
   V.querySelectorAll('.photos img').forEach(function(im){im.onclick=function(){awlView(im)}});

@@ -43,7 +43,10 @@ public class AwradApp extends Application {
         Publish.track(this);
         try { PrayerAlerts.schedule(this); } catch (Throwable ignored) { }
         // قناة المحتوى: مسح نسخة تالفة قبل أن تُخدَم، ثم فحص القناة في الخلفية (صامت تمامًا)
-        try { ContentChannel.sanitize(getFilesDir(), Update.currentVersionCode(this), Data.contentBase()); } catch (Throwable ignored) { }
+        /* 1.493: the pack is no longer thrown away because the app version moved; the base is the
+           current version so the "other build" check cannot fire, and Data.contentBase() is not
+           read before Data.init (that call used to throw and the whole check was skipped). */
+        try { int vc0 = Update.currentVersionCode(this); ContentChannel.sanitize(getFilesDir(), vc0, vc0); } catch (Throwable ignored) { }
         try { ContentUpdater.checkAsync(this); } catch (Throwable ignored) { }
         registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
             // Fathy 42870090: the app ignores the system font scale and display

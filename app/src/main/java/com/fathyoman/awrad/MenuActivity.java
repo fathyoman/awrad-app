@@ -1582,6 +1582,16 @@ public class MenuActivity extends Activity {
         chev.setTag("c");
         chev.setVisibility(View.GONE);
         row.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+        // 1.493 (Fathy): supervisor-only delete button on the row itself
+        ImageView del = new ImageView(this);
+        del.setImageResource(R.drawable.ic_close);
+        del.setColorFilter(Skin.c(0xFFE06C6C));
+        del.setTag("x");
+        del.setVisibility(View.GONE);
+        del.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26));
+        dlp.setMargins(0, 0, Ui.dp(this, 6), 0);
+        row.addView(del, dlp);
         row.addView(ic, ilp);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -1720,6 +1730,7 @@ public class MenuActivity extends Activity {
             @Override
             public void onClick(View v) {
                 closeDrawer();
+                closeBoard();
                 if (mushaf) {
                     runNative(7);
                     return;
@@ -1805,6 +1816,7 @@ public class MenuActivity extends Activity {
         row.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                closeDrawer();
                 closeBoard();
                 runNative((Integer) n[2]);
             }
@@ -1817,10 +1829,45 @@ public class MenuActivity extends Activity {
         ((TextView) row.findViewWithTag("t")).setText(Data.entryTitle(item, index));
         ImageView ic = (ImageView) row.findViewWithTag("i");
         ic.setImageResource(ROW_ICONS[index % ROW_ICONS.length]);
+        View del = row.findViewWithTag("x");
+        if (del != null) {
+            if (Data.adminSessionActive()) {
+                del.setVisibility(View.VISIBLE);
+                del.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        final String rowId = "e" + item.optString("id");
+                        new ImgBuilder(MenuActivity.this)
+                                .setTitle("حذف: " + Data.entryTitle(item, index))
+                                .setMessage(Data.finalDelete()
+                                        ? "الحذف نهائي: الصف وصفحته بيتشالوا ومفيش نقطة تراجع ترجّعهم."
+                                        : "الصف وصفحته بيتشالوا، وتقدر ترجّعهم من «رجوع لنقطة».")
+                                .setPositiveButton("احذف", new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d, int w) {
+                                        boolean ok = Data.deleteEntryAndPage(rowId);
+                                        Toast.makeText(MenuActivity.this,
+                                                ok ? "اتحذف الصف وصفحته" : "مش قادر: الصفحة مستخدمة في صف تاني",
+                                                Toast.LENGTH_SHORT).show();
+                                        if (ok) {
+                                            refreshDrawerInPlace();
+                                        }
+                                    }
+                                })
+                                .setNegativeButton("إلغاء", null)
+                                .show();
+                    }
+                });
+            } else {
+                del.setVisibility(View.GONE);
+                del.setOnClickListener(null);
+            }
+        }
         row.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 closeDrawer();
+                closeBoard();
                 openEntry(item);
             }
         });

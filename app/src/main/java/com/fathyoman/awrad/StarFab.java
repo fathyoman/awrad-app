@@ -636,7 +636,7 @@ public final class StarFab {
         panel.setVisibility(View.GONE);
         final android.widget.ImageView star=new android.widget.ImageView(a);star.setImageResource(R.drawable.ic_star);star.setColorFilter(gold);star.setScaleType(android.widget.ImageView.ScaleType.CENTER);
         StarBtn sb=new StarBtn(a,false);star.setBackground(sb);star.setColorFilter(sb.iconColor());star.setPadding(Ui.dp(a,14),Ui.dp(a,14),Ui.dp(a,14),Ui.dp(a,14));
-        star.setContentDescription("Menu");
+        star.setContentDescription("أزرار النجمة");
         FrameLayout.LayoutParams sp=new FrameLayout.LayoutParams(Ui.dp(a,StarBtn.SIZE_DP),Ui.dp(a,StarBtn.SIZE_DP));sp.gravity=Gravity.BOTTOM|Gravity.LEFT;
         star.setAlpha(1f); // 49258519 (via parent): big solid star like the target home
         wrap.addView(star,sp);
@@ -665,7 +665,7 @@ public final class StarFab {
                     star.setOnClickListener(new View.OnClickListener(){ public void onClick(View v2){
                         ToolsActivity.runWeb(js);
                         star.setImageResource(R.drawable.ic_star);
-                        star.setContentDescription("Menu");
+                        star.setContentDescription("أزرار النجمة");
                         star.setOnClickListener(starToggle);
                     }});
                     watchWebScroll(star, starToggle);
@@ -680,7 +680,7 @@ public final class StarFab {
                     }});
                     AutoScroll.onStop=new Runnable(){ public void run(){
                         star.setImageResource(R.drawable.ic_star);
-                        star.setContentDescription("Menu");
+                        star.setContentDescription("أزرار النجمة");
                         star.setOnClickListener(starToggle);
                     }};
                 }
@@ -710,7 +710,7 @@ public final class StarFab {
                         h.postDelayed(poll[0], 1500);
                     } else {
                         star.setImageResource(R.drawable.ic_star);
-                        star.setContentDescription("Menu");
+                        star.setContentDescription("أزرار النجمة");
                         star.setOnClickListener(starToggle);
                     }
                 }
