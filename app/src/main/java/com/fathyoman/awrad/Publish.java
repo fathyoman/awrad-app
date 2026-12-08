@@ -299,6 +299,17 @@ public final class Publish {
                     out.put("m|" + ln, canon(la));
                 }
             }
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows != null) {
+                Iterator<String> it = rows.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    String rel = rows.optString(rid, "");
+                    if (rel.length() > 0) {
+                        out.put("ri|" + rid, rel);
+                    }
+                }
+            }
             JSONObject styles = overlay.optJSONObject("styles");
             if (styles != null) {
                 Iterator<String> it = styles.keys();
@@ -753,6 +764,8 @@ public final class Publish {
             sub(ov, "theme").put(part[1], v);
         } else if ("f".equals(part[0]) && v instanceof String) {
             Data.setFabOrder((String) v);
+        } else if ("ri".equals(part[0]) && v instanceof String) {
+            sub(ov, "rows").put(part[1], v);
         } else if ("st".equals(part[0]) && v instanceof JSONObject) {
             sub(sub(ov, "styles"), part[1]).put(part[2], v);
         }
@@ -789,6 +802,10 @@ public final class Publish {
             }
         } else if ("f".equals(part[0])) {
             Data.setFabOrder("");
+        } else if ("ri".equals(part[0])) {
+            if (ov.optJSONObject("rows") != null) {
+                ov.getJSONObject("rows").remove(part[1]);
+            }
         } else if ("st".equals(part[0])) {
             JSONObject so = ov.optJSONObject("styles") == null ? null : ov.getJSONObject("styles").optJSONObject(part[1]);
             if (so != null) {

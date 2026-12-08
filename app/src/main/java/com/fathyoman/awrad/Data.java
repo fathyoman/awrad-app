@@ -1098,6 +1098,41 @@ public final class Data {
         save();
     }
 
+    /** 1.489: a row's own picture, picked from the phone, published as ri|<rowId>. */
+    public static String rowImage(String rowId) {
+        try {
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows == null || rowId == null || rowId.length() == 0) {
+                return null;
+            }
+            String rel = rows.optString(rowId, "");
+            return rel.length() == 0 ? null : rel;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static void setRowImage(String rowId, String rel) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows == null) {
+                rows = new JSONObject();
+                overlay.put("rows", rows);
+            }
+            if (rel == null || rel.length() == 0) {
+                rows.remove(rowId);
+            } else {
+                rows.put(rowId, rel);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
     /** 1.489: a block's own look (bold / size / colour), published as st|page|index. */
     public static JSONObject blockStyle(String pageId, int index) {
         try {

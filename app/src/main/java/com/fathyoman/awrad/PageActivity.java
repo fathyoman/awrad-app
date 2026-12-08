@@ -3829,6 +3829,7 @@ public class PageActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        AdminFab.rowImageResult(this, req, res, data);
         if (req == REQ_PDF) {
             if (res != RESULT_OK || data == null || data.getData() == null) {
                 return;

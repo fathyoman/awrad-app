@@ -2242,6 +2242,7 @@ public class MenuActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         ToolsActivity.inlineResult(req, res, data);
+        AdminFab.rowImageResult(this, req, res, data);
         super.onActivityResult(req, res, data);
     }
 

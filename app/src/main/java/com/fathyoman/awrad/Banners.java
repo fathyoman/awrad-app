@@ -839,6 +839,11 @@ public final class Banners {
             boolean isSec = item != null && item.optJSONArray("children") != null
                     && item.optJSONArray("children").length() > 0;
             String imgc = item == null ? "" : item.optString("title", "");
+            /* 1.489 (Fathy): a row the supervisor gave its own picture keeps that picture. */
+            String ownRowPic = Data.rowImage(idc);
+            if (ownRowPic != null) {
+                imgc = ownRowPic;
+            }
             Bitmap own = null;
             boolean isBanner = false;
             int rowW = 0;
@@ -851,6 +856,11 @@ public final class Banners {
                 if (imgc.length() > 0 && !drawnInstead) {
                     own = Img.getSized(a, imgc, rowW);
                     isBanner = own != null;
+                    if (ownRowPic != null && own != null && own.getWidth() > 0) {
+                        // the row takes the new picture's own proportions instead of a fixed height
+                        rowH = Math.max(Ui.dp(a, 40), rowW * own.getHeight() / own.getWidth());
+                        lp.height = rowH;
+                    }
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {

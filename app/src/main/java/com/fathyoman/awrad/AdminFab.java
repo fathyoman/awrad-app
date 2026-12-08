@@ -477,6 +477,54 @@ public final class AdminFab {
                 .show();
     }
 
+    // ---------------------------------------------------------------- row picture
+
+    static final int REQ_ROW_IMAGE = 41;
+    private static String pendingRowImage;
+
+    /** Opens the phone's picture picker for one row; the result comes back through rowImageResult. */
+    private static void startRowImagePick(Activity a, String rowId) {
+        pendingRowImage = rowId;
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            a.startActivityForResult(i, REQ_ROW_IMAGE);
+        } catch (Throwable e) {
+            pendingRowImage = null;
+            Toast.makeText(a, "مفيش تطبيق صور", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Called from onActivityResult by the screens that show rows. */
+    public static void rowImageResult(Activity a, int req, int res, Intent data) {
+        if (req != REQ_ROW_IMAGE) {
+            return;
+        }
+        String rid = pendingRowImage;
+        pendingRowImage = null;
+        if (rid == null || res != Activity.RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        android.net.Uri uri = data.getData();
+        String ext = "png";
+        String mime = a.getContentResolver().getType(uri);
+        if (mime != null && mime.indexOf('/') > 0 && mime.indexOf('/') < mime.length() - 1) {
+            String e = mime.substring(mime.indexOf('/') + 1).toLowerCase(java.util.Locale.US);
+            if (e.equals("jpeg") || e.equals("jpg") || e.equals("png") || e.equals("webp")) {
+                ext = e;
+            }
+        }
+        String rel = Data.copyOverlayImage(rid, "row", uri, ext);
+        if (rel == null) {
+            Toast.makeText(a, "مقدرتش أقرا الصورة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Data.setRowImage(rid, rel);
+        Toast.makeText(a, "اتغيرت صورة الصف. التراجع متاح.", Toast.LENGTH_SHORT).show();
+        a.recreate();
+    }
+
     // ---------------------------------------------------------------- entries
 
     /** Long-press menu for one list entry during an admin session. */
@@ -492,6 +540,11 @@ public final class AdminFab {
         items.add(Data.isPinned(id) ? "إلغاء التثبيت" : "تثبيت في الأعلى");
         if (Data.canUndo()) {
             items.add("تراجع عن آخر تعديل");
+        }
+        if (Data.rowImage(id) != null) {
+            items.add("استعادة صورة الصف");
+        } else {
+            items.add("غيّر صورة الصف");
         }
         items.add("حذف الصف والصفحة");
         final String[] arr = items.toArray(new String[0]);
@@ -513,6 +566,15 @@ public final class AdminFab {
                             Data.setPinned(id, choice.equals("تثبيت في الأعلى"));
                         } else if (choice.equals("تراجع عن آخر تعديل")) {
                             Data.undo();
+                        } else if (choice.equals("غيّر صورة الصف")) {
+                            startRowImagePick(a, id);
+                        } else if (choice.equals("استعادة صورة الصف")) {
+                            Data.setRowImage(id, null);
+                            Toast.makeText(a, "رجعت صورة الصف الأصلية. التراجع متاح.",
+                                    Toast.LENGTH_SHORT).show();
+                            if (refresh != null) {
+                                refresh.run();
+                            }
                         } else if (choice.equals("حذف الصف والصفحة")) {
                             deleteRowDialog(a, item, refresh);
                             return;
