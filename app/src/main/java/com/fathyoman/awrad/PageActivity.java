@@ -1638,28 +1638,6 @@ public class PageActivity extends Activity {
             addRelics();
         }
         addGharib();
-        /* 1.448 (speed): the explain block is read off the UI thread and added after the first
-           frame; the sequence guard drops a load that a rebuilt page has already overtaken. */
-        final String exId = pageId;
-        final int exSeq = ++explainSeq;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                final org.json.JSONObject root = ExplainActivity.has(PageActivity.this, exId)
-                        ? ExplainActivity.load(PageActivity.this, exId) : null;
-                if (root == null) {
-                    return;
-                }
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (exSeq == explainSeq && contentBox != null) {
-                            addExplain(root);
-                        }
-                    }
-                });
-            }
-        }, "explain-load").start();
         addNames();
         if (gallery.size() + pendingPhotos >= 3) {
             TextView dlAll = Ui.chip(this, "تنزيل كل الصور على الجهاز", 0xFF2E6F5E);
@@ -1707,6 +1685,19 @@ public class PageActivity extends Activity {
             empty.setPadding(0, Ui.dp(this, 40), 0, 0);
             contentBox.addView(empty);
         }
+        /* 1.492 (Fathy 77088178): the analysis is the last block of the page, under the wird
+           text and under every block that follows it. It is read here, once, from the content
+           pack, so it lands in the same place every time and after everything else; a page the
+           pack has no analysis for draws nothing at all - no heading, no separator, no space. */
+        try {
+            org.json.JSONObject tahlil = ExplainActivity.has(this, pageId)
+                    ? ExplainActivity.load(this, pageId) : null;
+            if (tahlil != null) {
+                addExplain(tahlil);
+            }
+        } catch (Throwable e) {
+            Data.log("tahlil: " + e);
+        }
     }
 
     /**
@@ -1716,9 +1707,10 @@ public class PageActivity extends Activity {
      * Hidden from readers until gharib/index.json says publish (admins always see it).
      */
     /**
-     * 1.425 (Fathy): the page's explanation sits inside the wird page itself, right under
-     * «معاني الكلمات», for every reader, read from analysis/&lt;page&gt;.json shipped in the app.
-     * No button, no admin session, no content pack.
+     * 1.492 (Fathy 77088178): the page's analysis («التحليل») is the last block of the wird page,
+     * under its text and everything that follows it, for every reader. It comes from the content
+     * pack, tahlil/&lt;page&gt;.json, page by page. A page the pack has no analysis for draws no
+     * section at all - no heading, no separator, no placeholder, no message.
      */
     private void addExplain(org.json.JSONObject root) {
         try {
@@ -1754,7 +1746,6 @@ public class PageActivity extends Activity {
                 return;
             }
             JSONArray its = d.optJSONArray("items");
-            final JSONArray un = d.optJSONArray("un");
             // Fathy 61290447 + 61313551: readers get the block when the page has at least one
             // card, draft or not. A page that carries only the "unconfirmed" word list shows
             // nothing to a reader instead of a bare title. Admins still see everything.
@@ -1871,11 +1862,7 @@ public class PageActivity extends Activity {
                     });
                     card.addView(more);
                 }
-                TextView sr = Ui.text(this, ((qeel && !it.optString("s").contains("مخطوطة")) ? "من الإنترنت، المصدر: " : "المصدر: ") + it.optString("s")
-                        + (qeel && it.optString("url").length() > 0 ? "\n" + it.optString("url") : ""), 12f, 0xFF5A6B64);
-                sr.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                sr.setTextDirection(View.TEXT_DIRECTION_RTL);
-                card.addView(sr);
+                // Fathy: no source line on any card, whatever the source (1.491 review).
                 if (admin) {
                     TextView ed = Ui.textImg(this, "تعديل ▾", 14f, 0xFF0E5A44);
                     ed.setTypeface(tf, Typeface.BOLD);
@@ -1905,30 +1892,8 @@ public class PageActivity extends Activity {
                 dis.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 4));
                 contentBox.addView(dis);
             }
-            if ((un != null && un.length() > 0) || admin) {
-                StringBuilder sb = new StringBuilder("غير مؤكد (لم يُتأكد من معناها بعد): ");
-                for (int i = 0; un != null && i < un.length(); i++) {
-                    sb.append(i > 0 ? "، " : "").append(un.optString(i));
-                }
-                if (admin) {
-                    sb.append("\n(اضغط هنا لتعديل القائمة أو إضافة معنى لكلمة منها)");
-                }
-                TextView u = Ui.text(this, sb.toString(), Math.max(14f, base - 4f), 0xFF7A6A52);
-                u.setTypeface(tf);
-                u.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                u.setTextDirection(View.TEXT_DIRECTION_RTL);
-                u.setLineSpacing(0, 1.35f);
-                u.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 24));
-                if (admin) {
-                    u.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            gharibUnMenu();
-                        }
-                    });
-                }
-                contentBox.addView(u);
-            }
+            // Fathy: the "غير مؤكد" line and its word list are gone from the page.
+            // The words stay in the data (un) and in the admin tools; readers never see them.
             addGharibNotice(tf, base);
         } catch (Exception e) {
             Data.log("gharib " + pageId + ": " + e);
@@ -2068,10 +2033,7 @@ public class PageActivity extends Activity {
                 m.setTextDirection(View.TEXT_DIRECTION_RTL);
                 m.setLineSpacing(0, 1.35f);
                 card.addView(m);
-                TextView sr = Ui.text(this, "المصدر: " + it.optString("s") + (it.optInt("u", 0) > 0 ? "  (غير مؤكد)" : ""), 12f, 0xFF5A6B64);
-                sr.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-                sr.setTextDirection(View.TEXT_DIRECTION_RTL);
-                card.addView(sr);
+                // Fathy: no source line on any card (1.491 review).
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 lp.setMargins(Ui.dp(this, 12), Ui.dp(this, 5), Ui.dp(this, 12), Ui.dp(this, 5));
@@ -4135,8 +4097,6 @@ public class PageActivity extends Activity {
     private final java.util.List<String> gallerySrc = new java.util.ArrayList<String>();
     private final java.util.List<Integer> galleryIdx = new java.util.ArrayList<Integer>();
     private int fillGen;
-    /** Bumped on every fillContent so a slow explain load cannot land on a newer page. */
-    private int explainSeq;
     private static final java.util.concurrent.ExecutorService PHOTO_POOL =
             java.util.concurrent.Executors.newFixedThreadPool(3);
 

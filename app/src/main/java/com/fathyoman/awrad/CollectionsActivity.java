@@ -333,8 +333,6 @@ public class CollectionsActivity extends Activity {
         StringBuilder b = new StringBuilder();
         b.append("الاسم: ").append(Data.pageLabel(id)).append("\n");
         b.append("المعرّف: ").append(id).append("\n");
-        b.append("المصدر: نص التطبيق الأصلي").append(Data.pageEdited(id) ? " (مع تعديلات من مركز التحرير)" : "")
-                .append("\n");
         if (page != null) {
             JSONArray blocks = page.optJSONArray("texts");
             b.append("عدد الفقرات: ").append(blocks == null ? 0 : blocks.length()).append("\n");

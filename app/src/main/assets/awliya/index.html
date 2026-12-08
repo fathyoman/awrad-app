@@ -180,8 +180,7 @@ details>*:not(summary){padding-left:14px;padding-right:14px}
 <script>
 (function(){
 var E=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')};
-/* KHILAF: «خلاف في المصادر» is a badge on the card, not part of the name (1.424) */
-var KHILAF='<span class="khilaf">خلاف في المصادر</span>';
+
 var V=document.getElementById('v'),T=document.getElementById('tt'),Q=document.getElementById('q'),SR=document.getElementById('sr');
 var stack=[],cur=null,byId={},secOf={};
 /* admin card delete (edit A): the app keeps a local list of deleted ids (AwlBridge); every render skips them, so packs/updates cannot bring them back */
@@ -196,7 +195,7 @@ var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 bq();build();
 var AR=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];function an(n){return String(n).replace(/\d/g,function(d){return AR[+d]})}
 function thumb(c){return c[3]?'<img loading="lazy" decoding="async" src="img/'+c[3]+'.webp" alt="">':E((c[1]||'').replace(/^(الشيخ|السيد|السيدة|الإمام|سيدي|الأمير|الحاج|مولانا)\s+/,'').charAt(0))}
-function row(c){var b='<button class="rw" onclick="awlGo(\''+c[0]+'\')"><span class="th">'+thumb(c)+'</span><span class="tx"><span class="t">'+E(c[1])+(c[4]?' '+KHILAF:'')+'</span>'+(c[2]?'<span class="s">'+E(c[2])+'</span>':'')+'</span><span class="ch">‹</span></button>';
+function row(c){var b='<button class="rw" onclick="awlGo(\''+c[0]+'\')"><span class="th">'+thumb(c)+'</span><span class="tx"><span class="t">'+E(c[1])+'</span>'+(c[2]?'<span class="s">'+E(c[2])+'</span>':'')+'</span><span class="ch">‹</span></button>';
  return (ADM&&/^[\w.-]+$/.test(c[0]))?'<div class="rwx">'+b+'<button class="dxb" aria-label="حذف البطاقة" onclick="awlDel(\''+c[0]+'\')">'+TRASH+'</button></div>':b}
 function star(){return '<svg viewBox="0 0 100 100"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".6" stop-color="#d8b45a"/><stop offset="1" stop-color="#9c7a2c"/></linearGradient></defs><g fill="none" stroke="url(#gg)" stroke-width="2"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="30" stroke-opacity=".5"/><circle cx="50" cy="50" r="10" fill="url(#gg)" stroke="none"/></g></svg>'}
 function show(html,title,keep){V.innerHTML=html;T.textContent=title;if(!keep)window.scrollTo(0,0)}
@@ -222,7 +221,7 @@ function card(id){
  var m=byId[id];if(!m)return;SR.style.display='none';
  load(m.f,function(){
   var c=AWC[m.f][id];if(!c)return;
-  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var kk=(byId[id]&&byId[id].k)?' '+KHILAF:'';var h='<div class="dh"><h2>'+E(c.n)+kk+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
+  var cf=(typeof AWCONF!=='undefined')?AWCONF[id]:'';var chp='';if(cf&&cf!=='high'){chp='<div class="chips"><span class="chip warn">قيد المراجعة</span>'+((cf==='needs_review'||cf==='low')?'<span class="chip dis">توثيق غير مكتمل</span>':'')+'</div>';}var kk=;var h='<div class="dh"><h2>'+E(c.n)+kk+'</h2>'+(c.s?'<div class="sb">'+E(c.s)+'</div>':'')+(c.l?'<div class="ln">'+E(c.l)+'</div>':'')+chp+'<div class="orn"></div></div><div class="dc cards">'+c.h+'</div>';
   show(h,c.n);cur={t:'card',a:id};
   var b=V.querySelector('details.bio');if(b)b.open=true;
   V.querySelectorAll('.photos img').forEach(function(im){im.onclick=function(){awlView(im)}});

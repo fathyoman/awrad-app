@@ -63,6 +63,14 @@ public final class Data {
         overlayDir.mkdirs();
         overlayFile = new File(overlayDir, "overlay.json");
         undoDir = new File(overlayDir, "undo");
+        // 1.492 (Fathy 77088178): the old page explanations are gone from the app and nothing
+        // reads them any more. A copy an older content pack installed sits in
+        // files/content/analysis and would never be shown; delete it once so no old text is
+        // left on the device. The new analysis is files/content/tahlil/<page>.json.
+        File oldAnalysis = new File(new File(app.getFilesDir(), "content"), "analysis");
+        if (oldAnalysis.exists()) {
+            deleteRec(oldAnalysis);
+        }
         try {
             try {
             root = new JSONObject(readAsset("pages2.json"));

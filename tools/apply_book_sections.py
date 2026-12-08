@@ -48,6 +48,16 @@ MINHAJ = [
     ('mn10', 'm310', 'ياإلهنا وإله كل شيء يا الله'),
     ('mn11', 'm311', 'السلسلة العلية'),
     ('mn14', 'm314', 'المنفرجة الباهرة'),
+    ('mn15', 'm381', 'صفحة ١٤'),
+    ('mn16', 'm382', 'صفحة ١٥'),
+    ('mn17', 'm383', 'صفحة ١٦'),
+    ('mn18', 'm384', 'صفحة ١٧ — حزب العناية لمن رام الكفاية'),
+    ('mn19', 'm385', 'صفحة ١٨'),
+    ('mn20', 'm386', 'صفحة ١٩'),
+    ('mn21', 'm387', 'صفحة ٢٠'),
+    ('mn22', 'm388', 'صفحة ٢١'),
+    ('mn23', 'm389', 'صفحة ٢٢'),
+    ('mn24', 'm390', 'صفحة ٢٣'),
     ('mn25', 'm319', 'النسبة الأحمدية'),
     ('mn37', 'm324', 'المحتويات'),
 ]
@@ -55,6 +65,8 @@ MINHAJ = [
 MANWAL = [
     ('mwt01', 'm331', 'مقدمة المنوال'),
     ('mw08', 'm336', 'الوصية الإخلاصية لمن أراد الولاية الربانية'),
+    ('mw09', 'm391', 'صفحة ٧'),
+    ('mw10', 'm392', 'صفحة ٨'),
     ('mw13', 'm339', 'ختام الحضرة'),
     ('mw15', 'm340', 'ورد التلقين'),
     ('mw16', 'm341', 'التغني'),
@@ -80,10 +92,11 @@ ZIKR = ('mwt08', 'mw19')
 # page id -> the pages whose text continues it. Their text is appended to the topic page
 # (in printed order) and their own page entry is dropped, so the text is reachable once,
 # from the topic row, and does not come back as a second search hit.
+# The twelve printed pages that used to be folded in here (mn15-mn18, mn19-mn24, mw09,
+# mw10) keep their own page entry again - tools/restore_book_pages.py puts them back in
+# the map and they have a row of their own below - so nothing is merged into mn14, aa18
+# or mw08 any more: merging them would show the same words twice.
 MERGE = {
-    'mn14': ['mn15', 'mn16', 'mn17'],                      # المنفرجة الباهرة, ص14-16
-    'aa18': ['mn19', 'mn20', 'mn21', 'mn22', 'mn23', 'mn24'],  # حزب العناية, ص18-23 (row m26)
-    'mw08': ['mw09', 'mw10'],                              # الوصية الإخلاصية, ص9-10
     'mn08': ['mn09'],                                      # وصل, ص8
     'mn11': ['mn12', 'mn13'],                              # السلسلة العلية, ص11-12
     'mn25': ['mn26', 'mn27', 'mn28'],                      # النسبة الأحمدية, ص25-27
@@ -92,7 +105,6 @@ MERGE = {
 # page entries whose text already sits inside a topic page above: the standalone entry is
 # a second copy of the same words, so it is dropped and the text stays reachable once.
 DUPLICATE_PAGES = [
-    'mn18',                  # حزب العناية ص17: same body as aa18, its 41 extra chars spliced below
     'mw17', 'mw18',          # inside mwt07 التوسل بأهل الخير
     'mw20', 'mw21', 'mw22',  # inside mwt11 الصوفية
     'mw24', 'mw25',          # inside mwt12 المنظومة
@@ -361,7 +373,9 @@ for pid, rid, label in ROWS:
     row.update({
         'id': rid,
         'geom': {'h': 100.0, 'mt': 10.0, 'mb': 10.0},
-        'title': 'img/book_%s.webp' % rid,
+        'title': ('img/book_%s.webp' % rid
+                  if os.path.exists(os.path.join(A, 'img', 'book_%s.webp' % rid))
+                  else label),
         'page': pid,
     })
     row.pop('children', None)

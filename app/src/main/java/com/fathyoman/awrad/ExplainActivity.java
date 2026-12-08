@@ -14,7 +14,6 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -23,33 +22,36 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 
 /**
- * «الشرح»: reads analysis/&lt;page_id&gt;.json (shipped assets first, content pack second) and shows
- * the overview, the titled sections, the virtue, the reading adab and the open questions of one
- * page, with the sources under each block. Sentences that start with «استنتاج:» are marked as our
- * own inference. Nothing here is typed religious text: the words come from the file, and harakat
- * outside ﴿﴾ are dropped on the way to the screen.
+ * «التحليل»: one page's analysis, read from the content pack at tahlil/&lt;page_id&gt;.json.
  *
- * 1.425 (Fathy): the explanation is no longer a separate screen behind a button. The same blocks
- * are drawn inside the wird page itself, under «معاني الكلمات», for every reader; the activity is
- * kept only as a thin wrapper around the shared renderer.
+ * 1.492 (Fathy 77088178): the old explanations are gone - not shipped in the app, not read
+ * from anywhere, and an old copy left in the content dir is deleted at start (Data.init).
+ * The new analysis travels page by page in the content pack and carries only what the page
+ * shows: an intro paragraph, then titled sections in file order.
+ *
+ *   {"page_id":"a444", "title":"…", "intro":"…",
+ *    "sections":[{"title":"…","paragraphs":["…","…"]}]}
+ *
+ * RTL, the page's own typeface, no source line under anything. A page with no file shows no
+ * section at all: no heading, no placeholder, no message.
  */
 public class ExplainActivity extends Activity {
 
     static final String EXTRA_PAGE = "page";
+    /** the pack directory that carries the per-page analysis */
+    static final String DIR = "tahlil/";
     private static final int BG = 0xFF0F1F1A;
     private static final int INK = 0xFFF5F0E1;
     private static final int GOLD = 0xFFC9A227;
-    private static final int SRC = 0xFF8FB8A8;
     private static final int INFER = 0xFFE8A04C;
-    /* 1.425 (Fathy): drawn inside the light wird page the explanation needs dark ink; the same
-       renderer keeps its own light-on-dark colours when it opens as its own screen. */
+    /* drawn inside the light wird page the explanation needs dark ink; the same renderer keeps
+       its own light-on-dark colours when it opens as its own screen. */
     private static boolean LIGHT = false;
     private static int gold() { return LIGHT ? 0xFF8A5A00 : GOLD; }
     private static int ink() { return LIGHT ? 0xFF1A1A1A : INK; }
-    private static int src() { return LIGHT ? 0xFF6B6257 : SRC; }
     private static int infer() { return LIGHT ? 0xFFB35300 : INFER; }
 
-    /** true when a file for this page exists in the pack or the assets. */
+    /** true when the pack carries an analysis file for this page. */
     static boolean has(Context c, String pageId) {
         String path = pathOf(pageId);
         if (path == null) {
@@ -71,7 +73,7 @@ public class ExplainActivity extends Activity {
         if (pageId == null || !pageId.matches("[A-Za-z0-9_\\-]{1,64}")) {
             return null;
         }
-        return "analysis/" + pageId + ".json";
+        return DIR + pageId + ".json";
     }
 
     /** the page's analysis file, or null when it has none. */
@@ -103,7 +105,7 @@ public class ExplainActivity extends Activity {
             String id = getIntent().getStringExtra(EXTRA_PAGE);
             JSONObject root = load(this, id);
             if (root == null) {
-                Toast.makeText(this, "لا شرح لهذه الصفحة", Toast.LENGTH_SHORT).show();
+                // no analysis for this page: nothing to show, and nothing said about it
                 finish();
                 return;
             }
@@ -124,7 +126,6 @@ public class ExplainActivity extends Activity {
             fill(this, box, root, id);
         } catch (Throwable e) {
             Data.saveCrash(e);
-            Toast.makeText(this, "تعذر فتح الشرح", Toast.LENGTH_SHORT).show();
             finish();
         }
     }
@@ -140,44 +141,20 @@ public class ExplainActivity extends Activity {
         if (title == null) {
             title = Data.pageLabel(id);
         }
-        addText(c, box, "الشرح: " + title, 22f, gold(), true, 0);
-        group(c, box, "نظرة عامة", root.opt("overview"));
+        addText(c, box, "التحليل: " + title, 22f, gold(), true, 0);
+        // أول فقرة هي المقدمة: تظهر بلا عنوان، قبل أي قسم
+        String intro = first(root, "intro");
+        if (intro != null) {
+            addBody(c, box, intro);
+        }
         JSONArray secs = root.optJSONArray("sections");
-        if (secs != null) {
-            for (int i = 0; i < secs.length(); i++) {
-                group(c, box, null, secs.opt(i));
-            }
-        }
-        group(c, box, "الفضل", root.opt("virtue"));
-        group(c, box, "آداب القراءة", root.opt("reading_adab"));
-        group(c, box, "أسئلة مفتوحة", root.opt("open_questions"));
-        // 1.432 (Fathy): the heading reads «أسماء» only. The JSON key stays names_talismans.
-        group(c, box, "أسماء", root.opt("names_talismans"));
-    }
-
-    /** one labelled group: a string, an object, or an array of either. */
-    private static void group(Context c, LinearLayout box, String label, Object o) {
-        if (o == null || o == JSONObject.NULL) {
-            return;
-        }
-        // 1.430 (Fathy): an empty array is not null, so the label used to be drawn over nothing.
-        if (o instanceof org.json.JSONArray && ((org.json.JSONArray) o).length() == 0) {
-            return;
-        }
-        if (label != null) {
-            addText(c, box, label, 19f, gold(), true, Ui.dp(c, 22));
-        }
-        if (o instanceof JSONArray) {
-            JSONArray a = (JSONArray) o;
-            for (int i = 0; i < a.length(); i++) {
-                block(c, box, a.opt(i), label != null);
-            }
-        } else {
-            block(c, box, o, label != null);
+        for (int i = 0; secs != null && i < secs.length(); i++) {
+            section(c, box, secs.opt(i));
         }
     }
 
-    private static void block(Context c, LinearLayout box, Object o, boolean underLabel) {
+    /** one titled section: «title» then its paragraphs, in the order the file gives them. */
+    private static void section(Context c, LinearLayout box, Object o) {
         if (o instanceof String) {
             addBody(c, box, (String) o);
             return;
@@ -186,57 +163,21 @@ public class ExplainActivity extends Activity {
             return;
         }
         JSONObject j = (JSONObject) o;
-        String t = first(j, "title", "heading", "span", "question", "name");
+        String t = first(j, "title");
         if (t != null) {
-            addText(c, box, t, underLabel ? 17f : 19f, underLabel ? ink() : gold(), true,
-                    Ui.dp(c, underLabel ? 14 : 22));
+            addText(c, box, t, 19f, gold(), true, Ui.dp(c, 22));
         }
-        String body = first(j, "text", "body", "content", "t", "a");
-        if (body != null) {
-            addBody(c, box, body);
-        }
-        String tried = first(j, "tried");
-        if (tried != null) {
-            addBody(c, box, "ما جرى البحث فيه: " + tried);
-        }
-        for (String k : new String[]{"items", "points", "paragraphs"}) {
-            JSONArray a = j.optJSONArray(k);
-            if (a != null) {
-                for (int i = 0; i < a.length(); i++) {
-                    block(c, box, a.opt(i), true);
-                }
+        JSONArray ps = j.optJSONArray("paragraphs");
+        for (int i = 0; ps != null && i < ps.length(); i++) {
+            Object p = ps.opt(i);
+            if (p instanceof String) {
+                addBody(c, box, (String) p);
             }
         }
-        sources(c, box, j);
-    }
-
-    private static void sources(Context c, LinearLayout box, JSONObject j) {
-        Object s = j.opt("sources");
-        if (s == null) {
-            s = j.opt("source");
-        }
-        if (s == null) {
-            s = j.opt("refs");
-        }
-        if (s == null || s == JSONObject.NULL) {
-            return;
-        }
-        StringBuilder sb = new StringBuilder();
-        if (s instanceof JSONArray) {
-            JSONArray a = (JSONArray) s;
-            for (int i = 0; i < a.length(); i++) {
-                Object e = a.opt(i);
-                String line = e instanceof JSONObject
-                        ? first((JSONObject) e, "name", "title", "text", "ref", "source") : String.valueOf(e);
-                if (line != null && line.length() > 0) {
-                    sb.append(sb.length() > 0 ? "؛ " : "").append(line);
-                }
-            }
-        } else {
-            sb.append(String.valueOf(s));
-        }
-        if (sb.length() > 0) {
-            addText(c, box, "المصدر: " + sb, 14f, src(), false, Ui.dp(c, 4));
+        // a section that carries one paragraph in «text» instead of a list
+        String one = first(j, "text");
+        if (one != null) {
+            addBody(c, box, one);
         }
     }
 
@@ -300,15 +241,20 @@ public class ExplainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
-    /** drops harakat (U+064B-0652, U+0670) outside ﴿ ﴾; the same rule as the build gate. */
+    /**
+     * drops harakat (U+064B-0652, U+0670) outside the quotes that carry the wird's own words:
+     * ﴿ ﴾ for a verse and « » for a quoted passage. The tashkeel inside those guides the
+     * reading, so it stays; outside them the old rule holds unchanged.
+     * 1.492 (Fathy): «» joined ﴿﴾ because the new analysis quotes the wird text in «...».
+     */
     static String clean(String s) {
         StringBuilder out = new StringBuilder(s.length());
         boolean inside = false;
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
-            if (c == '\uFD3F') {
+            if (c == '\uFD3F' || c == '\u00AB') {
                 inside = true;
-            } else if (c == '\uFD3E') {
+            } else if (c == '\uFD3E' || c == '\u00BB') {
                 inside = false;
             } else if (!inside && ((c >= '\u064B' && c <= '\u0652') || c == '\u0670')) {
                 continue;

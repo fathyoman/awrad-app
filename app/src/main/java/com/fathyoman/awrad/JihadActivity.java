@@ -605,9 +605,6 @@ public class JihadActivity extends Activity {
         TextView t = Ui.text(this, title, 14f, Theme.text());
         t.setTypeface(Data.typeface(), Typeface.BOLD);
         w.addView(t);
-        TextView s = Ui.text(this, "المصدر: " + src, 11.5f, Theme.textDim());
-        s.setPadding(0, Ui.dp(this, 2), 0, 0);
-        w.addView(s);
         TextView b = Ui.text(this, body, 14.5f, Theme.text());
         b.setTypeface(Data.typeface());
         b.setLineSpacing(0, 1.25f);

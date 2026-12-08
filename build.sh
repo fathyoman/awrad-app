@@ -42,6 +42,9 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 echo "== book sections"
 # The two delivered books (المنهاج النوراني / المنوال الرباني) shipped as pages with no
 # menu row, so nothing opened them; this puts a section row per book on the menu.
+# restore_book_pages.py runs first: it puts back the twelve printed pages the merge had
+# folded into their topic page, so each one has a page entry and a row of its own again.
+python3 tools/restore_book_pages.py .
 python3 tools/apply_book_sections.py .
 
 echo "== integrity manifest"
