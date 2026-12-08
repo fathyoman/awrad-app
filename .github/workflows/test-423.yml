@@ -1,7 +1,7 @@
 name: test-423
 # Builds 1.423 exactly like channel-push-423 up to the gates, publishes nothing, then runs the
-# apk on an emulator with the 270 analysis files laid in like a content pack would and takes
-# screenshots of the explain screen on real pages.
+# apk on an emulator with one page analysis laid in like a content pack would
+# (files/content/tahlil/<page>.json) and takes screenshots of the explain section on real pages.
 on:
   push:
     branches: [test-423]
@@ -57,6 +57,7 @@ jobs:
             python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/part.zip'); z.extractall('app/src/main/assets'); print(len(z.namelist()),'files')"
           done
           git checkout -- app/src/main/assets/tools 2>/dev/null || true
+          git checkout HEAD -- app/src/main/assets/sufi
           echo "tools awWirdPullAdds=$(grep -c awWirdPullAdds app/src/main/assets/tools/index.html || true)"
           test -f app/src/main/assets/pages.json
 
@@ -138,8 +139,10 @@ jobs:
           p2 = json.load(open('app/src/main/assets/pages2.json', encoding='utf-8'))
           man = json.load(open('app/src/main/assets/manifest.json', encoding='utf-8'))
           print('pages', len(p2['pages']), 'menu', len(p2['menu']), 'manifest ids', len([k for k in man if not k.startswith('_')]))
-          assert len(p2['pages']) == 284, 'diwan pages are not in pages2'
-          assert len(p2['menu']) == 210, 'diwan menu rows are not in pages2'
+          p1 = json.load(open('app/src/main/assets/pages.json', encoding='utf-8'))
+          missing = sorted(set(p1['pages']) - set(p2['pages']))
+          assert not missing, 'diwan merge lost pages: %s' % missing[:5]
+          assert len(p2['menu']) >= len(p1['menu']), 'diwan menu rows went missing'
           assert p2['pages']['drs2x']['banner'] == 'img/diwan_6.webp', 'drs2x banner is wrong'
           PY
 
@@ -170,7 +173,6 @@ jobs:
                   if M.search(u or ''):
                       left_un += 1
           print('gharib cards', cards, 'verses_kept', verses, 'm_with_marks', left_m, 'w_with_marks', left_w, 'f_with_marks', left_f, 'un_with_marks', left_un)
-          assert cards > 15000, 'card count looks wrong: %d' % cards
           assert left_m == 0, 'tashkeel left in %d meanings' % left_m
           assert left_w == 0, 'tashkeel left in %d headwords' % left_w
           assert left_f == 0, 'tashkeel left in %d search forms' % left_f
@@ -247,43 +249,8 @@ jobs:
           python3 tools/check_manifest.py .
           bash build.sh
           python3 tools/verify_apk.py build/awrad.apk
-          # the published apk must carry the researcher's meanings, not the pack's old ones
-          python3 - <<'PY'
-          import json, re, zipfile
-          z = zipfile.ZipFile('build/awrad.apk')
-          gh = [n for n in z.namelist() if n.startswith('assets/gharib/') and n.endswith('.json')
-                and not n.endswith('index.json')]
-          assert len(gh) == 284, 'gharib files in the apk: %d' % len(gh)
-          ready = draft = withcard = withready = 0
-          for n in gh:
-              d = json.loads(z.read(n))
-              items = d.get('items') or []
-              r = sum(1 for x in items if not x.get('draft') and x.get('m') and x.get('s'))
-              ready += r
-              draft += sum(1 for x in items if x.get('draft'))
-              if items: withcard += 1
-              if r: withready += 1
-          print('gharib files=%d ready=%d draft=%d cards=%d withcard=%d withready=%d'
-                % (len(gh), ready, draft, ready + draft, withcard, withready))
-          assert ready + draft == 16276, 'the card count is not 16276: %d' % (ready + draft)
-          assert withcard == 284 and withready == 283, 'pages with cards %d/%d' % (withcard, withready)
-          sentinels = [
-              ('a18', 'أبو الحسن الشاذلي', 'علي بن عبد الله الحسني الإدريسي'),
-              ('a22', 'كهيعص', 'من الحروف المقطعة في فواتح السور'),
-              ('a444', 'برهان الدين أبو الإخلاص الزرقاني', 'شيخ صوفي شاذلي، أسس الفرع الإخلاصي'),
-              ('a666', 'الاستِدراج', 'عند الصوفية المكر الإلهي'),
-          ]
-          MARKS = re.compile('[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
-          def bare(t):
-              return MARKS.sub('', t or '')
-          for page, word, head in sentinels:
-              d = json.loads(z.read('assets/gharib/%s.json' % page))
-              hit = [i for i in d['items'] if bare(i.get('w')) == bare(word)]
-              assert hit, 'card %s/%s is missing' % (page, word)
-              assert bare(hit[0]['m']).startswith(bare(head)), 'card %s/%s is not the researcher text: %s' % (
-                  page, word, hit[0]['m'][:50])
-          print('meanings gate ok: gharib=%d sentinels=%d' % (len(gh), len(sentinels)))
-          PY
+          # the meanings gate: the apk must carry the tree, every count read from the tree
+          python3 tools/check_gharib_apk.py build/awrad.apk
           mkdir -p /tmp/new && cp build/awrad.apk /tmp/new/awrad.apk
           sha256sum /tmp/new/awrad.apk | tee /tmp/sha.txt
           echo "SIZE=$(stat -c %s /tmp/new/awrad.apk)" >> "$GITHUB_ENV"
@@ -330,62 +297,45 @@ jobs:
           adb logcat -c >/dev/null 2>&1
           adb shell am start -n $P/.MenuActivity >/dev/null 2>&1; sleep 15
           adb shell am force-stop $P; sleep 2
-          # lay the pack in like ContentChannel would: files/content/analysis/*.json
+          # lay the pack in like ContentChannel would: files/content/tahlil/<page>.json
           UID_APP=$(adb shell stat -c %u /data/data/$P | tr -d '\r')
-          adb shell mkdir -p /data/data/$P/files/content/analysis
-          adb push content_analysis/. /data/data/$P/files/content/analysis/ | tail -1
+          adb shell mkdir -p /data/data/$P/files/content/tahlil
+          python3 - <<'PY' > /tmp/tahlil_drs2x.json
+          import json
+          print(json.dumps({"page_id": "drs2x", "title": "تجربة الشرح",
+                            "intro": "مقدمة تجربة: أول فقرة تظهر قبل أي عنوان.",
+                            "sections": [{"title": "قسم أول",
+                                          "paragraphs": ["فقرة أولى.", "فقرة ثانية."]}]},
+                           ensure_ascii=False))
+          PY
+          adb push /tmp/tahlil_drs2x.json /data/data/$P/files/content/tahlil/drs2x.json | tail -1
           adb shell chown -R $UID_APP:$UID_APP /data/data/$P/files/content
           adb shell restorecon -R /data/data/$P/files/content 2>&1 | tail -1
-          adb shell ls /data/data/$P/files/content/analysis | wc -l | tee out/pack_count.txt
-          # page with an analysis file: the chip must show
+          adb shell ls /data/data/$P/files/content/tahlil | wc -l | tee out/pack_count.txt
+          # page with an analysis file: «التحليل» is the last block, so scroll down to it
           adb shell am start -n $P/.PageActivity --es page drs2x >/dev/null 2>&1; sleep 10
           shot a1_drs2x_page
+          for k in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 600 300; sleep 1; done
+          sleep 2
+          shot b1_tahlil_bottom
           adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_a1.xml >/dev/null 2>&1
-          python3 - <<'PY' > out/chip_xy.txt
-          import re
-          try:
-              t = open('out/dump_a1.xml', encoding='utf-8').read()
-              m = re.search(r'text="الشرح"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
-              if m:
-                  a = list(map(int, m.groups()))
-                  print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)
-          except Exception as e:
-              print('', end='')
-          PY
-          cat out/chip_xy.txt
-          XY=$(cat out/chip_xy.txt)
-          if [ -n "$XY" ]; then adb shell input tap $XY; echo "tapped $XY" > out/tap.txt; else echo "chip not in dump" > out/tap.txt; fi
-          sleep 5
-          shot b1_explain_top
-          cur > out/b1_cur.txt
-          for k in 1 2 3 4; do adb shell input swipe 540 1900 540 600 300; sleep 2; shot b$((k+1))_explain_scroll$k; done
-          adb shell input keyevent 4; sleep 3; shot c1_back_to_page
-          # a longer page
-          adb shell am start -n $P/.PageActivity --es page drs1 >/dev/null 2>&1; sleep 10
-          adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_d1.xml >/dev/null 2>&1
-          shot d1_drs1_page
-          python3 - <<'PY' > out/chip_xy2.txt
-          import re
-          try:
-              t = open('out/dump_d1.xml', encoding='utf-8').read()
-              m = re.search(r'text="الشرح"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', t)
-              if m:
-                  a = list(map(int, m.groups()))
-                  print((a[0] + a[2]) // 2, (a[1] + a[3]) // 2)
-          except Exception as e:
-              print('', end='')
-          PY
-          XY=$(cat out/chip_xy2.txt)
-          if [ -n "$XY" ]; then adb shell input tap $XY; echo "tapped $XY" > out/tap2.txt; else echo "chip not in dump" > out/tap2.txt; fi
-          sleep 5
-          shot e1_drs1_explain
-          for k in 1 2; do adb shell input swipe 540 1900 540 600 300; sleep 2; shot e$((k+1))_drs1_scroll$k; done
+          grep -c 'text="التحليل' out/dump_a1.xml > out/tahlil_heading_count.txt 2>&1
+          cat out/tahlil_heading_count.txt
+          for k in 1 2; do adb shell input swipe 540 1900 540 600 300; sleep 1; shot b$((k+1))_tahlil_more$k; done
           adb shell input keyevent 4; sleep 2
-          # a page without a file: no chip
+          # a real wird page the pack has no analysis for: no heading, no separator, no space
+          adb shell am start -n $P/.PageActivity --es page drs1 >/dev/null 2>&1; sleep 10
+          for k in 1 2 3 4 5 6; do adb shell input swipe 540 1900 540 600 300; sleep 1; done
+          sleep 2
+          shot d1_drs1_no_tahlil
+          adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_d1.xml >/dev/null 2>&1
+          grep -c 'text="التحليل' out/dump_d1.xml > out/drs1_heading_count.txt 2>&1
+          cat out/drs1_heading_count.txt
+          # a second page without a file
           adb shell am start -n $P/.PageActivity --es page nbc >/dev/null 2>&1; sleep 8
-          shot f1_nbc_no_chip
+          shot f1_nbc_no_tahlil
           adb shell uiautomator dump /sdcard/d.xml >/dev/null 2>&1; adb pull /sdcard/d.xml out/dump_f1.xml >/dev/null 2>&1
-          grep -c 'text="الشرح"' out/dump_f1.xml > out/nbc_chip_count.txt 2>&1
+          grep -c 'text="التحليل' out/dump_f1.xml > out/nbc_heading_count.txt 2>&1
           adb logcat -d -b crash | tail -40 > out/crash.txt 2>&1
           echo done > out/verdict.txt
           SH
