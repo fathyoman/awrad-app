@@ -1112,6 +1112,59 @@ public final class Data {
         }
     }
 
+    /**
+     * 1.489: stores a picked picture for a row, scaled so the long side is at most 1440px.
+     * JPEG 88 normally, PNG when the file may carry transparency.
+     */
+    public static String saveRowImage(String rowId, Uri uri, String ext) {
+        try {
+            File dir = new File(overlayDir, "images");
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            android.graphics.BitmapFactory.Options bounds = new android.graphics.BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            InputStream in = app.getContentResolver().openInputStream(uri);
+            if (in == null) {
+                return null;
+            }
+            android.graphics.BitmapFactory.decodeStream(in, null, bounds);
+            in.close();
+            int sample = 1;
+            while (bounds.outWidth / sample > 2880 || bounds.outHeight / sample > 2880) {
+                sample *= 2;
+            }
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = sample;
+            o.inPreferredConfig = android.graphics.Bitmap.Config.ARGB_8888;
+            in = app.getContentResolver().openInputStream(uri);
+            if (in == null) {
+                return null;
+            }
+            android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeStream(in, null, o);
+            in.close();
+            if (b == null) {
+                return null;
+            }
+            int longSide = Math.max(b.getWidth(), b.getHeight());
+            if (longSide > 1440) {
+                float k = 1440f / longSide;
+                b = android.graphics.Bitmap.createScaledBitmap(b,
+                        Math.max(1, Math.round(b.getWidth() * k)),
+                        Math.max(1, Math.round(b.getHeight() * k)), true);
+            }
+            boolean alpha = "png".equals(ext) || "webp".equals(ext);
+            String name = rowId + "_row_" + System.currentTimeMillis() + (alpha ? ".png" : ".jpg");
+            File dst = new File(dir, name);
+            FileOutputStream fos = new FileOutputStream(dst);
+            b.compress(alpha ? android.graphics.Bitmap.CompressFormat.PNG
+                    : android.graphics.Bitmap.CompressFormat.JPEG, alpha ? 100 : 88, fos);
+            fos.close();
+            return "overlay/images/" + name;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
     public static void setRowImage(String rowId, String rel) {
         if (rowId == null || rowId.length() == 0) {
             return;

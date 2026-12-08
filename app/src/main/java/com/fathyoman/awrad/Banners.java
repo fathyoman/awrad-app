@@ -2,6 +2,7 @@ package com.fathyoman.awrad;
 
 import android.app.Activity;
 import android.graphics.Bitmap;
+import java.io.File;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -119,6 +120,42 @@ public final class Banners {
     }
 
     /** The banner as a themed plank: code-drawn muted dark base + original lettering, tinted. */
+    /** 1.489: the picture the supervisor picked for this row, read from the overlay folder. */
+    static Bitmap rowOwnPic(String rowId, int maxW) {
+        String rel = Data.rowImage(rowId);
+        if (rel == null) {
+            return null;
+        }
+        File f = Data.overlayFile(rel);
+        if (f == null) {
+            return null;
+        }
+        try {
+            android.graphics.BitmapFactory.Options b = new android.graphics.BitmapFactory.Options();
+            b.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), b);
+            int sample = 1;
+            while (maxW > 0 && b.outWidth / sample > maxW * 2 && sample < 8) {
+                sample *= 2;
+            }
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inSampleSize = sample;
+            o.inPreferredConfig = Bitmap.Config.RGB_565;
+            Bitmap out = android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            if (out == null) {
+                return null;
+            }
+            if (maxW > 0 && out.getWidth() > maxW) {
+                out = Bitmap.createScaledBitmap(out, maxW,
+                        Math.max(1, maxW * out.getHeight() / out.getWidth()), true);
+            }
+            return out;
+        } catch (Throwable e) {
+            Data.log("row pic failed " + rel + " " + e);
+            return null;
+        }
+    }
+
     static Bitmap plank(Activity a, String title) {
         if (plankCache == null) {
             plankCache = plankCacheBytes();
@@ -853,7 +890,10 @@ public final class Banners {
                    banner keeps that exact image - it is only fitted inside the row instead of being
                    stretched by FIT_XY, and the plank base fills the leftover so there is no seam. */
                 boolean drawnInstead = DRAWN_INSTEAD.containsKey(pgc) || DRAWN_INSTEAD.containsKey(idc);
-                if (imgc.length() > 0 && !drawnInstead) {
+                if (ownRowPic != null) {
+                    own = rowOwnPic(idc, rowW);
+                    isBanner = own != null;
+                } else if (imgc.length() > 0 && !drawnInstead) {
                     own = Img.getSized(a, imgc, rowW);
                     isBanner = own != null;
                     if (ownRowPic != null && own != null && own.getWidth() > 0) {

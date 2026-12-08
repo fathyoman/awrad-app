@@ -515,7 +515,7 @@ public final class AdminFab {
                 ext = e;
             }
         }
-        String rel = Data.copyOverlayImage(rid, "row", uri, ext);
+        String rel = Data.saveRowImage(rid, uri, ext);
         if (rel == null) {
             Toast.makeText(a, "مقدرتش أقرا الصورة", Toast.LENGTH_SHORT).show();
             return;
