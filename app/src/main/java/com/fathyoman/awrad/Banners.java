@@ -893,14 +893,17 @@ public final class Banners {
                 if (ownRowPic != null) {
                     own = rowOwnPic(idc, rowW);
                     isBanner = own != null;
+                    /* 1.490 (review): the row takes the picked picture's own proportions. This sat
+                       inside the else-branch before, where ownRowPic is always null, so it never
+                       ran. A very tall picture is capped so the row cannot run off the screen. */
+                    if (own != null && own.getWidth() > 0) {
+                        rowH = Math.max(Ui.dp(a, 40), rowW * own.getHeight() / own.getWidth());
+                        rowH = Math.min(rowH, sh * 45 / 100);
+                        lp.height = rowH;
+                    }
                 } else if (imgc.length() > 0 && !drawnInstead) {
                     own = Img.getSized(a, imgc, rowW);
                     isBanner = own != null;
-                    if (ownRowPic != null && own != null && own.getWidth() > 0) {
-                        // the row takes the new picture's own proportions instead of a fixed height
-                        rowH = Math.max(Ui.dp(a, 40), rowW * own.getHeight() / own.getWidth());
-                        lp.height = rowH;
-                    }
                 }
                 /* A topic with no banner keeps the code-drawn plank, now at the banners' weight. */
                 if (own == null && tc != null && tc.length() > 0) {

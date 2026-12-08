@@ -595,17 +595,37 @@ public final class AdminFab {
         final String pid = item.optString("page", "");
         final String title = Data.entryTitle(item, 0);
         final java.util.List<String> mine = Data.subtreeIds(rowId);
-        if (pid.length() > 0) {
-            java.util.List<String> refs = Data.referrersToPage(pid, mine);
-            if (refs.size() > 0) {
-                new ImgBuilder(a)
-                        .setTitle("مش هينفع الحذف")
-                        .setMessage("الصفحة دي مفتوحة من صف تاني: " + join(refs)
-                                + ". احذف الصف التاني الأول، وبعدين ارجع للصف ده.")
-                        .setPositiveButton("تم", null)
-                        .show();
-                return;
+        /* 1.490 (review): a section carries its children with it, so every page in the subtree is
+           checked, not only the row's own page - otherwise a child page another row still opens
+           would be deleted from under that row. */
+        java.util.List<String> blocked = new java.util.ArrayList<>();
+        for (String sid : mine) {
+            String sp = Data.rowPage(sid);
+            if (sp.length() == 0) {
+                continue;
             }
+            java.util.List<String> refs = Data.referrersToPage(sp, mine);
+            if (refs.size() > 0) {
+                String label = Data.entryTitle(Data.menuNode(sid), 0);
+                blocked.add("صفحة «" + Data.pageLabel(sp) + "» (صف «" + label + "») مفتوحة من: "
+                        + join(refs));
+            }
+        }
+        if (blocked.size() > 0) {
+            StringBuilder bm = new StringBuilder();
+            for (String one : blocked) {
+                if (bm.length() > 0) {
+                    bm.append('\n');
+                }
+                bm.append("• ").append(one);
+            }
+            bm.append("\nاحذف الصف التاني الأول، وبعدين ارجع للصف ده.");
+            new ImgBuilder(a)
+                    .setTitle("مش هينفع الحذف")
+                    .setMessage(bm.toString())
+                    .setPositiveButton("تم", null)
+                    .show();
+            return;
         }
         String msg;
         if (pid.length() == 0) {
@@ -622,7 +642,11 @@ public final class AdminFab {
                 .setPositiveButton("حذف", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int which) {
-                        Data.deleteEntryAndPage(rowId);
+                        if (!Data.deleteEntryAndPage(rowId)) {
+                            Toast.makeText(a, "مش هينفع الحذف: صفحة من الصف ده مفتوحة من صف تاني.",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         Toast.makeText(a, "تم الحذف. تقدر ترجع من «تراجع عن آخر تعديل».",
                                 Toast.LENGTH_LONG).show();
                         if (refresh != null) {

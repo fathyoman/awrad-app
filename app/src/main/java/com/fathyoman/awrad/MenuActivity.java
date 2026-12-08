@@ -29,6 +29,7 @@ import org.json.JSONObject;
  *  the two section buttons at the bottom, and a hand-rolled side drawer
  *  (icon + left-edge swipe) with the original section banners in order. */
 public class MenuActivity extends Activity {
+    private android.widget.ListView drawerList;
 
     private static final String HOME_BG = "img/home_photo.jpg";
     private static final String DRAWER_HEADER = "img/ggf_4.webp";
@@ -1940,7 +1941,23 @@ public class MenuActivity extends Activity {
         list.setDividerHeight(0);
         list.setCacheColorHint(0);
         list.setSelector(new android.graphics.drawable.ColorDrawable(Skin.c(0x00000000)));
-        list.setAdapter(Banners.adapter(this, Data.leftChildren(), new Banners.Opener() {
+        drawerList = list;
+        buildDrawerAdapter(); // 1.453: the 100dp floor in Banners.row sets the drawer plank height
+        panel.addView(list, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,
+                FrameLayout.LayoutParams.MATCH_PARENT);
+        plp.gravity = Gravity.LEFT;
+        root.addView(panel, plp);
+        panel.setTranslationX(-leftWidth);
+    }
+
+    /** Drawer rows; rebuilt in place so a supervisor action never closes the drawer. */
+    private void buildDrawerAdapter() {
+        if (drawerList == null) {
+            return;
+        }
+        drawerList.setAdapter(Banners.adapter(this, Data.leftChildren(), new Banners.Opener() {
             @Override
             public void open(JSONObject item) {
                 closeDrawer();
@@ -1951,17 +1968,33 @@ public class MenuActivity extends Activity {
             public void longPress(JSONObject item) {
                 // supervisor: long-press a drawer row to move it up/down or delete it with its page
                 if (Data.adminSessionActive()) {
-                    AdminFab.entryMenu(MenuActivity.this, null, item, null);
+                    AdminFab.entryMenu(MenuActivity.this, null, item, new Runnable() {
+                        @Override
+                        public void run() {
+                            refreshDrawerInPlace();
+                        }
+                    });
                 }
             }
-        }, true, 0.104f, true, true)); // 1.453: the 100dp floor in Banners.row sets the drawer plank height
-        panel.addView(list, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(leftWidth,
-                FrameLayout.LayoutParams.MATCH_PARENT);
-        plp.gravity = Gravity.LEFT;
-        root.addView(panel, plp);
-        panel.setTranslationX(-leftWidth);
+        }, true, 0.104f, true, true));
+    }
+
+    /**
+     * 1.490 (Fathy): after a supervisor action the drawer stays open where it was - the same
+     * scroll position, the row gone from its place, no recreate and no jump to the home screen.
+     */
+    private void refreshDrawerInPlace() {
+        if (drawerList == null) {
+            return;
+        }
+        int first = drawerList.getFirstVisiblePosition();
+        android.view.View top = drawerList.getChildAt(0);
+        int off = top == null ? 0 : top.getTop();
+        buildDrawerAdapter();
+        drawerList.setSelectionFromTop(first, off);
+        if (!drawerOpen) {
+            openDrawer();
+        }
     }
 
     private void toggleBoard() {

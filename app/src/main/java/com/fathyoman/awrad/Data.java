@@ -2110,10 +2110,26 @@ public final class Data {
     }
 
     /** Supervisor: deletes one drawer row together with the page(s) it opens, as one undoable step. */
-    public static void deleteEntryAndPage(String rowId) {
+    /** The page a menu row opens, or "" when the row is a section. */
+    public static String rowPage(String rowId) {
+        JSONObject n = menuNode(rowId);
+        return n == null ? "" : n.optString("page", "");
+    }
+
+    /**
+     * 1.490 (review): refuses when a page in the row's subtree is still opened by a row outside
+     * it, so no screen can delete a page from under another row.
+     */
+    public static boolean deleteEntryAndPage(String rowId) {
         java.util.List<String> mine = subtreeIds(rowId);
         if (mine.isEmpty()) {
-            return;
+            return false;
+        }
+        for (String id : mine) {
+            String pg = rowPage(id);
+            if (pg.length() > 0 && !referrersToPage(pg, mine).isEmpty()) {
+                return false;
+            }
         }
         saveUndo();
         for (String id : mine) {
@@ -2125,6 +2141,7 @@ public final class Data {
         }
         setRemovedNoUndo(rowId);
         save();
+        return true;
     }
 
     /** Ids of a menu row and everything under it; empty when the row is not in the menu. */
