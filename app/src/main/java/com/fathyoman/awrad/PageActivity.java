@@ -407,6 +407,18 @@ public class PageActivity extends Activity {
             });
         }
 
+        if (keepScrollPage != null && keepScrollPage.equals(pageId) && keepScrollY >= 0) {
+            final int ky = keepScrollY;
+            keepScrollPage = null;
+            keepScrollY = -1;
+            scrollView.post(new Runnable() {
+                @Override
+                public void run() {
+                    scrollView.scrollTo(0, ky);
+                }
+            });
+        }
+
         // auto-advance / sequential reading: react at the bottom of the page
         scrollView.getViewTreeObserver().addOnScrollChangedListener(
                 new android.view.ViewTreeObserver.OnScrollChangedListener() {
@@ -1466,7 +1478,7 @@ public class PageActivity extends Activity {
                     public void onClick(View v) {
                         Data.restorePage(pageId);
                         toast("تمت استعادة النص الأصلي");
-                        recreate();
+                        recreateKeepingScroll();
                     }
                 });
                 contentBox.addView(warn, new LinearLayout.LayoutParams(
@@ -2903,6 +2915,20 @@ public class PageActivity extends Activity {
     private int bannerShownDp = 0;
 
     /** Height (dp) of the font strip under the banner; admin steps it per page (Fathy 33092600). */
+    /* 1.490 (Fathy via Main): every rebuild of the page puts the reader back where they were
+       standing. recreate() alone fell back to the saved reading position, and a page opened from
+       the side menu carries top=true, so a size tap threw the reader back to the top. */
+    private static int keepScrollY = -1;
+    private static String keepScrollPage = null;
+
+    private void recreateKeepingScroll() {
+        if (scrollView != null && pageId != null) {
+            keepScrollY = scrollView.getScrollY();
+            keepScrollPage = pageId;
+        }
+        recreate();
+    }
+
     private int stripH() {
         int v = getSharedPreferences("awrad_ui", MODE_PRIVATE).getInt("sh_" + pageId, 48);
         return Math.max(36, Math.min(96, v));
@@ -2911,7 +2937,7 @@ public class PageActivity extends Activity {
     public void stepStrip(int deltaDp) {
         int v = Math.max(36, Math.min(96, stripH() + deltaDp));
         getSharedPreferences("awrad_ui", MODE_PRIVATE).edit().putInt("sh_" + pageId, v).apply();
-        recreate();
+        recreateKeepingScroll();
     }
 
     private int bannerH() {
@@ -2924,7 +2950,7 @@ public class PageActivity extends Activity {
         int base = bannerShownDp > 0 ? bannerShownDp : bannerH();
         int v = Math.max(40, Math.min(240, base + deltaDp));
         getSharedPreferences("awrad_ui", MODE_PRIVATE).edit().putInt("bh_" + pageId, v).apply();
-        recreate();
+        recreateKeepingScroll();
     }
 
     public boolean isEditingInline() {
@@ -3190,7 +3216,7 @@ public class PageActivity extends Activity {
         }
         Data.setFontSize(FONT_SIZES[idx]);
         value.setText(String.valueOf(FONT_SIZES[idx]));
-        recreate();
+        recreateKeepingScroll();
     }
 
     private View fontRow() {
@@ -3337,7 +3363,7 @@ public class PageActivity extends Activity {
                     public boolean onMenuItemClick(android.view.MenuItem item) {
                         Data.setFontSize(item.getItemId());
                         value.setText(String.valueOf(item.getItemId()));
-                        recreate();
+                        recreateKeepingScroll();
                         return true;
                     }
                 });
@@ -3668,7 +3694,7 @@ public class PageActivity extends Activity {
     private void ensureFab() {
         if (fabRoot != null && Data.adminSessionActive() != fabShown) {
             fabShown = Data.adminSessionActive();
-            recreate();
+            recreateKeepingScroll();
         }
     }
 
@@ -3907,7 +3933,7 @@ public class PageActivity extends Activity {
         String rel = Data.addPageImage(pageId, uri, ext);
         toast(rel != null ? "تمت إضافة الصورة" : "لم تتم الإضافة");
         if (rel != null) {
-            recreate();
+            recreateKeepingScroll();
         }
     }
 
@@ -4050,7 +4076,7 @@ public class PageActivity extends Activity {
         boolean on = !Extras.readingMode();
         Extras.setReadingMode(on);
         toast(on ? "وضع القراءة: أخفيت شريط التحكم" : "وضع القراءة متوقف");
-        recreate();
+        recreateKeepingScroll();
     }
 
     /** Decodes a file with inSampleSize so a 4000px photo never lands full size in memory. */
