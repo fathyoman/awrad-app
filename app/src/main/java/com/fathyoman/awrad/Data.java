@@ -1098,6 +1098,44 @@ public final class Data {
         save();
     }
 
+    /** 1.489: a block's own look (bold / size / colour), published as st|page|index. */
+    public static JSONObject blockStyle(String pageId, int index) {
+        try {
+            JSONObject all = overlay.optJSONObject("styles");
+            JSONObject po = all == null ? null : all.optJSONObject(pageId);
+            return po == null ? null : po.optJSONObject(String.valueOf(index));
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** Passing null (or an empty object) puts the block back to the shipped look. */
+    public static void setBlockStyle(String pageId, int index, JSONObject st) {
+        if (pageId == null || index < 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject all = overlay.optJSONObject("styles");
+            if (all == null) {
+                all = new JSONObject();
+                overlay.put("styles", all);
+            }
+            JSONObject po = all.optJSONObject(pageId);
+            if (po == null) {
+                po = new JSONObject();
+                all.put(pageId, po);
+            }
+            if (st == null || st.length() == 0) {
+                po.remove(String.valueOf(index));
+            } else {
+                po.put(String.valueOf(index), st);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
     /** True when any per-page overlay edit exists on this device. */
     public static boolean hasEdits() {
         JSONObject pages = overlay.optJSONObject("pages");

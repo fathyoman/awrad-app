@@ -67,6 +67,7 @@ public final class AdminFab {
         java.util.List<String> items = new java.util.ArrayList<>();
         items.add("تعديل نص");
         items.add("إضافة نص جديد");
+        items.add("شكل البلوك (عريض/حجم/لون/محاذاة)");
         items.add("مسح بلوك");
         items.add("تحريك بلوك لأعلى");
         items.add("تحريك بلوك لأسفل");
@@ -99,6 +100,8 @@ public final class AdminFab {
                             pickBlock(a);
                         } else if (choice.equals("إضافة نص جديد")) {
                             a.startInlineEdit(a.fabTextCount());
+                        } else if (choice.equals("شكل البلوك (عريض/حجم/لون/محاذاة)")) {
+                            stylePicker(a);
                         } else if (choice.equals("مسح بلوك")) {
                             pickBlockThen(a, "مسح بلوك", 1);
                         } else if (choice.equals("تحريك بلوك لأعلى")) {
@@ -202,6 +205,103 @@ public final class AdminFab {
                         if (ok) {
                             a.recreate();
                         }
+                    }
+                })
+                .show();
+    }
+
+    /** 1.489: per-block look, stored as data and published as st|page|index. */
+    private static void stylePicker(final PageActivity a) {
+        final String pid = a.fabPageId();
+        final int n = Data.blockCount(pid);
+        if (n == 0) {
+            Toast.makeText(a, "لا توجد بلوكات في هذه الصفحة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] items = new String[n];
+        for (int i = 0; i < n; i++) {
+            String head = Data.text(pid, i);
+            items[i] = "الجزء " + (i + 1) + ": "
+                    + head.substring(0, Math.min(24, head.length())).replace('\n', ' ');
+        }
+        new ImgBuilder(a)
+                .setTitle("شكل البلوك")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        styleMenu(a, pid, which);
+                    }
+                })
+                .show();
+    }
+
+    private static void styleMenu(final PageActivity a, final String pid, final int idx) {
+        JSONObject st = Data.blockStyle(pid, idx);
+        int b = st == null ? -1 : (st.has("b") ? st.optInt("b", 0) : -1);
+        float sz = st == null ? 0 : (float) st.optDouble("s", 0);
+        String col = st == null ? "" : st.optString("c", "");
+        int al = Data.align(pid, idx);
+        String[] items = {
+                "عريض: " + (b == -1 ? "زي الأصل" : (b == 1 ? "مفعّل" : "مقفول")),
+                "الحجم: " + (sz <= 0 ? "زي الأصل" : ((int) sz) + " نقطة"),
+                "اللون: " + (col.length() == 0 ? "زي الأصل" : col),
+                "المحاذاة: " + (al == 1 ? "وسط" : (al == 2 ? "شمال" : "يمين")),
+                "مسح شكل البلوك"};
+        new ImgBuilder(a)
+                .setTitle("الجزء " + (idx + 1))
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        JSONObject cur = Data.blockStyle(pid, idx);
+                        JSONObject next;
+                        try {
+                            next = cur == null ? new JSONObject() : new JSONObject(cur.toString());
+                        } catch (Throwable e) {
+                            next = new JSONObject();
+                        }
+                        if (which == 3) {
+                            Data.setAlign(pid, idx, (Data.align(pid, idx) + 1) % 3);
+                        } else {
+                            try {
+                                if (which == 0) {
+                                    int b = next.has("b") ? next.optInt("b", 0) : -1;
+                                    int nb = b == -1 ? 1 : (b == 1 ? 0 : -1);
+                                    if (nb == -1) {
+                                        next.remove("b");
+                                    } else {
+                                        next.put("b", nb);
+                                    }
+                                } else if (which == 1) {
+                                    float sz = (float) next.optDouble("s", 0);
+                                    if (sz <= 0) {
+                                        sz = Data.pageFontSize(pid) > 0 ? Data.pageFontSize(pid) : Data.fontSize();
+                                    }
+                                    sz = sz + 1;
+                                    if (sz > 40) {
+                                        sz = 12;
+                                    }
+                                    next.put("s", sz);
+                                } else if (which == 2) {
+                                    String[] cols = {"", "#2E5A3C", "#6B4A1E", "#8C2B2B", "#1F3F6B"};
+                                    int at = 0;
+                                    for (int i = 0; i < cols.length; i++) {
+                                        if (cols[i].equals(next.optString("c", ""))) {
+                                            at = i;
+                                        }
+                                    }
+                                    at = (at + 1) % cols.length;
+                                    if (cols[at].length() == 0) {
+                                        next.remove("c");
+                                    } else {
+                                        next.put("c", cols[at]);
+                                    }
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                            Data.setBlockStyle(pid, idx, which == 4 ? null : next);
+                        }
+                        Toast.makeText(a, "تم. التراجع متاح.", Toast.LENGTH_SHORT).show();
+                        a.recreate();
                     }
                 })
                 .show();

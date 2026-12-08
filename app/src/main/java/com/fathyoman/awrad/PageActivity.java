@@ -1222,6 +1222,17 @@ public class PageActivity extends Activity {
         Data.log("render " + pageId + " #" + index + " len=" + body.length() + " head="
                 + body.substring(0, Math.min(60, body.length())).replace('\n', '|'));
         boolean bold = style == null || style.optBoolean("bold", true);
+        // 1.489: a block's own look from the published st|page|index item wins over the shipped one.
+        JSONObject ownLook = Data.blockStyle(pageId, index);
+        if (ownLook != null) {
+            float ownSize = (float) ownLook.optDouble("s", 0);
+            if (ownSize > 0) {
+                size = ownSize;
+            }
+            if (ownLook.has("b")) {
+                bold = ownLook.optInt("b", 0) == 1;
+            }
+        }
         int chunk = 12000;
         // split-long mode (section 2): render each paragraph as its own view
         java.util.List<String> pieces = new java.util.ArrayList<>();
@@ -1290,6 +1301,15 @@ public class PageActivity extends Activity {
             });
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, size);
             tv.setTextColor(readerTextColor());
+            if (ownLook != null) {
+                String ownColor = ownLook.optString("c", "");
+                if (ownColor.length() > 0) {
+                    try {
+                        tv.setTextColor(android.graphics.Color.parseColor(ownColor));
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
             tv.setTypeface(Data.typeface(), bold ? Typeface.BOLD : Typeface.NORMAL);
             tv.setTextDirection(View.TEXT_DIRECTION_RTL);
             int al = Data.textAlign();

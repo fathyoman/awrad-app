@@ -299,6 +299,22 @@ public final class Publish {
                     out.put("m|" + ln, canon(la));
                 }
             }
+            JSONObject styles = overlay.optJSONObject("styles");
+            if (styles != null) {
+                Iterator<String> it = styles.keys();
+                while (it.hasNext()) {
+                    String pid = it.next();
+                    JSONObject po = styles.optJSONObject(pid);
+                    if (po == null) {
+                        continue;
+                    }
+                    Iterator<String> ik = po.keys();
+                    while (ik.hasNext()) {
+                        String idx = ik.next();
+                        out.put("st|" + pid + "|" + idx, canon(po.get(idx)));
+                    }
+                }
+            }
             JSONObject theme = overlay.optJSONObject("theme");
             if (theme != null) {
                 Iterator<String> it = theme.keys();
@@ -737,6 +753,8 @@ public final class Publish {
             sub(ov, "theme").put(part[1], v);
         } else if ("f".equals(part[0]) && v instanceof String) {
             Data.setFabOrder((String) v);
+        } else if ("st".equals(part[0]) && v instanceof JSONObject) {
+            sub(sub(ov, "styles"), part[1]).put(part[2], v);
         }
     }
 
@@ -771,6 +789,11 @@ public final class Publish {
             }
         } else if ("f".equals(part[0])) {
             Data.setFabOrder("");
+        } else if ("st".equals(part[0])) {
+            JSONObject so = ov.optJSONObject("styles") == null ? null : ov.getJSONObject("styles").optJSONObject(part[1]);
+            if (so != null) {
+                so.remove(part[2]);
+            }
         }
     }
 
