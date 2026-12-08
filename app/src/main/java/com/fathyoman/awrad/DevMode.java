@@ -51,7 +51,14 @@ final class DevMode {
     /** 1.493: a verifier saved from the admin centre wins over the baked constant. */
     static String verifier(Context c) {
         try {
-            String v = sp(c).getString("verifier", null);
+            // 1.497: wipe a verifier saved by an older build once, so only the shipped default
+            // (or a password set after this build) opens the dev lock.
+            SharedPreferences p = sp(c);
+            if (!p.getBoolean("verifier_v2", false)) {
+                p.edit().remove("verifier").putBoolean("verifier_v2", true).commit();
+                loaded = false;
+            }
+            String v = p.getString("verifier", null);
             if (v != null && v.indexOf('$') > 0) {
                 return v;
             }

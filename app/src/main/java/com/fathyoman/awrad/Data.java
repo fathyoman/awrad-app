@@ -3656,13 +3656,7 @@ public final class Data {
         prefs.edit().putFloat("textScale", v).apply();
     }
 
-    public static String password() {
-        return prefs.getString("password", DEFAULT_PASSWORD);
-    }
-
-    public static void setPassword(String p) {
-        prefs.edit().putString("password", p).apply();
-    }
+    /** The admin password is a PIN in Pin.java; this text store had no reader and is gone. */
 
     /** The name every notification addresses him by (Fathy, 40611804). */
     public static String username() {

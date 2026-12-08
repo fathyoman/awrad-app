@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.SharedPreferences;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -26,12 +27,24 @@ final class Pin {
     private static final String PREF = "awrad_pin";
     private static final String KEY = "pin_hash_v1";
     private static final String SALT = "awrad.pin.v1:";
+    /** 1.497: set once after the shipped default changed, so a PIN saved by an older build stops opening. */
+    private static final String MIGRATED = "pin_default_v2";
+
+    private static void migrate(Context c) {
+        SharedPreferences p = c.getSharedPreferences(PREF, 0);
+        if (p.getBoolean(MIGRATED, false)) {
+            return;
+        }
+        p.edit().remove(KEY).putBoolean(MIGRATED, true).commit();
+    }
 
     static boolean has(Context c) {
+        migrate(c);
         return c.getSharedPreferences(PREF, 0).contains(KEY);
     }
 
     static boolean check(Context c, String pin) {
+        migrate(c);
         // Fathy 80245372: a fresh install has no saved PIN, so the build's default opens it.
         // Once the PIN is changed from the admin centre it lives here and the default stops working.
         String stored = c.getSharedPreferences(PREF, 0).getString(KEY, null);
@@ -41,6 +54,7 @@ final class Pin {
     }
 
     static void set(Context c, String pin) {
+        migrate(c);
         String h = hash(pin);
         if (h != null) {
             // commit, not apply: «اتحفظ» must mean on disk before the toast, so a change survives
