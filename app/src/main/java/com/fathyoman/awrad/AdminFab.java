@@ -70,6 +70,7 @@ public final class AdminFab {
         items.add("تغيير ترويسة الصفحة من المكتبة");
         items.add("تغيير خلفية الصفحة من المكتبة");
         items.add("إعادة تسمية الصفحة");
+        items.add(Data.isPageLocked(pid) ? "فك قفل الصفحة" : "قفل الصفحة");
         items.add("دمج صفحة تانية في الصفحة دي");
         items.add("انسخ محتوى الصفحة دي إلى صفحة تانية");
         items.add(hideLabel);
@@ -93,6 +94,11 @@ public final class AdminFab {
                             artPicker(a, pid, "banner");
                         } else if (choice.equals("تغيير خلفية الصفحة من المكتبة")) {
                             artPicker(a, pid, "bg");
+                        } else if (choice.equals("قفل الصفحة") || choice.equals("فك قفل الصفحة")) {
+                            boolean lock = choice.equals("قفل الصفحة");
+                            Data.setPageLocked(pid, lock);
+                            Toast.makeText(a, lock ? "اتقفلت الصفحة" : "اتفتحت الصفحة",
+                                    Toast.LENGTH_SHORT).show();
                         } else if (choice.equals("إعادة تسمية الصفحة")) {
                             renameDialog(a, pid, a);
                         } else if (choice.equals("دمج صفحة تانية في الصفحة دي")) {

@@ -2321,6 +2321,10 @@ public class PageActivity extends Activity {
             toast("التعديل مقفول. افتحه من مركز التحكم");
             return;
         }
+        if (Data.isPageLocked(pageId)) {
+            toast("الصفحة دي مقفولة. افتحها من قايمة الصفحة");
+            return;
+        }
         final JSONObject edit = Data.pageImageEdit(pageId, index);
         boolean deleted = edit != null && edit.optBoolean("deleted", false);
         boolean hasEdit = edit != null;

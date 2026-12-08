@@ -861,8 +861,50 @@ public final class Data {
         }
     }
 
+    // ---------------------------------------------------------------- page lock
+
+    /** A locked page refuses every text change until the supervisor unlocks it. */
+    public static boolean isPageLocked(String pageId) {
+        if (pageId == null) {
+            return false;
+        }
+        try {
+            JSONArray a = new JSONArray(prefs.getString("lockedPages", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                if (pageId.equals(a.optString(i))) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    public static void setPageLocked(String pageId, boolean locked) {
+        if (pageId == null) {
+            return;
+        }
+        try {
+            JSONArray a = new JSONArray(prefs.getString("lockedPages", "[]"));
+            JSONArray next = new JSONArray();
+            for (int i = 0; i < a.length(); i++) {
+                if (!pageId.equals(a.optString(i))) {
+                    next.put(a.optString(i));
+                }
+            }
+            if (locked) {
+                next.put(pageId);
+            }
+            prefs.edit().putString("lockedPages", next.toString()).apply();
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** True when the new text reached the disk. */
     public static boolean setText(String pageId, int index, String text) {
+        if (isPageLocked(pageId)) {
+            return false;
+        }
         String before = text(pageId, index);
         saveUndo();
         Overlay.setText(overlay, pageId, index, text);
@@ -2004,7 +2046,8 @@ public final class Data {
      * rows at the target and drops the emptied page. One undo snapshot for the whole step.
      */
     public static boolean mergePages(String fromId, String toId) {
-        if (fromId == null || toId == null || fromId.equals(toId)) {
+        if (fromId == null || toId == null || fromId.equals(toId)
+                || isPageLocked(fromId) || isPageLocked(toId)) {
             return false;
         }
         saveUndo();
@@ -2028,7 +2071,8 @@ public final class Data {
      * optionally with the banner, background and body size. One undo snapshot for the whole step.
      */
     public static boolean copyPageInto(String fromId, String toId, boolean append, boolean withLook) {
-        if (fromId == null || toId == null || fromId.equals(toId)) {
+        if (fromId == null || toId == null || fromId.equals(toId)
+                || isPageLocked(toId)) {
             return false;
         }
         saveUndo();
