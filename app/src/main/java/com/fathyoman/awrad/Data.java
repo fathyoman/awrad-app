@@ -1087,6 +1087,29 @@ public final class Data {
         return setText(pid, idx, e.optString("before", ""));
     }
 
+    /**
+     * 1.490 (Fathy): a locked page can still go back through its history - the lock is opened for
+     * the revert alone and put back at once, so the page is never left unlocked by accident.
+     */
+    public static boolean revertPageEditUnlocking(JSONObject e) {
+        if (e == null) {
+            return false;
+        }
+        String pid = e.optString("page", "");
+        if (pid.length() == 0) {
+            return false;
+        }
+        boolean locked = isPageLocked(pid);
+        if (locked) {
+            setPageLocked(pid, false);
+        }
+        boolean ok = revertPageEdit(e);
+        if (locked) {
+            setPageLocked(pid, true);
+        }
+        return ok;
+    }
+
     /** 1.430 (Fathy): the block's own alignment, 0 right / 1 center / 2 left. */
     public static int align(String pageId, int index) {
         return Overlay.alignAt(overlay, pageId, index);

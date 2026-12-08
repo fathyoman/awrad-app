@@ -619,15 +619,21 @@ public class AdminAuditActivity extends Activity {
                             return;
                         }
                         String before = e.optString("before", "").replace('\n', ' ');
+                        final boolean locked = Data.isPageLocked(e.optString("page", ""));
+                        String note = locked
+                                ? "\n\nالصفحة مقفولة، أفتحها وأرجّع التعديل وأقفلها تاني؟" : "";
                         new ImgBuilder(AdminAuditActivity.this)
                                 .setTitle("رجوع لهذا التعديل")
                                 .setMessage("الجزء " + (e.optInt("index", 0) + 1)
                                         + " هيرجع للنص اللي كان قبل التعديل:\n"
-                                        + before.substring(0, Math.min(120, before.length())))
-                                .setPositiveButton("رجوع", new DialogInterface.OnClickListener() {
+                                        + before.substring(0, Math.min(120, before.length()))
+                                        + note)
+                                .setPositiveButton(locked ? "افتح وأرجّع" : "رجوع",
+                                        new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d2, int w2) {
-                                        boolean ok = Data.revertPageEdit(e);
+                                        boolean ok = locked ? Data.revertPageEditUnlocking(e)
+                                                : Data.revertPageEdit(e);
                                         Toast.makeText(AdminAuditActivity.this,
                                                 ok ? "تم الرجوع" : "مش هينفع",
                                                 Toast.LENGTH_LONG).show();
