@@ -398,9 +398,8 @@ jobs:
           curl -sSfL -o /tmp/live.json "https://github.com/$UPDATES_REPO/releases/download/content-latest/content.json?t=$RANDOM"
           curl -sSfL -o /tmp/live.zip "https://github.com/$UPDATES_REPO/releases/download/content-latest/tools.zip?t=$RANDOM"
           LIVEV=$(python3 -c "import json;print(json.load(open('/tmp/live.json'))['version'])")
-          LIVESHA=$(sha256sum /tmp/live.zip | cut -d' ' -f1)
-          echo "live content version=$LIVEV sha=$LIVESHA"
-          if [ "$LIVESHA" = "$SHA" ]; then
+          echo "live content version=$LIVEV"
+          if python3 tools/pack_unchanged.py /tmp/live.zip /tmp/pack; then
             echo "content unchanged: keep v$LIVEV"
             echo "CONTENT_KEPT=$LIVEV" >> "$GITHUB_ENV"
           else
