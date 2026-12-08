@@ -1,0 +1,78 @@
+name: rollback
+
+# حراسة 6: الرجوع بضغطة. النسخة اللي كانت منشورة قبل 2.00 محفوظة في apk-prev، والـworkflow
+# ده بيرجّعها لـapp-latest زي ما هي (نفس الـAPK ونفس apk.json) ويتأكد من الرابط العام بعدها.
+# مفيش بناء هنا: ده رجوع لملف موجود بالفعل.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "اكتب rollback للتأكيد"
+        required: true
+      target_tag:
+        description: "النسخة اللي ترجع لها (افتراضي apk-prev = اللي كانت قبل 2.00)"
+        required: false
+        default: "apk-prev"
+
+permissions:
+  contents: write
+
+env:
+  UPDATES_REPO: fathyoman/awrad-updates
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: confirm
+        run: |
+          set -e
+          if [ "${{ github.event.inputs.confirm }}" != "rollback" ]; then
+            echo "GATE: اكتب rollback في خانة التأكيد"; exit 1
+          fi
+          echo "target=${{ github.event.inputs.target_tag }}"
+
+      - name: read what is live now
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/live.json
+          cat /tmp/live.json
+          echo "LIVE_VC=$(python3 -c "import json;print(json.load(open('/tmp/live.json'))['versionCode'])")" >> "$GITHUB_ENV"
+
+      - name: download the copy to restore
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          TAG="${{ github.event.inputs.target_tag }}"
+          mkdir -p /tmp/back
+          gh release download "$TAG" -R "$UPDATES_REPO" -p awrad.apk -p apk.json -D /tmp/back --clobber
+          ls -l /tmp/back
+          cat /tmp/back/apk.json
+          echo "BACK_VC=$(python3 -c "import json;print(json.load(open('/tmp/back/apk.json'))['versionCode'])")" >> "$GITHUB_ENV"
+
+      - name: put it back on the channel
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          echo "live versionCode=$LIVE_VC -> rollback versionCode=$BACK_VC"
+          gh release upload app-latest /tmp/back/awrad.apk -R "$UPDATES_REPO" --clobber
+          gh release upload app-latest /tmp/back/apk.json -R "$UPDATES_REPO" --clobber
+
+      - name: verify from the public URLs
+        run: |
+          set -e
+          sleep 3
+          curl -sL -o /tmp/got.apk "https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk?t=$(date +%s)"
+          curl -sL -o /tmp/got.json "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json?t=$(date +%s)"
+          WANT=$(python3 -c "import json;print(json.load(open('/tmp/back/apk.json'))['sha256'])")
+          GOT=$(sha256sum /tmp/got.apk | cut -d' ' -f1)
+          echo "want $WANT"
+          echo "got  $GOT"
+          test "$WANT" = "$GOT"
+          python3 -c "import json;d=json.load(open('/tmp/got.json'));print('now live', d['versionCode'], d['versionName'])"
