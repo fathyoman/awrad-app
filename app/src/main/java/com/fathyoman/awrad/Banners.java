@@ -819,6 +819,15 @@ public final class Banners {
         }
     }
 
+    /** 1.490: a row's own height - the published value from the pack first, then this phone's. */
+    static int savedRowDp(Activity a, String rid) {
+        int v = Data.rowHeight(rid);
+        if (v <= 0) {
+            v = a.getSharedPreferences("awrad_ui", Activity.MODE_PRIVATE).getInt("drow_" + rid, 0);
+        }
+        return v >= 40 && v <= 260 ? v : 0;
+    }
+
     public static View row(Activity a, JSONObject item, View.OnClickListener click) {
         return row(a, item, click, false);
     }
@@ -849,10 +858,10 @@ public final class Banners {
         final String rid = item == null ? "" : item.optString("id", "");
         final android.content.SharedPreferences rp = a.getSharedPreferences("awrad_ui", Activity.MODE_PRIVATE);
         final int baseDp = Math.round(rowH / a.getResources().getDisplayMetrics().density);
-        /* 1.452 (Fathy 2:46 PM): the drawer's rows were mixed heights - a saved per-row height from
-           the admin +/− chips stretched the same banner into some rows and squeezed it in others, so
-           text sizes differed and titles were cut. In the drawer every row is one height. */
-        final int ovDp = (rid.length() == 0 || onResize == null || imgRows) ? 0 : rp.getInt("drow_" + rid, 0);
+        /* 1.490 (Fathy via Main): a row keeps its own height again. The value that came with the
+           pack (rh|<rowId>) wins, then this phone's own drow_<rowId>, and a row with neither takes
+           the default height. Rows nobody can resize (no id, no resize hook) are left alone. */
+        final int ovDp = (rid.length() == 0 || (!imgRows && onResize == null)) ? 0 : savedRowDp(a, rid);
         if (ovDp > 0) {
             rowH = Ui.dp(a, ovDp);
         }
@@ -896,7 +905,10 @@ public final class Banners {
                     /* 1.490 (review): the row takes the picked picture's own proportions. This sat
                        inside the else-branch before, where ownRowPic is always null, so it never
                        ran. A very tall picture is capped so the row cannot run off the screen. */
-                    if (own != null && own.getWidth() > 0) {
+                    if (ovDp > 0) {
+                        rowH = Ui.dp(a, ovDp); // the supervisor's height wins over the picture's own
+                        lp.height = rowH;
+                    } else if (own != null && own.getWidth() > 0) {
                         rowH = Math.max(Ui.dp(a, 40), rowW * own.getHeight() / own.getWidth());
                         rowH = Math.min(rowH, sh * 45 / 100);
                         lp.height = rowH;
@@ -989,9 +1001,7 @@ public final class Banners {
                 row.addView(dot, dlp);
             }
         }
-        /* 1.490 (Fathy via Main): no +/− height chips inside the drawer. Every drawer row is one
-           height, and a row's height is set from «إدارة العنصر» only. */
-        if (onResize != null && !imgRows && rid.length() > 0 && Data.adminSessionActive()) {
+        if (onResize != null && rid.length() > 0 && Data.adminSessionActive()) {
             android.widget.LinearLayout ctl = new android.widget.LinearLayout(a);
             ctl.setOrientation(android.widget.LinearLayout.VERTICAL);
             String[] lab = {"+", "\u2212"};
@@ -1008,12 +1018,31 @@ public final class Banners {
                 cg.setStroke(Ui.dp(a, 1), Skin.c(0xFFC9A227));
                 cb.setBackground(cg);
                 final int dd = dl[q];
+                final FrameLayout frow = row;
                 cb.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
-                        int nv = Math.max(40, Math.min(260, curDp + dd));
+                        /* 1.490: read the height as it stands now, not the one this row was built
+                           with, so five taps are five steps even without a rebuild. */
+                        int cur = Data.rowHeight(rid);
+                        if (cur <= 0) {
+                            cur = rp.getInt("drow_" + rid, 0);
+                        }
+                        if (cur <= 0) {
+                            cur = curDp;
+                        }
+                        int nv = Math.max(40, Math.min(260, cur + dd));
                         rp.edit().putInt("drow_" + rid, nv).apply();
-                        onResize.run();
+                        Data.setRowHeight(rid, nv); // in the overlay, so it publishes as rh|rowId
+                        /* the row takes its new height where it stands: the drawer stays open and
+                           the scroll position stays put, with no rebuild of the list */
+                        View tp = frow.getChildAt(0);
+                        if (tp != null && tp.getLayoutParams() != null) {
+                            ViewGroup.LayoutParams p = tp.getLayoutParams();
+                            p.height = Ui.dp(a, nv);
+                            tp.setLayoutParams(p);
+                            frow.requestLayout();
+                        }
                     }
                 });
                 android.widget.LinearLayout.LayoutParams cl = new android.widget.LinearLayout.LayoutParams(

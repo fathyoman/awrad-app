@@ -1209,6 +1209,42 @@ public final class Data {
         save();
     }
 
+    /** 1.490: a side-menu row's own height in dp (0 = default), published as rh|<rowId>. */
+    public static int rowHeight(String rowId) {
+        try {
+            JSONObject h = overlay.optJSONObject("rowH");
+            if (h == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            int v = h.optInt(rowId, 0);
+            return v >= 40 && v <= 260 ? v : 0;
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    /** 1.490: stores a row height in the overlay so it publishes with the next pack. 0 clears it. */
+    public static void setRowHeight(String rowId, int dp) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject h = overlay.optJSONObject("rowH");
+            if (h == null) {
+                h = new JSONObject();
+                overlay.put("rowH", h);
+            }
+            if (dp <= 0) {
+                h.remove(rowId);
+            } else {
+                h.put(rowId, Math.max(40, Math.min(260, dp)));
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
     /** 1.489: a block's own look (bold / size / colour), published as st|page|index. */
     public static JSONObject blockStyle(String pageId, int index) {
         try {
