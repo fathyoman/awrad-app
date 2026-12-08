@@ -277,3 +277,6 @@ tail -3 "$RES/logcat-leg9b.txt" 2>/dev/null
 
 echo "=== done ==="
 ls -l "$RES"
+
+# supervisor screens on the published review APK (tools/admin_shots.sh)
+bash tools/admin_shots.sh || true
