@@ -532,13 +532,35 @@ public final class AdminFab {
         }
     }
 
+    static final int REQ_ROW_BACK = 42;
+    private static String pendingRowBack;
+
+    /** 1.490: opens the phone's picture picker for one row's background (rb|<rowId>). */
+    private static void startRowBackPick(Activity a, String rowId) {
+        pendingRowBack = rowId;
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/*");
+            a.startActivityForResult(i, REQ_ROW_BACK);
+        } catch (Throwable e) {
+            pendingRowBack = null;
+            Toast.makeText(a, "مفيش تطبيق صور", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     /** Called from onActivityResult by the screens that show rows. */
     public static void rowImageResult(Activity a, int req, int res, Intent data) {
-        if (req != REQ_ROW_IMAGE) {
+        if (req != REQ_ROW_IMAGE && req != REQ_ROW_BACK) {
             return;
         }
-        String rid = pendingRowImage;
-        pendingRowImage = null;
+        final boolean back = req == REQ_ROW_BACK;
+        String rid = back ? pendingRowBack : pendingRowImage;
+        if (back) {
+            pendingRowBack = null;
+        } else {
+            pendingRowImage = null;
+        }
         if (rid == null || res != Activity.RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -551,13 +573,18 @@ public final class AdminFab {
                 ext = e;
             }
         }
-        String rel = Data.saveRowImage(rid, uri, ext);
+        String rel = Data.saveRowImage(rid, uri, ext, back ? "back" : "row");
         if (rel == null) {
             Toast.makeText(a, "مقدرتش أقرا الصورة", Toast.LENGTH_SHORT).show();
             return;
         }
-        Data.setRowImage(rid, rel);
-        Toast.makeText(a, "اتغيرت صورة الصف. التراجع متاح.", Toast.LENGTH_SHORT).show();
+        if (back) {
+            Data.setRowBack(rid, rel);
+            Toast.makeText(a, "اتغيرت خلفية الزرار. التراجع متاح.", Toast.LENGTH_SHORT).show();
+        } else {
+            Data.setRowImage(rid, rel);
+            Toast.makeText(a, "اتغيرت صورة الصف. التراجع متاح.", Toast.LENGTH_SHORT).show();
+        }
         a.recreate();
     }
 
@@ -583,6 +610,7 @@ public final class AdminFab {
         } else {
             items.add("غيّر صورة الصف");
         }
+        items.add(Data.rowBack(id) != null ? "استعادة خلفية الزرار" : "تغيير خلفية الزرار");
         items.add("حذف الصف والصفحة");
         final String[] arr = items.toArray(new String[0]);
         new ImgBuilder(a)
@@ -615,6 +643,12 @@ public final class AdminFab {
                             if (refresh != null) {
                                 refresh.run();
                             }
+                        } else if (choice.equals("تغيير خلفية الزرار")) {
+                            startRowBackPick(a, id);
+                        } else if (choice.equals("استعادة خلفية الزرار")) {
+                            Data.setRowBack(id, null);
+                            Toast.makeText(a, "رجعت خلفية الزرار الأصلية. التراجع متاح.",
+                                    Toast.LENGTH_SHORT).show();
                         } else if (choice.equals("حذف الصف والصفحة")) {
                             deleteRowDialog(a, item, refresh);
                             return;

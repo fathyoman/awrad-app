@@ -122,7 +122,15 @@ public final class Banners {
     /** The banner as a themed plank: code-drawn muted dark base + original lettering, tinted. */
     /** 1.489: the picture the supervisor picked for this row, read from the overlay folder. */
     static Bitmap rowOwnPic(String rowId, int maxW) {
-        String rel = Data.rowImage(rowId);
+        return overlayPic(Data.rowImage(rowId), maxW);
+    }
+
+    /** 1.490: the picture the supervisor picked as this row's background (rb|<rowId>). */
+    static Bitmap rowBackPic(String rowId, int maxW) {
+        return overlayPic(Data.rowBack(rowId), maxW);
+    }
+
+    static Bitmap overlayPic(String rel, int maxW) {
         if (rel == null) {
             return null;
         }
@@ -884,6 +892,15 @@ public final class Banners {
         final int curDp = ovDp > 0 ? ovDp : baseDp;
         int gap = Math.max(Ui.dp(a, 1), (int) (sh * 0.0028f)); // very small gaps (Fathy 43068890)
         FrameLayout row = new FrameLayout(a);
+        /* 1.490: the row's own background picture (rb|<rowId>) sits behind the row, separate from
+           the row picture (ri|<rowId>). */
+        Bitmap rbk = rowBackPic(rid, a.getResources().getDisplayMetrics().widthPixels);
+        if (rbk != null) {
+            android.graphics.drawable.BitmapDrawable bd =
+                    new android.graphics.drawable.BitmapDrawable(a.getResources(), rbk);
+            bd.setGravity(Gravity.FILL);
+            row.setBackgroundDrawable(bd);
+        }
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, rowH);
         lp.setMargins(0, gap, 0, gap);

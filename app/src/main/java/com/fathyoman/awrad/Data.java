@@ -1140,6 +1140,12 @@ public final class Data {
      * JPEG 88 normally, PNG when the file may carry transparency.
      */
     public static String saveRowImage(String rowId, Uri uri, String ext) {
+        return saveRowImage(rowId, uri, ext, "row");
+    }
+
+    /** 1.490: the same scaling and storage with a tag in the file name, so a row picture and a row
+     *  background never overwrite each other. */
+    public static String saveRowImage(String rowId, Uri uri, String ext, String tag) {
         try {
             File dir = new File(overlayDir, "images");
             //noinspection ResultOfMethodCallIgnored
@@ -1176,7 +1182,8 @@ public final class Data {
                         Math.max(1, Math.round(b.getHeight() * k)), true);
             }
             boolean alpha = "png".equals(ext) || "webp".equals(ext);
-            String name = rowId + "_row_" + System.currentTimeMillis() + (alpha ? ".png" : ".jpg");
+            String name = rowId + "_" + tag + "_" + System.currentTimeMillis()
+                    + (alpha ? ".png" : ".jpg");
             File dst = new File(dir, name);
             FileOutputStream fos = new FileOutputStream(dst);
             b.compress(alpha ? android.graphics.Bitmap.CompressFormat.PNG
@@ -1203,6 +1210,42 @@ public final class Data {
                 rows.remove(rowId);
             } else {
                 rows.put(rowId, rel);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
+    /** 1.490: a row's own background picture (published as rb|<rowId>), separate from ri|<rowId>. */
+    public static String rowBack(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowB");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return null;
+            }
+            String rel = o.optString(rowId, "");
+            return rel.length() == 0 ? null : rel;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** 1.490: stores the row background in the overlay so it publishes with the next pack. */
+    public static void setRowBack(String rowId, String rel) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject("rowB");
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put("rowB", o);
+            }
+            if (rel == null || rel.length() == 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, rel);
             }
         } catch (Throwable ignored) {
         }
