@@ -2845,6 +2845,118 @@ public final class Data {
     }
 
     /** Rows that point at a page which no longer exists (read-only report). */
+    /** 1.490: pages the supervisor can have emptied (edited or added) that carry no text at all. */
+    public static JSONArray emptyPages() {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray ids = new JSONArray();
+            JSONObject pages = overlay.optJSONObject("pages");
+            if (pages != null) {
+                java.util.Iterator<String> it = pages.keys();
+                while (it.hasNext()) {
+                    ids.put(it.next());
+                }
+            }
+            JSONObject added = overlay.optJSONObject("added");
+            if (added != null) {
+                java.util.Iterator<String> it = added.keys();
+                while (it.hasNext()) {
+                    ids.put(it.next());
+                }
+            }
+            for (int i = 0; i < ids.length(); i++) {
+                String id = ids.optString(i);
+                JSONObject pg = page(id);
+                JSONArray tx = pg == null ? null : pg.optJSONArray("texts");
+                int n = tx == null ? 0 : tx.length();
+                boolean has = false;
+                for (int k = 0; k < n; k++) {
+                    String t = text(id, k);
+                    if (t != null && t.trim().length() > 0) {
+                        has = true;
+                        break;
+                    }
+                }
+                if (!has) {
+                    JSONObject o = new JSONObject();
+                    o.put("id", id);
+                    o.put("label", pageLabel(id));
+                    out.put(o);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /** 1.490: overlay pictures the content points at that are not on this phone. */
+    public static JSONArray missingImageRefs() {
+        JSONArray out = new JSONArray();
+        try {
+            java.util.LinkedHashMap<String, String> refs = new java.util.LinkedHashMap<>();
+            JSONObject rows = overlay.optJSONObject("rows");
+            if (rows != null) {
+                java.util.Iterator<String> it = rows.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    refs.put(rows.optString(rid, ""), "صورة الصف «" + rowName(rid) + "»");
+                }
+            }
+            JSONObject rowB = overlay.optJSONObject("rowB");
+            if (rowB != null) {
+                java.util.Iterator<String> it = rowB.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    refs.put(rowB.optString(rid, ""), "خلفية الصف «" + rowName(rid) + "»");
+                }
+            }
+            collectPageRefs(overlay.optJSONObject("pages"), refs);
+            collectPageRefs(overlay.optJSONObject("added"), refs);
+            for (java.util.Map.Entry<String, String> e : refs.entrySet()) {
+                String rel = e.getKey();
+                if (rel == null || !rel.startsWith("overlay/")) {
+                    continue;
+                }
+                File f = overlayFile(rel);
+                if (f == null || !f.exists()) {
+                    JSONObject o = new JSONObject();
+                    o.put("label", e.getValue());
+                    o.put("rel", rel);
+                    out.put(o);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    private static String rowName(String rid) {
+        JSONObject n = menuNode(rid);
+        return n == null ? rid : entryTitle(n, 0);
+    }
+
+    private static void collectPageRefs(JSONObject pages, java.util.LinkedHashMap<String, String> refs) {
+        if (pages == null) {
+            return;
+        }
+        java.util.Iterator<String> it = pages.keys();
+        while (it.hasNext()) {
+            String pid = it.next();
+            JSONObject o = pages.optJSONObject(pid);
+            if (o == null) {
+                continue;
+            }
+            String banner = o.optString("banner", "");
+            if (banner.length() > 0) {
+                refs.put(banner, "بانر صفحة «" + pageLabel(pid) + "»");
+            }
+            String bg = o.optString("bg", "");
+            if (bg.length() > 0) {
+                refs.put(bg, "خلفية صفحة «" + pageLabel(pid) + "»");
+            }
+        }
+    }
+
     public static JSONArray rowsWithMissingPage() {
         JSONArray out = new JSONArray();
         java.util.Set<String> have = new java.util.HashSet<>();

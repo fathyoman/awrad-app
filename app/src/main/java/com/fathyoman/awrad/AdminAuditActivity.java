@@ -129,7 +129,7 @@ public class AdminAuditActivity extends Activity {
                     public void onClick(View v) {
                         new ImgBuilder(AdminAuditActivity.this)
                                 .setTitle("اللي هيتنشر (مقارنة بالمنشور)")
-                                .setMessage(pendingDetail())
+                                .setMessage(pendingDetail(AdminAuditActivity.this))
                                 .setPositiveButton("تم", null)
                                 .show();
                     }
@@ -292,7 +292,7 @@ public class AdminAuditActivity extends Activity {
     }
 
     /** What the local layer carries right now, counted without any network call. */
-    private String pendingSummary() {
+    static String pendingSummary() {
         StringBuilder sb = new StringBuilder();
         try {
             JSONObject ov = Data.overlayRef();
@@ -313,12 +313,12 @@ public class AdminAuditActivity extends Activity {
     }
 
     /** Every pending item, grouped and named, compared with the last published pack. */
-    private String pendingDetail() {
+    static String pendingDetail(android.content.Context c) {
         StringBuilder sb = new StringBuilder();
         sb.append(pendingSummary()).append('\n');
         JSONObject applied = null;
         try {
-            applied = new JSONObject(getSharedPreferences("awrad_publish", MODE_PRIVATE)
+            applied = new JSONObject(c.getSharedPreferences("awrad_publish", MODE_PRIVATE)
                     .getString("appliedMap", "{}"));
         } catch (Throwable ignored) {
         }
@@ -352,7 +352,7 @@ public class AdminAuditActivity extends Activity {
         return sb.toString();
     }
 
-    private void appendList(StringBuilder sb, java.util.List<String> items, int max) {
+    static void appendList(StringBuilder sb, java.util.List<String> items, int max) {
         for (int i = 0; i < Math.min(max, items.size()); i++) {
             sb.append("• ").append(items.get(i)).append('\n');
         }
@@ -362,7 +362,7 @@ public class AdminAuditActivity extends Activity {
     }
 
     /** A readable name for one publish key (t|page|index, p|page|field, m|list, ...). */
-    private String itemLabel(String key) {
+    static String itemLabel(String key) {
         String[] part = key.split("\\|", 3);
         try {
             if ("t".equals(part[0]) && part.length == 3) {
@@ -391,7 +391,7 @@ public class AdminAuditActivity extends Activity {
         return key;
     }
 
-    private String sha256(String text) {
+    static String sha256(String text) {
         try {
             java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
             byte[] d = md.digest(text.getBytes("UTF-8"));
@@ -405,8 +405,79 @@ public class AdminAuditActivity extends Activity {
         }
     }
 
-    private int len(JSONArray a) {
+    static int len(JSONArray a) {
         return a == null ? 0 : a.length();
+    }
+
+    /**
+     * 1.490 (Fathy via Main): the pre-publish gate. Names every problem the content carries right
+     * now, using the same checks as the audit screens; "" means nothing to warn about.
+     */
+    static String prePublishCheck(android.content.Context c) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            JSONArray empty = Data.emptyPages();
+            JSONArray dangling = Data.rowsWithMissingPage();
+            JSONArray noRow = Data.pagesWithoutRow();
+            JSONArray missing = Data.missingImageRefs();
+            if (empty.length() > 0) {
+                sb.append("صفحات فاضية (مفيش نص): ").append(empty.length()).append('\n');
+                listNames(sb, empty, 12);
+                sb.append('\n');
+            }
+            if (dangling.length() > 0) {
+                sb.append("صفوف بتشاور على صفحة ناقصة: ").append(dangling.length()).append('\n');
+                for (int i = 0; i < Math.min(12, dangling.length()); i++) {
+                    JSONObject o = dangling.optJSONObject(i);
+                    if (o != null) {
+                        sb.append("• ").append(o.optString("label")).append(" ← ")
+                                .append(o.optString("page")).append('\n');
+                    }
+                }
+                if (dangling.length() > 12) {
+                    sb.append("… و").append(dangling.length() - 12).append(" غيرهم\n");
+                }
+                sb.append('\n');
+            }
+            if (missing.length() > 0) {
+                sb.append("صور مسارها مش موجود: ").append(missing.length()).append('\n');
+                for (int i = 0; i < Math.min(12, missing.length()); i++) {
+                    JSONObject o = missing.optJSONObject(i);
+                    if (o != null) {
+                        sb.append("• ").append(o.optString("label")).append(" (").append(o.optString("rel"))
+                                .append(")\n");
+                    }
+                }
+                if (missing.length() > 12) {
+                    sb.append("… و").append(missing.length() - 12).append(" غيرهم\n");
+                }
+                sb.append('\n');
+            }
+            if (noRow.length() > 0) {
+                sb.append("صفحات مالهاش صف: ").append(noRow.length()).append('\n');
+                listNames(sb, noRow, 12);
+                sb.append('\n');
+            }
+            if (sb.length() == 0) {
+                return "";
+            }
+            sb.append("النشر مش هيتمنع، القرار ليك.");
+        } catch (Throwable e) {
+            return "";
+        }
+        return sb.toString();
+    }
+
+    private static void listNames(StringBuilder sb, JSONArray list, int max) {
+        for (int i = 0; i < Math.min(max, list.length()); i++) {
+            JSONObject o = list.optJSONObject(i);
+            if (o != null) {
+                sb.append("• ").append(o.optString("label")).append('\n');
+            }
+        }
+        if (list.length() > max) {
+            sb.append("… و").append(list.length() - max).append(" غيرهم\n");
+        }
     }
 
     // ------------------------------------------------------------------ reports

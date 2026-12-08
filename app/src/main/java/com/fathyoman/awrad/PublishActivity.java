@@ -280,7 +280,30 @@ public class PublishActivity extends Activity {
         }).start();
     }
 
+    /**
+     * 1.490 (Fathy via Main): a quick gate before publishing. It never blocks the publish - it
+     * names the problems and leaves the decision to the supervisor.
+     */
     private void doPublish() {
+        String warn = AdminAuditActivity.prePublishCheck(this);
+        if (warn.length() == 0) {
+            startPublish();
+            return;
+        }
+        new ImgBuilder(this)
+                .setTitle("قبل النشر")
+                .setMessage(warn)
+                .setPositiveButton("انشر برضه", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int w) {
+                        startPublish();
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
+    private void startPublish() {
         work("بدأ النشر…", new java.util.concurrent.Callable<String>() {
             @Override
             public String call() {
