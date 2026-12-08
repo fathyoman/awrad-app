@@ -1209,6 +1209,41 @@ public final class Data {
         save();
     }
 
+    /** 1.490: the number a row shows instead of its position (0 = show the position), as rn|<rowId>. */
+    public static int rowNumber(String rowId) {
+        try {
+            JSONObject o = overlay.optJSONObject("rowN");
+            if (o == null || rowId == null || rowId.length() == 0) {
+                return 0;
+            }
+            return Math.max(0, o.optInt(rowId, 0));
+        } catch (Throwable e) {
+            return 0;
+        }
+    }
+
+    /** 1.490: stores the row's own number in the overlay so it publishes with the next pack. */
+    public static void setRowNumber(String rowId, int n) {
+        if (rowId == null || rowId.length() == 0) {
+            return;
+        }
+        saveUndo();
+        try {
+            JSONObject o = overlay.optJSONObject("rowN");
+            if (o == null) {
+                o = new JSONObject();
+                overlay.put("rowN", o);
+            }
+            if (n <= 0) {
+                o.remove(rowId);
+            } else {
+                o.put(rowId, n);
+            }
+        } catch (Throwable ignored) {
+        }
+        save();
+    }
+
     /** 1.490: a side-menu row's own height in dp (0 = default), published as rh|<rowId>. */
     public static int rowHeight(String rowId) {
         try {

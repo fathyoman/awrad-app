@@ -310,6 +310,17 @@ public final class Publish {
                     }
                 }
             }
+            JSONObject rowN = overlay.optJSONObject("rowN");
+            if (rowN != null) {
+                Iterator<String> it = rowN.keys();
+                while (it.hasNext()) {
+                    String rid = it.next();
+                    int nv = rowN.optInt(rid, 0);
+                    if (nv > 0) {
+                        out.put("rn|" + rid, String.valueOf(nv));
+                    }
+                }
+            }
             JSONObject rowH = overlay.optJSONObject("rowH");
             if (rowH != null) {
                 Iterator<String> it = rowH.keys();
@@ -781,6 +792,8 @@ public final class Publish {
             sub(sub(ov, "styles"), part[1]).put(part[2], v);
         } else if ("rh".equals(part[0]) && v instanceof Number) {
             sub(ov, "rowH").put(part[1], Integer.valueOf(((Number) v).intValue()));
+        } else if ("rn".equals(part[0]) && v instanceof Number) {
+            sub(ov, "rowN").put(part[1], Integer.valueOf(((Number) v).intValue()));
         }
     }
 
@@ -827,6 +840,10 @@ public final class Publish {
         } else if ("rh".equals(part[0])) {
             if (ov.optJSONObject("rowH") != null) {
                 ov.getJSONObject("rowH").remove(part[1]);
+            }
+        } else if ("rn".equals(part[0])) {
+            if (ov.optJSONObject("rowN") != null) {
+                ov.getJSONObject("rowN").remove(part[1]);
             }
         }
     }

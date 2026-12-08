@@ -477,6 +477,42 @@ public final class AdminFab {
                 .show();
     }
 
+    /** Supervisor: the row shows this number instead of its position; empty puts the position back. */
+    private static void numberDialog(final Activity a, final String id, final Runnable refresh) {
+        final EditText e = new EditText(a);
+        e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        e.setGravity(android.view.Gravity.CENTER);
+        int cur = Data.rowNumber(id);
+        if (cur > 0) {
+            e.setText(String.valueOf(cur));
+        }
+        e.setHint("الرقم اللي يظهر على الصف");
+        int pad = Ui.dp(a, 14);
+        e.setPadding(pad, pad, pad, pad);
+        new ImgBuilder(a)
+                .setTitle("تعديل العدد")
+                .setView(e)
+                .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        int n = 0;
+                        try {
+                            String t = e.getText().toString().trim();
+                            n = t.length() == 0 ? 0 : Integer.parseInt(t);
+                        } catch (Exception ignored) {
+                        }
+                        Data.setRowNumber(id, n);
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("إلغاء", null)
+                .show();
+    }
+
     // ---------------------------------------------------------------- row picture
 
     static final int REQ_ROW_IMAGE = 41;
@@ -541,6 +577,7 @@ public final class AdminFab {
         if (Data.canUndo()) {
             items.add("تراجع عن آخر تعديل");
         }
+        items.add("تعديل العدد");
         if (Data.rowImage(id) != null) {
             items.add("استعادة صورة الصف");
         } else {
@@ -566,6 +603,9 @@ public final class AdminFab {
                             Data.setPinned(id, choice.equals("تثبيت في الأعلى"));
                         } else if (choice.equals("تراجع عن آخر تعديل")) {
                             Data.undo();
+                        } else if (choice.equals("تعديل العدد")) {
+                            numberDialog(a, id, refresh);
+                            return;
                         } else if (choice.equals("غيّر صورة الصف")) {
                             startRowImagePick(a, id);
                         } else if (choice.equals("استعادة صورة الصف")) {

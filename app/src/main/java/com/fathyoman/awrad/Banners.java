@@ -820,6 +820,22 @@ public final class Banners {
     }
 
     /** 1.490: a row's own height - the published value from the pack first, then this phone's. */
+    /** 1.490: the small gold number a row carries (its position, or the supervisor's own number). */
+    static TextView numberBadge(Activity a, int n) {
+        TextView b = new ImgText(a);
+        b.setText(String.valueOf(n));
+        b.setTextSize(14f);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextColor(Skin.c(0xFF101E30));
+        b.setGravity(Gravity.CENTER);
+        android.graphics.drawable.GradientDrawable bg2 = new android.graphics.drawable.GradientDrawable();
+        bg2.setColor(Skin.c(0xF0E0B84A));
+        bg2.setCornerRadius(Ui.dp(a, 4));
+        bg2.setStroke(Ui.dp(a, 1), Skin.c(0xFF101E30));
+        b.setBackground(bg2);
+        return b;
+    }
+
     static int savedRowDp(Activity a, String rid) {
         int v = Data.rowHeight(rid);
         if (v <= 0) {
@@ -1066,17 +1082,9 @@ public final class Banners {
                 }
             }
             final int total = sib.length();
-            TextView badge = new ImgText(a);
-            badge.setText(String.valueOf(idx));
-            badge.setTextSize(14f);
-            badge.setTypeface(Typeface.DEFAULT_BOLD);
-            badge.setTextColor(Skin.c(0xFF101E30));
-            badge.setGravity(Gravity.CENTER);
-            android.graphics.drawable.GradientDrawable bg2 = new android.graphics.drawable.GradientDrawable();
-            bg2.setColor(Skin.c(0xF0E0B84A));
-            bg2.setCornerRadius(Ui.dp(a, 4));
-            bg2.setStroke(Ui.dp(a, 1), Skin.c(0xFF101E30));
-            badge.setBackground(bg2);
+            /* 1.490: a number the supervisor wrote himself wins over the row's own position. */
+            final int ownNo = Data.rowNumber(rid);
+            TextView badge = numberBadge(a, ownNo > 0 ? ownNo : idx);
             badge.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
@@ -1116,6 +1124,17 @@ public final class Banners {
                     Ui.dp(a, 30), Ui.dp(a, 26), Gravity.RIGHT | Gravity.TOP);
             blp.setMargins(0, Ui.dp(a, 4), Ui.dp(a, 6), 0);
             row.addView(badge, blp);
+        }
+        /* 1.490: the supervisor's own number shows on the row for everyone, not only in an admin
+           session - it is a label, it does not change the row's order. */
+        if (rid.length() > 0 && !Data.adminSessionActive()) {
+            int ownNo2 = Data.rowNumber(rid);
+            if (ownNo2 > 0) {
+                FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(
+                        Ui.dp(a, 30), Ui.dp(a, 26), Gravity.RIGHT | Gravity.TOP);
+                nlp.setMargins(0, Ui.dp(a, 4), Ui.dp(a, 6), 0);
+                row.addView(numberBadge(a, ownNo2), nlp);
+            }
         }
         if (click != null) {
             row.setOnClickListener(click);
