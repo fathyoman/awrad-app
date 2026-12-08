@@ -31,6 +31,9 @@ public class ApkProvider extends ContentProvider {
         if (n != null && n.endsWith(".html")) {
             return "text/html";
         }
+        if (n != null && (n.endsWith(".png") || n.endsWith(".jpg"))) {
+            return "image/png";
+        }
         return "application/vnd.android.package-archive";
     }
 

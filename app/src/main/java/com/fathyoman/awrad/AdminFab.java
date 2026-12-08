@@ -85,6 +85,7 @@ public final class AdminFab {
         }
         items.add("استعادة الصفحة الأصلية");
         items.add(Data.wirdDoneToday(pid) ? "شيل علامة خلصت الورد النهاردة" : "خلصت الورد النهاردة");
+        items.add("مشاركة الصفحة كصورة");
         items.add("تصدير الصفحة PDF");
         items.add("شاشة المشرف");
         final String[] arr = items.toArray(new String[0]);
@@ -154,6 +155,8 @@ public final class AdminFab {
                             Data.setWirdDoneToday(pid, done);
                             Toast.makeText(a, done ? "اتسجلت خلصت الورد النهاردة" : "اتشالت علامة النهاردة",
                                     Toast.LENGTH_SHORT).show();
+                        } else if (choice.equals("مشاركة الصفحة كصورة")) {
+                            PageImage.share(a, pid);
                         } else if (choice.equals("تصدير الصفحة PDF")) {
                             a.exportPdf();
                             return;

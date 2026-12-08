@@ -151,6 +151,14 @@ public class AdminAuditActivity extends Activity {
                     }
                 }));
 
+        box.addView(Ui.row(this, R.drawable.ic_display, "معاينة على مقاسات شاشات",
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        previewPicker();
+                    }
+                }));
+
         box.addView(Ui.row(this, R.drawable.ic_star, "سجل خلصت الورد (بالأيام)",
                 new View.OnClickListener() {
                     @Override
@@ -474,6 +482,34 @@ public class AdminAuditActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         showWirdLog(ids.optString(which));
+                    }
+                })
+                .show();
+    }
+
+    private void previewPicker() {
+        final JSONArray ids = Data.pageIds();
+        if (ids.length() == 0) {
+            Toast.makeText(this, "لا توجد صفحات", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[ids.length()];
+        for (int i = 0; i < ids.length(); i++) {
+            labels[i] = Data.pageLabel(ids.optString(i));
+        }
+        new ImgBuilder(this)
+                .setTitle("معاينة على مقاسات شاشات")
+                .setItems(labels, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        String pid = ids.optString(which);
+                        android.widget.ScrollView sc = new android.widget.ScrollView(AdminAuditActivity.this);
+                        sc.addView(ScreenPreview.build(AdminAuditActivity.this, pid));
+                        new ImgBuilder(AdminAuditActivity.this)
+                                .setTitle(Data.pageLabel(pid))
+                                .setView(sc)
+                                .setPositiveButton("تم", null)
+                                .show();
                     }
                 })
                 .show();
