@@ -265,9 +265,9 @@ jobs:
           echo "SHA=$(sha256sum /tmp/new/awrad.apk | cut -d' ' -f1)" >> "$GITHUB_ENV"
 
       - name: sign-off before publishing (guard 5)
-        # النشر مش بيعدّي غير لما يكون فيه reviews/<version>.json ممضي بمراجع تاني غير اللي
-        # رفع، وفيه بصمة الـAPK نفسه وتأكيد إن النسخة الكاملة اتفتحت على تليفون. الملف بيتنسخ
-        # من reviews/TEMPLATE.json بعد ما المراجع يوقّعه؛ من غيره البناء بيقف هنا وبيقف النشر.
+        # الحراسة دي بتسجّل بس: بتقرا reviews/<version>.json وتطبع مين راجع البصمة ومين بنى،
+        # وبترجع 0 دايمًا (شوف الاستدعاء تحت)، فمش بوابة نشر. البوابة الحقيقية في
+        # publish-201.yml: بتقارن بصمة الـAPK بملف المراجعة وبتقف على full_version_ok=false.
         run: |
           set -e
           VER=$(head -n1 version.txt | tr -d ' \t\r\n')
