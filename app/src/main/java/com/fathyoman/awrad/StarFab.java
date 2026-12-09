@@ -1333,9 +1333,12 @@ public final class StarFab {
                 .setPositiveButton("حذف", new android.content.DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(android.content.DialogInterface d, int w) {
+                        final String pt = Data.pageTitle(pid);
                         Data.deletePage(pid);
                         Toast.makeText(a, "تم حذف الصفحة", Toast.LENGTH_SHORT).show();
-                        a.recreate();
+                        if (!AdminFab.offerUndoAfterDelete(a, pt, null)) {
+                            a.recreate();
+                        }
                     }
                 })
                 .setNegativeButton("إلغاء", null)

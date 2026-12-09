@@ -1845,7 +1845,13 @@ public class MenuActivity extends Activity {
                                         Toast.makeText(MenuActivity.this,
                                                 ok ? "اتحذف الصف وصفحته" : "مش قادر: الصفحة مستخدمة في صف تاني",
                                                 Toast.LENGTH_SHORT).show();
-                                        if (ok) {
+                                        if (ok && !AdminFab.offerUndoAfterDelete(MenuActivity.this,
+                                                Data.entryTitle(item, index), new Runnable() {
+                                                    @Override
+                                                    public void run() {
+                                                        refreshDrawerInPlace();
+                                                    }
+                                                })) {
                                             refreshDrawerInPlace();
                                         }
                                     }

@@ -836,6 +836,46 @@ public final class AdminFab {
         }
     }
 
+    /**
+     * 2.00 (Fathy 81926932 + 81942485): «الرجوع بعد حذف صفحة» — the way back comes with the
+     * delete itself, not only from «رجوع لنقطة». Returns false when there is no undo point
+     * (الحذف النهائي on, or nothing stored) and the caller refreshes as usual.
+     */
+    public static boolean offerUndoAfterDelete(final Activity a, final String what,
+            final Runnable refresh) {
+        if (Data.finalDelete() || !Data.canUndo()) {
+            return false;
+        }
+        new ImgBuilder(a)
+                .setTitle("اتحذف: " + what)
+                .setMessage("تحب ترجّعه؟ «رجوع» بيرجّع الصفحة ونصها وصفها زي ما كانوا.")
+                .setPositiveButton("رجوع", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        boolean ok = Data.undo();
+                        Toast.makeText(a, ok ? "رجع زي ما كان" : "مش قادر أرجّع",
+                                Toast.LENGTH_SHORT).show();
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .setNegativeButton("خلاص", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (refresh != null) {
+                            refresh.run();
+                        } else {
+                            a.recreate();
+                        }
+                    }
+                })
+                .show();
+        return true;
+    }
+
     /** Long-press menu for one list entry during an admin session. */
     public static void entryMenu(final Activity a, final String parentId, final JSONObject item,
             final Runnable refresh) {
@@ -989,12 +1029,13 @@ public final class AdminFab {
                                     Toast.LENGTH_LONG).show();
                             return;
                         }
-                        Toast.makeText(a, "تم الحذف. تقدر ترجع من «تراجع عن آخر تعديل».",
-                                Toast.LENGTH_LONG).show();
-                        if (refresh != null) {
-                            refresh.run();
-                        } else {
-                            a.recreate();
+                        if (!offerUndoAfterDelete(a, title, refresh)) {
+                            Toast.makeText(a, "تم الحذف.", Toast.LENGTH_LONG).show();
+                            if (refresh != null) {
+                                refresh.run();
+                            } else {
+                                a.recreate();
+                            }
                         }
                     }
                 })
@@ -1174,9 +1215,13 @@ public final class AdminFab {
                         } else {
                             ok = Data.deleteEntryAndPage(key);
                         }
-                        Toast.makeText(a, ok ? "اتحذف الصف وصفحته"
-                                : "مش قادر: الصفحة مستخدمة في صف تاني", Toast.LENGTH_LONG).show();
-                        if (ok) {
+                        if (!ok) {
+                            Toast.makeText(a, "مش قادر: الصفحة مستخدمة في صف تاني",
+                                    Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        Toast.makeText(a, "اتحذف الصف وصفحته", Toast.LENGTH_SHORT).show();
+                        if (!offerUndoAfterDelete(a, title, refresh)) {
                             if (refresh != null) {
                                 refresh.run();
                             } else {
