@@ -49,9 +49,27 @@ def rows(menu):
 # the drawer's own lettering fonts live in assets/menufonts; assets/fonts is kept as a
 # fallback for a pack that ships them the other way (build.sh used to warn and skip).
 FONT_DIRS = ('menufonts', 'fonts', 'tools/fonts')
-# Banners.java:627 draws the shipped row plates with these two; a drawn banner has to use
-# the same lettering so a replaced row does not change typeface.
-FONT_NAMES = ('jazeera_bold.otf', 'boutros.ttf', 'yyyy.ttf', 'iii.ttf', 'mmm.ttf')
+# 2.01 (Fathy 81926932 + 81942485): البانر لازم يطلع بنفس نص العنوان بالحرف. jazeera_bold.otf
+# و muslimah.ttf بيرسموا ٠-٩ (U+0660..U+0669) بنفس شكل 0-9 اللاتيني — اتأكدنا بمقارنة الجليف —
+# فـ«المائدة ٢٧» كانت بتطلع «المائدة 27». boutros و arefruqaa عندهم الأرقام العربي-هندي
+# الحقيقية، وهما من خطوط الدرج نفسها، فبيتقدموا، والخطوط التانية بترجع آخر الاختيارات.
+FONT_NAMES = ('boutros.ttf', 'arefruqaa.ttf', 'yyyy.ttf', 'iii.ttf', 'mmm.ttf',
+              'jazeera_bold.otf', 'muslimah.ttf')
+
+
+def has_arabic_digits(path):
+    """الخط بيرسم ٢ بشكل مختلف عن 2؟ لو نفس الشكل يبقى أرقامه لاتينية ومينفعش للبانر."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        f = ImageFont.truetype(path, 48)
+        sig = []
+        for ch in ('\u0662', '2'):
+            im = Image.new('L', (64, 64), 0)
+            ImageDraw.Draw(im).text((4, 4), ch, font=f, fill=255)
+            sig.append(im.tobytes())
+        return sig[0] != sig[1]
+    except Exception:
+        return False
 
 
 def pick_font(assets):
@@ -59,7 +77,7 @@ def pick_font(assets):
     for d in FONT_DIRS:
         for name in FONT_NAMES:
             p = os.path.join(assets, d, name)
-            if os.path.isfile(p):
+            if os.path.isfile(p) and has_arabic_digits(p):
                 return p, ImageFont.truetype(p, 10)
     for d in FONT_DIRS:
         folder = os.path.join(assets, d)
@@ -68,7 +86,8 @@ def pick_font(assets):
         for f in sorted(os.listdir(folder)):
             if f.endswith(('.ttf', '.otf')):
                 p = os.path.join(folder, f)
-                return p, ImageFont.truetype(p, 10)
+                if has_arabic_digits(p):
+                    return p, ImageFont.truetype(p, 10)
     return None, None
 
 
@@ -107,11 +126,19 @@ def draw_banner(font_path, text, out_path):
             break
         size -= 2
     font = ImageFont.truetype(font_path, size)
+    # centre on the ink, not on the font box: boutros and jazeera carry different
+    # ascender/descender padding, so anchor='mm' sat the line ~8px off centre
+    probe = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(probe).text((W / 2, H / 2), text, font=font, fill=255,
+                               anchor='mm', direction='rtl', language='ar')
+    bb = probe.getbbox()
+    cx = W / 2.0 - ((bb[0] + bb[2]) / 2.0 - W / 2.0) if bb else W / 2.0
+    cy = H / 2.0 - ((bb[1] + bb[3]) / 2.0 - H / 2.0) if bb else H / 2.0
     # shadow, then the lettering, centred
     for dx, dy in ((2, 2), (1, 1)):
-        d.text((W / 2 + dx, H / 2 + dy), text, font=font, fill=(6, 14, 18),
+        d.text((cx + dx, cy + dy), text, font=font, fill=(6, 14, 18),
                anchor='mm', direction='rtl', language='ar')
-    d.text((W / 2, H / 2), text, font=font, fill=INK, anchor='mm',
+    d.text((cx, cy), text, font=font, fill=INK, anchor='mm',
            direction='rtl', language='ar')
     im.save(out_path, 'WEBP', quality=92, method=6)
     return size
@@ -140,15 +167,17 @@ def main(argv=None):
         made = []
         for e in rows(doc.get('menu')):
             title = str(e.get('title') or '')
-            if title.startswith('img/'):
-                continue
             rid = str(e.get('id') or '')
             if not rid:
                 continue
-            text = title.strip() or str(titles.get(e.get('page') or '') or '').strip()
+            # صف عنوانه بقى مسار صورة من بناء قديم: بنعيد رسم بانره من عنوان صفحته في
+            # titles.json، عشان إصلاح الخط يوصل للصفوف اللي اتولد بانرها قبل كده.
+            existing = title if title.startswith('img/') else ''
+            page_title = str(titles.get(e.get('page') or '') or '').strip()
+            text = page_title if existing else (title.strip() or page_title)
             if not text:
                 continue
-            rel = 'img/row_%s.webp' % rid
+            rel = existing or ('img/row_%s.webp' % rid)
             out = os.path.join(A, rel)
             if a.write:
                 os.makedirs(os.path.dirname(out), exist_ok=True)
