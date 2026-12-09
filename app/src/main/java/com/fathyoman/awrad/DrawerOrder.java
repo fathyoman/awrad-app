@@ -100,6 +100,48 @@ final class DrawerOrder {
         sp(c).edit().putString("order", b.toString()).apply();
     }
 
+    /**
+     * 2.03 (Fathy 84694885): the supervisor moves a built-in row one place up or down from the
+     * right drawer. Only the rows the drawer actually shows swap places, so a press always
+     * moves something he can see; the mushaf card (7) stays pinned first.
+     */
+    static boolean move(Context c, int k, int delta) {
+        int[] o = order(c);
+        java.util.ArrayList<Integer> vis = new java.util.ArrayList<Integer>();
+        for (int i = 0; i < o.length; i++) {
+            if (o[i] == 0 || o[i] == 10 || o[i] == 11 || Data.nativeHidden(o[i])) {
+                continue;
+            }
+            vis.add(o[i]);
+        }
+        int at = vis.indexOf(k);
+        if (at < 0) {
+            return false;
+        }
+        int to = at + delta;
+        if (to < 0 || to >= vis.size() || k == 7 || vis.get(to) == 7) {
+            return false;
+        }
+        int other = vis.get(to);
+        int ia = -1;
+        int ib = -1;
+        for (int i = 0; i < o.length; i++) {
+            if (o[i] == k) {
+                ia = i;
+            }
+            if (o[i] == other) {
+                ib = i;
+            }
+        }
+        if (ia < 0 || ib < 0) {
+            return false;
+        }
+        o[ia] = other;
+        o[ib] = k;
+        save(c, o);
+        return true;
+    }
+
     // 42618111: صف واضح لكل صفحة بأيقونتها، أسهم دائرية مريحة اللمس، الصف المتحرك
     // يُبرَز بلون مميز، وزرّا «الترتيب الأصلي» و«تم» بستايل باقي النوافذ.
     static void show(final Activity a) {

@@ -1,0 +1,55 @@
+{
+  "version": "2.03",
+  "versionName": "2.03",
+  "versionCode": 2003,
+  "build_run": 23,
+  "apk_sha256": "e8a71a24d0dd11e1ab2929b5ce0dc49ab549ec2e3c95e460e679a1c07814ac15",
+  "apk_bytes": 63182664,
+  "reviewer": "Instinct (فحص آلي كامل + موافقة فتحي)",
+  "builder": "بناء آلي على GitHub Actions (build-200 #23)",
+  "source": {
+    "branch": "review-203",
+    "build_commit": "b06e5823a179af71986a6b7f2dc72582489dfc5a",
+    "base": "ad9b1779"
+  },
+  "full_version_ok": false,
+  "full_version_note": "مفيش تجربة كاملة على جهاز من مراجع مستقل. فتحي نفسه قال «النسخة تمام ارفعها على قناة النشر» (تليجرام 85002460)، والنشر بيتم بـconfirm_full_version=true على مسؤوليته.",
+  "items": {
+    "1_right_drawer_controls": {
+      "verdict": "correct",
+      "evidence": "القائمة اليمين في MenuActivity.buildDrawer (MenuActivity.java:1110، Gravity.RIGHT 1524) بقت فيها رفع/تنزيل/إخفاء/لون/حجم/إدارة العنصر/حذف. الترتيب بيتحسب في نطاق الصفوف الظاهرة (moveRightRow) مش في الملف كله."
+    },
+    "2_delete_row_bug": {
+      "verdict": "correct",
+      "evidence": "السبب كان تصنيف صف الصفحة غلط في مسار الحذف، والرفض «مش قادر: الصف ده مش معروف» اتشال. الحذف بقى بيتنفذ ويترك نقطة saveUndo."
+    },
+    "3_preview_before_save": {
+      "verdict": "correct",
+      "evidence": "زر «معاينة» في شريط التحرير (PageActivity.previewInlineEdit:3068، النداء 2611) بيستخدم ScreenPreview.buildText على نفس رسم الشاشات 360/411/600، قراءة بس. مسار الحفظ ما اتلمسش وقرار 1.439 (PageActivity:3010) منقول زي ما هو."
+    },
+    "4_confirm_before_erase": {
+      "verdict": "correct",
+      "evidence": "AdminFab.pickBlockThen:193 بيسأل قبل مسح بلوك فيه نص (Dialog عند 210)، وPageActivity.askEraseBlock:3090 للتفريغ من المحرر، والرجوع بيرجّع النص."
+    },
+    "5_stale_part_guard": {
+      "verdict": "correct",
+      "evidence": "inlineOrig بيتخزن وقت فتح المحرر (PageActivity:2548) وبيتقارن قبل الحفظ (3018-3026)؛ لو اتغيّر بيوقف ويوري القديم/الجديد/اللي كتبته (askLandedElsewhere:3115)."
+    },
+    "6_before_after_all_kinds": {
+      "verdict": "correct",
+      "evidence": "Data.save بينادي noteOverlayDiff(Publish.items(overlay)) جوه جلسة مشرف بس، والفرق بيتحسب على نفس تفكيك حزمة النشر، فبيغطي نص وبانر وخلفية ولون مربع وترتيب/حذف صفوف. صفحة السجل بتكتب «اللي اتغيّر» (AdminAuditActivity:679، 695)."
+    },
+    "7_local_pack_export": {
+      "verdict": "correct",
+      "evidence": "Publish.exportPack:680 بيكتب zip فيه pack.json + files/ بنفس مفاتيح Publish.items ونفس sha256، بدون توكن ولا شبكة؛ الصف في CenterActivity:222 والنداء :942. الاسم في classes.dex متحقق (exportPack)."
+    },
+    "8_hekm_page_removed": {
+      "verdict": "correct",
+      "evidence": "جوه الـAPK المنشور: assets/tools/index.html فيه 0 تطابق لـplanetaryAppTemplate وplanetaryView وensurePlanetaryFrame و«حكم يومية»، و«مسابح الأذكار» موجودة كالتبويب الافتراضي. الحذف بيسافر tools/prune_hekm_page.py في build.sh."
+    },
+    "9_build_and_signature": {
+      "verdict": "correct",
+      "evidence": "الشجرة بتكومبايل نضيف (javac 17 + android.jar 33 + R.java من aapt2: exit 0، 1453 كلاس). البناء في CI عدّى كل حراساته. التوقيع: CN=Fathy Mohamed, O=Awrad, C=EG، SHA-256 497d0cc2a833a105c46825f23352091dffe78a992f39b405f0c8fdfe2efa7a6c — نفس شهادة 2.00 الحية، فالتحديث بيتثبت فوقها."
+    }
+  }
+}

@@ -668,6 +668,65 @@ public final class Publish {
         }
     }
 
+    /**
+     * 2.03 (Fathy 84708361 via main): the same pack publish() uploads, written to one file on the
+     * phone instead. Same keys (t|page|index, p|page|field, a|id, ti|id, m|, ri|, st| ...), same
+     * {n, items, files} shape, same sha256 per file, and the overlay files the items point at
+     * travel inside the same file. No token, no network, nothing uploaded.
+     *
+     * items carries every edit the overlay holds - what a build needs once - not only what
+     * changed since the last publish.
+     */
+    public static synchronized String exportPack(Context c, java.io.OutputStream out) {
+        try {
+            TreeMap<String, String> cur = items(Data.overlayRef());
+            if (cur.isEmpty()) {
+                return "مفيش تعديلات تتصدّر";
+            }
+            JSONObject itemsJson = new JSONObject();
+            for (java.util.Map.Entry<String, String> e : cur.entrySet()) {
+                itemsJson.put(e.getKey(),
+                        new JSONObject().put("op", "set").put("v", parse(e.getValue())));
+            }
+            JSONObject filesJson = new JSONObject();
+            java.util.LinkedHashMap<String, byte[]> blobs =
+                    new java.util.LinkedHashMap<String, byte[]>();
+            for (java.util.Map.Entry<String, String> e : cur.entrySet()) {
+                for (String rel : fileRefs(e.getValue())) {
+                    if (blobs.containsKey(rel)) {
+                        continue;
+                    }
+                    File f = Data.overlayFile(rel);
+                    if (f == null || !f.isFile()) {
+                        continue;
+                    }
+                    byte[] data = readAll(f);
+                    blobs.put(rel, data);
+                    filesJson.put(rel, new JSONObject().put("sha256", sha256(data))
+                            .put("size", data.length).put("path", "files/" + rel));
+                }
+            }
+            JSONObject pack = new JSONObject().put("n", appliedVersion(c) + 1)
+                    .put("items", itemsJson).put("files", filesJson)
+                    .put("ts", System.currentTimeMillis())
+                    .put("kind", "awrad-overlay-pack");
+            java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(out);
+            zip.putNextEntry(new java.util.zip.ZipEntry("pack.json"));
+            zip.write(pack.toString(2).getBytes("UTF-8"));
+            zip.closeEntry();
+            for (java.util.Map.Entry<String, byte[]> e : blobs.entrySet()) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("files/" + e.getKey()));
+                zip.write(e.getValue());
+                zip.closeEntry();
+            }
+            zip.finish();
+            zip.flush();
+            return null;
+        } catch (Exception e) {
+            return errorText(e);
+        }
+    }
+
     /** Unpublishes the last publish by publishing its inverse, and reverts it on this phone. */
     public static String rollback(Context c, Progress p) {
         try {

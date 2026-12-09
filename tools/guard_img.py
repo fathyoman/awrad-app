@@ -87,8 +87,9 @@ def main(argv=None):
     c_files, c_bytes = len(cur), sum(v[0] for v in cur.values())
     print('guard_img: الأساس %d صورة / %d بايت (%s) — الحالي %d صورة / %d بايت'
           % (b_files, b_bytes, (base_doc.get('apk_sha256') or '')[:12], c_files, c_bytes))
-    if not (missing or extra or changed):
-        print('guard_img: مفيش صورة اتغيرت بصمتها برّه قايمة البانرات (%d مسموح)' % len(allow))
+    if not (missing or changed):
+        print('guard_img: مفيش صورة ناقصة ولا بصمة اتغيرت (%d بانر مسموح، %d صورة جديدة)'
+              % (len(allow), len(extra)))
         return 0
 
     if missing:
@@ -96,7 +97,9 @@ def main(argv=None):
         for k in missing[:60]:
             print('  - %s (%d بايت في الأساس)' % (k, base[k][0]))
     if extra:
-        print('FAIL: %d صورة زيادة:' % len(extra))
+        # 2.02 (مراجعة): صورة جديدة = صفحة جديدة بصورتها، ودي حالة شرعية في حزمة المحتوى.
+        # اللي بيفضل يوقف البناء هو صورة ناقصة أو بصمة اتغيرت (ده اللي حصل في 2.01).
+        print('صور جديدة (بتسافر في حزمة المحتوى): %d' % len(extra))
         for k in extra[:60]:
             print('  + %s (%d بايت)' % (k, cur[k][0]))
     if changed:
@@ -104,7 +107,7 @@ def main(argv=None):
         for k in changed[:60]:
             print('  ~ %s: %d → %d بايت، sha256 %s → %s'
                   % (k, base[k][0], cur[k][0], base[k][1][:12], cur[k][1][:12]))
-    return 1
+    return 1 if (missing or changed) else 0
 
 
 if __name__ == '__main__':

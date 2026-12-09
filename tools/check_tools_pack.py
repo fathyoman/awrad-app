@@ -8,6 +8,11 @@ while the APK had center - two CSS lines of drift). This compares every file und
 tools/ in the zip against the tree: same list, same bytes.
 
   python3 tools/check_tools_pack.py <zip> [tools_dir]
+  python3 tools/check_tools_pack.py <zip> [tools_dir] --subset   # تراكب: الحزمة فيها بعض الملفات
+
+--subset (2.02): حزمة المحتوى بقت تراكب فرقي، فمش كل ملفات tools/ بتسافر معاها. في الوضع ده
+المطلوب إن كل ملف *في الحزمة* يطابق الشجرة، وإن الحزمة ما تحملش ملف مش موجود في الشجرة.
+الملفات اللي في الشجرة ومش في الحزمة مسموح بها: التطبيق بيقراها من أصول الـAPK.
 
 Exit 0 only when nothing differs.
 """
@@ -18,10 +23,12 @@ import zipfile
 
 
 def main():
-    if len(sys.argv) < 2:
+    subset = '--subset' in sys.argv[1:]
+    argv = [x for x in sys.argv[1:] if x != '--subset']
+    if len(argv) < 1:
         sys.exit('usage: check_tools_pack.py <zip> [tools_dir]')
-    pack = sys.argv[1]
-    tree = sys.argv[2] if len(sys.argv) > 2 else 'app/src/main/assets/tools'
+    pack = argv[0]
+    tree = argv[1] if len(argv) > 1 else 'app/src/main/assets/tools'
     if not os.path.exists(pack):
         sys.exit('check_tools_pack: no such pack: ' + pack)
     if not os.path.isdir(tree):
@@ -47,7 +54,7 @@ def main():
 
     bad = []
     only_zip = sorted(set(names) - set(files))
-    only_tree = sorted(set(files) - set(names))
+    only_tree = [] if subset else sorted(set(files) - set(names))
     if only_zip or only_tree:
         bad.append('file list')
         for n in only_zip:

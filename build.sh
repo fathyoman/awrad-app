@@ -4,6 +4,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+# 2.02: --assets-only بيبني شجرة الأصول ويقف قبل aapt2. حزمة المحتوى بتحمل أصول بس، فمسار
+# الحزمة ما يحتاجش SDK ولا keystore ولا Pillow ولا متصفح. الترتيب ما اتغيّرش: guard_scope
+# (تحت) لسه شغال قبل توليد أي حاجة، والملفين اللي بيختلفوا في كل بناء (buildrun.txt و
+# integrity.json) ما بيتكتبوش في الوضع ده خالص.
+ASSETS_ONLY="${ASSETS_ONLY:-0}"
+for _a in "$@"; do
+  if [ "$_a" = "--assets-only" ]; then ASSETS_ONLY=1; fi
+done
+if [ "$ASSETS_ONLY" = "1" ]; then echo "== assets only: the apk steps are skipped"; fi
+
 # 2.00: the names fix reaches assets/tools/index.html here. The page is 4.4 MB, the only
 # write route to the branch is the web editor, so the fix travels as a script that applies
 # the two hunks and refuses to continue unless the result is the reviewed page byte for byte.
@@ -21,6 +31,12 @@ python3 tools/patch_wird_align.py
 # كوميت b082a99 على الملف الكبير نفسه. الصفحة في git بترجع لبايتات 1.498، وكل تعديل عليها
 # بيسافر باتش: ده آخر واحد في السلسلة، وبيرفض يكمّل إلا لو الناتج dff35b06.
 python3 tools/patch_admin_web.py
+# 2.02: صفحة «حكم يومية» بتخرج خالص: قرار فتحي، تليجرام 84753864، 9 ديسمبر 2026:
+# «صفحه حكم يوميا انا عايزك تحذفها خالص». الصفحة كانت تبويب جوه الصفحة الكبيرة (view + قالب
+# تطبيق كامل في iframe + مداخلها في القائمة والبحث)، وزيها زي باقي تعديلات الصفحة الكبيرة:
+# بتسافر سكريبت بيطبّق الحذف بعد آخر باتش، وبيرفض يكمّل لو فضل أي أثر للصفحة أو لو اتشال
+# حاجة مش منها (planetaryHour بتاعة صفحة رصد اللحظة مثلًا). الحراسات بعديه بتشوف الناتج.
+python3 tools/prune_hekm_page.py
 echo "== source words out of the visible text"
 # قرار فتحي، تليجرام 82253956، 9 ديسمبر 2026: شيل «غير مؤكد» و«غير موثوق» و«المصدر» من النصوص
 # الظاهرة. الكلمة بس تتشال والنص يفضل: «المصدر» اللي جوه جملة (نص المصدر، بالمصدر) سايبينها،
@@ -44,9 +60,9 @@ echo "== bundle drift"
 python3 unpack.py --check || echo "WARNING: src_bundle.json is stale (python3 unpack.py --pack)"
 
 echo "== guard 4: nothing changes outside the change list (blocking)"
-# قايمة التعديلات في changes/2.01.json هي المسموح. أي ملف اتغير برّاها بيوقف البناء،
+# قايمة التعديلات في changes/2.03.json هي المسموح. أي ملف اتغير برّاها بيوقف البناء،
 # فمفيش تعديل بيطلع مع الإصدار من غير ما يكون مكتوب.
-python3 tools/guard_scope.py . --list changes/2.01.json
+python3 tools/guard_scope.py . --list changes/2.03.json
 
 echo "== item 7: the deleted page's file leaves the assets"
 # صفحة الجواهر الخمس اتشالت من القوايم، وملفها فضل جوه الحزمة (جرد 1.498: tools/jawahir.html
@@ -84,7 +100,7 @@ python3 tools/prune_jawahir_mn36.py .
 echo "== item 6: text folders no page opens any more"
 # كل مجلد نص مش مربوط بصفحة بيتشال مع مداخله في manifest.json، وبعدها check_manifest
 # هو اللي بيقول إن مفيش حاجة بقت معلّقة. مش بيتشال غير اللي في قايمة التعديلات.
-python3 tools/prune_orphan_text.py . --list changes/2.01.json --write --report out/orphan_text.txt
+python3 tools/prune_orphan_text.py . --list changes/2.03.json --write --report out/orphan_text.txt
 
 echo "== manifest audit"
 python3 tools/check_manifest.py .
@@ -102,9 +118,15 @@ PLATFORM="${PLATFORM:-$HOME/android/platforms/android-33/android.jar}"
 
 APP=app/src/main
 OUT=build
-KS="${KS:-$HOME/awrad-keys/release.jks}"
-KS_PASS="${KS_PASS:?set KS_PASS env}"
-KEY_ALIAS="${KEY_ALIAS:-awrad}"
+# وضع الأصول ما بيوقعش APK: مفتاح التوقيع مش مطلوب فيه، وطلب KS_PASS هنا كان بيوقف
+# بناء الحزمة على أي جهاز مفيهوش المفتاح.
+if [ "$ASSETS_ONLY" = "1" ]; then
+    KS=""; KS_PASS=""; KEY_ALIAS=""
+else
+    KS="${KS:-$HOME/awrad-keys/release.jks}"
+    KS_PASS="${KS_PASS:?set KS_PASS env}"
+    KEY_ALIAS="${KEY_ALIAS:-awrad}"
+fi
 
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
@@ -117,7 +139,11 @@ echo "== item 5: banners for the rows that were drawn as text"
 # before the script that draws them runs.
 # Pillow is not in the runner image. The banners improve the drawer, they are not the
 # release: if the install or the drawing fails, say so in the log and keep building.
-if python3 -m pip install --quiet --disable-pip-version-check Pillow; then
+# وضع الحزمة بيتخطى الرسم ده: البانرات صورة في الـAPK، والحزمة ما بتحملش صور مولّدة،
+# والـPillow مش موجودة على أي جهاز بناء غير الـrunner.
+if [ "$ASSETS_ONLY" = "1" ]; then
+    echo "== row banners skipped (assets only): the banners live in the apk"
+elif python3 -m pip install --quiet --disable-pip-version-check Pillow; then
     python3 tools/make_row_banners.py . --write --report out/row_banners.txt \
         || echo "WARNING: row banners skipped (make_row_banners failed) - the drawer keeps its text rows"
 else
@@ -140,12 +166,21 @@ echo "== build run number into the apk"
 # ورقم التشغيل اللي في apk.json بيوصف آخر نسخة منشورة مش بالضرورة اللي على الجهاز.
 # 0 = بناء محلي بلا رقم تشغيل، والتطبيق ساعتها بيرجع لـapk.json.
 BUILD_RUN="${GITHUB_RUN_NUMBER:-0}"
-printf '%s\n' "$BUILD_RUN" > app/src/main/assets/buildrun.txt
-echo "buildrun.txt = $BUILD_RUN"
+if [ "$ASSETS_ONLY" = "1" ]; then
+  # ما بيتكتبش في وضع الحزمة: الملف بيتغيّر مع كل تشغيل، فمقارنة الأصول بيه هتقع دايماً.
+  rm -f app/src/main/assets/buildrun.txt
+  echo "buildrun.txt skipped (assets only)"
+else
+  printf '%s\n' "$BUILD_RUN" > app/src/main/assets/buildrun.txt
+  echo "buildrun.txt = $BUILD_RUN"
+fi
 
 echo "== integrity manifest"
+# بيتخطى في وضع الحزمة لنفس السبب: بصمات كل أصل، فأي تغيير محتوى بيغيّره. التطبيق بيقارن
+# بصماته بأصول الـAPK (Backup.checkIntegrity)، والحزمة ما بتأثرش عليها، فهو مش محتاج يتولد.
 # Runtime file-integrity baseline (feature-list section 13): sha256 of every
 # bundled text/quran asset, checked by Backup.checkIntegrity() on device.
+if [ "$ASSETS_ONLY" = "0" ]; then
 python3 - <<'PY'
 import hashlib, json, os
 root = 'app/src/main/assets'
@@ -164,6 +199,15 @@ with open(os.path.join(root, 'integrity.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, sort_keys=True)
 print('integrity.json:', len(out), 'files')
 PY
+else
+  echo "integrity.json skipped (assets only)"
+fi
+
+if [ "$ASSETS_ONLY" = "1" ]; then
+  echo "== assets only: stopping before aapt2 (no res, no dex, no signing)"
+  echo "assets tree is final: $(find app/src/main/assets -type f | wc -l) files"
+  exit 0
+fi
 
 echo "== aapt2 compile"
 "$BT/aapt2" compile --dir "$APP/res" -o "$OUT/res.zip"
@@ -246,10 +290,12 @@ fi
   --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
   --out "$OUT/awrad.apk" "$OUT/aligned.apk"
 
-"$BT/apksigner" verify --print-certs "$OUT/awrad.apk" | head -5
+# sed بدل head: head بيقفل الأنبوبة بعد 5 سطور فياخد apksigner SIGPIPE (exit 141) وset -o pipefail
+# بيوقف البناء عند التوقيع الناجح نفسه. sed بيقرا للآخر ويطبع 5 سطور.
+"$BT/apksigner" verify --print-certs "$OUT/awrad.apk" | sed -n '1,5p'
 
 echo "== version check"
-BADGING=$("$BT/aapt2" dump badging "$OUT/awrad.apk" | head -1)
+BADGING=$("$BT/aapt2" dump badging "$OUT/awrad.apk" | sed -n '1p')
 echo "$BADGING"
 case "$BADGING" in *"versionCode='$VC'"*) ;; *) echo "FAIL: versionCode is not $VC"; exit 1;; esac
 case "$BADGING" in *"versionName='$VN'"*) ;; *) echo "FAIL: versionName is not $VN"; exit 1;; esac
@@ -275,7 +321,7 @@ echo "== guard 2 + 3: the numbers against the frozen 1.498 reference (blocking)"
 # 1.498. The new apk is counted the same way and any number that came out smaller stops the
 # build, unless the change list names that removal in writing.
 python3 tools/guard_counts.py check --apk "$OUT/awrad.apk" --baseline tools/counts_1498.json \
-  --allow changes/2.01.json --report out/guard_counts.txt
+  --allow changes/2.03.json --report out/guard_counts.txt
 
 echo "== content inventory (blocking)"
 # 1.492-1.494 each shipped something that was there before and was gone after: a blank
@@ -283,6 +329,6 @@ echo "== content inventory (blocking)"
 # meanings missing. tools/content_inventory.json is the list of what a build must still
 # carry. Nothing writes it except a deliberate `write` run in its own commit.
 python3 tools/content_inventory.py check --apk "$OUT/awrad.apk" --repo . \
-  --inventory tools/content_inventory.json --allow changes/2.01.json
+  --inventory tools/content_inventory.json --allow changes/2.03.json
 
 ls -l "$OUT/awrad.apk"

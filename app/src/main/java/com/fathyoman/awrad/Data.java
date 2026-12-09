@@ -225,6 +225,15 @@ public final class Data {
         if (ok) {
             // 2.00 (Fathy 81926932): a short word to the supervisor after any change lands.
             noticeIfChanged();
+            /* 2.03 (Fathy 84708361): the before/after record of what this save changed, taken
+               from the same flattening the publish pack uses. Only while a supervisor session is
+               on: sync and publish write the overlay too, and those are not his edits. */
+            try {
+                if (adminSessionActive()) {
+                    noteOverlayDiff(Publish.items(overlay));
+                }
+            } catch (Throwable ignored) {
+            }
             /* every successful save of any kind - text, image, page, block - reaches the
                auto-publish, so an admin edit is published within a minute (Fathy). */
             try {
@@ -1098,34 +1107,103 @@ public final class Data {
         if (isPageLocked(pageId)) {
             return false;
         }
-        String before = text(pageId, index);
         saveUndo();
         Overlay.setText(overlay, pageId, index, text);
-        boolean ok = save();
-        if (ok && !before.equals(text == null ? "" : text)) {
-            notePageEdit(pageId, index, before, text);
-        }
-        return ok;
+        /* 2.03: the before/after record is written from save() itself, for every kind of edit
+           (Publish.items), so a text edit is no longer recorded here as well and nothing that
+           is not text goes unrecorded. */
+        return save();
     }
 
     /** Dated page history: what was changed, when, and the text it replaced. */
     private static final int HIST_KEEP = 400;
 
-    private static void notePageEdit(String pageId, int index, String before, String after) {
+    /** The overlay flattened the way the publish pack reads it, as of the last successful save. */
+    private static java.util.TreeMap<String, String> histBase = null;
+
+    /**
+     * 2.03 (Fathy 84708361): what exactly changed, for every edit - text, banner, background,
+     * block style, row picture or look, menu order, hidden/pinned/deleted rows - not text only.
+     * It rides on the same flattening the publish pack already uses (Publish.items), so the app
+     * keeps one definition of "an edit", not two.
+     */
+    private static void noteOverlayDiff(java.util.TreeMap<String, String> after) {
         try {
-            JSONArray a = new JSONArray(prefs.getString("pageHist", "[]"));
-            JSONObject e = new JSONObject();
-            e.put("ts", System.currentTimeMillis());
-            e.put("page", pageId);
-            e.put("index", index);
-            e.put("before", before == null ? "" : before);
-            e.put("after", after == null ? "" : after);
-            a.put(e);
-            while (a.length() > HIST_KEEP) {
-                a.remove(0);
+            if (histBase == null) {
+                histBase = after;
+                return;
             }
-            prefs.edit().putString("pageHist", a.toString()).apply();
+            java.util.TreeMap<String, String> before = histBase;
+            histBase = after;
+            java.util.TreeSet<String> keys = new java.util.TreeSet<String>();
+            keys.addAll(before.keySet());
+            keys.addAll(after.keySet());
+            JSONArray add = new JSONArray();
+            for (String k : keys) {
+                String b = before.get(k);
+                String a = after.get(k);
+                if (b == null ? a == null : b.equals(a)) {
+                    continue;
+                }
+                JSONObject e = new JSONObject();
+                e.put("ts", System.currentTimeMillis());
+                e.put("key", k);
+                e.put("page", pageOfKey(k));
+                if (k.startsWith("t|")) {
+                    try {
+                        e.put("index", Integer.parseInt(k.substring(k.lastIndexOf('|') + 1)));
+                    } catch (Throwable ignored) {
+                    }
+                }
+                e.put("before", b == null ? "" : plain(b));
+                e.put("after", a == null ? "" : plain(a));
+                add.put(e);
+                if (add.length() >= 60) {
+                    break;
+                }
+            }
+            if (add.length() == 0) {
+                return;
+            }
+            JSONArray hist = new JSONArray(prefs.getString("pageHist", "[]"));
+            for (int i = 0; i < add.length(); i++) {
+                hist.put(add.getJSONObject(i));
+            }
+            while (hist.length() > HIST_KEEP) {
+                hist.remove(0);
+            }
+            prefs.edit().putString("pageHist", hist.toString()).apply();
         } catch (Throwable ignored) {
+        }
+    }
+
+    /** The page a pack key belongs to: t|page|index, p|page|field, st|page|index, a|id, ti|id. */
+    private static String pageOfKey(String k) {
+        try {
+            int i = k.indexOf('|');
+            if (i < 0) {
+                return "";
+            }
+            String rest = k.substring(i + 1);
+            int j = rest.indexOf('|');
+            return j < 0 ? rest : rest.substring(0, j);
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    /** A pack value is canonical JSON; the history shows the words, not the quoting. */
+    private static String plain(String canon) {
+        try {
+            if (canon == null) {
+                return "";
+            }
+            if (canon.startsWith("\"")) {
+                return String.valueOf(new org.json.JSONTokener(canon).nextValue());
+            }
+            return canon;
+        } catch (Throwable ignored) {
+            return canon;
         }
     }
 

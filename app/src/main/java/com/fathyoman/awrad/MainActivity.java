@@ -10,15 +10,22 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
-/** Launcher: no start picture, opens the home list at once. */
+/** Launcher: the welcome picture for two seconds, then the home list. */
 public class MainActivity extends Activity {
 
     private static final long SPLASH_MS = 2000L;
+    private static final String SPLASH_ASSET = "img/splash.webp";
     private final Handler handler = new Handler();
+
+    /**
+     * متى ظهرت الصورة. ثابتة عشان اللف (rotation) ما يعيدش العد من الأول: النشاط بيتبني من
+     * جديد وقت اللف، والثانيتين بتكمل من أول ما الصورة ظهرت. أي فتح جديد من الأيقونة
+     * (savedInstanceState == null) بيبدأ العد من جديد.
+     */
+    private static long shownAt;
 
     private boolean went;
 
-    // The welcome picture is gone (Fathy 45913747): launch goes straight to the home list.
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -29,7 +36,89 @@ public class MainActivity extends Activity {
         } catch (Throwable e) {
             Data.saveCrash(e);
         }
-        go();
+        // الصورة بتظهر لما التطبيق يتفتح من الأيقونة، وبتكمّل بعد اللف. الدخول من إشعار أو
+        // لينك ما بيستناش. الحالة محفوظة في الـbundle، عشان إعادة الإنشاء في مسار من غير
+        // صورة (لينك/إشعار) ما تطلّعش وميض صورة.
+        boolean shown = state != null && state.getBoolean("splashShown", false);
+        boolean showSplash = shown || (state == null && launchedFromIcon());
+        if (!showSplash) {
+            go();
+            return;
+        }
+        if (state != null) {
+            shownAt = state.getLong("splashAt", 0L);
+        }
+        if (shownAt == 0L) {
+            shownAt = System.currentTimeMillis();
+        }
+        View pic = splash();
+        if (pic == null) {
+            // الصورة مش موجودة في الأصول: مش عطل. التطبيق بيفتح على القائمة على طول.
+            go();
+            return;
+        }
+        setContentView(pic);
+        long left = SPLASH_MS - (System.currentTimeMillis() - shownAt);
+        if (left < 0) {
+            left = 0;
+        }
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                go();
+            }
+        }, left);
+    }
+
+    /** هل الاتصال ده جاي من أيقونة التطبيق (ACTION_MAIN + CATEGORY_LAUNCHER)؟ */
+    private boolean launchedFromIcon() {
+        try {
+            Intent it = getIntent();
+            return it != null
+                    && Intent.ACTION_MAIN.equals(it.getAction())
+                    && it.hasCategory(Intent.CATEGORY_LAUNCHER);
+        } catch (Throwable e) {
+            return true; // مش متأكد ⇒ اعرض الصورة، ده السلوك الافتراضي
+        }
+    }
+
+    /** الصورة على قد الشاشة (center crop) على لون الخلفية، من غير أي تحميل زيادة.
+     *  ترجع null لو الصورة مش موجودة: الأصل ده بييجي من أرشيف الأصول وقت البناء، وغيابه
+     *  مش عطل يستاهل شاشة كراش عند الإقلاع. */
+    private View splash() {
+        Bitmap bm = null;
+        try {
+            java.io.InputStream in = Data.assetOpen(this, SPLASH_ASSET);
+            bm = BitmapFactory.decodeStream(in);
+            in.close();
+        } catch (Throwable t) {
+            bm = null;
+        }
+        if (bm == null) {
+            return null;
+        }
+        FrameLayout box = new FrameLayout(this);
+        box.setBackgroundColor(0xFF0B2545);
+        ImageView img = new ImageView(this);
+        img.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        img.setImageBitmap(bm);
+        box.addView(img, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        return box;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean("splashShown", true);
+        out.putLong("splashAt", shownAt);
+    }
+
+    @Override
+    protected void onDestroy() {
+        // مفيش نداء معلّق بيفضل شايل النشاط بعد ما يقفل (Handler leak)
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 
     private void go() {

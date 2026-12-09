@@ -68,6 +68,8 @@ public class PageActivity extends Activity {
     private int renderedChars;
     private final java.util.Map<Integer, View> blockViews = new java.util.HashMap<>();
     private EditText inlineEditor;
+    /** 2.03: the stored text this editor was opened on, so a save can prove it lands on the same block. */
+    private String inlineOrig;
     private int inlineIndex = -1;
     private int pendingImageIndex = -1;
     private String pendingInlinePath = null;
@@ -2543,6 +2545,7 @@ public class PageActivity extends Activity {
         final int idx = index;
         EditText ed = new EditText(this);
         String draft = Extras.draft(pageId, idx);
+        inlineOrig = Data.text(pageId, index);
         ed.setText(draft.length() > 0 ? draft : Data.text(pageId, index));
         ed.setTextSize(TypedValue.COMPLEX_UNIT_SP, Data.fontSize());
         try {
@@ -2594,6 +2597,21 @@ public class PageActivity extends Activity {
             });
             edBar.addView(ab);
         }
+        /* 2.03 (Fathy 84708361 via main): a preview of the text that is NOT saved yet, opened on
+           purpose from the bar. It is not a step on the way to saving: leaving the editor still
+           saves exactly as 1.439 left it. */
+        TextView pv = new TextView(this);
+        pv.setText("معاينة");
+        pv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        pv.setGravity(Gravity.CENTER);
+        pv.setPadding(Ui.dp(this, 14), Ui.dp(this, 6), Ui.dp(this, 14), Ui.dp(this, 6));
+        pv.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                previewInlineEdit();
+            }
+        });
+        edBar.addView(pv);
         edWrap.addView(edBar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         edWrap.addView(ed, new LinearLayout.LayoutParams(
@@ -2995,8 +3013,29 @@ public class PageActivity extends Activity {
         commitInlineEdit(inlineEditor.getText().toString(), inlineIndex);
     }
 
-    private void commitInlineEdit(String text, int index) {
+    private void commitInlineEdit(final String text, final int index) {
         closeInlineEditor();
+        final String was = inlineOrig == null ? "" : inlineOrig;
+        inlineOrig = null;
+        /* 2.03 (Fathy 84708361): an edit only lands on the block it was opened on. If the stored
+           text moved under the editor (a pack landed, or the block was edited somewhere else),
+           the save stops and says so instead of writing over someone else's change. */
+        final String now = Data.text(pageId, index);
+        if (!now.equals(was)) {
+            askLandedElsewhere(text, index, was, now);
+            return;
+        }
+        /* 2.03: emptying a block that had text asks first. Every other save keeps the 1.439 rule
+           exactly as it is: leaving the editor saves, with no dialog on the way. */
+        if (was.trim().length() > 0 && text.trim().length() == 0) {
+            askEraseBlock(text, index, was);
+            return;
+        }
+        saveInlineText(text, index);
+    }
+
+    /** 2.03: the save itself, unchanged from 1.447 (a failed write keeps the text as a draft). */
+    private void saveInlineText(String text, int index) {
         /* 1.447 (Fathy): the toast says the edit is saved only when the file on disk really
            holds it. A failed write keeps the text as a draft and says so. */
         boolean ok = Data.setText(pageId, index, text);
@@ -3023,6 +3062,87 @@ public class PageActivity extends Activity {
         closeInlineEditor();
         page = Data.page(pageId);
         fillContent();
+    }
+
+    /** 2.03: the text in the editor as the reader will see it, before it is saved. Read-only. */
+    private void previewInlineEdit() {
+        if (inlineEditor == null) {
+            return;
+        }
+        String draft = inlineEditor.getText().toString();
+        String was = inlineOrig == null ? "" : inlineOrig;
+        StringBuilder head = new StringBuilder();
+        if (draft.trim().length() == 0) {
+            head.append("المربع فاضي: لو سبت التحرير كده، الجزء ده هيتحفظ فاضي.\n\n");
+        }
+        head.append(draft.equals(was) ? "زي المحفوظ بالظبط، مفيش تغيير."
+                : ("اللي هيتحفظ: " + draft.length() + " حرف، بدل " + was.length() + " حرف محفوظة."));
+        ScrollView sv = new ScrollView(this);
+        sv.addView(ScreenPreview.buildText(this, draft, head.toString()));
+        new ImgBuilder(this)
+                .setTitle("معاينة قبل الحفظ")
+                .setView(sv)
+                .setPositiveButton("رجوع للتحرير", null)
+                .show();
+    }
+
+    /** 2.03: emptying a block that still has text - the one save that asks a word first. */
+    private void askEraseBlock(final String text, final int index, String was) {
+        new ImgBuilder(this)
+                .setTitle("هتمسح النص الموجود")
+                .setMessage("الجزء " + (index + 1) + " فيه " + was.length()
+                        + " حرف، وهيتحفظ فاضي:\n\n"
+                        + was.substring(0, Math.min(140, was.length())).replace('\n', ' '))
+                .setPositiveButton("امسح", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        saveInlineText(text, index);
+                    }
+                })
+                .setNegativeButton("رجوع عن التعديل", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        page = Data.page(pageId);
+                        fillContent();
+                        toast("اتلغى المسح. النص زي ما هو");
+                    }
+                })
+                .setPositiveColor(0xFFB00020)
+                .show();
+    }
+
+    /** 2.03: the block changed under the editor - say what is there now, and let him choose. */
+    private void askLandedElsewhere(final String text, final int index, String was, String now) {
+        new ImgBuilder(this)
+                .setTitle("الجزء ده اتغيّر من مكان تاني")
+                .setMessage("الجزء " + (index + 1) + " مش زي ما فتحته:\n\n"
+                        + "اللي فتحته: " + head(was) + "\n\n"
+                        + "اللي على الصفحة دلوقتي: " + head(now) + "\n\n"
+                        + "اللي كتبته أنا: " + head(text))
+                .setPositiveButton("سيب اللي على الصفحة", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        page = Data.page(pageId);
+                        fillContent();
+                        toast("اتلغى تعديلي. اللي على الصفحة زي ما هو");
+                    }
+                })
+                .setNeutralButton("احفظ اللي أنا كتبته", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        saveInlineText(text, index);
+                    }
+                })
+                .show();
+    }
+
+    /** A short, single-line head of a text, for the two guards above. */
+    private static String head(String s) {
+        String t = s == null ? "" : s.replace('\n', ' ').trim();
+        if (t.length() == 0) {
+            return "(فاضي)";
+        }
+        return t.length() <= 70 ? t : t.substring(0, 70) + "…";
     }
 
     // ---------------------------------------------------------------- spell checker persistence (admin)

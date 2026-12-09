@@ -36,6 +36,7 @@ public class CenterActivity extends Activity {
 
     private static final int REQ_EXPORT = 51;
     private static final int REQ_IMPORT = 52;
+    private static final int REQ_PACK = 53;
     private static final int REQ_AUDIO = 53;
     private static final int REQ_FONT = 54;
     private String pendingAudioPage;
@@ -213,6 +214,20 @@ public class CenterActivity extends Activity {
                 i.setType("application/json");
                 i.putExtra(Intent.EXTRA_TITLE, "awrad-edits.json");
                 startActivityForResult(i, REQ_EXPORT);
+            }
+        }));
+        /* 2.03 (Fathy 84708361): one file with the whole edit set - items and the pictures and
+           audio they point at - in the same shape the publish pack uses, so the next build takes
+           it once. No token, no network. */
+        box.addView(Ui.row(this, R.drawable.ic_save, "تصدير حزمة التعديلات (ملف واحد)",
+                new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/zip");
+                i.putExtra(Intent.EXTRA_TITLE, "awrad-pack.zip");
+                startActivityForResult(i, REQ_PACK);
             }
         }));
         box.addView(Ui.row(this, R.drawable.ic_restore, "استيراد التعديلات", new View.OnClickListener() {
@@ -924,6 +939,16 @@ public class CenterActivity extends Activity {
                 out.close();
                 Extras.audit("overlay exported");
                 toast("تم تصدير التعديلات");
+            } else if (request == REQ_PACK) {
+                java.io.OutputStream out = getContentResolver().openOutputStream(uri);
+                String err = Publish.exportPack(this, out);
+                out.close();
+                if (err == null) {
+                    Extras.audit("overlay pack exported");
+                    toast("تم تصدير حزمة التعديلات");
+                } else {
+                    toast(err);
+                }
             } else if (request == REQ_AUDIO) {
                 if (pendingAudioPage != null) {
                     String rel = Data.importFile(pendingAudioPage, "audio", uri, "mp3");

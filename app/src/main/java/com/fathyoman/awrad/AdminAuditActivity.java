@@ -676,8 +676,7 @@ public class AdminAuditActivity extends Activity {
                 continue;
             }
             String after = e.optString("after", "").replace('\n', ' ');
-            items[i] = Backup.stamp(e.optLong("ts")) + " · الجزء "
-                    + (e.optInt("index", 0) + 1) + " · "
+            items[i] = Backup.stamp(e.optLong("ts")) + " · " + whatChanged(e) + " · "
                     + after.substring(0, Math.min(28, after.length()));
         }
         new ImgBuilder(this)
@@ -691,6 +690,18 @@ public class AdminAuditActivity extends Activity {
                         }
                         String before = e.optString("before", "").replace('\n', ' ');
                         final boolean locked = Data.isPageLocked(e.optString("page", ""));
+                        /* 2.03 (Fathy 84708361): a change that is not a text block has no text
+                           to go back to, so it is shown as before/after and nothing more. */
+                        if (!isTextEdit(e)) {
+                            new ImgBuilder(AdminAuditActivity.this)
+                                    .setTitle("اللي اتغيّر: " + whatChanged(e))
+                                    .setMessage("قبل:\n" + headOf(before)
+                                            + "\n\nبعد:\n" + headOf(e.optString("after", "")
+                                                    .replace('\n', ' ')))
+                                    .setPositiveButton("تم", null)
+                                    .show();
+                            return;
+                        }
                         String note = locked
                                 ? "\n\nالصفحة مقفولة، أفتحها وأرجّع التعديل وأقفلها تاني؟" : "";
                         new ImgBuilder(AdminAuditActivity.this)
@@ -715,6 +726,75 @@ public class AdminAuditActivity extends Activity {
                     }
                 })
                 .show();
+    }
+
+    /** 2.03: a readable name for what a recorded key touched. */
+    private static String whatChanged(JSONObject e) {
+        String key = e.optString("key", "");
+        if (key.length() == 0 || key.startsWith("t|")) {
+            return "الجزء " + (e.optInt("index", 0) + 1);
+        }
+        if (key.startsWith("p|")) {
+            String f = key.substring(key.lastIndexOf('|') + 1);
+            if ("banner".equals(f)) {
+                return "ترويسة الصفحة";
+            }
+            if ("bg".equals(f)) {
+                return "خلفية الصفحة";
+            }
+            return "خاصية الصفحة: " + f;
+        }
+        if (key.startsWith("st|")) {
+            return "شكل بلوك";
+        }
+        if (key.startsWith("a|")) {
+            return "صفحة مضافة";
+        }
+        if (key.startsWith("ti|")) {
+            return "عنوان";
+        }
+        if (key.startsWith("m|menu")) {
+            return "ترتيب الصفوف";
+        }
+        if (key.startsWith("m|hidden")) {
+            return "صفوف مخفية";
+        }
+        if (key.startsWith("m|pinned")) {
+            return "صفوف مثبتة";
+        }
+        if (key.startsWith("m|deleted") || key.startsWith("m|removed")) {
+            return "صفوف محذوفة";
+        }
+        if (key.startsWith("ri|")) {
+            return "صورة صف";
+        }
+        if (key.startsWith("rb|")) {
+            return "خلفية صف";
+        }
+        if (key.startsWith("r")) {
+            return "شكل صف";
+        }
+        if (key.startsWith("th|")) {
+            return "ثيم";
+        }
+        if (key.startsWith("f|")) {
+            return "ترتيب الأزرار";
+        }
+        return key;
+    }
+
+    /** True for a recorded text-block edit, the only kind that can be put back in one tap. */
+    private static boolean isTextEdit(JSONObject e) {
+        String key = e.optString("key", "");
+        return key.length() == 0 || key.startsWith("t|");
+    }
+
+    private static String headOf(String s) {
+        String t = s == null ? "" : s.trim();
+        if (t.length() == 0) {
+            return "(فاضي)";
+        }
+        return t.length() <= 90 ? t : t.substring(0, 90) + "…";
     }
 
     // ------------------------------------------------------------------ backup out

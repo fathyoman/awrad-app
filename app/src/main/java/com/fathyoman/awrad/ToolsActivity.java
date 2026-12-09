@@ -319,8 +319,7 @@ public class ToolsActivity extends Activity {
                 + "d.querySelectorAll('.aw-geb-save:not(.hidden)').forEach(function(b){b.click();n++;});"
                 + "d.querySelectorAll('[contenteditable=\"true\"]').forEach(function(e){"
                 + "e.dispatchEvent(new Event('input',{bubbles:true}));n++;});}catch(e){}}"
-                + "go(document);var f=document.getElementById('planetaryFrame');"
-                + "try{if(f&&f.contentDocument)go(f.contentDocument);}catch(e){}"
+                + "go(document);"
                 + "try{window.dispatchEvent(new Event('pagehide'));}catch(e){}return n;})()";
         sWeb.evaluateJavascript(js, new ValueCallback<String>() {
             @Override
@@ -683,9 +682,9 @@ public class ToolsActivity extends Activity {
         }
         final String hook = "(function(){if(window.__awt)return;window.__awt=1;var o=window.switchTab;"
                 + "if(typeof o!=='function')return;window.switchTab=function(t){var s=performance.now();"
-                + "var a=(typeof wirdFrameLoaded!=='undefined'&&wirdFrameLoaded),b=(typeof planetaryFrameLoaded!=='undefined'&&planetaryFrameLoaded);"
+                + "var a=(typeof wirdFrameLoaded!=='undefined'&&wirdFrameLoaded);"
                 + "var r=o.apply(this,arguments);requestAnimationFrame(function(){requestAnimationFrame(function(){"
-                + "console.log('AWT '+t+' '+Math.round(performance.now()-s)+'ms wirdPre='+a+' planPre='+b);});});return r;};})();1";
+                + "console.log('AWT '+t+' '+Math.round(performance.now()-s)+'ms wirdPre='+a);});});return r;};})();1";
         MAIN.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -696,16 +695,6 @@ public class ToolsActivity extends Activity {
                 });
             }
         }, 3500);
-        MAIN.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                evalJs("try{ensurePlanetaryFrame()}catch(e){};1", new ValueCallback<String>() {
-                    @Override
-                    public void onReceiveValue(String v) {
-                    }
-                });
-            }
-        }, 8000);
     }
 
     /** Frees the warm page (low memory). Not while it is on screen. */
