@@ -1695,6 +1695,7 @@ public class PageActivity extends Activity {
            thread. The sequence guard drops a load a rebuilt page has already overtaken. */
         final String tId = pageId;
         final int tSeq = ++tahlilSeq;
+        tahlilCacheSync();
         org.json.JSONObject cachedT;
         synchronized (TAHLIL_CACHE) { cachedT = TAHLIL_CACHE.get(tId); }
         if (cachedT != null) {
@@ -1736,6 +1737,23 @@ public class PageActivity extends Activity {
     /** 1.493: one parsed analysis per page, read once and reused on every rebuild. */
     private static final java.util.HashMap<String, org.json.JSONObject> TAHLIL_CACHE =
             new java.util.HashMap<String, org.json.JSONObject>();
+    /**
+     * 2.01 (Fathy 81926932 + 81942485): الكاش مربوط بإصدار حزمة المحتوى. قبل كده الصفحة اللي
+     * اتفتحت قبل ما الحزمة تتحدّث كانت تفضل تعرض التحليل القديم من الكاش طول ما التطبيق شغال.
+     */
+    private static String tahlilCacheKey = null;
+
+    /** بيفرّغ كاش التحليل لما إصدار المحتوى أو نسخة الأصول يتغير. */
+    private static void tahlilCacheSync() {
+        String key = Data.appliedContentVersion() + "/" + Data.contentBase();
+        if (key.equals(tahlilCacheKey)) {
+            return;
+        }
+        synchronized (TAHLIL_CACHE) {
+            TAHLIL_CACHE.clear();
+        }
+        tahlilCacheKey = key;
+    }
     /** bumped on every content build so a late load from an older build is dropped. */
     private int tahlilSeq;
 

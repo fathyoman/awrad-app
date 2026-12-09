@@ -65,7 +65,8 @@
   "app/src/main/java/com/fathyoman/awrad/UpdateFlow.java",
   "app/src/main/java/com/fathyoman/awrad/UpdateJob.java",
   "app/src/main/java/com/fathyoman/awrad/UpdateService.java",
-  "tools/check_buildrun.py"
+  "tools/check_buildrun.py",
+  "app/src/main/java/com/fathyoman/awrad/PageActivity.java"
  ],
  "removals": [
   "tools/jawahir.html",
@@ -94,6 +95,6 @@
  },
  "notes": {
   "index_parts": "index.html 4.4MB ما بيسافرش كأجزاء: سطر واحد فيه 1.4MB فالقص عند نهايات السطور مستحيل. الإصلاح بيسافر كـtools/patch_index_names.py اللي بيطبق الهنكين ويتحقق إن الناتج 68dd61e1… وإلا البناء بيقف. مجلدات _parts بتتشال قبل التغليف.",
-  "2.01_pending": "بند 3 (ContentAdminActivity + Data.pageDiagnostics) وإصلاح خطوط make_row_banners: اتعملوا بلا compile وبلا فحص بصري، محتاجين بناء في 2.01 + مراجعة صورة للشاشة قبل النشر. وإصلاح التحديث الذاتي (2.01): apkNewer بقى يقارن versionCode من apk.json، وpackBase بياخد رقم التشغيل من assets/buildrun.txt اللي build.sh بيكتبه جوه الـAPK (وapk.json احتياطي للنسخ المبنية قبله)، وبوابة tools/check_buildrun.py في build.sh بتوقف البناء لو الرقم اللي جوه الـAPK مش رقم الـrun اللي بناه. محتاج تجربة تحديث حقيقية على جهاز قبل النشر."
+  "2.01_pending": "الدفعة 2.01: بند 3 (ContentAdminActivity + Data.pageDiagnostics) + إصلاح خطوط make_row_banners + إصلاح التحديث الذاتي (apkNewer على versionCode من apk.json، packBase من رقم التشغيل) + رقم التشغيل جوه الـAPK مع بوابة tools/check_buildrun.py + شيل مخلفات idx.js من الأصول + ربط كاش التحليل بإصدار حزمة المحتوى. كل ده بلا compile محلي وبلا فحص بصري وبلا تجربة تحديث على جهاز — محتاج بناء 2.01 ومراجعة صورة وتجربة تحديث حقيقية قبل النشر."
  }
 }

@@ -56,6 +56,17 @@ if [ -e app/src/main/assets/tools/jawahir.html ]; then
   echo "FAIL: tools/jawahir.html is still in the assets"; exit 1
 fi
 
+echo "== build leftovers: the awliya index sidecars must not ship"
+# 2.01 (Fathy 81926932 + 81942485): ملفين بيتولّدوا مع فهرسة awliya وبيوصلوا جوه أصول الحزمة:
+# idx.js.ids.txt و idx.js.rows.json. مفيش كود في التطبيق ولا في الأدوات بيقراهم (المقروء هو
+# idx.js نفسه)، فمش مصدر: بيتشالوا قبل التغليف زي tools/jawahir.html عشان الـAPK يبقى قابل
+# لإعادة البناء من الكوميت بالظبط. مش بنضيفهم للشجرة لأنهم مشتقين من idx.js وبيتولدوا من جديد
+# كل مرة، فأي نسخة في git هتتفرّع عن الأصل.
+rm -f app/src/main/assets/awliya/idx.js.ids.txt app/src/main/assets/awliya/idx.js.rows.json
+for f in app/src/main/assets/awliya/idx.js.ids.txt app/src/main/assets/awliya/idx.js.rows.json; do
+  if [ -e "$f" ]; then echo "FAIL: $f is still in the assets"; exit 1; fi
+done
+
 echo "== book sections"
 # The two delivered books (المنهاج النوراني / المنوال الرباني) shipped as pages with no
 # menu row, so nothing opened them; this puts a section row per book on the menu.
@@ -232,6 +243,17 @@ BADGING=$("$BT/aapt2" dump badging "$OUT/awrad.apk" | head -1)
 echo "$BADGING"
 case "$BADGING" in *"versionCode='$VC'"*) ;; *) echo "FAIL: versionCode is not $VC"; exit 1;; esac
 case "$BADGING" in *"versionName='$VN'"*) ;; *) echo "FAIL: versionName is not $VN"; exit 1;; esac
+
+echo "== build leftovers check: nothing generated rides in the apk (blocking)"
+python3 - <<'PY'
+import os, zipfile
+z = zipfile.ZipFile(os.path.join(os.environ.get('OUT', 'build'), 'awrad.apk'))
+bad = [n for n in z.namelist()
+       if n in ('assets/awliya/idx.js.ids.txt', 'assets/awliya/idx.js.rows.json')]
+if bad:
+    raise SystemExit('FAIL: build leftovers in the apk: %s' % bad)
+print('leftovers check ok')
+PY
 
 echo "== buildrun check: the apk carries the run number that built it (blocking)"
 # شرط فتحي 81926932: لو الملف اللي جوه الـAPK مش رقم التشغيل اللي بنى النسخة، النسخة ما تنشرش.
