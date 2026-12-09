@@ -74,7 +74,8 @@
   ".github/workflows/publish-201.yml",
   "tools/guard_assets_img.py",
   "tools/guard_img.py",
-  "tools/img_base.json"
+  "tools/img_base.json",
+  "tools/assets_img_baseline.json"
  ],
  "removals": [
   "tools/jawahir.html",
