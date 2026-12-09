@@ -124,13 +124,14 @@ else
     echo "WARNING: row banners skipped (Pillow could not be installed) - the drawer keeps its text rows"
 fi
 
-echo "== guard: صور assets/img زي الأساس"
+echo "== guard 5: صور assets/img مقابل الأساس المنشور"
 # 2.01 (Fathy 82198763، 9 ديسمبر 2026): البناء 14 كتب فوق 283 صورة زخرفية (أغلفة كتب
 # book_*.webp وصور درج) لأن make_row_banners كان بيعيد رسم أي صف عنوانه img/، ومجموع
-# بايتات المجلد نزل 1.6 ميجا ومحدش لاحظ غير المراجع. الحراسة دي بتقارن المجلد بأساس
-# الـAPK المنشور (tools/img_base.json): صورة ناقصة أو زيادة أو حجم مختلف = البناء يقف
-# وبيطبع أسماء الملفات. الاستثناء الوحيد: الـ14 بانر المولّدة img/row_m185..m392.webp.
-python3 tools/guard_img.py . --base tools/img_base.json
+# بايتات img نزل 1.6 ميجا ومحدش لاحظ غير المراجع. الحراسة دي بتقارن sha256 لكل صورة
+# بالأساس المنشور (tools/assets_img_baseline.json، APK 2.00 cb5aad4d): المسموح بس
+# img/row_*.webp (البانرات الـ14 اللي make_row_banners بيولّدها). أي صورة تانية اتغيرت،
+# أو ناقصة، أو زيادة = البناء يقف وبيطبع أسماء الملفات.
+python3 tools/guard_assets_img.py . --report out/guard_assets_img.txt
 
 echo "== build run number into the apk"
 # 2.01 (Fathy 81926932 + 81942485): التطبيق لازم يعرف رقم تشغيل البناء اللي هو عليه عشان يختار
