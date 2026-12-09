@@ -39,7 +39,8 @@
   "tools/patch_wird_align.py",
   "tools/strip_source_words.py",
   "unpack.py",
-  "tools/prune_jawahir_mn36.py"
+  "tools/prune_jawahir_mn36.py",
+  "app/src/main/java/com/fathyoman/awrad/AdminFab.java"
  ],
  "removals": [
   "tools/jawahir.html",

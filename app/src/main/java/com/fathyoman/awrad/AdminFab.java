@@ -477,6 +477,98 @@ public final class AdminFab {
                 .show();
     }
 
+    /* 2.00 (Fathy 81926932 + 81942485): الألوان والأحجام والعدادات تختار من أزرار وقوايم،
+       مش تتكتب بالإيد. الحقل نفسه بيفضل موجود للحالة اللي مش في القايمة. */
+    private static final String[] COLOR_NAMES = {"لون التطبيق", "أخضر داكن", "كحلي", "عنابي",
+            "بنفسجي داكن", "بني", "رمادي مزرق", "ذهبي"};
+    private static final String[] COLOR_VALUES = {"", "#16382C", "#1F3A5F", "#5B2333",
+            "#3E2A56", "#4A3728", "#2F4858", "#C9A227"};
+    private static final String[] SIZE_NAMES = {"حجم التطبيق", "14", "16", "18", "20", "24", "28", "32"};
+    private static final String[] SIZE_VALUES = {"", "14", "16", "18", "20", "24", "28", "32"};
+    private static final String[] PCT_NAMES = {"40", "60", "80", "100", "120", "150", "180", "200", "220"};
+    private static final String[] PCT_VALUES = {"40", "60", "80", "100", "120", "150", "180", "200", "220"};
+
+    /** صف أزرار أفقي، كل زر بيكتب قيمته في الحقل. */
+    private static android.view.View pickRow(final Activity a, String[] labels, final String[] values,
+            final EditText target) {
+        android.widget.HorizontalScrollView sc = new android.widget.HorizontalScrollView(a);
+        android.widget.LinearLayout row = new android.widget.LinearLayout(a);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        for (int i = 0; i < labels.length; i++) {
+            final String v = values[i];
+            android.widget.Button b = new android.widget.Button(a);
+            b.setText(labels[i]);
+            b.setTextSize(12);
+            b.setAllCaps(false);
+            b.setMinimumWidth(0);
+            b.setMinimumHeight(0);
+            int px = Ui.dp(a, 6);
+            b.setPadding(px, 0, px, 0);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View x) {
+                    target.setText(v);
+                }
+            });
+            row.addView(b);
+        }
+        sc.addView(row);
+        return sc;
+    }
+
+    /** الحقل ومعه صف أزراره فوقه. */
+    private static android.view.View fieldWithPicks(final Activity a, EditText target,
+            String[] labels, String[] values) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.addView(pickRow(a, labels, values, target));
+        box.addView(target);
+        return box;
+    }
+
+    /** أزرار − و+ و«تلقائي» لرقم. */
+    private static android.view.View fieldWithStep(final Activity a, final EditText target) {
+        android.widget.LinearLayout box = new android.widget.LinearLayout(a);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        android.widget.LinearLayout row = new android.widget.LinearLayout(a);
+        row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        String[] labels = {"\u2212", "+", "تلقائي"};
+        for (int i = 0; i < labels.length; i++) {
+            final int which = i;
+            android.widget.Button b = new android.widget.Button(a);
+            b.setText(labels[i]);
+            b.setTextSize(14);
+            b.setAllCaps(false);
+            b.setMinimumWidth(0);
+            b.setMinimumHeight(0);
+            int px = Ui.dp(a, 10);
+            b.setPadding(px, 0, px, 0);
+            b.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View x) {
+                    if (which == 2) {
+                        target.setText("");
+                        return;
+                    }
+                    int v = 0;
+                    try {
+                        v = Integer.parseInt(target.getText().toString().trim());
+                    } catch (Exception ignored) {
+                    }
+                    if (v == 0) {
+                        v = 1;
+                    }
+                    v = which == 0 ? Math.max(0, v - 1) : v + 1;
+                    target.setText(String.valueOf(v));
+                }
+            });
+            row.addView(b);
+        }
+        box.addView(row);
+        box.addView(target);
+        return box;
+    }
+
     /** Supervisor: the row title's own colour and size; both empty puts the app's look back. */
     private static void labelDialog(final Activity a, final String id, final Runnable refresh) {
         android.widget.LinearLayout box = new android.widget.LinearLayout(a);
@@ -494,7 +586,9 @@ public final class AdminFab {
         if (s > 0) {
             siz.setText(String.valueOf(s));
         }
+        box.addView(pickRow(a, COLOR_NAMES, COLOR_VALUES, col));
         box.addView(col);
+        box.addView(pickRow(a, SIZE_NAMES, SIZE_VALUES, siz));
         box.addView(siz);
         new ImgBuilder(a)
                 .setTitle("لون اسم الصف وحجمه")
@@ -542,7 +636,7 @@ public final class AdminFab {
         e.setPadding(pad, pad, pad, pad);
         new ImgBuilder(a)
                 .setTitle("حجم صورة الصف")
-                .setView(e)
+                .setView(fieldWithPicks(a, e, PCT_NAMES, PCT_VALUES))
                 .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
@@ -577,7 +671,7 @@ public final class AdminFab {
         e.setPadding(pad, pad, pad, pad);
         new ImgBuilder(a)
                 .setTitle("تعديل العدد")
-                .setView(e)
+                .setView(fieldWithStep(a, e))
                 .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
