@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{b40bdaf u0 com.fathyoman.awrad/.JawahirActivity} t10}
