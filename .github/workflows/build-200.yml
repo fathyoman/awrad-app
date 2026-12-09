@@ -8,6 +8,12 @@ name: build-200
 # trigger هنا بيقدر ينشر.
 on:
   workflow_dispatch:
+  # البناء ما بيقفش على كل دفعة: التشغيل بالطلب. زرار Run workflow مش بيوصّل لاختيار
+  # الفرع من هنا، فالتشغيل بيحصل بتعديل .build/trigger — ملف مالوش أي دور في التطبيق.
+  push:
+    branches: [v2.01]
+    paths:
+      - .build/trigger
 
 permissions:
   contents: write
