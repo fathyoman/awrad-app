@@ -1,0 +1,74 @@
+{
+  "version": "2.01",
+  "versionName": "2.01",
+  "versionCode": 2001,
+  "build_run": 18,
+  "apk_sha256": "4cde83f4ac04f198647aedec21d6033643455e95b210e15e2b9063d1d6aa29cf",
+  "apk_bytes": 63264584,
+  "reviewer": "Instinct (المراجع المستقل)",
+  "builder": "بناء آلي على GitHub Actions",
+  "source": {
+    "branch": "v2.01",
+    "build_commit": "fb25f4b",
+    "tree_tip_reviewed": "6c1cd93c"
+  },
+  "full_version_ok": false,
+  "items": {
+    "1_diagnostics_screen": {
+      "verdict": "unverified",
+      "evidence": "ContentAdminActivity.java 196 سطر، Data.pageDiagnostics (Data.java:3138)، الشاشة معرّفة في AndroidManifest، والاسم موجود في classes.dex. بس مفيش جهاز/محاكي هنا، فالشكل نفسه ما اتشافش."
+    },
+    "2_in_app_update": {
+      "verdict": "correct",
+      "evidence": "apkNewer بيقارن versionCode من apk.json (Update.java:235-250)؛ packBase دالة واحدة (Update.java:297) و8 مواضع نداء؛ embeddedRun بيقرا assets/buildrun.txt قبل الرجوع لـapk.json (Update.java:260-296)؛ buildrun.txt جوه الـAPK = 18 وcheck_buildrun عدّى."
+    },
+    "3_analysis_cache": {
+      "verdict": "correct",
+      "evidence": "PageActivity.tahlilCacheSync (تعريف 1747، نداء 1698)، والاسم في classes.dex."
+    },
+    "4_row_banner_fonts": {
+      "verdict": "correct",
+      "evidence": "14 بانر row_* في assets/img؛ الستة اللي فيهم أرقام (m385 ٢٧، m386 ١٨، m387 ١٩، m388 ٢٠، m390 ٢٢، m391 ٢٨٦) أرقام عربي-هندي متحققة بالعين ومطابقة لرسم العنوان بالعربي (فرق 0.00 مقابل 2.06-7.27 للرسم بالأرقام اللاتينية). البانرات دي نفسها بايت-ببايت في البناء 17 اللي اتفحص بالعين، فالشهادة البصرية سارية."
+    },
+    "5_build_leftovers": {
+      "verdict": "correct",
+      "evidence": "مفيش idx.js.ids.txt ولا idx.js.rows.json في assets."
+    },
+    "6_whats_new": {
+      "verdict": "correct",
+      "evidence": "changelog.txt أول سطر «ما الجديد في 2.01:»، وversion_log.json فيه 5 مدخلات لـ2.01."
+    },
+    "7_changelog_line_13": {
+      "verdict": "correct",
+      "evidence": "السطر بقى: «النسخة بتتبني وبتتراجع قبل ما تتنشر، والنشر قرار فتحي، والرجوع لنسخة 1.498 بضغطة.» وده مطابق لقرار فتحي إن النشر على طول من غير بوابة توقيع."
+    }
+  },
+  "assets_vs_published_2.00": {
+    "compared": 594,
+    "changed": 14,
+    "changed_all_row_banners": true,
+    "changed_other": 0,
+    "missing": 0,
+    "new": 0,
+    "verdict": "ok - الـ14 بانر row_* بس اللي اتغيروا، ومفيش صورة تانية اتلمست"
+  },
+  "delta_vs_previous_build_17": {
+    "files_changed": [
+      "assets/buildrun.txt",
+      "assets/changelog.txt",
+      "assets/integrity.json"
+    ],
+    "note": "التلاتة دول بس اللي اتغيروا عن بناء 17 (e183424f): رقم التشغيل 17->18، تصحيح سطر 13، وintegrity.json أعاد بصمة changelog. مفيش أي ملف تاني اتلمس."
+  },
+  "guards": {
+    "guard_scope": "نضيف (الأساس c9d5e178)",
+    "guard_counts": "مفيش رقم ناقص من غير قرار (13 إزالة كلها مذكورة في changes/2.01.json)",
+    "check_js_syntax": "160 وحدة، 0 مكسور",
+    "check_pages_render": "كل الصفحات بترسم",
+    "guard_pages": "كل الصفحات بتتقرأ وبترسم",
+    "check_manifest": "كل activity متعرّفة",
+    "check_buildrun": "buildrun.txt = 18"
+  },
+  "signed_at": "2026-12-09T05:23:00+02:00",
+  "note": "full_version_ok=false: فتحي هو اللي هيفتح النسخة الكاملة على تليفونه، ومحدش قال إنها فتحت عنده. شاشة التشخيص (البند 1) متحققة في الكود بس، مش بالعين. الباقي متحقق بالقياس على الـAPK نفسه: 63264584 بايت، sha256 4cde83f4ac04f198647aedec21d6033643455e95b210e15e2b9063d1d6aa29cf، versionCode 2001، رقم التشغيل 18."
+}
