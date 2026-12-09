@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
@@ -36,10 +36,30 @@ jobs:
 
       - name: unpack source
         run: |
-          # unpack.py writes the bundle over the checkout: an edit missing from it is lost (1.420)
-          python3 tools/bundle_update.py --check
+          # unpack keeps a tree copy that differs from the bundle and writes only what is
+          # missing, so a stale bundle cannot undo an edit; the strict check below is the
+          # publish workflow's gate, and this job syncs the bundle instead of stopping on it.
           python3 unpack.py
           test -f app/src/main/AndroidManifest.xml
+
+      - name: sync src_bundle.json with the tree
+        # the bundle is the carrier the publish workflow insists on: it stops when the tree has
+        # an edit the bundle does not carry. tools/text_fixes.csv is not in unpack.py's gather(),
+        # so it needs the explicit single-file form.
+        run: |
+          set -e
+          python3 unpack.py --pack
+          python3 tools/bundle_update.py tools/text_fixes.csv
+          python3 tools/bundle_update.py --check
+          if git diff --quiet -- src_bundle.json; then
+            echo "src_bundle.json already matches the tree"
+            exit 0
+          fi
+          git config user.name "awrad build"
+          git config user.email "agent@awrad.local"
+          git add src_bundle.json
+          git commit -m "2.00: src_bundle.json متزامن مع الشجرة (كان ناقص ملفات المشرف والتصحيحات)"
+          git push origin HEAD:v2.00 || { git pull --rebase -q; git push origin HEAD:v2.00; }
 
       - name: android sdk
         run: |
