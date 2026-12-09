@@ -9,7 +9,7 @@ So this script removes the words and never the sentence around them:
   * «المصدر:» is removed as a label (the word, its colon and the space after it) when it stands
     at the start of a sentence, line, cell or tag; the value after it stays. A «المصدر» inside
     a sentence - «نص المصدر», «بالمصدر» - is prose and is left alone.
-  * «غير مؤكد» and «غير موثوق» are removed as whole words only. «غير موثوقة» is a different
+  * «غير مؤكد», «غير موثوق» and «غير موثق» are removed as whole words only. «غير موثوقة» is a different
     word and stays, and so does «غير موثقة».
   * a place where taking the word out would leave the sentence broken - a grade note, a
     parenthetical, a predicate - is left exactly as it is and printed in the report, so it can
@@ -32,6 +32,8 @@ LETTER = '\u0621-\u064A'
 LABEL = re.compile(r'(^|[\s\n\t>"\'،()\[\]؛])المصدر\s*:\s?')
 UNSURE = re.compile(r'غير مؤكد(?![' + LETTER + r'])')
 UNTRUSTED = re.compile(r'غير موثوق(?![' + LETTER + r'])')
+# the content says «غير موثق» more often than «غير موثوق»; both are the same warning word
+UNVERIFIED = re.compile(r'غير موثق(?![' + LETTER + r'])')
 # a grade note is a warning about a hadith, not a word in a sentence
 GRADE = re.compile(r'\{"k":"grade","t":"الدرجة: غير موثق[^"]*"(?:,"b":"[^"]*")?\},')
 
@@ -45,6 +47,7 @@ KEEP = [
     '؛ موضع القبر نفسه غير موثق في المصدر المفتوح',
     ' المعنى الصوفي غير موثق',
     '[غير مؤكد: رمز بعد الاسم]',
+    'غير موثق لم تُتحقق درجته',   # the legend that defines the grade names, not a warning
 ]
 
 TOK = '\x00%d\x00'
@@ -69,6 +72,7 @@ def scrub(s):
     s, hits['label'] = LABEL.subn(r'\1', s)
     s, hits['unsure'] = UNSURE.subn('', s)
     s, hits['untrusted'] = UNTRUSTED.subn('', s)
+    s, hits['unverified'] = UNVERIFIED.subn('', s)
     for i, v in enumerate(store):
         s = s.replace(TOK % i, v)
     return s, hits, kept + ['grade note: ' + g[:80] for g in grades]

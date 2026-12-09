@@ -56,6 +56,20 @@ if [ -e app/src/main/assets/tools/jawahir.html ]; then
   echo "FAIL: tools/jawahir.html is still in the assets"; exit 1
 fi
 
+echo "== book sections"
+# The two delivered books (المنهاج النوراني / المنوال الرباني) shipped as pages with no
+# menu row, so nothing opened them; this puts a section row per book on the menu.
+# restore_book_pages.py runs first: it puts back the twelve printed pages the merge had
+# folded into their topic page, so each one has a page entry and a row of its own again.
+python3 tools/restore_book_pages.py .
+python3 tools/apply_book_sections.py .
+# صفحة «الجواهر الخمس» وصفحة mn36: فتحي قرر إنهم يتشالوا خالص (تليجرام 82186764،
+# 9 ديسمبر 2026، 2:49 ص): «صفحه الجواهر الخمسه ولو ليها محتوى تاني امسحهم» و«الصفحه دي
+# فيها تم بعون الله خلاص طالما انحذفت واتشالت شيلها خالص وما تجعلش لها اثر».
+# فبيتشالوا هنا مع كل أثر ليهم (الصفحة، عنوانها، بصمتها، مجلد نصها، وملف jawahir.html
+# اللي كان لسه بيتحط في الحزمة من حزمة المحتوى).
+python3 tools/prune_jawahir_mn36.py .
+
 echo "== item 6: text folders no page opens any more"
 # كل مجلد نص مش مربوط بصفحة بيتشال مع مداخله في manifest.json، وبعدها check_manifest
 # هو اللي بيقول إن مفيش حاجة بقت معلّقة. مش بيتشال غير اللي في قايمة التعديلات.
@@ -84,19 +98,6 @@ KEY_ALIAS="${KEY_ALIAS:-awrad}"
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 
-echo "== book sections"
-# The two delivered books (المنهاج النوراني / المنوال الرباني) shipped as pages with no
-# menu row, so nothing opened them; this puts a section row per book on the menu.
-# restore_book_pages.py runs first: it puts back the twelve printed pages the merge had
-# folded into their topic page, so each one has a page entry and a row of its own again.
-python3 tools/restore_book_pages.py .
-python3 tools/apply_book_sections.py .
-# صفحة «الجواهر الخمس» وصفحة mn36: فتحي قرر إنهم يتشالوا خالص (تليجرام 82186764،
-# 9 ديسمبر 2026، 2:49 ص): «صفحه الجواهر الخمسه ولو ليها محتوى تاني امسحهم» و«الصفحه دي
-# فيها تم بعون الله خلاص طالما انحذفت واتشالت شيلها خالص وما تجعلش لها اثر».
-# فبيتشالوا هنا مع كل أثر ليهم (الصفحة، عنوانها، بصمتها، مجلد نصها، وملف jawahir.html
-# اللي كان لسه بيتحط في الحزمة من حزمة المحتوى).
-python3 tools/prune_jawahir_mn36.py .
 
 echo "== item 5: banners for the rows that were drawn as text"
 # 14 صف في 1.498 كانوا بيترسموا سطر نص (12 بعنوان واتنين بدون عنوان). البانر بيتولد بنفس
