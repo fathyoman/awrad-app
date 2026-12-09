@@ -28,11 +28,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: the page in git is the 1.498 base
+        # every page edit travels as a patch (patch_index_names -> patch_sufi_cards ->
+        # patch_wird_align -> patch_admin_web), so the file in git must stay the 1.498 bytes.
+        # Anything else in it would either be lost by the patches or double-applied.
+        run: |
+          set -e
+          WANT=a0f513623d64a4320fb99e4d71d782d0178c7fd5fe8e657f75db018976990985
+          cur=$(sha256sum app/src/main/assets/tools/index.html | cut -d' ' -f1)
+          if [ "$cur" = "$WANT" ]; then
+            echo "page base is 1.498"; exit 0
+          fi
+          git checkout 93f42f1 -- app/src/main/assets/tools/index.html
+          got=$(sha256sum app/src/main/assets/tools/index.html | cut -d' ' -f1)
+          [ "$got" = "$WANT" ] || { echo "FAIL: restored page is $got"; exit 1; }
+          git config user.name "awrad build"
+          git config user.email "agent@awrad.local"
+          git add app/src/main/assets/tools/index.html
+          git commit -m "2.00: صفحة الأدوات في git ترجع لبايتات 1.498 — كل تعديل عليها باتش"
+          git push origin HEAD:v2.00 || { git pull --rebase -q; git push origin HEAD:v2.00; }
 
       - name: unpack source
         run: |

@@ -1,26 +1,20 @@
 #!/usr/bin/env python3
-"""2.00: the source words leave the text the app shows.
+"""2.00: the source words leave the text the app shows - the word only, nothing else.
 
-Fathy's decision (telegram 82253956, 9 December 2026): drop the words «غير مؤكد», «غير موثوق»
-and «المصدر» from the visible text, and the warning notes built on «غير موثق» as well. The
-word only - the content around it stays as it is.
+Fathy's decision (telegram 82253956, 9 December 2026): «غير مؤكد» و«غير موثق» و«المصدر:»
+تتشال كلمات بس والنصوص تفضل زي ما هي.
 
-Rules, deliberately narrow so nothing is mangled:
+So this script removes the words and never the sentence around them:
 
   * «المصدر:» is removed as a label (the word, its colon and the space after it) when it stands
     at the start of a sentence, line, cell or tag; the value after it stays. A «المصدر» inside
-    a sentence - «نص المصدر», «فتح المصدر الأصلي», «بالمصدر» - is prose and is left alone.
-  * «غير مؤكد» and «غير موثوق» are removed as whole words only: «غير موثوقة» is a different
-    word and stays.
-  * an aside that starts with one of them, «[غير مؤكد: ...]», goes as a whole: an empty bracket
-    or a bare «[: ...]» reads worse than the note did.
-  * a grade note, {"k":"grade","t":"الدرجة: غير موثق ..."}, is removed whole: it is a warning
-    about the hadith, not a word in a sentence.
-  * the nine sentences listed in EXACT are rewritten to the approved wording: the warning part
-    goes, the sentence stays whole, no empty brackets. Each one was reviewed one by one.
-  * the list of grade names in a heading is a definition, not a warning, and is left alone.
-  * version_log.json is the record of Fathy's own requests, so it is skipped: scrubbing it would
-    falsify the words it quotes.
+    a sentence - «نص المصدر», «بالمصدر» - is prose and is left alone.
+  * «غير مؤكد» and «غير موثوق» are removed as whole words only. «غير موثوقة» is a different
+    word and stays, and so does «غير موثقة».
+  * a place where taking the word out would leave the sentence broken - a grade note, a
+    parenthetical, a predicate - is left exactly as it is and printed in the report, so it can
+    be shown to Fathy instead of being rewritten here. Nothing is deleted on this script's own
+    judgement: no bracket, no sentence, no aside.
 
   python3 tools/strip_source_words.py . [--write] [--report out/source_words.txt]
 Without --write it only counts and prints.
@@ -38,37 +32,46 @@ LETTER = '\u0621-\u064A'
 LABEL = re.compile(r'(^|[\s\n\t>"\'،()\[\]؛])المصدر\s*:\s?')
 UNSURE = re.compile(r'غير مؤكد(?![' + LETTER + r'])')
 UNTRUSTED = re.compile(r'غير موثوق(?![' + LETTER + r'])')
-ASIDE = re.compile(r'[ \t]*\[(?:غير مؤكد|غير موثوق)[^\]]*\]')
+# a grade note is a warning about a hadith, not a word in a sentence
 GRADE = re.compile(r'\{"k":"grade","t":"الدرجة: غير موثق[^"]*"(?:,"b":"[^"]*")?\},')
 
-# Approved one by one: the warning part goes, nothing else does.
-EXACT = [
-    ('وما وُسم «من المناقب» أو «غير موثق» فهو للعبرة لا للاحتجاج.', ''),
-    (' (غير موثق بكتاب، القسم 8)', ''),
-    (' فهو غير موثق ويُترك للقارئ بوصفه ملاحظة لا حقيقة مثبتة.', ''),
-    ('؛ موضع القبر نفسه غير موثق في المصدر المفتوح', ''),
-    (' المعنى الصوفي غير موثق', ''),
-    ('"credit": "الصورة: غير موثق — الرخصة: ملكية عامة — المصدر:"',
-     '"credit": "الرخصة: ملكية عامة"'),
-    ('(الفسطاط).  السيرة غير موثقة من مصدر مفتوح"', '(الفسطاط)."'),
-    ('<p class=nt><b>ملاحظة:</b> السيرة غير موثقة من مصدر مفتوح</p>', ''),
-    (' (غير موثقة)', ''),
+# The exact places where the word cannot come out without breaking the sentence. They stay as
+# they are and every one that is found is printed, for Fathy to decide on.
+KEEP = [
+    'وما وُسم «من المناقب» أو «غير موثق» فهو للعبرة لا للاحتجاج.',
+    ' (غير موثق بكتاب، القسم 8)',
+    ' فهو غير موثق ويُترك للقارئ بوصفه ملاحظة لا حقيقة مثبتة.',
+    '"credit": "الصورة: غير موثق — الرخصة: ملكية عامة — المصدر:"',
+    '؛ موضع القبر نفسه غير موثق في المصدر المفتوح',
+    ' المعنى الصوفي غير موثق',
+    '[غير مؤكد: رمز بعد الاسم]',
 ]
+
+TOK = '\x00%d\x00'
 
 
 def scrub(s):
-    """Returns the scrubbed text and a dict of how many of each rule fired."""
+    """Returns the scrubbed text, a dict of rule counts, and the kept spans found."""
     hits = {}
-    s, hits['grade'] = GRADE.subn('', s)
-    for old, new in EXACT:
-        if old in s:
-            hits['exact'] = hits.get('exact', 0) + s.count(old)
-            s = s.replace(old, new)
-    s, hits['aside'] = ASIDE.subn(' ', s)
+    kept = []
+    store = []
+
+    def hold(m):
+        store.append(m.group(0))
+        return TOK % (len(store) - 1)
+
+    grades = GRADE.findall(s)
+    s = GRADE.sub(hold, s)
+    for old in KEEP:
+        while old in s:
+            s = s.replace(old, hold(re.match(re.escape(old), old)), 1)
+            kept.append(old)
     s, hits['label'] = LABEL.subn(r'\1', s)
     s, hits['unsure'] = UNSURE.subn('', s)
     s, hits['untrusted'] = UNTRUSTED.subn('', s)
-    return s, hits
+    for i, v in enumerate(store):
+        s = s.replace(TOK % i, v)
+    return s, hits, kept + ['grade note: ' + g[:80] for g in grades]
 
 
 def main():
@@ -81,6 +84,7 @@ def main():
     rows = []
     total = 0
     per_rule = {}
+    kept_all = []
     for dirpath, _, names in os.walk(root):
         for name in sorted(names):
             if os.path.splitext(name)[1].lower() not in EXT or name in SKIP:
@@ -92,7 +96,9 @@ def main():
                     s = fh.read()
             except (UnicodeDecodeError, OSError):
                 continue
-            out, hits = scrub(s)
+            out, hits, kept = scrub(s)
+            for k in kept:
+                kept_all.append((rel, k))
             n = sum(hits.values())
             if not n:
                 continue
@@ -103,19 +109,20 @@ def main():
             if a.write:
                 with open(p, 'w', encoding='utf-8', newline='') as fh:
                     fh.write(out)
-    print('source words removed: %d in %d files' % (total, len(rows)))
+    lines = ['source words removed: %d in %d files' % (total, len(rows))]
     for k in sorted(per_rule):
-        print('  rule %-9s %d' % (k, per_rule[k]))
+        lines.append('  rule %-9s %d' % (k, per_rule[k]))
+    lines.append('left as they are (the word cannot come out without breaking the sentence): %d'
+                 % len(kept_all))
+    for rel, k in kept_all:
+        lines.append('  KEEP %s | %s' % (rel, k[:90]))
     for rel, n in rows:
-        print('  %-52s %d' % (rel, n))
+        lines.append('  %-52s %d' % (rel, n))
+    print('\n'.join(lines))
     if a.report:
-        os.makedirs(os.path.dirname(a.report), exist_ok=True)
+        os.makedirs(os.path.dirname(a.report) or '.', exist_ok=True)
         with open(a.report, 'w', encoding='utf-8') as fh:
-            fh.write('source words removed: %d in %d files\n' % (total, len(rows)))
-            for k in sorted(per_rule):
-                fh.write('rule %-9s %d\n' % (k, per_rule[k]))
-            for rel, n in rows:
-                fh.write('%-52s %d\n' % (rel, n))
+            fh.write('\n'.join(lines) + '\n')
     return 0
 
 
