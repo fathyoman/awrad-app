@@ -1,0 +1,946 @@
+ld-950\/15{background-color:rgba(2,44,34,.15)}.bg-emerald-950\/20{background-color:rgba(2,44,34,.2)}.bg-emerald-950\/30{background-color:rgba(2,44,34,.3)}.bg-emerald-950\/40{background-color:rgba(2,44,34,.4)}.bg-emerald-950\/50{background-color:rgba(2,44,34,.5)}.bg-fuchsia-700{--tw-bg-opacity:1;background-color:rgb(162 28 175/var(--tw-bg-opacity,1))}.bg-fuchsia-800\/80{background-color:rgba(134,25,143,.8)}.bg-indigo-700{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.bg-indigo-800{--tw-bg-opacity:1;background-color:rgb(55 48 163/var(--tw-bg-opacity,1))}.bg-indigo-900\/40{background-color:rgba(49,46,129,.4)}.bg-lime-700{--tw-bg-opacity:1;background-color:rgb(77 124 15/var(--tw-bg-opacity,1))}.bg-orange-700{--tw-bg-opacity:1;background-color:rgb(194 65 12/var(--tw-bg-opacity,1))}.bg-red-800{--tw-bg-opacity:1;background-color:rgb(153 27 27/var(--tw-bg-opacity,1))}.bg-red-950\/50{background-color:rgba(69,10,10,.5)}.bg-rose-700{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.bg-rose-800\/80{background-color:rgba(159,18,57,.8)}.bg-rose-900{--tw-bg-opacity:1;background-color:rgb(136 19 55/var(--tw-bg-opacity,1))}.bg-rose-900\/40{background-color:rgba(136,19,55,.4)}.bg-rose-900\/50{background-color:rgba(136,19,55,.5)}.bg-rose-950\/20{background-color:rgba(76,5,25,.2)}.bg-rose-950\/50{background-color:rgba(76,5,25,.5)}.bg-sky-500\/15{background-color:rgba(14,165,233,.15)}.bg-sky-700{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.bg-sky-800{--tw-bg-opacity:1;background-color:rgb(7 89 133/var(--tw-bg-opacity,1))}.bg-sky-900{--tw-bg-opacity:1;background-color:rgb(12 74 110/var(--tw-bg-opacity,1))}.bg-sky-900\/60{background-color:rgba(12,74,110,.6)}.bg-sky-950\/20{background-color:rgba(8,47,73,.2)}.bg-sky-950\/30{background-color:rgba(8,47,73,.3)}.bg-sky-950\/50{background-color:rgba(8,47,73,.5)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-800\/40{background-color:rgba(15,42,31,.4)}.bg-slate-800\/50{background-color:rgba(15,42,31,.5)}.bg-slate-800\/70{background-color:rgba(15,42,31,.7)}.bg-slate-800\/80{background-color:rgba(15,42,31,.8)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-900\/50{background-color:rgba(7,28,20,.5)}.bg-slate-900\/60{background-color:rgba(7,28,20,.6)}.bg-slate-900\/70{background-color:rgba(7,28,20,.7)}.bg-slate-900\/80{background-color:rgba(7,28,20,.8)}.bg-slate-900\/90{background-color:rgba(7,28,20,.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-slate-950\/50{background-color:rgba(4,20,14,.5)}.bg-slate-950\/60{background-color:rgba(4,20,14,.6)}.bg-slate-950\/70{background-color:rgba(4,20,14,.7)}.bg-slate-950\/80{background-color:rgba(4,20,14,.8)}.bg-slate-950\/95{background-color:rgba(4,20,14,.95)}.bg-teal-700{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.bg-teal-900\/40{background-color:rgba(19,78,74,.4)}.bg-teal-950\/20{background-color:rgba(4,47,46,.2)}.bg-teal-950\/50{background-color:rgba(4,47,46,.5)}.bg-violet-700{--tw-bg-opacity:1;background-color:rgb(109 40 217/var(--tw-bg-opacity,1))}.bg-violet-900{--tw-bg-opacity:1;background-color:rgb(76 29 149/var(--tw-bg-opacity,1))}.bg-violet-900\/40{background-color:rgba(76,29,149,.4)}.bg-violet-900\/60{background-color:rgba(76,29,149,.6)}.bg-violet-900\/80{background-color:rgba(76,29,149,.8)}.bg-violet-950\/20{background-color:rgba(46,16,101,.2)}.bg-violet-950\/25{background-color:rgba(46,16,101,.25)}.bg-yellow-500{--tw-bg-opacity:1;background-color:rgb(234 179 8/var(--tw-bg-opacity,1))}.bg-yellow-600{--tw-bg-opacity:1;background-color:rgb(202 138 4/var(--tw-bg-opacity,1))}.bg-yellow-700{--tw-bg-opacity:1;background-color:rgb(161 98 7/var(--tw-bg-opacity,1))}.bg-yellow-950\/20{background-color:rgba(66,32,6,.2)}.bg-yellow-950\/30{background-color:rgba(66,32,6,.3)}.bg-yellow-950\/50{background-color:rgba(66,32,6,.5)}.bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-amber-950{--tw-gradient-from:#451a03 var(--tw-gradient-from-position);--tw-gradient-to:rgba(69,26,3,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-950\/25{--tw-gradient-from:rgba(69,26,3,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(69,26,3,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-950\/30{--tw-gradient-from:rgba(69,26,3,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(69,26,3,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-950\/40{--tw-gradient-from:rgba(69,26,3,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(69,26,3,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-950\/50{--tw-gradient-from:rgba(69,26,3,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(69,26,3,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-blue-950{--tw-gradient-from:#0c4726 var(--tw-gradient-from-position);--tw-gradient-to:rgba(23,37,84,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-blue-950\/25{--tw-gradient-from:rgba(23,37,84,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(23,37,84,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-cyan-950\/20{--tw-gradient-from:rgba(8,51,68,.2) var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,51,68,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-cyan-950\/40{--tw-gradient-from:rgba(8,51,68,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,51,68,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-400{--tw-gradient-from:#34d399 var(--tw-gradient-from-position);--tw-gradient-to:rgba(52,211,153,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgba(5,150,105,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-900{--tw-gradient-from:#064e3b var(--tw-gradient-from-position);--tw-gradient-to:rgba(6,78,59,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-950\/30{--tw-gradient-from:rgba(2,44,34,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,44,34,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-950\/50{--tw-gradient-from:rgba(2,44,34,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(2,44,34,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-fuchsia-950{--tw-gradient-from:#4a044e var(--tw-gradient-from-position);--tw-gradient-to:rgba(74,4,78,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-fuchsia-950\/20{--tw-gradient-from:rgba(74,4,78,.2) var(--tw-gradient-from-position);--tw-gradient-to:rgba(74,4,78,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-fuchsia-950\/30{--tw-gradient-from:rgba(74,4,78,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(74,4,78,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-950{--tw-gradient-from:#103f1e var(--tw-gradient-from-position);--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-950\/25{--tw-gradient-from:rgba(30,27,75,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-950\/40{--tw-gradient-from:rgba(30,27,75,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-indigo-950\/50{--tw-gradient-from:rgba(30,27,75,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(30,27,75,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-lime-950\/30{--tw-gradient-from:rgba(26,46,5,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(26,46,5,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-950{--tw-gradient-from:#431407 var(--tw-gradient-from-position);--tw-gradient-to:rgba(67,20,7,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-950\/25{--tw-gradient-from:rgba(67,20,7,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(67,20,7,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-orange-950\/30{--tw-gradient-from:rgba(67,20,7,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(67,20,7,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-purple-950{--tw-gradient-from:#3b0764 var(--tw-gradient-from-position);--tw-gradient-to:rgba(59,7,100,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-purple-950\/25{--tw-gradient-from:rgba(59,7,100,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(59,7,100,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-red-950\/60{--tw-gradient-from:rgba(69,10,10,.6) var(--tw-gradient-from-position);--tw-gradient-to:rgba(69,10,10,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-rose-950{--tw-gradient-from:#4c0519 var(--tw-gradient-from-position);--tw-gradient-to:rgba(76,5,25,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-rose-950\/20{--tw-gradient-from:rgba(76,5,25,.2) var(--tw-gradient-from-position);--tw-gradient-to:rgba(76,5,25,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-rose-950\/40{--tw-gradient-from:rgba(76,5,25,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(76,5,25,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-rose-950\/50{--tw-gradient-from:rgba(76,5,25,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(76,5,25,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-950{--tw-gradient-from:#043e2b var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,47,73,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-950\/20{--tw-gradient-from:rgba(8,47,73,.2) var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,47,73,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-950\/25{--tw-gradient-from:rgba(8,47,73,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,47,73,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-950\/40{--tw-gradient-from:rgba(8,47,73,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,47,73,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-sky-950\/50{--tw-gradient-from:rgba(8,47,73,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(8,47,73,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#071c14 var(--tw-gradient-from-position);--tw-gradient-to:rgba(7,28,20,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-950{--tw-gradient-from:#04140e var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,20,14,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-teal-600{--tw-gradient-from:#0d9488 var(--tw-gradient-from-position);--tw-gradient-to:rgba(13,148,136,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-teal-950{--tw-gradient-from:#042f2e var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,47,46,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-teal-950\/25{--tw-gradient-from:rgba(4,47,46,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,47,46,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-teal-950\/30{--tw-gradient-from:rgba(4,47,46,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,47,46,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-teal-950\/50{--tw-gradient-from:rgba(4,47,46,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,47,46,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-violet-950{--tw-gradient-from:#2e1065 var(--tw-gradient-from-position);--tw-gradient-to:rgba(46,16,101,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-violet-950\/25{--tw-gradient-from:rgba(46,16,101,.25) var(--tw-gradient-from-position);--tw-gradient-to:rgba(46,16,101,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-violet-950\/30{--tw-gradient-from:rgba(46,16,101,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(46,16,101,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-violet-950\/40{--tw-gradient-from:rgba(46,16,101,.4) var(--tw-gradient-from-position);--tw-gradient-to:rgba(46,16,101,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-violet-950\/50{--tw-gradient-from:rgba(46,16,101,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(46,16,101,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-yellow-950\/30{--tw-gradient-from:rgba(66,32,6,.3) var(--tw-gradient-from-position);--tw-gradient-to:rgba(66,32,6,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-yellow-950\/50{--tw-gradient-from:rgba(66,32,6,.5) var(--tw-gradient-from-position);--tw-gradient-to:rgba(66,32,6,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-emerald-950\/30{--tw-gradient-to:rgba(2,44,34,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),rgba(2,44,34,.3) var(--tw-gradient-via-position),var(--tw-gradient-to)}.via-slate-900{--tw-gradient-to:rgba(7,28,20,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#071c14 var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-emerald-800{--tw-gradient-to:#065f46 var(--tw-gradient-to-position)}.to-emerald-900{--tw-gradient-to:#064e3b var(--tw-gradient-to-position)}.to-indigo-950\/40{--tw-gradient-to:rgba(30,27,75,.4) var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#071c14 var(--tw-gradient-to-position)}.to-slate-950{--tw-gradient-to:#04140e var(--tw-gradient-to-position)}.to-teal-200{--tw-gradient-to:#99f6e4 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.object-contain{-o-object-fit:contain;object-fit:contain}.p-1{padding:.25rem}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-1{padding-bottom:.25rem}.pb-2{padding-bottom:.5rem}.pb-24{padding-bottom:6rem}.pb-28{padding-bottom:7rem}.pb-3{padding-bottom:.75rem}.pb-4{padding-bottom:1rem}.pr-5{padding-right:1.25rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.pt-2\.5{padding-top:.625rem}.pt-3{padding-top:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.align-middle{vertical-align:middle}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[0\.85em\]{font-size:.85em}.text-\[0\.95rem\]{font-size:.95rem}.text-\[0\.98em\]{font-size:.98em}.text-\[0\.98rem\]{font-size:.98rem}.text-\[10px\]{font-size:12px}.text-\[11px\]{font-size:12px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-\[16px\]{font-size:16px}.text-\[9px\]{font-size:12px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.italic{font-style:italic}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-5{line-height:1.25rem}.leading-6{line-height:1.5rem}.leading-7{line-height:1.75rem}.leading-8{line-height:2rem}.leading-9{line-height:2.25rem}.leading-\[2\.15\]{line-height:2.15}.leading-\[2\.4\]{line-height:2.4}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.tracking-widest{letter-spacing:.1em}.text-amber-100{--tw-text-opacity:1;color:rgb(254 243 199/var(--tw-text-opacity,1))}.text-amber-100\/90{color:hsla(48,96%,89%,.9)}.text-amber-200{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.text-amber-200\/80{color:hsla(48,97%,77%,.8)}.text-amber-200\/90{color:hsla(48,97%,77%,.9)}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-300\/90{color:rgba(252,211,77,.9)}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-400\/80{color:rgba(251,191,36,.8)}.text-amber-400\/90{color:rgba(251,191,36,.9)}.text-amber-500\/80{color:rgba(245,158,11,.8)}.text-black{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.text-blue-300{--tw-text-opacity:1;color:rgb(147 197 253/var(--tw-text-opacity,1))}.text-cyan-100{--tw-text-opacity:1;color:rgb(207 250 254/var(--tw-text-opacity,1))}.text-cyan-100\/90{color:rgba(207,250,254,.9)}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252/var(--tw-text-opacity,1))}.text-cyan-200\/90{color:rgba(165,243,252,.9)}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249/var(--tw-text-opacity,1))}.text-cyan-300\/80{color:rgba(103,232,249,.8)}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-100\/90{color:rgba(209,250,229,.9)}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.text-emerald-400\/80{color:rgba(52,211,153,.8)}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-fuchsia-200{--tw-text-opacity:1;color:rgb(245 208 254/var(--tw-text-opacity,1))}.text-fuchsia-300{--tw-text-opacity:1;color:rgb(240 171 252/var(--tw-text-opacity,1))}.text-indigo-100\/90{color:rgba(224,231,255,.9)}.text-indigo-200{--tw-text-opacity:1;color:rgb(199 210 254/var(--tw-text-opacity,1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252/var(--tw-text-opacity,1))}.text-orange-200{--tw-text-opacity:1;color:rgb(254 215 170/var(--tw-text-opacity,1))}.text-orange-300{--tw-text-opacity:1;color:rgb(253 186 116/var(--tw-text-opacity,1))}.text-pink-100\/90{color:rgba(252,231,243,.9)}.text-pink-200{--tw-text-opacity:1;color:rgb(251 207 232/var(--tw-text-opacity,1))}.text-pink-300{--tw-text-opacity:1;color:rgb(249 168 212/var(--tw-text-opacity,1))}.text-purple-300{--tw-text-opacity:1;color:rgb(216 180 254/var(--tw-text-opacity,1))}.text-red-200{--tw-text-opacity:1;color:rgb(254 202 202/var(--tw-text-opacity,1))}.text-red-300{--tw-text-opacity:1;color:rgb(252 165 165/var(--tw-text-opacity,1))}.text-rose-100{--tw-text-opacity:1;color:rgb(255 228 230/var(--tw-text-opacity,1))}.text-rose-100\/90{color:rgba(255,228,230,.9)}.text-rose-200{--tw-text-opacity:1;color:rgb(254 205 211/var(--tw-text-opacity,1))}.text-rose-200\/90{color:rgba(254,205,211,.9)}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175/var(--tw-text-opacity,1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133/var(--tw-text-opacity,1))}.text-sky-100{--tw-text-opacity:1;color:rgb(224 242 254/var(--tw-text-opacity,1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253/var(--tw-text-opacity,1))}.text-sky-200\/90{color:rgba(186,230,253,.9)}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252/var(--tw-text-opacity,1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.text-slate-200\/95{color:rgba(226,232,240,.95)}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-stone-100\/80{color:hsla(60,5%,96%,.8)}.text-stone-100\/90{color:hsla(60,5%,96%,.9)}.text-stone-200{--tw-text-opacity:1;color:rgb(231 229 228/var(--tw-text-opacity,1))}.text-teal-100{--tw-text-opacity:1;color:rgb(204 251 241/var(--tw-text-opacity,1))}.text-teal-200{--tw-text-opacity:1;color:rgb(153 246 228/var(--tw-text-opacity,1))}.text-teal-300{--tw-text-opacity:1;color:rgb(94 234 212/var(--tw-text-opacity,1))}.text-teal-500{--tw-text-opacity:1;color:rgb(20 184 166/var(--tw-text-opacity,1))}.text-transparent{color:transparent}.text-violet-100{--tw-text-opacity:1;color:rgb(237 233 254/var(--tw-text-opacity,1))}.text-violet-200{--tw-text-opacity:1;color:rgb(221 214 254/var(--tw-text-opacity,1))}.text-violet-300{--tw-text-opacity:1;color:rgb(196 181 253/var(--tw-text-opacity,1))}.text-violet-300\/90{color:rgba(196,181,253,.9)}.text-violet-400\/90{color:rgba(167,139,250,.9)}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-yellow-200{--tw-text-opacity:1;color:rgb(254 240 138/var(--tw-text-opacity,1))}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.line-through{text-decoration-line:line-through}.accent-emerald-500{accent-color:#10b981}.opacity-0{opacity:0}.opacity-50{opacity:.5}.opacity-75{opacity:.75}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgba(0,0,0,.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color)}.shadow-inner,.shadow-lg{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color),0 4px 6px -4px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.outline-none{outline:2px solid transparent;outline-offset:2px}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring,.ring-1{box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color)}.ring-amber-500\/50{--tw-ring-color:rgba(245,158,11,.5)}.ring-emerald-500{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129/var(--tw-ring-opacity,1))}.grayscale{--tw-grayscale:grayscale(100%)}.filter,.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px)}.backdrop-blur-md,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-200{transition-duration:.2s}.duration-300{transition-duration:.3s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.file\:mr-2::file-selector-button{margin-right:.5rem}.file\:rounded-lg::file-selector-button{border-radius:.5rem}.file\:border-0::file-selector-button{border-width:0}.file\:bg-emerald-700::file-selector-button{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.file\:bg-teal-700::file-selector-button{--tw-bg-opacity:1;background-color:rgb(15 118 110/var(--tw-bg-opacity,1))}.file\:px-3::file-selector-button{padding-left:.75rem;padding-right:.75rem}.file\:py-1\.5::file-selector-button{padding-top:.375rem;padding-bottom:.375rem}.file\:text-xs::file-selector-button{font-size:.75rem;line-height:1rem}.file\:text-white::file-selector-button{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.last\:mb-0:last-child{margin-bottom:0}.last\:border-0:last-child{border-width:0}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-amber-500:hover{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.hover\:border-amber-500\/50:hover{border-color:rgba(245,158,11,.5)}.hover\:border-emerald-600:hover{--tw-border-opacity:1;border-color:rgb(5 150 105/var(--tw-border-opacity,1))}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-amber-600:hover{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.hover\:bg-amber-900\/40:hover{background-color:rgba(120,53,15,.4)}.hover\:bg-amber-900\/50:hover{background-color:rgba(120,53,15,.5)}.hover\:bg-amber-900\/60:hover{background-color:rgba(120,53,15,.6)}.hover\:bg-cyan-900\/60:hover{background-color:rgba(22,78,99,.6)}.hover\:bg-cyan-900\/70:hover{background-color:rgba(22,78,99,.7)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.hover\:bg-emerald-900\/40:hover{background-color:rgba(6,78,59,.4)}.hover\:bg-emerald-900\/60:hover{background-color:rgba(6,78,59,.6)}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229/var(--tw-bg-opacity,1))}.hover\:bg-indigo-700:hover{--tw-bg-opacity:1;background-color:rgb(67 56 202/var(--tw-bg-opacity,1))}.hover\:bg-indigo-900\/60:hover{background-color:rgba(49,46,129,.6)}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28/var(--tw-bg-opacity,1))}.hover\:bg-red-900\/40:hover{background-color:rgba(127,29,29,.4)}.hover\:bg-rose-900\/40:hover{background-color:rgba(136,19,55,.4)}.hover\:bg-rose-900\/80:hover{background-color:rgba(136,19,55,.8)}.hover\:bg-sky-700:hover{--tw-bg-opacity:1;background-color:rgb(3 105 161/var(--tw-bg-opacity,1))}.hover\:bg-sky-900\/40:hover{background-color:rgba(12,74,110,.4)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.hover\:bg-slate-800\/60:hover{background-color:rgba(15,42,31,.6)}.hover\:bg-teal-600:hover{--tw-bg-opacity:1;background-color:rgb(13 148 136/var(--tw-bg-opacity,1))}.hover\:bg-teal-900\/40:hover{background-color:rgba(19,78,74,.4)}.hover\:bg-teal-900\/60:hover{background-color:rgba(19,78,74,.6)}.hover\:bg-violet-600:hover{--tw-bg-opacity:1;background-color:rgb(124 58 237/var(--tw-bg-opacity,1))}.hover\:bg-violet-900\/60:hover{background-color:rgba(76,29,149,.6)}.hover\:bg-yellow-500:hover{--tw-bg-opacity:1;background-color:rgb(234 179 8/var(--tw-bg-opacity,1))}.hover\:bg-yellow-900\/40:hover{background-color:rgba(113,63,18,.4)}.hover\:text-amber-200:hover{--tw-text-opacity:1;color:rgb(253 230 138/var(--tw-text-opacity,1))}.hover\:text-amber-400:hover{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.hover\:text-emerald-300:hover{--tw-text-opacity:1;color:rgb(110 231 183/var(--tw-text-opacity,1))}.hover\:text-emerald-400:hover{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113/var(--tw-text-opacity,1))}.hover\:text-slate-200:hover{--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.hover\:text-slate-300:hover{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:border-emerald-500:focus{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.focus\:ring-1:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129/var(--tw-ring-opacity,1))}.active\:scale-90:active{--tw-scale-x:.9;--tw-scale-y:.9}.active\:scale-90:active,.active\:scale-95:active{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95}.active\:cursor-grabbing:active{cursor:grabbing}.group[open] .group-open\:rotate-180{--tw-rotate:180deg;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:col-span-2{grid-column:span 2/span 2}.sm\:col-span-3{grid-column:span 3/span 3}.sm\:inline{display:inline}.sm\:w-auto{width:auto}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-xs{font-size:.75rem;line-height:1rem}}@media (min-width:768px){.md\:col-span-2{grid-column:span 2/span 2}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style id="aw54-layer">
+/* ===== v5.4: دفعة 1 ===== */
+/* 1) رأس صفحات الأدوات مضغوط */
+#awToolsModal .awp-hero{padding:6px 0 4px!important;display:flex;align-items:center;justify-content:center;gap:10px}
+#awToolsModal .awp-ico{width:40px!important;height:40px!important;margin:0!important;border-radius:14px!important;font-size:22px!important;animation:none!important}
+#awToolsModal .awp-hero h1{display:none!important}
+#awToolsModal .awp-line{display:none!important}
+#awToolsModal .awp-head{padding:6px 0!important}
+#awToolsModal .awp-back,#awToolsModal .awp-menu{width:46px!important;height:46px!important}
+/* 2) زر عائم واحد */
+#awTimerFab:not(.expanded),#awScrollFab{display:none!important}
+#awFabWrap{bottom:16px!important;left:14px!important}
+#awFabMenu button{min-height:44px;font-size:14px!important}
+#toast{top:calc(46px + env(safe-area-inset-top,0px))!important;bottom:auto!important}
+#aw54Pad{height:96px}
+.aw-geb{top:auto!important;bottom:8px!important;left:8px!important}
+.aw-geb button{width:30px!important;height:30px!important;opacity:.85}
+/* 4) خطوط صغيرة */
+[style*="font-size:9px"],[style*="font-size:10px"],[style*="font-size: 10px"],[style*="font-size:11px"]{font-size:12px!important}
+.text-\[9px\],.text-\[10px\],.text-\[11px\]{font-size:12px!important}
+#awVerBadge{display:none!important}
+
+</style>
+<style id="aw-wrap-fix">.day-card{overflow:hidden;min-width:0}.day-items li{min-width:0;gap:8px}.day-items li>span:first-child{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}.day-items li .cnt{flex:0 0 auto}.note-badge{overflow-wrap:anywhere;word-break:break-word;max-width:100%}.name{overflow-wrap:anywhere}</style>
+<style id="aw-embed-css">
+html.aw-embed,html.aw-embed body{background:#04140e!important}
+html.aw-embed header button[onclick="openSidebar()"]{display:none!important}
+html.aw-embed #awDayNightBar{display:none!important}
+html.aw-embed header{background:rgba(4,20,14,.96)!important;border-color:#1b3d2e!important}
+html.aw-embed #awBackBtn{display:flex}
+#awBackBtn{display:none;width:40px;height:40px;flex:0 0 auto;border-radius:12px;background:#0f2a1f;border:1px solid #1b3d2e;align-items:center;justify-content:center;color:#e0b84a}
+body.aw-tab-wird > header{display:none!important}
+</style>
+<script>
+window.__awWatchStop=function(){try{if(window.__awObs){window.__awObs.disconnect();window.__awObs=null;}}catch(e){}};
+window.__awGo=function(code){
+  window.__awWatchStop();
+  try{['awToolsModal','awShView'].forEach(function(id){var m=document.getElementById(id);if(m&&m.parentNode)m.parentNode.removeChild(m);});document.body.style.overflow='';if(typeof closeSidebar==='function')closeSidebar();}catch(e){}
+  try{(0,eval)(code);}catch(e){}
+  try{window.scrollTo(0,0);}catch(e){}
+  /* a tool shown as a popup (not a page): when its popup closes, go back to the drawer instead of
+     leaving whatever page was underneath */
+  setTimeout(function(){try{
+    var had=function(){var a=document.getElementById('awToolsModal');if(a&&!a.classList.contains('hidden'))return a;return document.getElementById('awShView');};
+    if(!had())return;
+    window.__awObs=new MutationObserver(function(){
+      if(had())return;
+      window.__awWatchStop();
+      try{AwBridge.close();}catch(e){}
+    });
+    window.__awObs.observe(document.body,{childList:true,subtree:true});var mm=document.getElementById('awToolsModal');if(mm)window.__awObs.observe(mm,{attributes:true,attributeFilter:['class']});
+  }catch(e){}},350);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){try{AwBridge.shown();}catch(e){}});});
+};
+</script>
+<style id="awhj-css">
+#awToolsModal #awPage{padding-bottom:120px!important}
+#awToolsModal:has(#hjDet) .awp-head,#awToolsModal:has(#hjDet) .awp-hero,#awToolsModal:has(#hjDet) .awp-ico{display:none!important}
+#awToolsModal:has(#hjDet),#awToolsModal:has(#hjDet) #awPage{background:linear-gradient(170deg,#12503c,#0a3528 55%,#062319)!important}
+#awToolsModal:has(#hjDet) #awPage{padding-top:14px!important}
+#awToolsModal:has(#hjDet) input,#awToolsModal:has(#hjDet) select{background:#0f4033!important;border:1px solid rgba(230,195,106,.45)!important;color:#f6efd9!important;border-radius:14px!important}
+#awToolsModal:has(#hjDet) button[onclick^="awHjConv"]{background:linear-gradient(160deg,#f3dc9a,#b8892b)!important;color:#1b1405!important;border:0!important}
+.hjbk{width:40px;height:40px;border-radius:50%;border:1.4px solid rgba(230,195,106,.7);background:rgba(10,53,40,.6);color:#f3dc9a;font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- ==================== الهيدر ==================== -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 shadow-lg">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="openSidebar()" class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-emerald-400 hover:bg-slate-700 active:scale-95 transition" title="القائمة الجانبية">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 id="appTitle" class="text-lg sm:text-xl font-bold bg-gradient-to-r from-emerald-400 to-teal-200 bg-clip-text text-transparent truncate">
+                        حكم يومية
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate" id="totalStats">إجمالي الأذكار: 0 | المتبقي: 0</p>
+                </div>
+            </div>
+
+            <!-- أزرار خاصة بالأذكار فقط (تظهر وتختفي حسب الصفحة) -->
+            <div id="dhikrHeaderActions" class="hidden flex items-center gap-2 shrink-0">
+                <div class="flex items-center gap-0.5 bg-slate-800/80 border border-slate-700 rounded-xl p-1 shadow-inner" title="حجم خط الأذكار">
+                    <button onclick="changeFontSize(-0.15)" title="تصغير الخط" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-700 active:scale-90 transition"><i class="fa-solid fa-minus text-[10px]"></i></button>
+                    <button onclick="resetFontSize()" id="fontSizeLabel" title="إعادة تعيين حجم الخط (اضغط)" class="min-w-[42px] px-1 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 transition">100%</button>
+                    <button onclick="changeFontSize(0.15)" title="تكبير الخط" class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-emerald-400 hover:bg-slate-700 active:scale-90 transition"><i class="fa-solid fa-plus text-[10px]"></i></button>
+                </div>
+
+                <button onclick="copyAllDhikr()" class="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-sm font-medium rounded-xl shadow-md transition duration-200">
+                    <i class="fa-regular font-bold fa-copy"></i>
+                    <span class="hidden sm:inline">نسخ الكل</span>
+                </button>
+                <button onclick="addDhikrToCurrent()" class="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-emerald-400 text-sm font-medium rounded-xl shadow-md transition duration-200">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">إضافة ذكر</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- مربع النهار / الليلة الهجري (الليلة تبدأ من المغرب) -->
+    <div id="awDayNightBar" class="bg-slate-950/95 border-b border-amber-800/40 px-4 py-2.5">
+        <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="awDnIcon" class="text-lg leading-none">☀️</span>
+                <div class="min-w-0">
+                    <div id="awDnLabel" class="text-sm font-bold text-amber-200 truncate">نهار …</div>
+                    <div id="awDnHijri" class="text-[11px] text-slate-400 truncate">—</div>
+                </div>
+            </div>
+            <div class="text-[10px] text-slate-500 text-left shrink-0" id="awDnHint">الليلة تبدأ من أذان المغرب</div>
+        </div>
+    </div>
+
+    <!-- ==================== المحتوى الرئيسي ==================== -->
+    <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-1">
+        <section id="plusView" class="hidden">
+            <!-- مربعات المستخدم القابلة للتعديل -->
+            <div class="aw-extra-wrap mb-4" data-aw-extra="plus">
+              <div id="awExtra_plus" class="space-y-2"></div>
+            </div>
+<div id="plusTabs" class="awp-tabs"></div><div id="plusBody"></div></section>
+<!-- ===== صفحة حكم يومية ===== -->
+        <div id="planetaryView" class="hidden">
+            <!-- مربعات المستخدم القابلة للتعديل -->
+            <div class="aw-extra-wrap mb-4" data-aw-extra="planetary">
+              <div id="awExtra_planetary" class="space-y-2"></div>
+            </div>
+
+            <!-- مربع نصائح السلوك إلى الله (قابل للتصفح) -->
+            <div id="planetaryTipsBox" class="mb-4 rounded-2xl p-4" style="border:1px solid rgba(230,196,106,.35);background:linear-gradient(180deg,#0C5640,#094A37);box-shadow:0 4px 18px rgba(0,0,0,.22)">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span style="color:#EBCB78" class="text-lg">✦</span>
+                  <h3 class="text-sm font-bold truncate" style="color:#F2E2B0">نصائح السلوك إلى الله</h3>
+                </div>
+                <span id="awSulukTipMeta" class="text-[11px] shrink-0" style="color:#B9D6C4">—</span>
+              </div>
+              <p id="awSulukTipText" class="text-base sm:text-lg leading-8 min-h-[5rem] font-medium" style="color:#FBF4DF">—</p>
+              <div class="flex flex-wrap gap-2 mt-3">
+                <button type="button" id="awSulukTipPrev" class="px-3 py-1.5 rounded-lg text-xs font-bold" style="background:#0E4231;border:1px solid #2c5a45;color:#FBF4DF">السابق</button>
+                <button type="button" id="awSulukTipNext" class="px-3 py-1.5 rounded-lg text-xs font-bold" style="background:#3A2E10;border:1px solid #B98A2E;color:#F2E2B0">التالي</button>
+                <button type="button" id="awSulukTipRand" class="px-3 py-1.5 rounded-lg text-xs" style="background:#0E4231;border:1px solid #2c5a45;color:#B9D6C4">عشوائي</button>
+              </div>
+            </div>
+
+            <iframe id="planetaryFrame" title="حكم يومية"></iframe>
+        </div>
+
+        <!-- ===== صفحة الأذكار ===== -->
+        <div id="homeView" class="hidden">
+
+        <section id="awHomeDashboard" style="display:none" class="aw-premium-card aw-premium-intro rounded-3xl p-4 sm:p-6 mb-5" aria-labelledby="awHomeHeading">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-amber-200 tracking-wide">مساحتك اليومية</p>
+              <h2 id="awHomeHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-100 mt-1">أورادك، بخطوة هادئة 🌿</h2>
+              <p id="awHomeDate" class="text-xs text-slate-300 mt-2">متابعة إنجازك المحفوظ على هذا الجهاز</p>
+            </div>
+            <button type="button" class="text-xs text-amber-200 border border-amber-300/25 rounded-lg px-2.5 py-1.5" onclick="awToggleHomeDashboard()" aria-controls="awHomeDashboardBody">إخفاء اللوحة</button>
+          </div>
+          <div id="awHomeDashboardBody" class="mt-5">
+            <div class="flex items-center justify-between text-sm mb-2"><span class="text-slate-200">التقدم نحو أهداف الأذكار</span><strong id="awHomePercent" class="text-amber-200">٠٪</strong></div>
+            <div class="aw-premium-progress" role="progressbar" aria-label="التقدم نحو أهداف الأذكار" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="awHomeProgress"></span></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+              <div class="aw-premium-stat"><div class="text-[11px] text-slate-400">الأذكار المكتملة</div><strong id="awHomeDone" class="text-2xl text-emerald-200">—</strong></div>
+              <div class="aw-premium-stat"><div class="text-[11px] text-slate-400">المتبقية</div><strong id="awHomeRemaining" class="text-2xl text-amber-100">—</strong></div>
+              <div class="aw-premium-stat"><div class="text-[11px] text-slate-400">حركات اليوم المسجلة</div><strong id="awHomeToday" class="text-2xl text-slate-100">—</strong></div>
+              <div class="aw-premium-stat"><div class="text-[11px] text-slate-400">المفضلة</div><strong id="awHomeFavorites" class="text-2xl text-slate-100">—</strong></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+              <button class="aw-premium-shortcut" onclick="switchTab('dhikr')">📿 أذكاري</button>
+              <button class="aw-premium-shortcut" onclick="openAwTools();setTimeout(function(){awShowFavorites()},80)">⭐ المفضلة</button>
+              <button class="aw-premium-shortcut" onclick="openAwTools();setTimeout(function(){awShowJournal()},80)">📔 المفكرة</button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-3">الإحصاءات مبنية على بياناتك الحالية والسجل المحفوظ؛ لا تُضاف بيانات لأيام سابقة.</p>
+          </div>
+        </section>
+
+            <!-- مربعات المستخدم القابلة للتعديل -->
+            <div class="aw-extra-wrap mb-4" data-aw-extra="home">
+              <div id="awExtra_home" class="space-y-2"></div>
+            </div>
+
+            <!-- مربع اسم اليوم فقط -->
+            <div id="dhikrDayNameBox" style="display:none" class="mb-4 rounded-2xl border border-emerald-600/35 bg-slate-900/90 px-4 py-3 text-center">
+                <p id="dhikrDayNameOnly" class="text-xl sm:text-2xl font-extrabold text-emerald-300 tracking-wide">—</p>
+            </div>
+            <div style="display:none" class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3" style="display:none">
+                    <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400"><i class="fa-solid fa-hand-pointer text-lg"></i></div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-200">اضغط على أي مربع للتسبيح والانتقال للعدد التالي</p>
+                        <p class="text-xs text-slate-400">المربعات المكتملة تُخفى تلقائياً — اضغط "عرض المكتملة" لإظهارها</p>
+                    </div>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="resetAllCounts()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 border border-slate-700 transition"><i class="fa-solid fa-rotate-right ml-1"></i> إعادة تصفير الكل</button>
+                </div>
+            </div>
+
+            <!-- القسم الرئيسي -->
+            <div class="mb-10">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-slate-200">القسم الرئيسي</h2>
+                        <button id="awMainFavBtn" type="button" onclick="awToggleMainFav()" class="text-xs px-3 py-1.5 rounded-lg border border-amber-500 bg-slate-800 text-amber-300 font-bold transition active:scale-95">⭐ المفضلة</button>
+                        <span id="mainProgress" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="toggleCompletedCardsBtnMain" onclick="toggleCompletedCards()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700 border border-slate-700 transition"></button>
+                    </div>
+                </div>
+                <div id="dhikrContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="emptyState" class="hidden flex-col items-center justify-center py-14 text-center">
+                    <div class="w-20 h-20 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-4xl text-slate-600 mb-4">🕌</div>
+                    <h3 class="text-lg font-bold text-slate-300 mb-1">لا توجد أذكار في القسم الرئيسي</h3>
+                    <p class="text-slate-500 text-sm mb-5">أضف أذكارك وأدعيتك المفضلة للبدء في التسبيح</p>
+                    <button onclick="openAddModal('main')" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium shadow-lg transition">+ إضافة أول ذكر</button>
+                </div>
+            </div>
+
+            <!-- الأقسام -->
+            <div class="mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-lg font-bold text-slate-200">الأقسام</h2>
+                        <span id="sectionsCount" class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-400"></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="toggleCompletedBtn" onclick="toggleCompletedSections()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700 border border-slate-700 transition"></button>
+                        <button onclick="openAddSectionModal()" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95"><i class="fa-solid fa-folder-plus"></i> قسم جديد</button>
+                        <button onclick="clearAllSections()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-900/50 text-rose-300 hover:bg-rose-900/80 border border-rose-800/50 transition"><i class="fa-solid fa-broom"></i> مسح جميع الأقسام</button>
+                    </div>
+                </div>
+                <div id="sectionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="noSections" class="hidden text-center py-8 text-slate-500 text-sm">
+                    <i class="fa-regular fa-folder-open text-3xl mb-2 block opacity-50"></i> لا توجد أقسام بعد. أنشئ قسماً جديداً لتنظيم أذكارك.
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== صفحة القسم ===== -->
+        <div id="sectionView" class="hidden">
+            <!-- مربعات المستخدم القابلة للتعديل -->
+            <div class="aw-extra-wrap mb-4" data-aw-extra="section">
+              <div id="awExtra_section" class="space-y-2"></div>
+            </div>
+
+            <button onclick="goHome()" class="mb-4 inline-flex items-center gap-2 text-sm text-slate-300 hover:text-emerald-400 active:scale-95 transition">
+                <i class="fa-solid fa-arrow-right"></i> <span>العودة للأقسام</span>
+            </button>
+            <div class="mb-5 p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-500/25">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg"><i class="fa-solid fa-folder-open"></i></div>
+                        <div class="min-w-0">
+                            <h2 id="sectionViewTitle" class="text-lg font-bold text-emerald-300 truncate"></h2>
+                            <p id="sectionViewMeta" class="text-xs text-slate-400"></p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="toggleCompletedCardsBtnSection" onclick="toggleCompletedCards()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700 border border-slate-700 transition"></button>
+                        <button onclick="deleteCurrentSection()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-900/50 text-rose-300 hover:bg-rose-900/80 border border-rose-800/50 transition"><i class="fa-solid fa-trash-can"></i> حذف القسم</button>
+                    </div>
+                </div>
+                <div class="mt-3 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="sectionViewProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div></div>
+            </div>
+            <div id="sectionViewCards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            <div id="sectionViewEmpty" class="hidden flex-col items-center justify-center py-14 text-center">
+                <div class="w-20 h-20 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-4xl text-slate-600 mb-4">📂</div>
+                <h3 class="text-lg font-bold text-slate-300 mb-1">هذا القسم فارغ</h3>
+                <p class="text-slate-500 text-sm mb-5">أضف مربعات (أذكار) داخل هذا القسم للبدء بالتسبيح</p>
+                <button onclick="addDhikrToCurrent()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium shadow-lg transition">+ إضافة أول ذكر</button>
+            </div>
+        </div>
+
+        <!-- ===== صفحة وردي اليومي ===== -->
+        <div id="wirdView" class="hidden">
+            <!-- مربعات المستخدم القابلة للتعديل -->
+            <div class="aw-extra-wrap mb-4" data-aw-extra="wird">
+              <div id="awExtra_wird" class="space-y-2"></div>
+            </div>
+
+            <iframe id="wirdFrame" title="تطبيق الورد اليومي"></iframe>
+        </div>
+
+        
+        
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+
+
+        
+
+
+
+        
+
+
+
+        
+
+
+</main>
+
+    
+<!-- ===== وضع الاحتراف: قفل / تركيز / جلسة ===== -->
+
+<div id="awProLock"><div class="box">
+  <div style="font-size:2rem">🔐</div>
+  <h2 style="color:#34d399;margin:8px 0 4px;font-size:1.15rem">قفل التطبيق</h2>
+  <p style="color:#a9bfae;font-size:.85rem;margin:0">أدخل الرمز للدخول</p>
+  <input id="awPinInput" type="password" inputmode="text" maxlength="8" placeholder="••••">
+  <button onclick="awProCheckPin()" style="width:100%;padding:12px;border:none;border-radius:12px;background:#059669;color:#fff;font-weight:700;cursor:pointer">فتح</button>
+  <p id="awPinErr" style="color:#f87171;font-size:.8rem;margin-top:10px;display:none">رمز غير صحيح</p>
+</div></div>
+<div id="awBigCounter">
+  <div class="bc-top">
+    <button onclick="awBCClose()" style="background:#0f2a1f;border:1px solid #1b3d2e;color:#e8eee4;border-radius:12px;padding:8px 12px;cursor:pointer">إغلاق</button>
+    <span style="color:#a9bfae;font-size:.8rem">العداد الكبير</span>
+    <button id="awSoundToggle" onclick="awToggleSound()" style="background:#0f2a1f;border:1px solid #1b3d2e;color:#e8eee4;border-radius:12px;padding:8px 12px;cursor:pointer">🔊</button>
+  </div>
+  <div class="bc-text" id="awBCText"></div>
+  <div style="text-align:center"><div class="bc-num" id="awBCNum">0</div><div class="bc-target" id="awBCTarget"></div></div>
+  <button class="bc-hit" onclick="awBCTap()">سبّح</button>
+  <div class="bc-tools">
+    <button onclick="awBCReset()" style="padding:10px 14px;border-radius:12px;border:1px solid #1b3d2e;background:#0f2a1f;color:#d6e0d4;cursor:pointer">تصفير</button>
+    <button onclick="awBCComplete()" style="padding:10px 14px;border-radius:12px;border:none;background:#059669;color:#fff;cursor:pointer">اكتمال</button>
+    <button onclick="awBCNext()" style="padding:10px 14px;border-radius:12px;border:1px solid #0e7490;background:#164e63;color:#a5f3fc;cursor:pointer">التالي ←</button>
+  </div>
+</div>
+<div id="awTimerBackdrop" onclick="awCollapseFocusTimer()"></div>
+<button id="awTimerFab" onclick="awToggleFocusTimer()" title="ساعة إيقاف — اضغط للتكبير">00:00</button>
+<!-- زر تمرير قراءة بطيء — شفاف أثناء التشغيل -->
+<button type="button" id="awScrollFab" onclick="awPageScrollToggle()" title="تمرير قراءة بطيء (اضغط للإيقاف)" aria-label="تمرير"
+  style="position:fixed;left:14px;right:auto;bottom:90px;z-index:46;width:48px;height:48px;border-radius:14px;background:#071c14;border:1px solid #155e75;color:#67e8f9;font-size:1.1rem;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;opacity:0.92;transition:opacity .25s ease">↓</button>
+<script>
+(function(){
+  var _raf=null, _running=false, _last=0;
+  // سرعة القراءة تقريبًا ~28px/ث (بطيء مريح للقراءة)
+  var SPEED=28;
+  function setBtn(state){
+    var btn=document.getElementById('awScrollFab');
+    if(!btn) return;
+    if(state==='run'){
+      btn.style.opacity='0.22';
+      btn.textContent='❚❚';
+      btn.title='إيقاف التمرير';
+    }else if(state==='top'){
+      btn.style.opacity='0.92';
+      btn.textContent='↑';
+      btn.title='العودة لأعلى';
+    }else{
+      btn.style.opacity='0.92';
+      btn.textContent='↓';
+      btn.title='تمرير قراءة بطيء';
+    }
+  }
+  function stopScroll(){
+    _running=false;
+    if(_raf){ cancelAnimationFrame(_raf); _raf=null; }
+    var y=window.pageYOffset||document.documentElement.scrollTop||0;
+    setBtn(y>80?'top':'idle');
+  }
+  function tick(ts){
+    if(!_running) return;
+    if(!_last) _last=ts;
+    var dt=Math.min(50, ts-_last)/1000;
+    _last=ts;
+    var el=document.scrollingElement||document.documentElement||document.body;
+    var max=Math.max(0,(el.scrollHeight||0)-(window.innerHeight||0));
+    var y=window.pageYOffset||el.scrollTop||0;
+    if(y>=max-2){ stopScroll(); setBtn('top'); return; }
+    window.scrollTo(0, y+SPEED*dt);
+    _raf=requestAnimationFrame(tick);
+  }
+  window.awPageScrollToggle=function(){
+    try{
+      var y=window.pageYOffset||document.documentElement.scrollTop||0;
+      var el=document.scrollingElement||document.documentElement||document.body;
+      var max=Math.max(0,(el.scrollHeight||0)-(window.innerHeight||0));
+      // تشغيل → إيقاف
+      if(_running){ stopScroll(); return; }
+      // قرب النهاية أو زر ↑ → رجوع لأعلى بسرعة معتدلة
+      if(y>max-40 && max>0){
+        var start=y, t0=null, dur=700;
+        function up(ts){
+          if(t0==null) t0=ts;
+          var p=Math.min(1,(ts-t0)/dur);
+          var e=1-Math.pow(1-p,2);
+          window.scrollTo(0, Math.round(start*(1-e)));
+          if(p<1) requestAnimationFrame(up); else setBtn('idle');
+        }
+        setBtn('idle');
+        requestAnimationFrame(up);
+        return;
+      }
+      // بدء تمرير قراءة بطيء لأسفل
+      _running=true; _last=0;
+      setBtn('run');
+      _raf=requestAnimationFrame(tick);
+    }catch(e){ stopScroll(); }
+  };
+  // السكرول اليدوي لا يوقف التمرير — يستمر ببطء من أي موضع
+  document.addEventListener('scroll',function(){
+    try{
+      if(_running) return;
+      var y=window.pageYOffset||document.documentElement.scrollTop||0;
+      setBtn(y>80?'top':'idle');
+    }catch(e){}
+  },{passive:true});
+  // التوقف فقط عند الخروج من الصفحة (تغيير التبويب)
+  window.awStopReadScroll=stopScroll;
+  function hookLeave(){
+    var st=window.switchTab;
+    if(typeof st==='function' && !st._awScrollHooked){
+      window.switchTab=function(){
+        try{ stopScroll(); }catch(e){}
+        return st.apply(this,arguments);
+      };
+      window.switchTab._awScrollHooked=true;
+    }
+  }
+  hookLeave();
+  document.addEventListener('DOMContentLoaded',hookLeave);
+  setTimeout(hookLeave,400);
+  setTimeout(hookLeave,1200);
+})();
+</script>
+<script>
+/* ══ هيولى + جوهر + طبع + برج + الأسبوع الخاص (جُمّل صغير) ══ */
+(function(){
+  var SAGHIR={
+    'ا':1,'أ':1,'إ':1,'آ':1,'ء':1,'ب':2,'ج':3,'د':4,'ه':5,'و':6,'ز':7,'ح':8,'ط':9,
+    'ي':1,'ى':1,'ئ':1,'ك':2,'ل':3,'م':4,'ن':5,'س':6,'ع':7,'ف':8,'ص':9,
+    'ق':1,'ر':2,'ش':3,'ت':4,'ث':5,'خ':6,'ذ':7,'ض':8,'ظ':9,'غ':1,'ة':5
+  };
+  // حروف «غنية» تسقط معها التاء المربوطة في تنقية الاسم (حسب المثال)
+  var GHANI={'ر':1,'ق':1,'س':1,'ش':1,'ص':1,'ض':1,'ط':1,'ظ':1,'ع':1,'غ':1,'ف':1,'خ':1};
+  var JAWHAR_DAYS=[
+    {rem:1,day:'الأحد',planet:'الشمس',js:0},
+    {rem:2,day:'الإثنين',planet:'القمر',js:1},
+    {rem:3,day:'الثلاثاء',planet:'المريخ',js:2},
+    {rem:4,day:'الأربعاء',planet:'عطارد',js:3},
+    {rem:5,day:'الخميس',planet:'المشتري',js:4},
+    {rem:6,day:'الجمعة',planet:'الزهرة',js:5},
+    {rem:0,day:'السبت',planet:'زحل',js:6}
+  ];
+  // ترتيب الجواهر في الأسبوع الخاص بعد جوهر الشخص (من المثال: عطارد→قمر→زحل→مشتري→مريخ→شمس→زهرة)
+  var SPECIAL_SEQ=['عطارد','القمر','زحل','المشتري','المريخ','الشمس','الزهرة'];
+  var SPECIAL_SEQ_ALT={
+    'الشمس':['الشمس','الزهرة','عطارد','القمر','زحل','المشتري','المريخ'],
+    'القمر':['القمر','زحل','المشتري','المريخ','الشمس','الزهرة','عطارد'],
+    'المريخ':['المريخ','الشمس','الزهرة','عطارد','القمر','زحل','المشتري'],
+    'عطارد':['عطارد','القمر','زحل','المشتري','المريخ','الشمس','الزهرة'],
+    'المشتري':['المشتري','المريخ','الشمس','الزهرة','عطارد','القمر','زحل'],
+    'الزهرة':['الزهرة','عطارد','القمر','زحل','المشتري','المريخ','الشمس'],
+    'زحل':['زحل','المشتري','المريخ','الشمس','الزهرة','عطارد','القمر']
+  };
+  var TABAI=['ناري','ترابي','هوائي','مائي'];
+  var BURUJ=['الحمل','الثور','الجوزاء','السرطان','الأسد','السنبلة','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
+  var PLANET_HINT={
+    'زحل':'الصبر والثبات والحفظ والمنع وإنهاء ما طال — مناسب لترك عادة طال أمدها.',
+    'المشتري':'التوسعة والخير والعلوم والفتوح.',
+    'المريخ':'القوة والحسم وقطع العوائق.',
+    'الشمس':'الهيبة والظهور والقبول.',
+    'الزهرة':'الألفة والمحبة والزينة.',
+    'عطارد':'الكتابة والحساب والتدبير والعلوم.',
+    'القمر':'التقلب والجذب والأمور السريعة.'
+  };
+  function stripDiacritics(s){
+    return String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').trim();
+  }
+  function normalizeLetter(ch){
+    if(ch==='أ'||ch==='إ'||ch==='آ') return 'ا';
+    if(ch==='ى'||ch==='ئ') return 'ي';
+    if(ch==='ؤ') return 'و';
+    return ch;
+  }
+  /** تنقية حروف الاسم للجمل الصغير مع قواعد المثال */
+  function purifyName(raw){
+    var s=stripDiacritics(raw);
+    var chars=[], notes=[];
+    // كشف الشدة من النص الأصلي إن وُجدت
+    var orig=String(raw||'');
+    var shaddaIdx={};
+    for(var i=0;i<orig.length;i++){
+      if(orig[i]==='\u0651' && i>0){ // ّ
+        var prev=orig[i-1];
+        if(/[\u064B-\u065F]/.test(prev) && i>1) prev=orig[i-2];
+        shaddaIdx[chars.length]=true; // will align after building — better count in loop
+      }
+    }
+    // rebuild with shadda doubling from original
+    var out=[];
+    for(var i=0;i<orig.length;i++){
+      var c=orig[i];
+      if(/[\u064B-\u065F\u0670\u0640]/.test(c) && c!=='\u0651') continue;
+      if(c==='\u0651'){
+        // double previous letter already pushed
+        if(out.length){ out.push(out[out.length-1]); notes.push('الياء/الحرف المشدد يُحسب مرتين'); }
+        continue;
+      }
+      c=normalizeLetter(c);
+      if(SAGHIR[c]==null && c!=='ة') continue;
+      out.push(c);
+    }
+    // إسقاط التاء المربوطة إن أول حرف غني
+    if(out.length && out[out.length-1]==='ة' && GHANI[out[0]]){
+      notes.push('سقطت التاء المربوطة لأن أول الاسم حرف غني ('+out[0]+')');
+      out.pop();
+    }
+    // الياء الساكنة بعد كسرة: في النص بلا تشكيل نعتمد قاعدة شائعة: ياء وسط الاسم بعد حرف مكسور منطوقًا — المثال وليد→ولد
+    // تطبيق مبسط: إذا جاءت ي بين حرفين وليس مشددة في الأصل، في أسماء شائعة تُسقَط الياء اللينة
+    // من المثال فقط: و ل ي د → و ل د (إسقاط ي)
+    var cleaned=[];
+    for(var i=0;i<out.length;i++){
+      var ch=out[i];
+      if(ch==='ي' && i>0 && i<out.length-1){
+        // إسقاط الياء المتوسطة غير المكررة (غير شدة)
+        var prevSame=i>0 && out[i-1]==='ي';
+        var nextSame=i+1<out.length && out[i+1]==='ي';
+        if(!prevSame && !nextSame){
+          notes.push('أسقطت ياء متوسطة (قاعدة اللين كما في مثال وليد)');
+          continue;
+        }
+      }
+      cleaned.push(ch);
+    }
+    return {letters:cleaned, notes:notes, display:cleaned.join(' ')};
+  }
+  function sumSaghir(letters){
+    var sum=0, rows=[];
+    for(var i=0;i<letters.length;i++){
+      var ch=letters[i], v=SAGHIR[ch]||0;
+      sum+=v; rows.push({ch:ch,v:v});
+    }
+    return {sum:sum, rows:rows};
+  }
+  function analyzePerson(name, mother){
+    var p1=purifyName(name), p2=purifyName(mother);
+    var s1=sumSaghir(p1.letters), s2=sumSaghir(p2.letters);
+    var total=s1.sum+s2.sum;
+    var r7=total%7;
+    var jaw=JAWHAR_DAYS.filter(function(x){return x.rem===r7;})[0]||JAWHAR_DAYS[0];
+    var jawRem=r7===0?7:r7; // الباقي 0 ≡ 7 (زحل)
+    var after=total-jawRem; // مثال ٢١: ٢١−٧=١٤
+    var r4=((after%4)+4)%4;
+    // الباقي: 1 ناري · 2 ترابي · 3 هوائي · 0 أو 4 مائي
+    var tabIdx=r4===0?3:r4-1;
+    var tab=TABAI[tabIdx];
+    var r12=total%12;
+    var burj=BURUJ[r12===0?11:r12-1];
+    var burjElMap={'الحمل':'ناري','الثور':'ترابي','الجوزاء':'هوائي','السرطان':'مائي','الأسد':'ناري','السنبلة':'ترابي','العذراء':'ترابي','الميزان':'هوائي','العقرب':'مائي','القوس':'ناري','الجدي':'ترابي','الدلو':'هوائي','الحوت':'مائي'};
+    var burjEl=burjElMap[burj]||'—';
+    // موافقة الطبع مع عنصر البرج
+    function friends(a,b){return (a===b)||(a==='ناري'&&b==='هوائي')||(a==='هوائي'&&b==='ناري')||(a==='ترابي'&&b==='مائي')||(a==='مائي'&&b==='ترابي');}
+    var agreeNote='', agreeClass='text-slate-400';
+    if(burjEl!=='—'){
+      if(tab===burjEl){ agreeNote='✅ طبعه متحد مع طبع برجه — البرج داعم ممدّ (خالي من نحوس فلكية طبعية بحسب القاعدة).'; agreeClass='text-emerald-300'; }
+      else if(friends(tab,burjEl)){ agreeNote='☑️ طبعه متصادق مع برجِه — دعم جيد.'; agreeClass='text-sky-300'; }
+      else { agreeNote='⚠️ طبعه مخالف لبرجِه — قد يكون البرج عارضًا؛ يُلجأ لتعديل الطبائع عند الحاجة.'; agreeClass='text-amber-300'; }
+    }
+    var seq=SPECIAL_SEQ_ALT[jaw.planet]||SPECIAL_SEQ;
+    // أيام الأسبوع الخاص: تبدأ من يوم الجوهر
+    var week=[];
+    var startJs=jaw.js;
+    for(var i=0;i<7;i++){
+      var js=(startJs+i)%7;
+      var dayNames=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+      week.push({day:dayNames[js], planet:seq[i]||'—'});
+    }
+    function dayOfPlanet(pl){
+      for(var i=0;i<week.length;i++) if(week[i].planet===pl || week[i].planet.indexOf(pl)>=0) return week[i];
+      return null;
+    }
+    return {
+      name:name, mother:mother,
+      p1:p1, p2:p2, s1:s1, s2:s2, total:total,
+      jawhar:jaw, tabia:tab, burj:burj, burjEl:burjEl, agreeNote:agreeNote, agreeClass:agreeClass,
+      r7:r7, r4:r4, r12:r12, after:after,
+      week:week, dayOfPlanet:dayOfPlanet,
+      hintZuhl:PLANET_HINT['زحل'],
+      hints:PLANET_HINT
+    };
+  }
+  window.awHiulaCalc=function(){
+    var n=(document.getElementById('hiulaName')||{}).value||'';
+    var m=(document.getElementById('hiulaMother')||{}).value||'';
+    var out=document.getElementById('hiulaOut');
+    if(!out)return;
+    if(!n.trim()||!m.trim()){ out.innerHTML='<p class="text-rose-300 text-sm">أدخل الاسم واسم الأم</p>'; return; }
+    var a=analyzePerson(n,m);
+    var zDay=a.dayOfPlanet('زحل');
+    function rowsHtml(rows){return rows.map(function(r){return '<span class="inline-block px-1.5 py-0.5 m-0.5 rounded bg-slate-800 text-xs">'+r.ch+'='+r.v+'</span>';}).join('');}
+    var weekHtml=a.week.map(function(w){return '<div class="flex justify-between text-sm border-b border-slate-800 py-1"><span>'+w.day+'</span><b class="text-violet-300">'+w.planet+'</b></div>';}).join('');
+    out.innerHTML=
+      '<div class="rounded-2xl border border-violet-700/40 bg-slate-900/80 p-4 space-y-3">'+
+      '<h4 class="text-violet-200 font-bold">١) الجُمّل الصغير</h4>'+
+      '<p class="text-sm text-slate-300">'+a.name+': <b dir="ltr">'+a.p1.display+'</b> ← مجموع <b class="text-emerald-300">'+a.s1.sum+'</b></p>'+
+      '<div>'+rowsHtml(a.s1.rows)+'</div>'+
+      (a.p1.notes.length?'<p class="text-[11px] text-amber-300/90">'+(a.p1.notes.join(' · '))+'</p>':'')+
+      '<p class="text-sm text-slate-300">'+a.mother+': <b dir="ltr">'+a.p2.display+'</b> ← مجموع <b class="text-emerald-300">'+a.s2.sum+'</b></p>'+
+      '<div>'+rowsHtml(a.s2.rows)+'</div>'+
+      (a.p2.notes.length?'<p class="text-[11px] text-amber-300/90">'+(a.p2.notes.join(' · '))+'</p>':'')+
+      '<p class="text-base font-bold text-white">المجموع الكلي = '+a.s1.sum+' + '+a.s2.sum+' = <span class="text-emerald-400">'+a.total+'</span></p>'+
+      '</div>'+
+      '<div class="rounded-2xl border border-emerald-700/40 bg-slate-900/80 p-4 space-y-2 mt-3">'+
+      '<h4 class="text-emerald-200 font-bold">٢) الجوهر والطبع والبرج</h4>'+
+      '<p class="text-sm">الجوهر (إسقاط ٧): '+a.total+' ← الباقي <b>'+(a.r7===0?7:a.r7)+'</b> → <b class="text-emerald-300">'+a.jawhar.planet+'</b> (يوم '+a.jawhar.day+')</p>'+
+      '<p class="text-sm">الطبع: العرض−الطول = '+a.total+' − '+(a.r7===0?7:a.r7)+' = '+a.after+' ثم إسقاط ٤ ← الباقي <b>'+(a.r4===0?4:a.r4)+'</b> → <b class="text-amber-300">'+a.tabia+'</b></p>'+
+      '<p class="text-sm">البرج (إسقاط ١٢): الباقي <b>'+(a.r12===0?12:a.r12)+'</b> → <b class="text-sky-300">'+a.burj+'</b>'+(a.burjEl?(' · عنصر البرج: '+a.burjEl):'')+'</p>'+
+      (a.burjEl&&a.tabia?'<p class="text-xs text-slate-400">يُقال: <b class="text-slate-200">'+a.burjEl+' من ال'+a.tabia.replace('ي','يين')+'</b> (برج × طبع)</p>':'')+
+      (a.agreeNote?'<p class="text-sm mt-1 '+a.agreeClass+'">'+a.agreeNote+'</p>':'')+
+      '</div>'+
+      '<div class="rounded-2xl border border-slate-700 bg-slate-900/80 p-4 mt-3">'+
+      '<h4 class="text-slate-200 font-bold mb-2">٣) الأسبوع الخاص (يبدأ من يوم الجوهر)</h4>'+weekHtml+
+      (zDay?'<p class="text-sm text-amber-200 mt-3">⭐ يوم زحل في أسبوعه: <b>'+zDay.day+'</b> (كوكب زحل)</p>':'')+
+      '</div>'+
+      '<div class="rounded-2xl border border-amber-700/40 bg-amber-950/20 p-4 mt-3 text-sm leading-7 text-slate-300">'+
+      '<h4 class="text-amber-200 font-bold mb-1">٤) إرشاد سريع لترك عادة / إنهاء أمر طال</h4>'+
+      '<p>'+a.hints['زحل']+'</p>'+
+      '<p class="text-xs text-slate-500 mt-2">القسم والساعة من جدول أسبوع آدم والسماء الحية (استقامة زحل، نور القمر المتناقص) تُحسب من غروب بلدك — راجع صفحة حكم يومية والرزنامة الفلكية. الوقت باب والنية مفتاح والفاعل هو الله.</p>'+
+      '</div>';
+  };
+  window.awHiulaPanel=function(){
+    return '<div class="rounded-2xl border border-violet-600/50 bg-gradient-to-b from-violet-950/30 to-slate-950 p-4 space-y-3">'+
+      '<h3 class="text-violet-200 font-bold text-lg">🧮 نظام الهيولى — جوهر · طبع · برج · أسبوع خاص</h3>'+
+      '<p class="text-xs text-slate-400 leading-6">حسب قواعد الجُمّل الصغير/الكبير وتنقية الاسم (اسم الشخص + اسم الأم فقط — لا تُحسب «ابن/بنت»). المصدر: المجلد الثاني — باب الهيولى.</p>'+
+      '<div class="flex flex-wrap gap-2 text-xs">'+
+      '<button type="button" onclick="document.getElementById(\'hiulaTeach\').classList.toggle(\'hidden\')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200">📘 تعليمات القاعدة</button>'+
+      '<button type="button" onclick="document.getElementById(\'hiulaAyat\').classList.toggle(\'hidden\')" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200">📖 آيات الجواهر</button>'+
+      '</div>'+
+      '<div id="hiulaTeach" class="hidden rounded-xl border border-amber-700/40 bg-amber-950/20 p-3 text-xs leading-7 text-slate-300 space-y-2">'+
+      '<p class="font-bold text-amber-200">تنقية الاسم قبل الحساب</p>'+
+      '<ul class="list-disc list-inside space-y-1">'+
+      '<li>لا يُحسب ما لا يُنطق (اللام الشمسية، ألف الوصل).</li>'+
+      '<li>حروف العلة (ا و ي) الساكنة بحركة مناسبة لما قبلها لا تُحسب.</li>'+
+      '<li>الحرف المشدد يُحسب مرتين.</li>'+
+      '<li>التاء المربوطة: إن كان أول الاسم حرفًا غنيًا (ينتهي اسمه بهمزة مثل باء/راء) فلا تُحسب؛ وإن كان فقيرًا تُحسب ٤.</li>'+
+      '<li>الهاء المربوطة: هاء وصلًا ووقفًا = ٥، وتاء وصلًا وهاء وقفًا = ٤.</li>'+
+      '<li>الهمزة المنفردة لا قيمة لها؛ ئ = ي، ؤ = و، أ/إ = ا.</li>'+
+      '<li>الميزان: <b>الاسم + اسم الأم فقط</b> (لا تُدخل كلمة ابن/بنت في مجموع الهيولى).</li>'+
+      '</ul>'+
+      '<p class="font-bold text-amber-200 mt-2">بعد الجمع</p>'+
+      '<ul class="list-disc list-inside space-y-1">'+
+      '<li>إسقاط ١٢→١٢ للبرج.</li>'+
+      '<li>إسقاط ٧→٧ للجوهر (الكوكب).</li>'+
+      '<li>الطبع: (المجموع − باقي الجوهر) ثم إسقاط ٤→٤: ١ ناري · ٢ ترابي · ٣ هوائي · ٤ مائي.</li>'+
+      '</ul>'+
+      '<p class="font-bold text-amber-200 mt-2">الأسبوع الخاص والقسم والساعة</p>'+
+      '<p>يبدأ الأسبوع من يوم جوهرك. اليوم من الغروب ٤ أقسام (ليل١، ليل٢، نهار١، نهار٢). «الخير كله في الموافقة»: اتحاد العنصر ثم التصادق (نار↔هواء، تراب↔ماء). كل قسم ٧ ساعات متساوية تبدأ بمفتتح الليل/النهار.</p>'+
+      '<p class="text-[11px] text-slate-500">مثال محلول في المصدر: مجموع ٢١ → برج القوس · جوهر زحل · طبع ترابي (ناري من الترابيين).</p>'+
+      '</div>'+
+      '<div id="hiulaAyat" class="hidden rounded-xl border border-emerald-700/40 bg-emerald-950/15 p-3 text-xs leading-7 text-slate-300 space-y-1">'+
+      '<p><b class="text-emerald-300">الشمس:</b> سورة الملك · سورة الشمس · «وقل جاء الحق وزهق الباطل…»</p>'+
+      '<p><b class="text-emerald-300">القمر:</b> خواتيم الحشر «لو أنزلنا…» أو «وقدمنا إلى ما عملوا…»</p>'+
+      '<p><b class="text-emerald-300">المريخ:</b> آية الكرسي · الشرح · «فإذا جاء وعد ربي جعله دكّاء…»</p>'+
+      '<p><b class="text-emerald-300">عطارد:</b> خواتيم البقرة «آمن الرسول…» · «ما جئتم به السحر…»</p>'+
+      '<p><b class="text-emerald-300">المشتري:</b> «قل اللهم مالك الملك…» · «إليه يصعد الكلم الطيب…»</p>'+
+      '<p><b class="text-emerald-300">الزهرة:</b> خواتيم التوبة «لقد جاءكم رسول…» · «لا يأتيه الباطل…»</p>'+
+      '<p><b class="text-emerald-300">زحل:</b> الإخلاص · الأعلى · عبس · «فوقع الحق وبطل ما كانوا يعملون»</p>'+
+      '<p class="text-[11px] text-slate-500 mt-1">العلاج في يوم الإصابة وفي الوقت الموافق لطبع الشخص. الوقت علامة والفاعل هو الله.</p>'+
+      '</div>'+
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">'+
+      '<input id="hiulaName" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm" placeholder="اسم الشخص (مثال: وليد) — مشكّل إن أمكن">'+
+      '<input id="hiulaMother" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm" placeholder="اسم الأم فقط (مثال: رقيّة)">'+
+      '</div>'+
+      '<button type="button" onclick="awHiulaCalc()" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-sm font-bold">احسب الهيولى</button>'+
+      '<div id="hiulaOut" class="space-y-2"></div>'+
+      '<div class="rounded-2xl border border-amber-600/40 bg-gradient-to-b from-amber-950/25 to-slate-950 p-4 mt-2 space-y-2">'+
+      '<h4 class="text-amber-200 font-bold text-sm">✨ فائدة مجرّبة — جلب الرزق والزبون إلى الدكان</h4>'+
+      '<ul class="text-xs text-slate-300 leading-7 list-disc list-inside space-y-1">'+
+      '<li>تُكتب <b class="text-amber-100">آية سورة النور (٣٧)</b> على ورقة بيضاء بلا سطور.</li>'+
+      '<li>بقلم أحمر (feutre).</li>'+
+      '<li>شرط فلكي: الطالع <b>المشتري</b> خاليًا من النحوس، وفي تسديس أو تثليث أو مقارنة مع القمر، والقمر كذلك خالٍ من النحوس وفي منزلة سعيدة.</li>'+
+      '<li>تُعلَّق الورقة في المحل.</li>'+
+      '</ul>'+
+      '<p class="text-[11px] text-slate-500">نص الآية للمرجع: ﴿رِجَالٌ لَّا تُلْهِيهِمْ تِجَارَةٌ وَلَا بَيْعٌ عَن ذِكْرِ اللَّهِ…﴾ [النور:٣٧] — مع التوكل على الله.</p>'+
+      '</div></div>';
+  };
+  function hook(){
+    var prev=window.awfTab;
+    if(typeof prev!=='function'){
+      window.awfTab=function(t){
+        if(t==='hiula'){
+          var p=document.getElementById('awfPanel');
+          if(p) p.innerHTML=window.awHiulaPanel();
+          return;
+        }
+      };
+      return;
+    }
+    window.awfTab=function(t){
+      if(t==='hiula'){
+        var p=document.getElementById('awfPanel');
+        if(p){ p.innerHTML=window.awHiulaPanel(); }
+        try{ document.querySelectorAll('.awf-tab').forEach(function(b){b.classList.remove('ring','ring-emerald-500');}); }catch(e){}
+        return;
+      }
+      return prev.apply(this,arguments);
+    };
+  }
+  hook();
+  document.addEventListener('DOMContentLoaded',hook);
+  setTimeout(hook,500);
+  setTimeout(hook,1500);
+})();
+</script>
+<script>
+/* ══ برنامج الوفق المربع: أحوج زبده · أزلن · خالي ٤ · دفع السحر ══ */
+(function(){
+  function abjadSum(text){
+    if(typeof abjad==='function'){ try{ return abjad(text).sum||0; }catch(e){} }
+    var M={'ا':1,'أ':1,'إ':1,'آ':1,'ء':1,'ب':2,'ج':3,'د':4,'ه':5,'و':6,'ز':7,'ح':8,'ط':9,'ي':10,'ى':10,'ئ':10,'ك':20,'ل':30,'م':40,'ن':50,'س':60,'ع':70,'ف':80,'ص':90,'ق':100,'ر':200,'ش':300,'ت':400,'ث':500,'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000,'ة':400};
+    var s=0,t=String(text||'');
+    for(var i=0;i<t.length;i++){ var c=t[i]; if(M[c]!=null) s+=M[c]; }
+    return s;
+  }
+  function gridHtml(g, empties){
+    empties=empties||{};
+    var h='<div class="overflow-x-auto"><table class="mx-auto border-collapse text-center" style="direction:ltr">';
+    for(var r=0;r<4;r++){
+      h+='<tr>';
+      for(var c=0;c<4;c++){
+        var k=r+','+c;
+        var empty=!!empties[k];
+        var v=g[r][c];
+        h+='<td class="border border-violet-700/50 '+(empty?'bg-amber-950/40 text-amber-200':'bg-slate-900 text-emerald-200')+'" style="min-width:58px;height:52px;font-weight:700;font-size:0.95rem">'+(empty?'·':(v==null?'':v))+'</td>';
+      }
+      h+='</tr>';
+    }
+    h+='</table></div>';
+    return h;
+  }
+  function rowSums(g){
+    var rs=[],cs=[0,0,0,0],d1=0,d2=0;
+    for(var r=0;r<4;r++){
+      var s=0;
+      for(var c=0;c<4;c++){ var v=Number(g[r][c])||0; s+=v; cs[c]+=v; if(r===c)d1+=v; if(r+c===3)d2+=v; }
+      rs.push(s);
+    }
+    return {rows:rs, cols:cs, d1:d1, d2:d2};
+  }
+  /** أزلن: أعداد متتالية من المفتاح */
+  function buildAzlan(S){
+    var base=4*0+30;
+    var key=Math.floor((S-30)/4);
+    var magic=4*key+30;
+    var jabr=S-magic;
+    var k=key;
+    var g=[
+      [k+7, k+10, k+14, k],
+      [k+13, k+1, k+6, k+11],
+      [k+2, k+16, k+8, k+5],
+      [k+9, k+4, k+3, k+15]
+    ];
+    // إن لزم الجبر: يُضاف للخلية الأخيرة غالبًا أو يُذكر منفصلًا
+    if(jabr!==0) g[3][3]=g[3][3]+jabr;
+    return {key:key, jabr:jabr, grid:g, name:'أزلن سطود يعجه حبمك'};
+  }
+  /** أحوج زبده: ١–٨ + مفتاح وفروعه */
+  function buildAhwaj(S){
+    // key = (S - 17) / 2  عندما يكون صحيحًا
+    var raw=(S-17)/2;
+    var key=Math.floor(raw);
+    var jabr=Math.round((raw-key)*2); // فرق بسيط
+    // ضبط أدق: 8*key+32+36 = 4S → key=(4S-68)/8
+    key=Math.round((4*S-68)/8);
+    var check=8*key+32+36;
+    jabr=4*S-check; // إن وُجد فرق يُوزَّع أو يُعرض
+    var g=[
+      [8, key+1, key+7, 1],
+      [key+5, 3, 6, key+3],
+      [2, key+8, key, 7],
+      [key+2, 5, 4, key+6]
+    ];
+    if(jabr!==0) g[0][1]=g[0][1]+jabr; // تعويض بسيط إن لزم
+    return {key:key, jabr:jabr, grid:g, name:'أحوج زبده'};
+  }
+  /** خالي أربعة خانات — قالب شائع: مواضع فارغة للغرض */
+  function buildEmpty4(S){
+    // من المثال S=1479 → key=73, jabr=19
+    // نبني وفقًا لنمط الأزواج السحري مع فراغات في (0,0)(1,2)(2,1)(3,3)
+    var key=Math.max(1, Math.round(S/20));
+    // استخدام أزلن ثم تفريغ ٤ بيوت مع إعادة موازنة تقريبية للعرض
+    var az=buildAzlan(S);
+    var g=az.grid.map(function(row){return row.slice();});
+    var empties={'0,0':1,'1,2':1,'2,1':1,'3,3':1};
+    // انقل قيم الفراغات للهوامش البصرية: نضع null
+    var moved=0;
+    Object.keys(empties).forEach(function(k){
+      var p=k.split(','); var r=+p[0],c=+p[1];
+      moved+=Number(g[r][c])||0;
+      g[r][c]=null;
+    });
+    return {key:az.key, jabr:az.jabr, grid:g, empties:empties, name:'مربع خالي أربعة خانات', note:'الفراغات (·) تُكتب فيها حروف الغرض بعد تعمير الأرقام'};
+  }
+  /** دفع السحر — تداخل عددين (بيت + تداخل) */
+  function buildPush(S, interSum){
+    interSum=Math.abs(parseInt(interSum,10)||0);
+    // من المثال: مفتاح -8، جبر 2، شبكة بأعداد كبيرة
+    // نمط ٤×٤ سحري حول S مع إزاحة
+    var key=Math.floor(S/4)-8;
+    var jabr=2;
+    // استخدم أزلن على (S) ثم أزلن على inter وأعرض الجدول الأساسي
+    var az=buildAzlan(S>30?S:1479);
+    // إن وُجد مجموع تداخل، ابنِ شبكة ثانية وأشر للتداخل
+    var g=az.grid;
+    if(interSum>30){
+      var az2=buildAzlan(interSum);
+      // دمج رمزي: خلية = متوسط تقريبي أو الإبقاء على الأساسي مع ملاحظة
+      g=az.grid;
+    }
+    return {key:az.key, jabr:az.jabr, grid:g, name:'دفع السحر والجن (سر التداخل)', note:'اكتب حول الوفق: السحر · العين · الجن · التابع — دافع شديد قوي'};
+  }
+  window.awSqBuild=function(){
+    var phrase=(document.getElementById('sqPhrase')||{}).value||'';
+    var sumIn=parseInt((document.getElementById('sqSum')||{}).value,10);
+    var type=(document.getElementById('sqType')||{}).value||'ahwaj';
+    var S=(!isNaN(sumIn)&&sumIn>0)?sumIn:abjadSum(phrase);
+    var out=document.getElementById('sqOut');
+    if(!out)return;
+    if(!(S>0)){ out.innerHTML='<p class="text-rose-300 text-sm">أدخل جملة أو عددًا صحيحًا</p>'; return; }
+    var res;
+    if(type==='azlan') res=buildAzlan(S);
+    else if(type==='empty4') res=buildEmpty4(S);
+    else if(type==='push'){
+      var inter=abjadSum((document.getElementById('sqInterName')||{}).value||'');
+      var house=abjadSum((document.getElementById('sqHousePhrase')||{}).value||'');
+      res=buildPush(house>0?house:S, inter);
+      if(house>0) S=house;
+    }
+    else res=buildAhwaj(S);
+    var sums=rowSums(res.grid.map(function(row){return row.map(function(v){return v==null?0:v;});}));
+    out.innerHTML=
+      '<div class="rounded-2xl border border-violet-600/40 bg-slate-900/80 p-4 space-y-3">'+
+      '<h3 class="text-violet-200 font-bold">'+res.name+'</h3>'+
+      (phrase?'<p class="text-xs text-slate-400">الجملة: <b class="text-slate-200">'+phrase.replace(/</g,'&lt;')+'</b></p>':'')+
+      '<p class="text-sm">مجموع الصف (الزمام) = <b class="text-emerald-300">'+S+'</b> · المفتاح = <b class="text-amber-300">'+res.key+'</b> · الجبر = <b>'+res.jabr+'</b></p>'+
+      gridHtml(res.grid, res.empties)+
+      '<p class="text-[11px] text-slate-500 text-center">مجاميع الصفوف: '+sums.rows.join(' · ')+'</p>'+
+      (res.note?'<p class="text-xs text-amber-200/90">'+res.note+'</p>':'')+
+      '<p class="text-[11px] text-slate-500">بسم الله الرحمن الرحيم — يُكتب الغرض حول الوفق بعد التعمير، ويُتلى العدد المناسب.</p>'+
+      '</div>';
+  };
+})();
+</script>
+<script>
+/* ══ الميقات والسماء الحية — منازل · رصد · انتخاب (تقريبي أوفلاين) ══ */
+(function(){
+  var CITIES=[
+    {id:'cairo',name:'القاهرة',lat:30.0444,lon:31.2357,tz:2},
+    {id:'alex',name:'الإسكندرية',lat:31.2001,lon:29.9187,tz:2},
+    {id:'giza',name:'الجيزة',lat:30.0131,lon:31.2089,tz:2},
+    {id:'baghdad',name:'بغداد',lat:33.3152,lon:44.3661,tz:3},
+    {id:'riyadh',name:'الرياض',lat:24.7136,lon:46.6753,tz:3},
+    {id:'makkah',name:'مكة',lat:21.3891,lon:39.8579,tz:3},
+    {id:'madinah',name:'المدينة',lat:24.5247,lon:39.5692,tz:3},
+    {id:'dubai',name:'دبي',lat:25.2048,lon:55.2708,tz:4},
+    {id:'amman',name:'عمّان',lat:31.9454,lon:35.9284,tz:3},
+    {id:'damascus',name:'دمشق',lat:33.5138,lon:36.2765,tz:3},
+    {id:'khartoum',name:'الخرطوم',lat:15.5007,lon:32.5599,tz:2},
+    {id:'casablanca',name:'الدار البيضاء',lat:33.5731,lon:-7.5898,tz:1}
+  ];
+  var MANSIONS=[
+    {n:1,name:'الشرطان',nature:'ممتزج يميل للنحس',use:'حذر في البدايات'},
+    {n:2,name:'البطين',nature:'نحس',use:'دفع وإزالة'},
+    {n:3,name:'الثريا',nature:'سعد',use:'سفر ونور'},
+    {n:4,name:'الدبران',nature:'نحس',use:'صعوبة'},
+    {n:5,name:'الهقعة',nature:'ممتزج',use:'معتدل'},
+    {n:6,name:'الهنعة',nature:'سعد',use:'خير'},
+    {n:7,name:'الذراع',nature:'سعد',use:'رزق'},
+    {n:8,name:'النثرة',nature:'ممتزج',use:'متوسط'},
+    {n:9,name:'الطرف',nature:'ناري/هوائي قوي',use:'هيبة ودفع'},
+    {n:10,name:'الجبهة',nature:'سعد',use:'رئاسة'},
+    {n:11,name:'الزبرة',nature:'سعد',use:'مال'},
+    {n:12,name:'الصرفة',nature:'ممتزج',use:'تحويل'},
+    {n:13,name:'العواء',nature:'سعد',use:'صلح'},
+    {n:14,name:'السماك',nature:'ممتزج',use:'حذر'},
+    {n:15,name:'الغفر',nature:'سعد',use:'ستر'},
+    {n:16,name:'الزبانى',nature:'نحس',use:'دفع'},
+    {n:17,name:'الإكليل',nature:'ممتزج',use:'تاج/مسؤلية'},
+    {n:18,name:'القلب',nature:'نحس قوي',use:'تجنّب الجلب'},
+    {n:19,name:'الشولة',nature:'نحس',use:'إزالة'},
+    {n:20,name:'النعائم',nature:'سعد',use:'نعم'},
+    {n:21,name:'البلدة',nature:'سعد',use:'استقرار'},
+    {n:22,name:'سعد الذابح',nature:'ممتزج',use:'حذر'},
+    {n:23,name:'سعد بلع',nature:'ممتزج',use:'متوسط'},
+    {n:24,name:'سعد السعود',nature:'سعد عظيم',use:'خير كبير'},
+    {n:25,name:'سعد الأخبية',nature:'ممتزج',use:'خفاء'},
+    {n:26,name:'الفرغ المقدّم',nature:'سعد',use:'بدء'},
+    {n:27,name:'الفرغ المؤخّر',nature:'سعد',use:'تمام'},
+    {n:28,name:'الرشا',nature:'ممتزج',use:'ربط'}
+  ];
+  var DAY_RULERS=['الشمس','القمر','المريخ','عطارد','المشتري','الزهرة','زحل'];
+  var CHALDEAN=['زحل','المشتري','المريخ','الشمس','الزهرة','عطارد','القمر'];
+  var ZOD=['الحمل','الثور','الجوزاء','السرطان','الأسد','العذراء','الميزان','العقرب','القوس','الجدي','الدلو','الحوت'];
+
+  function julianDay(y,m,d,ut){
+    if(m<=2){y--;m+=12;}
+    var A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+    return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5+(ut||0)/24;
+  }
+  // تقريبي: طول الشمس الظاهري
+  function sunLon(jd){
+    var T=(jd-2451545.0)/36525;
+    var L=(280.460+36000.770*T)%360; if(L<0)L+=360;
+    var g=(357.528+35999.050*T)%360; if(g<0)g+=360;
+    var gr=g*Math.PI/180;
+    var lambda=L+1.915*Math.sin(gr)+0.020*Math.sin(2*gr);
+    lambda%=360; if(lambda<0)lambda+=360;
+    return lambda;
+  }
+  // تقريبي: طور القمر وعمر
+  function moonPhase(jd){
+    var T=(jd-2451545.0)/36525;
+    var D=297.8501921+445267.1114034*T; // mean elongation
+    D=((D%360)+360)%360;
+    var age=D/12; // approx days in 0-30
+    var illum=(1-Math.cos(D*Math.PI/180))/2;
+    var waxing=D<180;
+    return {age:age, illum:illum, waxing:waxing, elong:D};
+  }
+  // منزلة تقريبية من عمر القمر (كل منز
