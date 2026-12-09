@@ -15,6 +15,7 @@ permissions:
   contents: write
 
 env:
+  UPDATES_REPO: fathyoman/awrad-updates
   ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
   ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
   ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
@@ -314,6 +315,29 @@ jobs:
           "$BT/apksigner" verify --print-certs build/awrad.apk | head -6
           ls -l build/awrad.apk
           sha256sum build/awrad.apk
+
+      - name: put the apk on the review release
+        # review-<version> in awrad-updates is a review place, not a channel: the app never
+        # reads it. The body carries the facts the reviewer checks the file against.
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          VER=$(head -n1 version.txt | tr -d ' \t\r\n')
+          SIZE=$(stat -c%s build/awrad.apk)
+          SHA=$(sha256sum build/awrad.apk | cut -d' ' -f1)
+          PKG=$("$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:")
+          cp build/awrad.apk "/tmp/awrad-$VER.apk"
+          gh release view "review-$VER" -R "$UPDATES_REPO" >/dev/null 2>&1 || \
+            gh release create "review-$VER" -R "$UPDATES_REPO" -t "مراجعة $VER" -n "review"
+          gh release upload "review-$VER" "/tmp/awrad-$VER.apk" -R "$UPDATES_REPO" --clobber
+          gh release edit "review-$VER" -R "$UPDATES_REPO" -n "APK للمراجعة، مش منشور على أي قناة.
+          commit: $GITHUB_SHA
+          $PKG
+          size: $SIZE
+          sha256: $SHA"
+          echo "review-$VER: $SHA $SIZE"
 
       - uses: actions/upload-artifact@v4
         with:
