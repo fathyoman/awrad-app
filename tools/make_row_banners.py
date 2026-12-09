@@ -72,6 +72,60 @@ def has_arabic_digits(path):
         return False
 
 
+# 2.01: الصفوف اللي ليها بانر تتولّد — قايمة صريحة بالأسماء، مش شرط على كل صف.
+# أي صف برّه القايمة يتساب زي ما هو، وخصوصًا أي صف عنوانه مسار صورة أصلًا (أغلفة الكتب
+# book_*.webp، زخارف الدرج، صور الصفحات): البناء 14 كتب فوق 283 صورة زخرفية لأن الشرط
+# كان بيعيد رسم أي صف عنوانه img/ (Fathy 82198763، 9 ديسمبر 2026).
+BANNER_ROWS = frozenset((
+    'm185', 'm211',
+    'm381', 'm382', 'm383', 'm384', 'm385', 'm386',
+    'm387', 'm388', 'm389', 'm390', 'm391', 'm392',
+))
+
+
+def missing_glyphs(path, text):
+    """الحروف اللي الخط مش عندهاش (بيرسمها مربع فاضي). ﷺ مثلًا مش في boutros."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+        f = ImageFont.truetype(path, 48)
+
+        def sig(ch):
+            im = Image.new('L', (96, 96), 0)
+            ImageDraw.Draw(im).text((8, 8), ch, font=f, fill=255)
+            return im.tobytes()
+        box = sig('\ue000')
+        out = []
+        for ch in text:
+            if ch.isspace():
+                continue
+            if sig(ch) == box and ch not in out:
+                out.append(ch)
+        return out
+    except Exception:
+        return []
+
+
+def font_for(assets, text):
+    """أول خط بيرسم أرقام عربي-هندي حقيقية وعنده كل حروف النص. None لو مفيش."""
+    from PIL import ImageFont
+    cands = []
+    for d in FONT_DIRS:
+        for name in FONT_NAMES:
+            p = os.path.join(assets, d, name)
+            if os.path.isfile(p):
+                cands.append(p)
+        folder = os.path.join(assets, d)
+        if os.path.isdir(folder):
+            for f in sorted(os.listdir(folder)):
+                p = os.path.join(folder, f)
+                if f.endswith(('.ttf', '.otf')) and p not in cands:
+                    cands.append(p)
+    for p in cands:
+        if has_arabic_digits(p) and not missing_glyphs(p, text):
+            return p, ImageFont.truetype(p, 10)
+    return None, None
+
+
 def pick_font(assets):
     from PIL import ImageFont
     for d in FONT_DIRS:
@@ -165,23 +219,29 @@ def main(argv=None):
         if not doc:
             continue
         made = []
+        skipped = []
         for e in rows(doc.get('menu')):
             title = str(e.get('title') or '')
             rid = str(e.get('id') or '')
             if not rid:
                 continue
-            # صف عنوانه بقى مسار صورة من بناء قديم: بنعيد رسم بانره من عنوان صفحته في
-            # titles.json، عشان إصلاح الخط يوصل للصفوف اللي اتولد بانرها قبل كده.
-            existing = title if title.startswith('img/') else ''
-            page_title = str(titles.get(e.get('page') or '') or '').strip()
-            text = page_title if existing else (title.strip() or page_title)
+            # صف عنوانه مسار صورة: بانره الأصلي (زخرفة أو غلاف كتاب) يفضل زي ما هو
+            if title.startswith('img/'):
+                continue
+            if rid not in BANNER_ROWS:
+                continue
+            text = title.strip() or str(titles.get(e.get('page') or '') or '').strip()
             if not text:
                 continue
-            rel = existing or ('img/row_%s.webp' % rid)
+            fp, _ = font_for(A, text)
+            if not fp:
+                skipped.append((rid, text, 'مفيش خط عنده كل حروفه'))
+                continue
+            rel = 'img/row_%s.webp' % rid
             out = os.path.join(A, rel)
             if a.write:
                 os.makedirs(os.path.dirname(out), exist_ok=True)
-                px = draw_banner(font_path, text, out)
+                px = draw_banner(fp, text, out)
                 e['title'] = rel
                 made.append((rid, text, px))
             else:
@@ -192,6 +252,8 @@ def main(argv=None):
         lines.append('== %s: %d صف بيترسم نص' % (name, len(made)))
         for rid, text, px in made:
             lines.append('  %-6s %-40s %s' % (rid, text, ('بانر %dpx' % px) if px else 'لسه'))
+        for rid, text, why in skipped:
+            lines.append('  %-6s %-40s SKIP: %s' % (rid, text, why))
 
     if not total:
         lines.append('== كل صفوف الدرج عندها بانر صورة')
