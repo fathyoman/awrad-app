@@ -1,0 +1,16 @@
+{
+  "version": "2.00",
+  "apk_sha256": "cb5aad4d55b004811aae01b0eb71e4a8dc6386f584bba13720012b6e2c4e2ab2",
+  "reviewer": "Instinct (المراجع المستقل)",
+  "builder": "بناء آلي على GitHub Actions",
+  "full_version_ok": false,
+  "checked": {
+    "pages_open": true,
+    "drawer_rows": true,
+    "cards": true,
+    "sections": true,
+    "size": true
+  },
+  "signed_at": "2026-12-09T03:52:04+02:00",
+  "note": "full_version_ok=false: فتحي هو اللي هيفتح النسخة الكاملة على تليفونه. باقي البنود متحققة بالقياس على الـAPK نفسه: 63309725 بايت، sha256 cb5aad4d55b004811aae01b0eb71e4a8dc6386f584bba13720012b6e2c4e2ab2."
+}
