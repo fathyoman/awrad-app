@@ -56,7 +56,8 @@
   "app/src/main/assets/relics/relics.json",
   "app/src/main/assets/gharib/aa18.json",
   "app/src/main/assets/text/mn04/s0.txt",
-  "app/src/main/assets/awliya/credits.html"
+  "app/src/main/assets/awliya/credits.html",
+  ".github/workflows/publish-200.yml"
  ],
  "removals": [
   "tools/jawahir.html",
