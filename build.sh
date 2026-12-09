@@ -44,9 +44,9 @@ echo "== bundle drift"
 python3 unpack.py --check || echo "WARNING: src_bundle.json is stale (python3 unpack.py --pack)"
 
 echo "== guard 4: nothing changes outside the change list (blocking)"
-# قايمة التعديلات في changes/2.00.json هي المسموح. أي ملف اتغير برّاها بيوقف البناء،
+# قايمة التعديلات في changes/2.01.json هي المسموح. أي ملف اتغير برّاها بيوقف البناء،
 # فمفيش تعديل بيطلع مع الإصدار من غير ما يكون مكتوب.
-python3 tools/guard_scope.py . --list changes/2.00.json
+python3 tools/guard_scope.py . --list changes/2.01.json
 
 echo "== item 7: the deleted page's file leaves the assets"
 # صفحة الجواهر الخمس اتشالت من القوايم، وملفها فضل جوه الحزمة (جرد 1.498: tools/jawahir.html
@@ -84,7 +84,7 @@ python3 tools/prune_jawahir_mn36.py .
 echo "== item 6: text folders no page opens any more"
 # كل مجلد نص مش مربوط بصفحة بيتشال مع مداخله في manifest.json، وبعدها check_manifest
 # هو اللي بيقول إن مفيش حاجة بقت معلّقة. مش بيتشال غير اللي في قايمة التعديلات.
-python3 tools/prune_orphan_text.py . --list changes/2.00.json --write --report out/orphan_text.txt
+python3 tools/prune_orphan_text.py . --list changes/2.01.json --write --report out/orphan_text.txt
 
 echo "== manifest audit"
 python3 tools/check_manifest.py .
@@ -265,7 +265,7 @@ echo "== guard 2 + 3: the numbers against the frozen 1.498 reference (blocking)"
 # 1.498. The new apk is counted the same way and any number that came out smaller stops the
 # build, unless the change list names that removal in writing.
 python3 tools/guard_counts.py check --apk "$OUT/awrad.apk" --baseline tools/counts_1498.json \
-  --allow changes/2.00.json --report out/guard_counts.txt
+  --allow changes/2.01.json --report out/guard_counts.txt
 
 echo "== content inventory (blocking)"
 # 1.492-1.494 each shipped something that was there before and was gone after: a blank
@@ -273,6 +273,6 @@ echo "== content inventory (blocking)"
 # meanings missing. tools/content_inventory.json is the list of what a build must still
 # carry. Nothing writes it except a deliberate `write` run in its own commit.
 python3 tools/content_inventory.py check --apk "$OUT/awrad.apk" --repo . \
-  --inventory tools/content_inventory.json --allow changes/2.00.json
+  --inventory tools/content_inventory.json --allow changes/2.01.json
 
 ls -l "$OUT/awrad.apk"
