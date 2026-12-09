@@ -17,6 +17,14 @@ python3 tools/patch_sufi_cards.py
 # «النصوص اللي جوه المربعات في الورد اليومي تبقى محاذاة يمين بدل النص أو الشمال». الباتش بيقلب
 # إعلان واحد في قالب الورد (.card .name) من center لـright، وبيرفض يكمّل إلا لو الناتج c2655ad3.
 python3 tools/patch_wird_align.py
+echo "== source words out of the visible text"
+# قرار فتحي، تليجرام 82253956، 9 ديسمبر 2026: شيل «غير مؤكد» و«غير موثوق» و«المصدر» من النصوص
+# الظاهرة. الكلمة بس: «المصدر» اللي جوه جملة (نص المصدر، بالمصدر) سايبينها، و«غير موثوقة» كلمة
+# تانية فسايبينها، والقوس اللي بيبدأ بواحدة منهم بيتشال كله (قرار الوكيل).
+# بيشتغل قبل الحراس عشان guard_pages يعدّي على الناتج بعد المسح، وقبل integrity.json عشان البصمات.
+mkdir -p out
+python3 tools/strip_source_words.py . --write --report out/source_words.txt | tee out/source_words_out.txt
+
 
 # the parts directories were a carrier attempt that cannot reproduce the file (one line of
 # the page is 1.4 MB, so a part cannot always end at a line break). They must never ship.
@@ -98,13 +106,6 @@ if python3 -m pip install --quiet --disable-pip-version-check Pillow; then
 else
     echo "WARNING: row banners skipped (Pillow could not be installed) - the drawer keeps its text rows"
 fi
-
-echo "== source words out of the visible text"
-# قرار فتحي، تليجرام 82253956، 9 ديسمبر 2026: شيل «غير مؤكد» و«غير موثوق» و«المصدر» من النصوص
-# الظاهرة. الكلمة بس: «المصدر» اللي جوه جملة (نص المصدر، بالمصدر) سايبينها، و«غير موثوقة»
-# كلمة تانية فسايبينها. tools/index.html مستثنى لأن بصمته مربوطة بباتشات الصفحة.
-mkdir -p out
-python3 tools/strip_source_words.py . --write --report out/source_words.txt | tee out/source_words_out.txt
 
 echo "== integrity manifest"
 # Runtime file-integrity baseline (feature-list section 13): sha256 of every

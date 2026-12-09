@@ -28,7 +28,7 @@ EXT = {'.json', '.js', '.txt', '.html', '.htm', '.md', '.csv'}
 LETTER = '\u0621-\u064A'
 LABEL = re.compile(r'(^|[\s\n\t>"\'،()\[\]؛])المصدر\s*:\s?')
 UNSURE = re.compile(r'غير مؤكد(?![' + LETTER + r'])')
-UNTRUSTED = re.compile(r'غير موثوق(?![' + LETTER + r'])
+UNTRUSTED = re.compile(r'غير موثوق(?![' + LETTER + r'])')
 ASIDE = re.compile(r'[ \t]*\[(?:غير مؤكد|غير موثوق)[^\]]*\][ \t]*')
 
 
