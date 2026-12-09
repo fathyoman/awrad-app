@@ -73,7 +73,8 @@
   "reviews/2.01.json",
   ".github/workflows/publish-201.yml",
   "tools/guard_img.py",
-  "tools/img_base.json"
+  "tools/img_base.json",
+  "tools/guard_assets_img.py"
  ],
  "removals": [
   "tools/jawahir.html",
