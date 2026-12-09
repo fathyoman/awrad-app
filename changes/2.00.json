@@ -43,7 +43,8 @@
   "app/src/main/java/com/fathyoman/awrad/AdminFab.java",
   "app/src/main/java/com/fathyoman/awrad/Data.java",
   "app/src/main/java/com/fathyoman/awrad/StarFab.java",
-  "app/src/main/java/com/fathyoman/awrad/MenuActivity.java"
+  "app/src/main/java/com/fathyoman/awrad/MenuActivity.java",
+  "app/src/main/java/com/fathyoman/awrad/LibraryActivity.java"
  ],
  "removals": [
   "tools/jawahir.html",
