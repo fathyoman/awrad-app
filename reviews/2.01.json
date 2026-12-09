@@ -2,15 +2,15 @@
   "version": "2.01",
   "versionName": "2.01",
   "versionCode": 2001,
-  "build_run": 19,
-  "apk_sha256": "c569427b56c8dcc8cacee3abab656d0328f49e34b8944dbaca349b530eb96a12",
+  "build_run": 21,
+  "apk_sha256": "fe45c70fc2c5177cd487fa38827c0354547e636c21f0ee1f8a28270a0784366b",
   "apk_bytes": 63264584,
   "reviewer": "Instinct (المراجع المستقل)",
   "builder": "بناء آلي على GitHub Actions",
   "source": {
     "branch": "v2.01",
-    "build_commit": "f539ef0",
-    "tree_tip_reviewed": "1b531d12"
+    "build_commit": "4edc474",
+    "tree_tip_reviewed": "08a7a184"
   },
   "full_version_ok": false,
   "items": {
@@ -20,7 +20,7 @@
     },
     "2_in_app_update": {
       "verdict": "correct",
-      "evidence": "apkNewer بيقارن versionCode من apk.json (Update.java:235-250)؛ packBase دالة واحدة (Update.java:297) و8 مواضع نداء؛ embeddedRun بيقرا assets/buildrun.txt قبل الرجوع لـapk.json (Update.java:260-296)؛ buildrun.txt جوه الـAPK = 19 وcheck_buildrun عدّى."
+      "evidence": "apkNewer بيقارن versionCode من apk.json (Update.java:235-250)؛ packBase دالة واحدة (Update.java:297) و8 مواضع نداء؛ embeddedRun بيقرا assets/buildrun.txt قبل الرجوع لـapk.json (Update.java:260-296)؛ buildrun.txt جوه الـAPK = 21 وcheck_buildrun عدّى."
     },
     "3_analysis_cache": {
       "verdict": "correct",
@@ -36,11 +36,11 @@
     },
     "6_whats_new": {
       "verdict": "correct",
-      "evidence": "changelog.txt أول سطر «ما الجديد في 2.01:»، وversion_log.json فيه 5 مدخلات لـ2.01."
+      "evidence": "changelog.txt أول سطر «ما الجديد في 2.01:»، وversion_log.json فيه 5 مدخلات لـ2.01. سطر 5 بقى: «إصلاح سطر «آخر فحص»: بعد 2.00 كان ممكن يقول «أنت على آخر نسخة» وفيه نسخة أحدث فعلًا.»"
     },
     "7_changelog_line_13": {
       "verdict": "correct",
-      "evidence": "السطر بقى: «النسخة بتتبني وبتتراجع قبل ما تتنشر، والنشر قرار فتحي، والرجوع للنسخة اللي قبلها بضغطة.» — مفيش ذكر لرقم نسخة قديمة، والنشر قرار فتحي."
+      "evidence": "السطر: «النسخة بتتبني وبتتراجع قبل ما تتنشر، والنشر قرار فتحي، والرجوع للنسخة اللي قبلها بضغطة.» — مفيش ذكر لرقم نسخة قديمة، والنشر قرار فتحي."
     }
   },
   "assets_vs_published_2.00": {
@@ -52,14 +52,30 @@
     "new": 0,
     "verdict": "ok - الـ14 بانر row_* بس اللي اتغيروا، ومفيش صورة تانية اتلمست"
   },
-  "delta_vs_previous_build_18": {
+  "delta_vs_previous_build": {
+    "previous_run": 20,
     "files_changed": [
       "assets/buildrun.txt",
-      "assets/changelog.txt",
-      "assets/integrity.json"
+      "assets/version_log.json"
     ],
-    "note": "التلاتة دول بس اللي اتغيروا عن بناء 18: رقم التشغيل 18->19، سطر 13 (شيل ذكر 1.498)، وintegrity.json أعاد بصمة changelog (البصمة جوه الملف مطابقة للملف نفسه). مفيش أي ملف تاني اتلمس."
+    "note": "ملفين بس اتغيروا عن بناء 20: رقم التشغيل 20->21، ومدخل حراسة 5 في version_log (بقى بينسب البوابة لـpublish-201.yml). مفيش أي ملف تاني اتلمس، ولا حتى integrity.json (مش بيغطي version_log.json من الأساس)."
   },
+  "publish_path": {
+    "workflow": ".github/workflows/publish-201.yml (workflow_dispatch بس)",
+    "gates_verified": [
+      "reviews/<النسخة>.json لازم يكون موجود",
+      "بصمة الـAPK على review-<النسخة> لازم تطابق apk_sha256 اللي في ملف المراجعة",
+      "الإصدار اللي في ملف المراجعة لازم يطابق version.txt",
+      "لو full_version_ok=false لازم confirm_full_version=true من اللي بيشغّل",
+      "versionCode الجديد لازم يكون أحدث من اللي منشور"
+    ],
+    "note": "guard_signoff.py اللي بيتنادى من channel-push-422.yml بيتسجل بس ويرجع 0 دايمًا، فالبوابة الفعلية على النشر في publish-201.yml مش في guard_signoff.py."
+  },
+  "doc_nits": [],
+  "doc_nits_closed": [
+    "نص حراسة 5 بقى بينسب البوابة لـpublish-201.yml بدل guard_signoff.py — مطابق للكود.",
+    "تعليق channel-push-422.yml اتصلح: بيقول الحراسة بتسجّل بس والبوابة في publish-201.yml."
+  ],
   "guards": {
     "guard_scope": "نضيف (الأساس c9d5e178)",
     "guard_counts": "مفيش رقم ناقص من غير قرار (13 إزالة كلها مذكورة في changes/2.01.json)",
@@ -67,8 +83,8 @@
     "check_pages_render": "كل الصفحات بترسم",
     "guard_pages": "كل الصفحات بتتقرأ وبترسم",
     "check_manifest": "كل activity متعرّفة",
-    "check_buildrun": "buildrun.txt = 19"
+    "check_buildrun": "buildrun.txt = 21"
   },
-  "signed_at": "2026-12-09T05:47:56+02:00",
-  "note": "full_version_ok=false: فتحي هو اللي هيفتح النسخة الكاملة على تليفونه، ومحدش قال إنها فتحت عنده. شاشة التشخيص (البند 1) متحققة في الكود بس، مش بالعين. الباقي متحقق بالقياس على الـAPK نفسه: 63264584 بايت، sha256 c569427b56c8dcc8cacee3abab656d0328f49e34b8944dbaca349b530eb96a12، versionCode 2001، رقم التشغيل 19."
+  "signed_at": "2026-12-09T07:32:10+02:00",
+  "note": "full_version_ok=false: فتحي هو اللي هيفتح النسخة الكاملة على تليفونه، ومحدش قال إنها فتحت عنده. شاشة التشخيص (البند 1) متحققة في الكود بس، مش بالعين. الباقي متحقق بالقياس على الـAPK نفسه: 63264584 بايت، sha256 fe45c70fc2c5177cd487fa38827c0354547e636c21f0ee1f8a28270a0784366b، versionCode 2001، رقم التشغيل 21."
 }
