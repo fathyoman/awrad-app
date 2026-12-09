@@ -1,0 +1,1719 @@
+=== 1 && el.childNodes[0].nodeType===3) ? (el.textContent||'').trim() : '';
+      if(t !== 'التفاصيل' && t.toLowerCase() !== 'details') return;
+      var host = el.closest('details, .trq-card, .rounded-2xl, .rounded-xl, [data-trq-id]');
+      if(!host) return;
+      var name = '';
+      var titleEl = host.querySelector('h2,h3,h4,[id^="trq_title_"],.font-bold');
+      if(titleEl && titleEl !== el) name = (titleEl.textContent||'').replace(/\s+/g,' ').trim().slice(0,80);
+      if(!name && host.id) name = host.id;
+      if(!name) return;
+      el.textContent = name + ' — التفاصيل';
+      el.setAttribute('data-aw-title-fixed','1');
+    });
+  }
+  function boot(){ repairAll(); setTimeout(repairAll, 400); setTimeout(repairAll, 1200); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  var _st = window.switchTab;
+  if(typeof _st === 'function' && !_st._titleFix){
+    window.switchTab = function(){
+      var r = _st.apply(this, arguments);
+      setTimeout(repairAll, 120);
+      return r;
+    };
+    window.switchTab._titleFix = true;
+  }
+  try{
+    var _to=null;
+    new MutationObserver(function(){
+      if(document.hidden) return;
+      clearTimeout(_to);
+      _to=setTimeout(function(){ try{ repairAll(); }catch(e){} }, 300);
+    }).observe(document.body, {childList:true, subtree:true});
+  }catch(e){}
+})();
+</script>
+
+
+<script id="aw-v2-boost">
+/* ============================================================
+   طبقة التحسين الشامل v2 — أداء · إصلاحات · إبداع
+   ============================================================ */
+(function(){
+  'use strict';
+  var ROOT = document.documentElement;
+  var BODY = document.body;
+  var LS = window.localStorage;
+  var KEYS = {
+    light: 'aw_light_mode_v1',
+    fab: 'aw_fab_open_v1',
+    lastTab: 'aw_last_tab_v1',
+    backupDay: 'aw_auto_backup_day_v1',
+    welcomeDay: 'aw_welcome_day_v1'
+  };
+
+  /* ---------- أدوات عامة ---------- */
+  function $(id){ return document.getElementById(id); }
+  function on(el, ev, fn, opt){ if(el) el.addEventListener(ev, fn, opt||false); }
+  function toast(msg){
+    try{
+      if(typeof window.showToast==='function'){ window.showToast(msg); return; }
+      if(typeof window.toast==='function'){ window.toast(msg); return; }
+    }catch(e){}
+    var t = $('awBoostToast');
+    if(!t){
+      t = document.createElement('div');
+      t.id = 'awBoostToast';
+      t.style.cssText = 'position:fixed;bottom:88px;left:50%;transform:translateX(-50%);z-index:2147483000;background:#071c14;color:#e8eee4;border:1px solid #1b3d2e;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .2s;pointer-events:none;direction:rtl';
+      BODY.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function(){ t.style.opacity='0'; }, 2400);
+  }
+  function dayKey(){
+    var d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function hijriLabel(){
+    try{
+      return new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+    }catch(e){
+      try{ return new Intl.DateTimeFormat('ar',{weekday:'long',day:'numeric',month:'long'}).format(new Date()); }catch(e2){ return ''; }
+    }
+  }
+  function storageStats(){
+    var total = 0, n = 0;
+    try{
+      for(var i=0;i<LS.length;i++){
+        var k = LS.key(i);
+        var v = LS.getItem(k) || '';
+        total += (k.length + v.length) * 2;
+        n++;
+      }
+    }catch(e){}
+    return { bytes: total, keys: n, kb: Math.round(total/1024) };
+  }
+
+  /* ---------- أداء: إيقاف المؤقتات عند إخفاء الصفحة ---------- */
+  var trackedIntervals = [];
+  var _setInterval = window.setInterval;
+  var _clearInterval = window.clearInterval;
+  window.setInterval = function(fn, ms){
+    var id = _setInterval(function(){
+      if(document.hidden) return;
+      try{ fn(); }catch(e){ console.warn('interval', e); }
+    }, ms);
+    trackedIntervals.push({id:id, ms:ms});
+    return id;
+  };
+  // لا نستبدل clearInterval بالكامل — الإبقاء على الأصلي كافٍ
+
+  /* ---------- أداء: تخفيف الكتابة على localStorage ---------- */
+  (function(){
+    var q = {};
+    var timer = null;
+    var orig = LS.setItem.bind(LS);
+    LS.setItem = function(k, v){
+      // مفاتيح صغيرة تُكتب فورًا
+      if(!k || String(v||'').length < 4000){
+        try{ return orig(k, v); }catch(e){
+          toast('مساحة التخزين ممتلئة — صدّر نسخة احتياطية');
+          throw e;
+        }
+      }
+      q[k] = v;
+      clearTimeout(timer);
+      timer = setTimeout(function(){
+        Object.keys(q).forEach(function(key){
+          try{ orig(key, q[key]); }catch(e){ console.warn('ls', key, e); }
+        });
+        q = {};
+      }, 180);
+    };
+    window.addEventListener('beforeunload', function(){
+      Object.keys(q).forEach(function(key){
+        try{ orig(key, q[key]); }catch(e){}
+      });
+    });
+  })();
+
+  /* ---------- إصلاح: حماية switchTab من القيم الفارغة ---------- */
+  function wrapSwitchTab(){
+    if(typeof window.switchTab !== 'function') return;
+    if(window.switchTab._boosted) return;
+    var prev = window.switchTab;
+    window.switchTab = function(tab){
+      try{
+        if(tab) try{ LS.setItem(KEYS.lastTab, String(tab)); }catch(e){}
+        return prev.apply(this, arguments);
+      }catch(err){
+        console.warn('switchTab', err);
+        toast('تعذر فتح القسم — حاول مرة أخرى');
+      }
+    };
+    window.switchTab._boosted = true;
+  }
+
+  /* ---------- وضع خفيف: يقلل الحركات والمراقبين الثقيلة ---------- */
+  function isLight(){ try{ return LS.getItem(KEYS.light)==='1'; }catch(e){ return false; } }
+  function setLight(on){
+    try{ LS.setItem(KEYS.light, on?'1':'0'); }catch(e){}
+    ROOT.classList.toggle('aw-light-mode', !!on);
+    toast(on ? 'تم تفعيل الوضع الخفيف' : 'تم إيقاف الوضع الخفيف');
+    var b = $('awLightBtn');
+    if(b) b.textContent = on ? 'وضع عادي' : 'وضع خفيف';
+  }
+  try{LS.removeItem(KEYS.light);}catch(e){}
+
+  /* ---------- واجهة: شريط حالة + زر عائم + لوحة أوامر ---------- */
+  function injectUI(){
+    if($('awBoostStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'awBoostStyle';
+    st.textContent =
+      'html.aw-light-mode *{animation:none!important;transition:none!important}'+
+      'html.aw-light-mode .glow,html.aw-light-mode .shadow-lg,html.aw-light-mode .shadow-xl{box-shadow:none!important}'+
+      '#awStatusBar{position:sticky;top:0;z-index:99990;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 10px;background:linear-gradient(90deg,#04140eee,#071c14ee);border-bottom:1px solid #0f2a1f;font-size:12px;color:#a9bfae;direction:rtl;backdrop-filter:blur(8px)}'+
+      '#awStatusBar b{color:#e8eee4;font-weight:700}'+
+      '#awStatusBar .ok{color:#6ee7b7}'+
+      '#awStatusBar .warn{color:#fbbf24}'+
+      '#awFabWrap{position:fixed;bottom:18px;left:18px;z-index:2147482000;direction:rtl;font-family:Tahoma,sans-serif}'+
+      '#awFabMain{width:56px;height:56px;border-radius:50%;border:1px solid #1b3d2e;background:linear-gradient(145deg,#0ea5e9,#0369a1);color:#fff;font-size:22px;font-weight:800;box-shadow:0 10px 28px rgba(14,165,233,.35);cursor:pointer}'+
+      '#awFabMenu{display:none;flex-direction:column;gap:8px;margin-bottom:10px;align-items:flex-start}'+
+      '#awFabWrap.open #awFabMenu{display:flex}'+
+      '#awFabMenu button{border:1px solid #1b3d2e;background:#071c14;color:#e8eee4;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}'+
+      '#awFabMenu button:active{transform:scale(.97)}'+
+      '#awCmdOverlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(4,20,14,.72);z-index:2147482500;display:none;align-items:flex-start;justify-content:center;padding:12vh 12px 12px;direction:rtl}'+
+      '#awCmdOverlay.show{display:flex}'+
+      '#awCmdBox{width:min(560px,100%);background:#071c14;border:1px solid #1b3d2e;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}'+
+      '#awCmdInput{width:100%;border:0;outline:0;background:#04140e;color:#f8fafc;padding:14px 16px;font-size:16px;border-bottom:1px solid #0f2a1f}'+
+      '#awCmdList{max-height:50vh;overflow:auto}'+
+      '#awCmdList button{display:flex;width:100%;text-align:right;gap:10px;align-items:center;padding:12px 14px;border:0;background:transparent;color:#e8eee4;cursor:pointer;border-bottom:1px solid #0f2a1f}'+
+      '#awCmdList button:hover,#awCmdList button.active{background:#0f2a1f}'+
+      '#awCmdList .hint{margin-right:auto;color:#6f8f7c;font-size:12px}'+
+      '@media print{#awStatusBar,#awFabWrap,#awCmdOverlay{display:none!important}}';
+    document.head.appendChild(st);
+
+    // Status bar
+    var bar = document.createElement('div');
+    bar.id = 'awStatusBar';
+    bar.innerHTML =
+      '<div>📅 <b id="awStatHijri">—</b></div>'+
+      '<div>ذاكرة: <b id="awStatStore" class="ok">—</b></div>'+
+      '<div id="awStatNet">—</div>';
+    // insert at top of body
+    /* v5.6: الشريط العلوي الصغير (اليوم / متصل / الذاكرة) محذوف */
+
+    // FAB
+    var fab = document.createElement('div');
+    fab.id = 'awFabWrap';
+    fab.innerHTML =
+      '<div id="awFabMenu">'+
+      '<button type="button" id="awCmdBtn">🔎 بحث سريع</button>'+
+      '<button type="button" id="awBackupBtn">💾 نسخ احتياطي</button>'+
+      '<button type="button" id="awQiblaFabBtn">القبلة والبوصلة</button>'+
+      '</div>'+
+      '<button type="button" id="awFabMain" title="أدوات سريعة">✦</button>';
+    BODY.appendChild(fab);
+    on($('awFabMain'), 'click', function(){
+      fab.classList.toggle('open');
+    });
+    on($('awCmdBtn'), 'click', function(){ fab.classList.remove('open'); openCmd(); });
+    on($('awBackupBtn'), 'click', function(){ fab.classList.remove('open'); doBackup(); });
+    on($('awQiblaFabBtn'), 'click', function(){ fab.classList.remove('open'); try{ awOpenTool('awShowQibla'); }catch(e){} });
+
+    // Command palette
+    var ov = document.createElement('div');
+    ov.id = 'awCmdOverlay';
+    ov.innerHTML =
+      '<div id="awCmdBox">'+
+      '<input id="awCmdInput" type="search" placeholder="ابحث عن قسم أو أداة... (Esc للإغلاق)" autocomplete="off">'+
+      '<div id="awCmdList"></div>'+
+      '</div>';
+    BODY.appendChild(ov);
+    on(ov, 'click', function(e){ if(e.target===ov) closeCmd(); });
+    on($('awCmdInput'), 'input', function(){ renderCmdList(this.value); });
+    on($('awCmdInput'), 'keydown', function(e){
+      if(e.key==='Escape'){ closeCmd(); return; }
+      if(e.key==='Enter'){
+        var a = ov.querySelector('#awCmdList button.active') || ov.querySelector('#awCmdList button');
+        if(a) a.click();
+      }
+      if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+        e.preventDefault();
+        var buttons = [].slice.call(ov.querySelectorAll('#awCmdList button'));
+        if(!buttons.length) return;
+        var i = buttons.findIndex(function(b){ return b.classList.contains('active'); });
+        if(i<0) i = 0;
+        else i = e.key==='ArrowDown' ? Math.min(buttons.length-1,i+1) : Math.max(0,i-1);
+        buttons.forEach(function(b){ b.classList.remove('active'); });
+        buttons[i].classList.add('active');
+        buttons[i].scrollIntoView({block:'nearest'});
+      }
+    });
+
+    refreshStatus();
+    setInterval(refreshStatus, 30000);
+  }
+
+  function refreshStatus(){
+    var h = $('awStatHijri');
+    if(h) h.textContent = hijriLabel() || '—';
+    var s = $('awStatStore');
+    if(s){
+      var st = storageStats();
+      s.textContent = st.kb + ' كب · ' + st.keys + ' مفتاح';
+      s.className = st.kb > 4500 ? 'warn' : 'ok';
+    }
+    var n = $('awStatNet');
+    if(n) n.textContent = navigator.onLine ? '🌐 متصل' : '📴 بدون نت';
+  }
+
+  var CMD_ITEMS = [
+    {t:'حكم يومية', k:'planetary planet كواكب', run:function(){ switchTab('planetary'); }},
+    {t:'وردي اليومي', k:'wird ورد يومي', run:function(){ switchTab('wird'); }},
+    {t:'الأذكار والتسبيح', k:'dhikr ذكر تسبيح', run:function(){ switchTab('dhikr'); }},
+    {t:'الرئيسية', k:'home رئيسية', run:function(){ switchTab('home'); }},
+    {t:'القرآن الكريم', k:'quran قرآن', run:function(){ switchTab('quran'); }},
+    {t:'مواعيد الصلاة واتجاه القبلة', k:'plus رفيق مواقيت قبلة', run:function(){ switchTab('plus'); }},
+    {t:'نسخ احتياطي كامل', k:'backup تصدير حفظ', run:function(){ doBackup(); }},
+    {t:'استعادة نسخة', k:'restore استعادة', run:function(){ doRestore(); }},
+    {t:'تبديل الوضع الخفيف', k:'light خفيف أداء', run:function(){ setLight(!isLight()); }}
+  ];
+
+  function openCmd(){
+    var ov = $('awCmdOverlay');
+    if(!ov) return;
+    ov.classList.add('show');
+    var inp = $('awCmdInput');
+    if(inp){ inp.value=''; renderCmdList(''); setTimeout(function(){ inp.focus(); }, 30); }
+  }
+  function closeCmd(){
+    var ov = $('awCmdOverlay');
+    if(ov) ov.classList.remove('show');
+  }
+  function renderCmdList(q){
+    q = (q||'').trim().toLowerCase();
+    var list = $('awCmdList');
+    if(!list) return;
+    var items = CMD_ITEMS.filter(function(it){
+      if(!q) return true;
+      return (it.t+' '+it.k).toLowerCase().indexOf(q) >= 0;
+    });
+    list.innerHTML = items.map(function(it,i){
+      return '<button type="button" data-i="'+i+'" class="'+(i===0?'active':'')+'"><span>'+it.t+'</span><span class="hint">Enter</span></button>';
+    }).join('') || '<div style="padding:14px;color:#6f8f7c">لا نتائج</div>';
+    [].forEach.call(list.querySelectorAll('button'), function(btn){
+      on(btn,'click', function(){
+        var idx = parseInt(btn.getAttribute('data-i'),10);
+        // re-filter to get same set
+        var filtered = CMD_ITEMS.filter(function(it){
+          if(!q) return true;
+          return (it.t+' '+it.k).toLowerCase().indexOf(q) >= 0;
+        });
+        closeCmd();
+        try{ filtered[idx] && filtered[idx].run(); }catch(e){ console.warn(e); }
+      });
+    });
+  }
+
+  /* ---------- نسخ احتياطي / استعادة لكل localStorage ---------- */
+  function doBackup(){
+    try{
+      var data = {};
+      for(var i=0;i<LS.length;i++){
+        var k = LS.key(i);
+        data[k] = LS.getItem(k);
+      }
+      var blob = new Blob([JSON.stringify({meta:{app:'awrad',when:new Date().toISOString(),keys:Object.keys(data).length},data:data},null,2)], {type:'application/json'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'awrad-backup-'+dayKey()+'.json';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      toast('تم تنزيل النسخة الاحتياطية ✓');
+    }catch(e){
+      console.warn(e);
+      toast('تعذر إنشاء النسخة');
+    }
+  }
+  window.awDoBackup=function(){doBackup()}; window.awDoRestore=function(){doRestore()};
+  function doRestore(){
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/json,.json';
+    inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = function(){
+      var f = inp.files && inp.files[0];
+      if(!f) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        try{
+          var j = JSON.parse(String(reader.result||''));
+          var data = j.data || j;
+          if(!data || typeof data !== 'object') throw new Error('bad');
+          if(!confirm('سيتم استبدال البيانات المحفوظة محليًا. متابع؟')) return;
+          Object.keys(data).forEach(function(k){
+            try{ LS.setItem(k, data[k]); }catch(e){}
+          });
+          toast('تمت الاستعادة — سيتم تحديث الصفحة');
+          setTimeout(function(){ location.reload(); }, 700);
+        }catch(e){
+          toast('ملف غير صالح');
+        }
+      };
+      reader.readAsText(f);
+      inp.remove();
+    };
+    inp.click();
+  }
+
+  /* ---------- نسخة يومية صامتة داخل التخزين ---------- */
+  function autoDailySnapshot(){
+    try{
+      var d = dayKey();
+      if(LS.getItem(KEYS.backupDay) === d) return;
+      var data = {};
+      for(var i=0;i<LS.length;i++){
+        var k = LS.key(i);
+        if(k && k.indexOf('aw_auto_snap_')===0) continue;
+        data[k] = LS.getItem(k);
+      }
+      LS.setItem('aw_auto_snap_'+d, JSON.stringify({when:Date.now(),keys:Object.keys(data).length,data:data}));
+      LS.setItem(KEYS.backupDay, d);
+      // احتفظ بآخر 5 فقط
+      var snaps = [];
+      for(var j=0;j<LS.length;j++){
+        var kk = LS.key(j);
+        if(kk && kk.indexOf('aw_auto_snap_')===0) snaps.push(kk);
+      }
+      snaps.sort();
+      while(snaps.length > 5){
+        try{ LS.removeItem(snaps.shift()); }catch(e){}
+      }
+    }catch(e){}
+  }
+
+  /* ---------- ترحيب يومي خفيف ---------- */
+  function welcomeOnce(){
+    try{
+      var d = dayKey();
+      if(LS.getItem(KEYS.welcomeDay) === d) return;
+      LS.setItem(KEYS.welcomeDay, d);
+      setTimeout(function(){
+        toast('مرحباً — '+(hijriLabel()||'')+' · اضغط ✦ للأدوات السريعة');
+      }, 900);
+    }catch(e){}
+  }
+
+  /* ---------- اختصارات لوحة المفاتيح ---------- */
+  on(window, 'keydown', function(e){
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    var typing = tag==='input'||tag==='textarea'||(e.target && e.target.isContentEditable);
+    // Ctrl/Cmd + K
+    if((e.ctrlKey||e.metaKey) && (e.key==='k'||e.key==='K')){
+      e.preventDefault();
+      openCmd();
+      return;
+    }
+    if(e.key==='Escape'){
+      closeCmd();
+      var fab = $('awFabWrap');
+      if(fab) fab.classList.remove('open');
+    }
+    if(typing) return;
+    if(e.key==='/' && !e.ctrlKey && !e.metaKey){
+      e.preventDefault();
+      openCmd();
+    }
+  });
+
+  /* ---------- تخفيف MutationObserver الثقيل إن وُجد وضع خفيف ---------- */
+  function softenObservers(){
+    if(!isLight()) return;
+    try{
+      // لا يمكن إيقاف المراقبين القدامى بسهولة؛ نقلل تكلفتها عبر CSS already
+    }catch(e){}
+  }
+
+  /* ---------- إصلاح روابط iframe عند الرجوع للتبويب ---------- */
+  function ensureFramesOnDemand(){
+    if(typeof window.ensurePlanetaryFrame==='function'){
+      var p = window.ensurePlanetaryFrame;
+      if(!p._safe){
+        window.ensurePlanetaryFrame = function(){
+          try{ return p.apply(this, arguments); }catch(e){ console.warn('planetary frame', e); }
+        };
+        window.ensurePlanetaryFrame._safe = true;
+      }
+    }
+    if(typeof window.ensureWirdFrame==='function'){
+      var w = window.ensureWirdFrame;
+      if(!w._safe){
+        window.ensureWirdFrame = function(){
+          try{ return w.apply(this, arguments); }catch(e){ console.warn('wird frame', e); }
+        };
+        window.ensureWirdFrame._safe = true;
+      }
+    }
+  }
+
+  /* ---------- إقلاع ---------- */
+  function boot(){
+    try{ injectUI(); }catch(e){ console.warn('ui', e); }
+    try{ wrapSwitchTab(); }catch(e){}
+    try{ ensureFramesOnDemand(); }catch(e){}
+    try{ autoDailySnapshot(); }catch(e){}
+    try{ welcomeOnce(); }catch(e){}
+    try{ softenObservers(); }catch(e){}
+    // أعد لف switchTab بعد تحميل السكربتات المتأخرة
+    setTimeout(wrapSwitchTab, 500);
+    setTimeout(wrapSwitchTab, 2000);
+    setTimeout(ensureFramesOnDemand, 800);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  // واجهة عامة
+  window.awBoost = {
+    backup: doBackup,
+    restore: doRestore,
+    openSearch: openCmd,
+    setLightMode: setLight,
+    isLightMode: isLight,
+    storageStats: storageStats
+  };
+})();
+</script>
+
+
+<script>
+/* ══ نصائح السلوك إلى الله — تتبدل كل دقيقة + أزرار تصفح ══ */
+(function(){
+  var KEY = 'aw_suluk_tip_idx_v1';
+  var KEY_TS = 'aw_suluk_tip_ts_v1';
+  var TIPS = [
+    {n:381, t:'لا تترك قلبك بلا مراقبة، فإن القلب يتقلب بين الإقبال والإدبار.'},
+    {n:382, t:'احذر الحسد، فإنه اعتراض خفي على قسمة الله بين عباده.'},
+    {n:383, t:'إذا رأيت نعمة عند أخيك، فادعُ له بالبركة، واسأل الله من فضله.'},
+    {n:384, t:'لا تحمل في قلبك عداوةً طويلة، فإن الحقد يتعب صاحبه قبل أن يؤذي غيره.'},
+    {n:385, t:'طهّر قلبك من حب الانتقام، وفوّض أمرك إلى عدل الله.'},
+    {n:386, t:'لا تجعل كثرة العبادة تخفي عنك أمراض القلب.'},
+    {n:387, t:'إذا شعرت أنك أفضل من أحد، فتذكر أن العبرة بالخواتيم.'},
+    {n:388, t:'لا تفرح بزلة أخيك، فقد يُبتلى قلبك بما عبتَه عليه.'},
+    {n:389, t:'احذر الرياء الخفي، فقد يعمل الإنسان العمل الصالح وينتظر أن يراه الناس.'},
+    {n:390, t:'لا تطلب المنزلة في قلوب الخلق، واطلب الصدق في علاقتك بالخالق.'},
+    {n:391, t:'لا تجعل حب الدنيا يملأ قلبك حتى لا تجد فيه موضعًا للآخرة.'},
+    {n:392, t:'إذا دخل الحزن قلبك، فلا تسمح له أن يتحول إلى اعتراض على قدر الله.'},
+    {n:393, t:'لا تُكثر من الالتفات إلى أحوال الناس، حتى لا تغفل عن أحوال نفسك.'},
+    {n:394, t:'اجعل قلبك سليمًا من الغل ما استطعت، وإن احتجت إلى حماية نفسك من الظلم فافعل بالحكمة.'},
+    {n:395, t:'لا تتغذَّ على أخبار الخصومات، فإن القلب يتأثر بما يسمع.'},
+    {n:396, t:'احذر أن يكون رضا الناس أحب إليك من رضا الله.'},
+    {n:397, t:'لا تجعل حبك لشخص يحملك على تبرير أخطائه.'},
+    {n:398, t:'لا تجعل بغضك لشخص يمنعك من الاعتراف بفضله أو إنصافه.'},
+    {n:399, t:'إذا وجدت قلبك متعلقًا بشيء تعلقًا يؤذي دينك، فاستعن بالله على تحريره.'},
+    {n:400, t:'اسأل الله قلبًا لا يحمل إلا الخير، ولا يتمنى الشر لأحد.'},
+    {n:401, t:'إذا حضرت مجلس ذكر، فاحضر بأدب وسكينة، ولا تجعل همك أن يراك الناس.'},
+    {n:402, t:'لا تقاطع الذاكرين بكثرة الحديث فيما لا ينفع.'},
+    {n:403, t:'احترم وقت المجلس، ولا تشغل الحاضرين بما يقطع عليهم انتفاعهم.'},
+    {n:404, t:'إذا سمعت موعظة، فاسأل نفسك أولًا: ما نصيبي من هذه النصيحة؟'},
+    {n:405, t:'لا تجعل مجلس الذكر مكانًا للمنافسة على الظهور.'},
+    {n:406, t:'احفظ حرمة المجلس من الغيبة والنميمة والخصومات.'},
+    {n:407, t:'إذا رأيت أحدًا لا يعرف آداب المجلس، فعلّمه برفق.'},
+    {n:408, t:'لا تستهِن بالذكر القليل الذي يجتمع عليه قلب صادق.'},
+    {n:409, t:'اجعل خروجك من مجلس الذكر أحسن من دخولك إليه في أخلاقك ومعاملتك.'},
+    {n:410, t:'لا تجعل كثرة المجالس تغنيك عن العمل بما تسمع.'},
+    {n:411, t:'إذا وجدت في المجلس سكينة، فاشكر الله ولا تنسب الفضل إلى نفسك.'},
+    {n:412, t:'لا تحتقر من يجلس صامتًا، فقد يكون قلبه حاضرًا بما لا تعلم.'},
+    {n:413, t:'احفظ لسانك عن تقييم أحوال الناس ومقاماتهم.'},
+    {n:414, t:'لا تتخذ المجلس الروحاني مكانًا لتبادل الأسرار التي تضر أصحابها.'},
+    {n:415, t:'اجعل مجلسك عامرًا بالمحبة والرحمة والتناصح.'},
+    {n:416, t:'لا تجعل إقبالك على الله مرتبطًا بوجود الراحة النفسية دائمًا.'},
+    {n:417, t:'إذا وجدت حلاوة في العبادة، فاشكر الله، وإذا فقدتها، فاثبت على الطاعة.'},
+    {n:418, t:'لا تطلب الأحوال التي سمعت عنها عند غيرك، بل اطلب صدق العبودية.'},
+    {n:419, t:'لا تحزن إذا لم تشعر بما كنت تشعر به في بداية الطريق.'},
+    {n:420, t:'قد تتغير مشاعرك، لكن لا تجعل التغير سببًا في تغيير عهدك بالطاعة.'},
+    {n:421, t:'إذا مررت بأيام ثقيلة، فتمسك بالفرائض والذكر اليسير.'},
+    {n:422, t:'لا تجعل نشاط الأمس حجةً لإرهاق نفسك اليوم.'},
+    {n:423, t:'إذا رأيت غيرك يتقدم، فلا تيأس من بطء خطوتك.'},
+    {n:424, t:'لا تترك طريق الخير لأنك لم ترَ ثماره سريعًا.'},
+    {n:425, t:'إذا ضعف قلبك، فارجع إلى القرآن والصلاة والدعاء.'},
+    {n:426, t:'لا تجعل المدح يرفعك فوق قدرك، ولا تجعل الذم يسقطك عن واجبك.'},
+    {n:427, t:'كن ثابتًا في الحق، لينًا في التعامل، رحيمًا بالخلق.'},
+    {n:428, t:'لا تجعل اختلاف أحوالك الروحية سببًا للشك في رحمة الله.'},
+    {n:429, t:'إذا انقطع عنك نشاط العبادة، فابحث عن أسباب الفتور وأصلحها بهدوء.'},
+    {n:430, t:'تذكّر أن الثبات على الطاعة في أوقات الفتور من أعظم أبواب المجاهدة.'},
+    {n:431, t:'لا تتخذ قرارًا وأنت في قمة الغضب.'},
+    {n:432, t:'إذا غضبت، فاستعذ بالله واسكت حتى تهدأ نفسك.'},
+    {n:433, t:'لا ترفع صوتك لتثبت أنك صاحب الحق.'},
+    {n:434, t:'لا تجعل آخر كلمة في الخصومة أهم من بقاء المودة.'},
+    {n:435, t:'إذا أخطأت في الخصومة، فاعتذر ولو كان خصمك قد أخطأ أيضًا.'},
+    {n:436, t:'لا تستعمل أسرار الناس سلاحًا عند الخلاف.'},
+    {n:437, t:'لا تظلم إنسانًا بحجة أنك تدافع عن شيخك أو طريقك أو جماعتك.'},
+    {n:438, t:'احذر التعصب الذي يعميك عن الحق.'},
+    {n:439, t:'لا تجعل الغضب يقود لسانك إلى كلمة تندم عليها سنوات.'},
+    {n:440, t:'إذا استطعت إنهاء الخصومة بالصلح، فلا تتردد ما دام في ذلك حق وعدل.'},
+    {n:441, t:'لا ترد على كل مستفز، فبعض المعارك لا تستحق وقتك.'},
+    {n:442, t:'لا تجعل كرامتك مرتبطة بانتصارك في كل نقاش.'},
+    {n:443, t:'إذا سمعت كلامًا يؤذيك، فتثبت قبل أن تبني عليه موقفًا.'},
+    {n:444, t:'لا تنقل الخصومات من مجلس إلى مجلس، فتكون سببًا في اتساعها.'},
+    {n:445, t:'اعلم أن القوة الحقيقية أن تملك نفسك عند الغضب.'},
+    {n:446, t:'لا تجعل انشغالك بالأوراد ينسيك حق والديك.'},
+    {n:447, t:'اخفض جناحك لوالديك، ولو كنت ترى أنك على صواب.'},
+    {n:448, t:'لا ترفع صوتك على أمك أو أبيك، فالكلمة القاسية قد تبقى في القلب طويلًا.'},
+    {n:449, t:'إذا كان والداك بحاجة إلى مساعدتك، فاجعل خدمتهما من عبادتك.'},
+    {n:450, t:'ادعُ لوالديك في سجودك، وفي خلواتك، وفي أوقات إجابة الدعاء.'},
+    {n:451, t:'لا تقطع رحمك بسبب خلاف على مال أو ميراث.'},
+    {n:452, t:'صِل من قطعك إن استطعت، ولا تسمح للخلاف أن يفسد قلبك.'},
+    {n:453, t:'إذا اختلفت مع قريبك، فاحفظ له حق القرابة.'},
+    {n:454, t:'لا تجعل الانشغال بالطريق الروحي سببًا في التقصير في بيتك.'},
+    {n:455, t:'اجعل أهلك يرون أثر الذكر في هدوئك وصبرك وحسن معاملتك.'},
+    {n:456, t:'لا تُحمّل زوجتك أو أبناءك ما لا يطيقون باسم التربية أو الالتزام.'},
+    {n:457, t:'علّم أبناءك محبة الله بالرحمة والقدوة قبل كثرة الأوامر.'},
+    {n:458, t:'إذا قصّر أحد أبنائك، فاجمع بين الحزم والاحتواء.'},
+    {n:459, t:'لا تنسَ أقاربك الضعفاء والمحتاجين.'},
+    {n:460, t:'اجعل بيتك موضع سكينة وذكر ومودة، لا موضع خصومة وغلظة.'},
+    {n:461, t:'إذا فتح الله عليك باب رزق، فلا تنسَ أيام الضيق.'},
+    {n:462, t:'لا تنسب نجاحك إلى ذكائك وحده، بل اشكر الله على ما يسّر لك.'},
+    {n:463, t:'إذا مدح الناس عملك، فتذكر أن التوفيق من الله.'},
+    {n:464, t:'لا تجعل النعمة سببًا في الغفلة عن المنعم.'},
+    {n:465, t:'اشكر الله على العافية قبل أن تسأله المزيد منها.'},
+    {n:466, t:'لا تحتقر النعم الصغيرة؛ فالماء والصحة والأمان نعم عظيمة.'},
+    {n:467, t:'إذا رزقك الله علمًا، فاجعله نافعًا للناس.'},
+    {n:468, t:'إذا رزقك الله مالًا، فاجعل منه نصيبًا للخير.'},
+    {n:469, t:'إذا رزقك الله محبة الناس، فلا تستعملها في مصالح نفسك على حسابهم.'},
+    {n:470, t:'لا تحزن على نعمة عند غيرك، فقد أعطاك الله من النعم ما لا تعلم قدره.'},
+    {n:471, t:'اجعل الشكر فعلًا، لا مجرد قول.'},
+    {n:472, t:'لا تستخدم نعمة اللسان في إيذاء من أحسن إليك.'},
+    {n:473, t:'إذا أنعم الله عليك بالستر، فلا تستهِن بالمعصية.'},
+    {n:474, t:'تذكر أن دوام النعمة يكون بشكر المنعم وحسن استعمالها.'},
+    {n:475, t:'اسأل الله أن يجعل نعمه عونًا لك على طاعته لا سببًا في غفلتك.'},
+    {n:476, t:'لا تجعل شهوة عابرة تهدم ما بنيته من طاعة في أيام طويلة.'},
+    {n:477, t:'إذا دعتك نفسك إلى الحرام، فتذكر أن لذة المعصية تنتهي ويبقى أثرها.'},
+    {n:478, t:'لا تقترب من أبواب الفتنة ثم تلوم نفسك على ضعفها.'},
+    {n:479, t:'احفظ بصرك، فإن العين رسول القلب، وما تكثر رؤيته يكثر تعلقه به.'},
+    {n:480, t:'لا تطلق خيالك في المحرمات، فإن الخاطر إذا تُرك قد يتحول إلى رغبة ثم عمل.'},
+    {n:481, t:'إذا وجدت نفسك تميل إلى معصية، فغيّر مكانك واشغل جوارحك بما ينفع.'},
+    {n:482, t:'لا تختبر قوة نفسك بالاقتراب من الفتنة، بل احفظها بالابتعاد عنها.'},
+    {n:483, t:'عوّد نفسك الصيام إن استطعت وكان مناسبًا لصحتك، فإنه يعين على تهذيب الشهوة.'},
+    {n:484, t:'لا تجعل الطعام وسيلةً للهروب من الحزن أو الفراغ.'},
+    {n:485, t:'لا تأكل حتى التخمة، ولا تحرم جسدك حقه من الغذاء.'},
+    {n:486, t:'إذا خلوت بنفسك، فتذكر أن الله يراك، وأن الستر نعمة تستوجب الشكر.'},
+    {n:487, t:'لا تجعل الهاتف بابًا مفتوحًا لكل ما يفسد قلبك.'},
+    {n:488, t:'احذف من حياتك ما تعلم أنه يجرّك إلى المعصية.'},
+    {n:489, t:'لا تقل: هذه آخر مرة، ثم تفتح الباب نفسه مرة أخرى.'},
+    {n:490, t:'إذا ضعفت أمام شهوة، فلا تستسلم لليأس؛ تب واستعن بالله وأصلح أسباب الضعف.'},
+    {n:491, t:'لا تجعل حب المال يدفعك إلى الحرام.'},
+    {n:492, t:'احفظ سمعك من الكلام الفاحش ومجالس السوء.'},
+    {n:493, t:'لا تستهِن بنظرة محرمة، فقد تترك في القلب أثرًا طويلًا.'},
+    {n:494, t:'لا تترك لنفسك وقتًا طويلًا من الفراغ بلا هدف نافع.'},
+    {n:495, t:'تذكّر أن مجاهدة الشهوة ليست كراهيةً للجسد، بل وضعًا للشهوة في موضعها الصحيح.'},
+    {n:496, t:'كن صادقًا مع الله في طلبك، ولا تجعل لسانك يقول ما لا يصدقه عملك.'},
+    {n:497, t:'لا تدّعِ مقامًا لم تبلغ أسبابه.'},
+    {n:498, t:'إذا سألت نفسك عن إخلاصها، فلا تجبها بالمدح، بل راجع أعمالها.'},
+    {n:499, t:'لا تتظاهر بالقوة وأنت محتاج إلى العون؛ فإظهار الافتقار إلى الله من صدق العبودية.'},
+    {n:500, t:'لا تُخفِ عيبًا عن نفسك بحجة أنك تعرف عيوب الآخرين.'},
+    {n:501, t:'إذا وعدت الله بالتوبة، فاجعل وعدك بدايةً لعمل حقيقي.'},
+    {n:502, t:'لا تجعل كلامك عن الزهد يغطي تعلقك الشديد بالدنيا.'},
+    {n:503, t:'لا تجعل كلامك عن المحبة يغطي سوء معاملتك للخلق.'},
+    {n:504, t:'إذا وجدت تناقضًا بين أقوالك وأفعالك، فابدأ بإصلاح أفعالك.'},
+    {n:505, t:'لا تجعل الناس يظنون أنك أفضل مما أنت عليه.'},
+    {n:506, t:'اعترف بتقصيرك دون أن تحتقر نفسك.'},
+    {n:507, t:'لا تتخذ التوبة عادةً لفظيةً تعقبها العودة بلا مجاهدة.'},
+    {n:508, t:'إذا أخطأت، فقل: أخطأت، ولا تبحث عن ألف حجة لتبرير الخطأ.'},
+    {n:509, t:'لا تخجل من طلب المساعدة عندما تعجز عن إصلاح عيب في نفسك.'},
+    {n:510, t:'اجعل صدقك مع نفسك بابًا لصدقك مع الله.'},
+    {n:511, t:'ليس كل ما تعلمه يُقال، وليس كل ما تسمعه يُنقل.'},
+    {n:512, t:'إذا لم يكن في كلامك خير، فالصمت أولى بك.'},
+    {n:513, t:'لا تتكلم عن أحوالك الروحية لكل من يسألك.'},
+    {n:514, t:'احفظ أسرار إخوانك، ولا تجعل الثقة التي وضعوها فيك سببًا في أذيتهم.'},
+    {n:515, t:'لا تنقل كلامًا قد يفسد المحبة بين اثنين.'},
+    {n:516, t:'إذا جلست بين أهل العلم، فاستمع قبل أن تتكلم.'},
+    {n:517, t:'لا تجعل كثرة الحديث عن الله بديلًا عن ذكر الله.'},
+    {n:518, t:'تعلّم أن تصمت عندما يكون الكلام سببًا في الخصومة.'},
+    {n:519, t:'لا ترد على كل كلمة تُقال في حقك.'},
+    {n:520, t:'احذر أن يكون لسانك أسرع من عقلك وقلبك.'},
+    {n:521, t:'لا تتحدث عن عبادتك لتطلب منزلة في قلوب الناس.'},
+    {n:522, t:'إذا استشارك أحد في أمر خاص، فلا تفشِ مشورته.'},
+    {n:523, t:'لا تجعل المزاح بابًا للسخرية من الخلق.'},
+    {n:524, t:'اجعل كلامك قليلًا نافعًا، وفعلك كثيرًا صالحًا.'},
+    {n:525, t:'قبل أن تتكلم، اسأل نفسك: هل هذا الكلام يرضي الله؟ وهل فيه نفع؟'},
+    {n:526, t:'لا تظن أن كل ضيق يصيب قلبك دليل على أنك بعيد عن الله.'},
+    {n:527, t:'إذا وجدت نفسك كثيرة التفكير، فلا تطارد كل فكرة، بل ارجع إلى عملك وواجبك.'},
+    {n:528, t:'لا تجعل الخوف من المستقبل يمنعك من الاستمتاع بنعم الحاضر.'},
+    {n:529, t:'إذا شعرت بالحزن، فلا تحكم على إيمانك من خلال شعور عابر.'},
+    {n:530, t:'لا تكتم كل ما يؤلمك؛ فاستشارة أهل الحكمة وطلب العون من أسباب القوة.'},
+    {n:531, t:'إذا عجزت عن أداء وردك كاملًا، فحافظ على القليل الذي تستطيع المداومة عليه.'},
+    {n:532, t:'لا تعاقب نفسك بترك الطاعة لأنك قصّرت في طاعة أخرى.'},
+    {n:533, t:'لا تجعل كثرة محاسبة النفس تتحول إلى وسواس وإرهاق.'},
+    {n:534, t:'راجع أخطاءك بقصد الإصلاح، لا بقصد تعذيب نفسك بالندم.'},
+    {n:535, t:'إذا وجدت نفسك ضعيفًا، فتذكر أن الله يحب التوابين.'},
+    {n:536, t:'لا تجعل التجارب المؤلمة سببًا في قسوة قلبك.'},
+    {n:537, t:'لا تظن أن الصبر يعني ألا تحزن؛ فقد يحزن القلب مع بقاء الرضا بالله.'},
+    {n:538, t:'إذا أغلقت عليك الهموم، فاستعن بالصلاة والدعاء، وخذ بالأسباب التي تعينك على تجاوزها.'},
+    {n:539, t:'لا تترك صحبة الخير عندما تمر بفترة ضعف.'},
+    {n:540, t:'تذكر أن الطريق إلى الله ليس سباقًا مع الناس، بل صدق ومجاهدة ودوام رجوع.'},
+    {n:541, t:'لا تنشغل بصورة العبادة عن حقيقتها.'},
+    {n:542, t:'إذا صليت، فاجتهد أن تفهم ما تتلوه وما تقوله.'},
+    {n:543, t:'لا تستعجل في صلاتك لتعود إلى مشاغل الدنيا.'},
+    {n:544, t:'لا تجعل كثرة النوافل سببًا في تضييع الفرائض.'},
+    {n:545, t:'إذا أتممت وردك، فاحمد الله الذي أعانك عليه.'},
+    {n:546, t:'لا تعتقد أن عملك يوجب على الله شيئًا؛ بل اسأله القبول بفضله ورحمته.'},
+    {n:547, t:'اجعل بينك وبين الله سجدةً تكثر فيها من الدعاء والافتقار.'},
+    {n:548, t:'لا تؤدِّ العبادة بقلب متكبر على من لا يؤديها.'},
+    {n:549, t:'إذا رأيت نفسك تفرح بالطاعة، فاحمد الله، ولا تنسَ أن الهداية منه.'},
+    {n:550, t:'اجعل خوفك من عدم القبول باعثًا على الإخلاص، لا على اليأس.'},
+    {n:551, t:'لا تترك صلاة الجماعة إن كنت قادرًا عليها لمجرد الانشغال بنوافل أخرى.'},
+    {n:552, t:'لا تنسَ أن حسن الخلق من أعظم ثمار العبادة.'},
+    {n:553, t:'اجعل لك نصيبًا من القرآن بالتلاوة والتدبر والعمل.'},
+    {n:554, t:'لا تهجر القرآن إذا لم تستطع قراءة الكثير، فالقليل الدائم خير من الانقطاع.'},
+    {n:555, t:'اختم عبادتك بالاستغفار، واسأل الله أن يتجاوز عن تقصيرك.'},
+    {n:556, t:'لا تغتر بدمعة نزلت منك، فالعبرة بما بعدها من صدق واستقامة.'},
+    {n:557, t:'لا تجعل الرؤيا أساسًا للحكم على نفسك أو على غيرك.'},
+    {n:558, t:'لا تتعجل تفسير كل أمر غريب يحدث لك.'},
+    {n:559, t:'لا تطلب منامات خاصة، بل اطلب من الله الهداية والعافية.'},
+    {n:560, t:'لا تجعل انشراح صدرك دليلًا قطعيًا على صحة كل قرار تتخذه.'},
+    {n:561, t:'لا تتبع كل من ادعى العلم بالأسرار والمقامات.'},
+    {n:562, t:'لا تجعل الحكايات الروحانية تغنيك عن العلم الشرعي.'},
+    {n:563, t:'إذا سمعت عن كرامة لصالح، فازدد حبًا لله وتواضعًا، ولا تجعل الكرامات غايتك.'},
+    {n:564, t:'لا تطلب أن تكون لك منزلة عند الناس، بل اطلب أن تكون عبدًا صالحًا عند الله.'},
+    {n:565, t:'إذا رأيت من نفسك تغيرًا طيبًا، فاستمر في العمل ولا تتوقف عند الإعجاب به.'},
+    {n:566, t:'لا تظن أن الوصول إلى الله يعني الاستغناء عن التوبة والمجاهدة.'},
+    {n:567, t:'لا تجعل حديثك عن الأسرار الروحانية أكبر من اهتمامك بالفرائض والأخلاق.'},
+    {n:568, t:'احذر من كل خاطر يدعوك إلى ترك الواجب أو ظلم إنسان بحجة الإلهام.'},
+    {n:569, t:'اجعل ميزانك في كل أمر كتاب الله وسنة رسوله ﷺ.'},
+    {n:570, t:'اطلب الاستقامة قبل طلب الكرامة، والسلامة قبل طلب الشهرة.'}
+  ];
+  var timer = null;
+
+  function loadIdx(){
+    try {
+      var v = parseInt(localStorage.getItem(KEY), 10);
+      if (isNaN(v) || v < 0 || v >= TIPS.length) return 0;
+      return v;
+    } catch(e){ return 0; }
+  }
+  function saveIdx(i){
+    try { localStorage.setItem(KEY, String(i)); localStorage.setItem(KEY_TS, String(Date.now())); } catch(e){}
+  }
+  function show(i){
+    if (!TIPS.length) return;
+    i = ((i % TIPS.length) + TIPS.length) % TIPS.length;
+    saveIdx(i);
+    var tip = TIPS[i];
+    var el = document.getElementById('awSulukTipText');
+    var meta = document.getElementById('awSulukTipMeta');
+    if (el) el.textContent = tip.t;
+    if (meta) meta.textContent = 'الوصية ' + tip.n + ' · ' + (i+1) + ' / ' + TIPS.length;
+  }
+  function next(){ show(loadIdx() + 1); }
+  function prev(){ show(loadIdx() - 1); }
+  function rand(){ show(Math.floor(Math.random() * TIPS.length)); }
+
+  function autoAdvance(){
+    // كل دقيقة: انتقل للنصيحة التالية
+    next();
+  }
+
+  function boot(){
+    var n = document.getElementById('awSulukTipNext');
+    var p = document.getElementById('awSulukTipPrev');
+    var r = document.getElementById('awSulukTipRand');
+    if (n) n.onclick = next;
+    if (p) p.onclick = prev;
+    if (r) r.onclick = rand;
+    show(loadIdx());
+    if (timer) clearInterval(timer);
+    timer = setInterval(autoAdvance, 60 * 1000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.awSulukTipNext = next;
+  window.awSulukTipPrev = prev;
+})();
+</script>
+
+
+<script id="aw-v3-protect">
+/* ============================================================
+   طبقة الحماية والأداء v3 — تخزين موحّد · نسخ · سلة · بحث · قفل
+   ============================================================ */
+(function(){
+  'use strict';
+  if (window.__awV3Protect) return;
+  window.__awV3Protect = true;
+
+  var LS = window.localStorage;
+  var KEYS_CORE = [
+    'app_dhikrs_data_v3','app_dhikrs_list','wird_tracker_v2','wird_tracker_v1',
+    'aw_trq_notes','aw_trq_user','aw_trq_edits','aw_trq_edits_html','aw_trq_targets',
+    'aw_progress_history_v1','aw_wafq_history_v1','aw_tq_log',
+    'aw_extra_boxes_v1','aw_pro_pin_v1','aw_pro_enabled_v1',
+    'aw_light_mode_v1','aw_last_tab_v1','aw_suluk_tip_idx_v1',
+    'aw_wird_gift_text_v1','aw_month_prog_v1','aw_year_prog_v1','aw_week_archive_v1'
+  ];
+  var K = {
+    vaultMeta: 'aw_vault_meta_v1',
+    snaps: 'aw_vault_snaps_v1',
+    trash: 'aw_vault_trash_v1',
+    activity: 'aw_vault_activity_v1',
+    pin: 'aw_pro_pin_v1',
+    pinOn: 'aw_pro_enabled_v1',
+    schema: 'aw_schema_ver_v1'
+  };
+  var SCHEMA = 3;
+
+  function toast(m, err){
+    try{
+      if (typeof showToast === 'function') return showToast(m, !!err);
+      if (window.awBoost && awBoost._toast) return;
+    }catch(e){}
+    try{
+      var t = document.getElementById('awBoostToast');
+      if(!t){
+        t = document.createElement('div'); t.id='awBoostToast';
+        t.style.cssText='position:fixed;bottom:88px;left:50%;transform:translateX(-50%);z-index:2147483000;background:#071c14;color:#e8eee4;border:1px solid #1b3d2e;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transition:opacity .2s;pointer-events:none;direction:rtl';
+        document.body.appendChild(t);
+      }
+      t.textContent = m; t.style.opacity='1';
+      clearTimeout(t._tm); t._tm=setTimeout(function(){ t.style.opacity='0'; }, 2600);
+    }catch(e){}
+  }
+  function safeParse(s, d){ try{ var v=JSON.parse(s); return v==null?d:v; }catch(e){ return d; } }
+  function nowIso(){ return new Date().toISOString(); }
+  function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+  /* ---------- تخزين موحّد آمن ---------- */
+  function awGet(key, def){
+    try{ var raw = LS.getItem(key); if(raw==null) return def; return safeParse(raw, raw); }catch(e){ return def; }
+  }
+  function awSet(key, val){
+    try{
+      var s = (typeof val === 'string') ? val : JSON.stringify(val);
+      LS.setItem(key, s);
+      return true;
+    }catch(e){
+      toast('مساحة التخزين ممتلئة — صدّر نسخة احتياطية فورًا', true);
+      try{ pruneOldSnaps(2); LS.setItem(key, typeof val==='string'?val:JSON.stringify(val)); return true; }catch(e2){ return false; }
+    }
+  }
+  window.awStore = { get: awGet, set: awSet, keys: KEYS_CORE.slice() };
+
+  /* ترحيل مخطط / منع فقد عند التحديث */
+  function migrateSchema(){
+    try{
+      var ver = parseInt(LS.getItem(K.schema)||'0',10);
+      if (ver >= SCHEMA) return;
+      /* لقطة قبل أي ترحيل */
+      takeSnap('pre-migrate-'+ver);
+      LS.setItem(K.schema, String(SCHEMA));
+      logAct('system','ترحيل مخطط التخزين إلى v'+SCHEMA);
+    }catch(e){}
+  }
+
+  /* ---------- سجل النشاط ---------- */
+  function logAct(type, msg, extra){
+    try{
+      var a = awGet(K.activity, []);
+      if (!Array.isArray(a)) a = [];
+      a.unshift({ t: Date.now(), type: type||'edit', msg: String(msg||'').slice(0,200), extra: extra||null });
+      if (a.length > 200) a = a.slice(0,200);
+      awSet(K.activity, a);
+    }catch(e){}
+  }
+  window.awLogAct = logAct;
+
+  /* ---------- سلة المحذوفات ---------- */
+  function trashPush(kind, payload, label){
+    try{
+      var tr = awGet(K.trash, []);
+      if (!Array.isArray(tr)) tr = [];
+      tr.unshift({ id: 'tr_'+Date.now().toString(36), at: Date.now(), kind: kind, label: label||kind, data: payload });
+      if (tr.length > 40) tr = tr.slice(0,40);
+      awSet(K.trash, tr);
+      logAct('trash','نُقل إلى السلة: '+(label||kind));
+    }catch(e){}
+  }
+  function trashList(){ return awGet(K.trash, []); }
+  function trashRestore(id){
+    var tr = trashList();
+    var i = tr.findIndex(function(x){ return x.id===id; });
+    if (i<0) return false;
+    var item = tr[i];
+    tr.splice(i,1);
+    awSet(K.trash, tr);
+    try{
+      if (item.kind==='localKey' && item.data && item.data.key){
+        LS.setItem(item.data.key, item.data.value);
+      } else if (item.kind==='json' && item.data && item.data.key){
+        awSet(item.data.key, item.data.value);
+      }
+      logAct('restore','استرجاع من السلة: '+item.label);
+      toast('تم الاسترجاع من السلة ✓');
+      return true;
+    }catch(e){ toast('تعذر الاسترجاع',true); return false; }
+  }
+  window.awTrash = { push: trashPush, list: trashList, restore: trashRestore };
+
+  /* ---------- لقطات ونسخ احتياطي ---------- */
+  function collectAllData(){
+    var data = {};
+    try{
+      for (var i=0;i<LS.length;i++){
+        var k = LS.key(i);
+        if (!k) continue;
+        if (k.indexOf('aw_vault_snaps')===0) continue;
+        data[k] = LS.getItem(k);
+      }
+    }catch(e){}
+    return data;
+  }
+  function takeSnap(reason){
+    try{
+      var snaps = awGet(K.snaps, []);
+      if (!Array.isArray(snaps)) snaps = [];
+      var data = collectAllData();
+      snaps.unshift({
+        id: 'snap_'+Date.now().toString(36),
+        at: Date.now(),
+        day: dayKey(),
+        reason: reason||'auto',
+        keys: Object.keys(data).length,
+        data: data
+      });
+      /* احتفظ بآخر 7 */
+      while (snaps.length > 7) snaps.pop();
+      awSet(K.snaps, snaps);
+      awSet(K.vaultMeta, { lastSnap: Date.now(), lastReason: reason||'auto', keys: Object.keys(data).length });
+      return true;
+    }catch(e){
+      try{ pruneOldSnaps(3); return takeSnap(reason); }catch(e2){ return false; }
+    }
+  }
+  function pruneOldSnaps(keep){
+    try{
+      var snaps = awGet(K.snaps, []);
+      if (!Array.isArray(snaps)) return;
+      awSet(K.snaps, snaps.slice(0, keep||3));
+    }catch(e){}
+  }
+  function autoDailySnap(){
+    try{
+      var meta = awGet(K.vaultMeta, {});
+      if (meta.lastDay === dayKey()) return;
+      takeSnap('daily');
+      meta = awGet(K.vaultMeta, {});
+      meta.lastDay = dayKey();
+      awSet(K.vaultMeta, meta);
+    }catch(e){}
+  }
+
+  function downloadBackup(){
+    try{
+      takeSnap('manual-export');
+      var payload = {
+        format: 'awrad-vault-v3',
+        createdAt: nowIso(),
+        schema: SCHEMA,
+        keys: 0,
+        data: collectAllData()
+      };
+      payload.keys = Object.keys(payload.data).length;
+      var blob = new Blob([JSON.stringify(payload)], {type:'application/json'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'awrad-backup-'+dayKey()+'.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+      logAct('backup','تصدير نسخة احتياطية ('+payload.keys+' مفتاح)');
+      toast('تم تنزيل النسخة الاحتياطية ✓');
+    }catch(e){ toast('تعذر التصدير',true); }
+  }
+
+  function previewRestore(incoming){
+    var cur = collectAllData();
+    var data = (incoming && incoming.data) ? incoming.data : incoming;
+    if (!data || typeof data !== 'object') return null;
+    var added=0, changed=0, same=0, removedHint=0;
+    var samples = [];
+    Object.keys(data).forEach(function(k){
+      if (!(k in cur)) { added++; if(samples.length<8) samples.push({k:k,st:'جديد'}); }
+      else if (String(cur[k]) !== String(data[k])) { changed++; if(samples.length<8) samples.push({k:k,st:'سيتغيّر'}); }
+      else same++;
+    });
+    Object.keys(cur).forEach(function(k){
+      if (k.indexOf('aw_vault_')===0) return;
+      if (!(k in data)) removedHint++;
+    });
+    return { added:added, changed:changed, same:same, keptLocalOnly:removedHint, samples:samples, totalIn:Object.keys(data).length };
+  }
+
+  function applyRestore(incoming, mode){
+    /* mode: merge | replace */
+    var data = (incoming && incoming.data) ? incoming.data : incoming;
+    if (!data || typeof data !== 'object') throw new Error('bad');
+    takeSnap('pre-restore');
+    if (mode === 'replace'){
+      /* لا نمسح مفاتيح الحماية */
+      Object.keys(data).forEach(function(k){
+        try{ LS.setItem(k, data[k]); }catch(e){}
+      });
+    } else {
+      Object.keys(data).forEach(function(k){
+        try{ LS.setItem(k, data[k]); }catch(e){}
+      });
+    }
+    logAct('restore','استعادة '+(mode||'merge')+' من ملف');
+  }
+
+  function smartRestoreFile(){
+    var inp = document.createElement('input');
+    inp.type='file'; inp.accept='application/json,.json'; inp.style.display='none';
+    document.body.appendChild(inp);
+    inp.onchange = function(){
+      var f = inp.files && inp.files[0];
+      if(!f) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        try{
+          var j = JSON.parse(String(reader.result||''));
+          var prev = previewRestore(j);
+          if (!prev) throw new Error('bad');
+          var msg = 'معاينة الاستعادة:\n'+
+            '• مفاتيح في الملف: '+prev.totalIn+'\n'+
+            '• جديد: '+prev.added+'\n'+
+            '• سيتغيّر: '+prev.changed+'\n'+
+            '• متطابق: '+prev.same+'\n'+
+            '• محلي فقط (لن يُحذف): '+prev.keptLocalOnly+'\n\n'+
+            'متابعة الدمج؟';
+          if (!confirm(msg)) return;
+          applyRestore(j, 'merge');
+          toast('تمت الاستعادة — سيتم تحديث الصفحة');
+          setTimeout(function(){ location.reload(); }, 600);
+        }catch(e){ toast('ملف غير صالح',true); }
+        inp.remove();
+      };
+      reader.readAsText(f);
+    };
+    inp.click();
+  }
+
+  /* ---------- قفل اختياري ---------- */
+  function pinEnabled(){ return LS.getItem(K.pinOn)==='1' && !!(LS.getItem(K.pin)||''); }
+  function setPin(pin){
+    pin = String(pin||'').trim();
+    if (pin.length < 4){ toast('الرمز من 4 خانات على الأقل',true); return false; }
+    LS.setItem(K.pin, pin);
+    LS.setItem(K.pinOn, '1');
+    logAct('security','تفعيل قفل الرمز');
+    toast('تم تفعيل القفل ✓');
+    return true;
+  }
+  function clearPin(){
+    LS.removeItem(K.pin); LS.setItem(K.pinOn,'0');
+    logAct('security','إيقاف القفل');
+    toast('تم إيقاف القفل');
+  }
+  function enforcePin(){
+    if (!pinEnabled()) return;
+    var lock = document.getElementById('awProLock');
+    if (lock) lock.classList.add('open');
+  }
+  var _oldCheck = window.awProCheckPin;
+  window.awProCheckPin = function(){
+    try{
+      var inp = document.getElementById('awPinInput');
+      var pin = inp ? inp.value : '';
+      var saved = LS.getItem(K.pin)||'';
+      if (saved && pin === saved){
+        var lock = document.getElementById('awProLock');
+        if (lock) lock.classList.remove('open');
+        if (inp) inp.value='';
+        var err = document.getElementById('awPinErr');
+        if (err) err.style.display='none';
+        return;
+      }
+    }catch(e){}
+    if (typeof _oldCheck === 'function') try{ _oldCheck(); }catch(e){}
+    else {
+      var err2 = document.getElementById('awPinErr');
+      if (err2) err2.style.display='block';
+    }
+  };
+
+  /* ---------- بحث شامل ---------- */
+  var TAB_MAP = [
+    {t:'الرئيسية / الأذكار', tab:'home', k:'ذكر تسبيح'},
+    {t:'وردي اليومي', tab:'wird', k:'ورد يومي'},
+    {t:'حكم يومية', tab:'planetary', k:'كواكب ساعات'},
+    {t:'القرآن', tab:'quran', k:'قرآن'},
+    {t:'الرفيق', tab:'plus', k:'مواقيت رفيق'}
+  ];
+  function openGlobalSearch(){
+    var el = document.getElementById('awGlobalSearch');
+    if (!el) return;
+    el.classList.add('open');
+    var inp = document.getElementById('awGsInput');
+    if (inp){ inp.value=''; renderGs(''); setTimeout(function(){ inp.focus(); },40); }
+  }
+  function closeGlobalSearch(){
+    var el = document.getElementById('awGlobalSearch');
+    if (el) el.classList.remove('open');
+  }
+  function gatherSearchItems(){
+    var items = TAB_MAP.map(function(x){ return { title:x.t, sub:'قسم', run:function(){ try{ switchTab(x.tab); }catch(e){} } , q:x.t+' '+x.k }; });
+    try{
+      var app = null;
+      if (window.appData && Array.isArray(appData.sections)){
+        appData.sections.forEach(function(sec){
+          items.push({ title:sec.name, sub:'قسم أذكار', q:sec.name, run:function(){ try{ if(typeof openSection==='function') openSection(sec.id); else if(typeof sidebarOpenSection==='function') sidebarOpenSection(sec.id); }catch(e){} } });
+          (sec.cards||[]).forEach(function(c){
+            var tx = (c.text||c.name||'').slice(0,80);
+            if (!tx) return;
+            items.push({ title:tx, sub:sec.name, q:tx+' '+sec.name, run:function(){ try{ if(typeof openSection==='function') openSection(sec.id); }catch(e){} } });
+          });
+        });
+      }
+    }catch(e){}
+    try{
+      var wird = awGet('wird_tracker_v2', null);
+      if (wird && Array.isArray(wird.items)){
+        wird.items.forEach(function(it){
+          items.push({ title:it.name||'ورد', sub:'الورد اليومي', q:(it.name||'')+' '+(it.note||''), run:function(){ try{ switchTab('wird'); }catch(e){} } });
+        });
+      }
+    }catch(e){}
+    return items;
+  }
+  function renderGs(q){
+    q = (q||'').trim().toLowerCase();
+    var box = document.getElementById('awGsResults');
+    if (!box) return;
+    var all = gatherSearchItems();
+    var filtered = !q ? all.slice(0,30) : all.filter(function(it){ return (it.q||it.title||'').toLowerCase().indexOf(q)>=0; }).slice(0,50);
+    box.innerHTML = filtered.map(function(it,i){
+      return '<button type="button" data-i="'+i+'"><span>'+escapeHtml(it.title)+'</span><span class="sub">'+escapeHtml(it.sub||'')+'</span></button>';
+    }).join('') || '<div style="padding:14px;color:#6f8f7c">لا نتائج</div>';
+    [].forEach.call(box.querySelectorAll('button'), function(btn){
+      btn.onclick = function(){
+        var i = parseInt(btn.getAttribute('data-i'),10);
+        closeGlobalSearch();
+        try{ filtered[i] && filtered[i].run(); }catch(e){}
+      };
+    });
+  }
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+  /* ---------- واجهة الخزنة ---------- */
+  function openVault(){
+    var m = document.getElementById('awVaultModal');
+    if (!m) return;
+    m.classList.add('open');
+    renderVault();
+  }
+  function closeVault(){ var m=document.getElementById('awVaultModal'); if(m) m.classList.remove('open'); }
+  function renderVault(){
+    var box = document.getElementById('awVaultBox');
+    if (!box) return;
+    var meta = awGet(K.vaultMeta, {});
+    var snaps = awGet(K.snaps, []);
+    var trash = trashList();
+    var act = awGet(K.activity, []);
+    var st = 0, nk=0;
+    try{ for(var i=0;i<LS.length;i++){ var k=LS.key(i); var v=LS.getItem(k)||''; st+=(k.length+v.length)*2; nk++; } }catch(e){}
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+        '<h3>🛡️ حماية البيانات</h3>'+
+        '<button type="button" id="awVaultClose">إغلاق</button>'+
+      '</div>'+
+      '<div class="vmeta">المفاتيح: <b style="color:#e8eee4">'+nk+'</b> · الحجم التقريبي: <b style="color:#e8eee4">'+Math.round(st/1024)+' كب</b><br>'+
+      'آخر لقطة: '+(meta.lastSnap? new Date(meta.lastSnap).toLocaleString('ar-EG'):'—')+' · السبب: '+(meta.lastReason||'—')+'</div>'+
+      '<div class="vrow">'+
+        '<button type="button" class="primary" id="awVBackup">💾 نسخ احتياطي الآن</button>'+
+        '<button type="button" id="awVRestore">📥 استعادة ذكية</button>'+
+        '<button type="button" id="awVSnap">📸 لقطة سريعة</button>'+
+      '</div>'+
+      '<div class="vrow">'+
+        '<button type="button" id="awVPinOn">🔐 تفعيل قفل</button>'+
+        '<button type="button" id="awVPinOff">إلغاء القفل</button>'+
+        '<button type="button" id="awVSearch">🔎 بحث شامل</button>'+
+      '</div>'+
+      '<div class="vmeta" style="margin-top:8px"><b style="color:#a5f3fc">اللقطات المحفوظة ('+snaps.length+')</b></div>'+
+      '<div class="vlist" id="awSnapList">'+(snaps.length? snaps.map(function(s){
+        return '<div class="vitem"><b>'+escapeHtml(s.reason||'')+'</b> · '+(s.keys||0)+' مفتاح<br><span style="color:#6f8f7c">'+new Date(s.at).toLocaleString('ar-EG')+'</span> '+
+          '<button type="button" data-snap="'+escapeHtml(s.id)+'" style="margin-top:6px;padding:6px 10px;font-size:11px">استعادة هذه اللقطة</button></div>';
+      }).join('') : '<div class="vitem">لا لقطات بعد</div>')+'</div>'+
+      '<div class="vmeta" style="margin-top:10px"><b style="color:#fda4af">سلة المحذوفات ('+trash.length+')</b></div>'+
+      '<div class="vlist">'+(trash.length? trash.map(function(t){
+        return '<div class="vitem"><b>'+escapeHtml(t.label)+'</b><br><span style="color:#6f8f7c">'+new Date(t.at).toLocaleString('ar-EG')+'</span> '+
+          '<button type="button" data-trash="'+escapeHtml(t.id)+'" style="margin-top:6px;padding:6px 10px;font-size:11px">استرجاع</button></div>';
+      }).join('') : '<div class="vitem">السلة فارغة</div>')+'</div>'+
+      '<div class="vmeta" style="margin-top:10px"><b style="color:#c4b5fd">آخر التعديلات</b></div>'+
+      '<div class="vlist">'+(act.slice(0,25).map(function(a){
+        return '<div class="vitem">'+escapeHtml(a.msg)+'<br><span style="color:#6f8f7c">'+new Date(a.t).toLocaleString('ar-EG')+' · '+escapeHtml(a.type)+'</span></div>';
+      }).join('') || '<div class="vitem">لا نشاط بعد</div>')+'</div>';
+
+    document.getElementById('awVaultClose').onclick = closeVault;
+    document.getElementById('awVBackup').onclick = function(){ downloadBackup(); };
+    document.getElementById('awVRestore').onclick = function(){ smartRestoreFile(); };
+    document.getElementById('awVSnap').onclick = function(){ if(takeSnap('manual')) toast('تم حفظ لقطة ✓'); renderVault(); };
+    document.getElementById('awVPinOn').onclick = function(){
+      var p = prompt('أدخل رمزًا من 4 خانات على الأقل:');
+      if (p!=null) setPin(p);
+    };
+    document.getElementById('awVPinOff').onclick = function(){ if(confirm('إيقاف القفل؟')) clearPin(); };
+    document.getElementById('awVSearch').onclick = function(){ closeVault(); openGlobalSearch(); };
+    box.querySelectorAll('[data-snap]').forEach(function(btn){
+      btn.onclick = function(){
+        var id = btn.getAttribute('data-snap');
+        var snaps = awGet(K.snaps, []);
+        var s = snaps.find(function(x){ return x.id===id; });
+        if (!s) return;
+        var prev = previewRestore({data:s.data});
+        if (!confirm('استعادة لقطة؟\nجديد: '+(prev&&prev.added)+' · سيتغيّر: '+(prev&&prev.changed))) return;
+        applyRestore({data:s.data}, 'merge');
+        toast('تمت استعادة اللقطة — تحديث الصفحة');
+        setTimeout(function(){ location.reload(); }, 500);
+      };
+    });
+    box.querySelectorAll('[data-trash]').forEach(function(btn){
+      btn.onclick = function(){ trashRestore(btn.getAttribute('data-trash')); renderVault(); };
+    });
+  }
+
+  /* ---------- أداء: منع تكرار المستمعات + حماية التنقل ---------- */
+  function wrapSwitchTab(){
+    if (typeof window.switchTab !== 'function') return;
+    if (window.switchTab.__v3) return;
+    var prev = window.switchTab;
+    window.switchTab = function(tab){
+      try{
+        if (!tab) { toast('قسم غير معروف',true); return; }
+        try{ LS.setItem('aw_last_tab_v1', String(tab)); }catch(e){}
+        var r = prev.apply(this, arguments);
+        logAct('nav','فتح: '+tab);
+        return r;
+      }catch(err){
+        console.warn('switchTab', err);
+        toast('تعذر فتح القسم — حاول مرة أخرى', true);
+        try{
+          var views = document.querySelectorAll('[id$="View"]');
+          views.forEach(function(v){ v.classList.add('hidden'); });
+          var home = document.getElementById('homeView');
+          if (home) home.classList.remove('hidden');
+        }catch(e2){}
+      }
+    };
+    window.switchTab.__v3 = true;
+  }
+
+  /* تقليل إعادة الرسم: debounce لـ renderAll إن وُجد */
+  function wrapRenderAll(){
+    if (typeof window.renderAll !== 'function') return;
+    if (window.renderAll.__v3) return;
+    var prev = window.renderAll;
+    var t = null;
+    window.renderAll = function(){
+      var args = arguments, self=this;
+      clearTimeout(t);
+      t = setTimeout(function(){ try{ prev.apply(self, args); }catch(e){ console.warn(e); } }, 30);
+    };
+    window.renderAll.__v3 = true;
+  }
+
+  /* حقن UI */
+  function injectUI(){
+    if (document.getElementById('awVaultModal')) return;
+    var vault = document.createElement('div');
+    vault.id = 'awVaultModal';
+    vault.innerHTML = '<div id="awVaultBox"></div>';
+    vault.addEventListener('click', function(e){ if(e.target===vault) closeVault(); });
+    document.body.appendChild(vault);
+
+    var gs = document.createElement('div');
+    gs.id = 'awGlobalSearch';
+    gs.innerHTML = '<div class="box"><input id="awGsInput" type="search" placeholder="بحث شامل في الأقسام والأوراد..." autocomplete="off"><div id="awGsResults"></div></div>';
+    gs.addEventListener('click', function(e){ if(e.target===gs) closeGlobalSearch(); });
+    document.body.appendChild(gs);
+    var gin = document.getElementById('awGsInput');
+    if (gin) gin.addEventListener('input', function(){ renderGs(this.value); });
+
+    /* زر في FAB إن وُجد */
+    function addFabButtons(){
+      var menu = document.getElementById('awFabMenu');
+      if (!menu || document.getElementById('awSearchFabBtn')) return;
+      var b2 = document.createElement('button');
+      b2.type='button'; b2.id='awSearchFabBtn'; b2.textContent='🔎 بحث شامل';
+      b2.onclick = function(){ var w=document.getElementById('awFabWrap'); if(w) w.classList.remove('open'); openGlobalSearch(); };
+      menu.insertBefore(b2, menu.firstChild);
+    }
+    addFabButtons();
+    setTimeout(addFabButtons, 800);
+    setTimeout(addFabButtons, 2000);
+
+    /* تنويه حكم يومية */
+    try{
+      var pv = document.getElementById('planetaryView');
+      if (pv && !document.getElementById('awPlanetDisclaimer')){
+        var d = document.createElement('div');
+        d.id='awPlanetDisclaimer';
+        d.className='aw-disclaimer';
+        d.textContent='ملاحظة: مواقيت حكم يومية في التطبيق تقديرية للترتيب والتذكير، وليست رصدًا فلكيًا قطعيًا. اعتمد على المصادر الموثوقة عند الحاجة الدقيقة.';
+        var frame = document.getElementById('planetaryFrame');
+        if (frame && frame.parentNode) frame.parentNode.insertBefore(d, frame);
+        else pv.insertBefore(d, pv.firstChild);
+      }
+    }catch(e){}
+  }
+
+  /* حفظ نتائج الأوفاق إن وُجدت دوال الحفظ — تعزيز الطباعة */
+  window.awPrintNode = function(sel){
+    try{
+      var el = typeof sel==='string' ? document.querySelector(sel) : sel;
+      if (!el){ toast('لا يوجد محتوى للطباعة',true); return; }
+      var w = window.open('','_blank');
+      if (!w){ toast('اسمح بالنوافذ المنبثقة',true); return; }
+      w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>طباعة</title><style>body{font-family:Tahoma,serif;padding:20px;line-height:1.9;color:#111} table{border-collapse:collapse;width:100%} td,th{border:1px solid #999;padding:6px}</style><div>'+el.innerHTML+'</div><script>onload=function(){print()}<\/script></html>');
+      w.document.close();
+    }catch(e){ toast('تعذرت الطباعة',true); }
+  };
+
+  /* اختصارات */
+  document.addEventListener('keydown', function(e){
+    if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){
+      /* لا نمنع بحث المتصفح دائمًا — استخدم Ctrl+Shift+F */
+    }
+    if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='f'){
+      e.preventDefault(); openGlobalSearch();
+    }
+    if ((e.ctrlKey||e.metaKey) && e.shiftKey && e.key.toLowerCase()==='s'){
+      e.preventDefault(); openVault();
+    }
+    if (e.key==='Escape'){ closeGlobalSearch(); closeVault(); }
+  }, true);
+
+  /* قبل التحديث/الإغلاق: لقطة */
+  var _lastVisSnap = 0;
+  function takeSnapThrottled(reason){
+    try{
+      var now = Date.now();
+      if (now - _lastVisSnap < 20000) return;
+      _lastVisSnap = now;
+      takeSnap(reason);
+    }catch(e){}
+  }
+  window.addEventListener('pagehide', function(){ takeSnapThrottled('pagehide'); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) takeSnapThrottled('hidden');
+  });
+
+  /* ربط حذف الأقسام بالسلة إن أمكن */
+  function wrapDeletes(){
+    if (typeof window.deleteCurrentSection === 'function' && !window.deleteCurrentSection.__v3){
+      var prev = window.deleteCurrentSection;
+      window.deleteCurrentSection = function(){
+        try{
+          if (window.currentSectionId && window.appData && Array.isArray(appData.sections)){
+            var sec = appData.sections.find(function(s){ return s.id===currentSectionId; });
+            if (sec) trashPush('section', { section: sec }, 'قسم: '+sec.name);
+          }
+        }catch(e){}
+        return prev.apply(this, arguments);
+      };
+      window.deleteCurrentSection.__v3 = true;
+    }
+  }
+
+  function boot(){
+    try{ migrateSchema(); }catch(e){}
+    try{ autoDailySnap(); }catch(e){}
+    try{ injectUI(); }catch(e){ console.warn(e); }
+    try{ wrapSwitchTab(); }catch(e){}
+    try{ wrapRenderAll(); }catch(e){}
+    try{ wrapDeletes(); }catch(e){}
+    try{ enforcePin(); }catch(e){}
+    setTimeout(wrapSwitchTab, 600);
+    setTimeout(wrapSwitchTab, 2000);
+    setTimeout(wrapDeletes, 1000);
+    logAct('system','تشغيل طبقة الحماية v3');
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.awVault = {
+    open: openVault,
+    backup: downloadBackup,
+    restore: smartRestoreFile,
+    snap: function(){ return takeSnap('api'); },
+    search: openGlobalSearch,
+    setPin: setPin,
+    clearPin: clearPin
+  };
+})();
+</script>
+
+
+<script id="aw-v3-section-boost">
+/* تحسينات أقسام: شرح الجُمّل · موافقة عددية · طباعة الأوفاق · فهرسة خفيفة */
+(function(){
+  'use strict';
+  if (window.__awV3Sec) return; window.__awV3Sec = true;
+
+  var ABJAD_MAP = {
+    'ا':1,'أ':1,'إ':1,'آ':1,'ء':1,'ب':2,'ج':3,'د':4,'ه':5,'ة':5,'و':6,'ؤ':6,'ز':7,'ح':8,'ط':9,
+    'ي':10,'ى':10,'ئ':10,'ك':20,'ل':30,'م':40,'ن':50,'س':60,'ع':70,'ف':80,'ص':90,
+    'ق':100,'ر':200,'ش':300,'ت':400,'ث':500,'خ':600,'ذ':700,'ض':800,'ظ':900,'غ':1000
+  };
+
+  function explainAbjad(text){
+    text = String(text||'');
+    var rows = [], sum = 0;
+    for (var i=0;i<text.length;i++){
+      var ch = text[i];
+      if (/\s/.test(ch)) continue;
+      var v = ABJAD_MAP[ch];
+      if (v == null) {
+        /* تجاهل التشكيل والرموز */
+        if (/[ًٌٍَُِّْـ]/.test(ch)) continue;
+        rows.push({ch:ch, v:null, note:'غير محسوب'});
+        continue;
+      }
+      sum += v;
+      rows.push({ch:ch, v:v, note:''});
+    }
+    return { sum:sum, rows:rows };
+  }
+  window.awExplainAbjad = explainAbjad;
+
+  function renderAbjadExplain(text, host){
+    var r = explainAbjad(text);
+    if (!host) return r;
+    if (!r.rows.length){ host.innerHTML = '<p class="text-slate-500 text-sm">اكتب نصًا لإظهار الحساب حرفًا حرفًا</p>'; return r; }
+    host.innerHTML =
+      '<div class="text-xs text-slate-400 mb-2">شرح الجُمّل الكبير المشرقي — حرفًا حرفًا</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">'+
+      r.rows.map(function(x){
+        if (x.v==null) return '<span style="padding:4px 8px;border-radius:8px;background:#0f2a1f;color:#a9bfae;font-size:12px">'+x.ch+'</span>';
+        return '<span style="padding:4px 8px;border-radius:8px;background:#064e3b;color:#a7f3d0;font-size:12px"><b>'+x.ch+'</b>='+x.v+'</span>';
+      }).join('')+
+      '</div>'+
+      '<div style="font-size:1.1rem;font-weight:800;color:#fde68a">المجموع: '+r.sum+'</div>';
+    return r;
+  }
+  window.awRenderAbjadExplain = renderAbjadExplain;
+
+  function numericalMatch(a, b){
+    a = parseInt(a,10); b = parseInt(b,10);
+    if (!isFinite(a) || !isFinite(b)) return null;
+    var diff = Math.abs(a-b);
+    var ratio = b ? (a/b) : null;
+    var notes = [];
+    if (diff===0) notes.push('تطابق تام');
+    else if (diff<=3) notes.push('فرق يسير ('+diff+')');
+    else if (diff<=9) notes.push('فرق متوسط');
+    else notes.push('فرق كبير');
+    if (a && b && a%b===0) notes.push('الأول من مضاعفات الثاني');
+    if (a && b && b%a===0) notes.push('الثاني من مضاعفات الأول');
+    /* اختزال بسيط */
+    function digitSum(n){ n=Math.abs(n); while(n>9){ n=String(n).split('').reduce(function(s,d){return s+parseInt(d,10);},0);} return n; }
+    notes.push('جذر أول: '+digitSum(a)+' · جذر ثانٍ: '+digitSum(b));
+    return { a:a, b:b, diff:diff, ratio:ratio, notes:notes };
+  }
+  window.awNumericalMatch = numericalMatch;
+
+  /* عند فتح تبويب الجمل/الموافقة — أضف لوحة شرح إن وُجدت لوحة awfPanel */
+  function enhanceAwfPanel(){
+    var panel = document.getElementById('awfPanel');
+    if (!panel || panel.getAttribute('data-aw-boosted')==='1') return;
+    /* راقب إعادة بناء اللوحة */
+    var obs = new MutationObserver(function(){
+      try{ injectExplainWidgets(panel); }catch(e){}
+    });
+    try{ obs.observe(panel, {childList:true, subtree:false}); }catch(e){}
+    injectExplainWidgets(panel);
+    panel.setAttribute('data-aw-boosted','1');
+  }
+
+  function injectExplainWidgets(panel){
+    if (!panel) return;
+    if (!document.getElementById('awAbjadExplainBox')){
+      /* ابحث عن حقول نص شائعة */
+      var inputs = panel.querySelectorAll('input[type="text"], textarea');
+      if (inputs.length){
+        var box = document.createElement('div');
+        box.id = 'awAbjadExplainBox';
+        box.className = 'rounded-xl border border-emerald-800/50 bg-emerald-950/20 p-3 mt-3';
+        box.innerHTML = '<div class="flex flex-wrap items-center justify-between gap-2 mb-2">'+
+          '<b class="text-emerald-300 text-sm">شرح الجُمّل حرفًا حرفًا</b>'+
+          '<button type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 text-white" id="awAbjadRunBtn">احسب النص الظاهر</button>'+
+          '<button type="button" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200" id="awPrintAwfBtn">طباعة اللوحة</button>'+
+          '</div><div id="awAbjadExplainBody" class="text-sm text-slate-300">اكتب في الحقل ثم اضغط «احسب»</div>';
+        panel.appendChild(box);
+        var run = document.getElementById('awAbjadRunBtn');
+        if (run) run.onclick = function(){
+          var t = '';
+          panel.querySelectorAll('input[type="text"], textarea').forEach(function(el){
+            if ((el.value||'').trim()) t = el.value;
+          });
+          renderAbjadExplain(t, document.getElementById('awAbjadExplainBody'));
+        };
+        var pr = document.getElementById('awPrintAwfBtn');
+        if (pr) pr.onclick = function(){ if (typeof awPrintNode==='function') awPrintNode(panel); };
+      }
+    }
+    if (!document.getElementById('awMatchNumBox')){
+      var box2 = document.createElement('div');
+      box2.id = 'awMatchNumBox';
+      box2.className = 'rounded-xl border border-cyan-800/50 bg-cyan-950/20 p-3 mt-3';
+      box2.innerHTML = '<b class="text-cyan-300 text-sm">موافقة عددية سريعة</b>'+
+        '<div class="grid grid-cols-2 gap-2 mt-2">'+
+        '<input id="awMatchA" type="number" placeholder="العدد الأول" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-2 text-sm">'+
+        '<input id="awMatchB" type="number" placeholder="العدد الثاني" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-2 text-sm">'+
+        '</div>'+
+        '<button type="button" id="awMatchBtn" class="mt-2 text-xs px-3 py-1.5 rounded-lg bg-cyan-800 text-white">قارن</button>'+
+        '<div id="awMatchOut" class="text-sm text-slate-300 mt-2"></div>';
+      panel.appendChild(box2);
+      var mb = document.getElementById('awMatchBtn');
+      if (mb) mb.onclick = function(){
+        var a = document.getElementById('awMatchA').value;
+        var b = document.getElementById('awMatchB').value;
+        var r = numericalMatch(a,b);
+        var out = document.getElementById('awMatchOut');
+        if (!r){ out.textContent = 'أدخل عددين صحيحين'; return; }
+        out.innerHTML = 'الفرق: <b class="text-amber-200">'+r.diff+'</b><br>'+
+          (r.ratio!=null?('النسبة: <b>'+(Math.round(r.ratio*1000)/1000)+'</b><br>'):'')+
+          r.notes.map(function(n){ return '• '+n; }).join('<br>');
+      };
+    }
+  }
+
+  /* طرق مجرّبة: تأكيد وجود أزرار إضافة مربع — موجودة مسبقًا؛ نضيف تلميحًا */
+  function turuqHint(){
+    var list = document.getElementById('turuqList');
+    if (!list || document.getElementById('awTuruqHint')) return;
+    var h = document.createElement('div');
+    h.id='awTuruqHint';
+    h.className='aw-disclaimer';
+    h.textContent='طرق مجرّبة: يمكنك إضافة فائدة، ثم مربعات داخلها مع ▲▼ للترتيب وعدّاد لكل مربع. التعديلات تُحفظ محليًا.';
+    if (list.parentNode) list.parentNode.insertBefore(h, list);
+  }
+
+  function boot(){
+    try{ enhanceAwfPanel(); }catch(e){}
+    try{ turuqHint(); }catch(e){}
+    var _st = window.switchTab;
+    if (typeof _st==='function' && !_st.__secBoost){
+      window.switchTab = function(tab){
+        var r = _st.apply(this, arguments);
+        setTimeout(function(){
+          try{ if(tab==='esoteric') enhanceAwfPanel(); }catch(e){}
+          try{ if(tab==='turuq') turuqHint(); }catch(e){}
+        }, 200);
+        return r;
+      };
+      window.switchTab.__secBoost = true;
+    }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 500);
+})();
+</script>
+
+
+<script id="aw-v31-stability">
+/* أوراد وروحانيات v3.1 — طبقة استقرار وحماية دون تغيير مفاتيح التخزين */
+(function(){
+  'use strict';
+  if (window.__awV31) return; window.__awV31 = true;
+  var APP_VER = '3.1.0';
+
+  function toast(msg, isErr){
+    try{
+      if (typeof window.awToast === 'function') return window.awToast(msg, isErr);
+      var el = document.getElementById('toast') || document.querySelector('.toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'toast';
+        el.setAttribute('role','status');
+        el.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:100050;background:#071c14;color:#e8eee4;border:1px solid #1b3d2e;padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+        document.body.appendChild(el);
+      }
+      el.textContent = String(msg||'');
+      el.style.display = 'block';
+      el.style.opacity = '1';
+      if (isErr) el.style.borderColor = '#be123c'; else el.style.borderColor = '#1b3d2e';
+      clearTimeout(el._t);
+      el._t = setTimeout(function(){ el.style.opacity='0'; setTimeout(function(){ el.style.display='none'; }, 280); }, 2600);
+    }catch(e){}
+  }
+  window.awToast = window.awToast || toast;
+  if (typeof window.toast !== 'function') window.toast = toast;
+
+  /* توحيد عناصر toast المكررة: إبقاء الأول وإخفاء البقية */
+  function dedupeIds(ids){
+    ids.forEach(function(id){
+      var list = document.querySelectorAll('[id="'+id+'"]');
+      if (list.length < 2) return;
+      for (var i=1;i<list.length;i++){
+        try{
+          list[i].removeAttribute('id');
+          list[i].setAttribute('data-aw-dup-of', id);
+        }catch(e){}
+      }
+    });
+  }
+  function runDedupe(){
+    dedupeIds(['toast','themeBtn','hijriDate','progressFill','searchInput','quranOut','awfOriginBox','awLifeAgeInp','awxReadingOverlay','awxReadingText']);
+  }
+
+  /* Service Worker مضمّن عند غياب sw.js */
+  function registerInlineSW(){
+    if (!('serviceWorker' in navigator)) return;
+    if (!/^https?:/.test(location.protocol) && location.protocol !== 'http:') return;
+    var swCode = [
+      "const CACHE='awrad-v31-shell';",
+      "self.addEventListener('install',e=>{self.skipWaiting();});",
+      "self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});",
+      "self.addEventListener('fetch',e=>{const req=e.request; if(req.method!=='GET') return;",
+      " if(req.mode==='navigate'){ e.respondWith(fetch(req).catch(()=>caches.match(req).then(r=>r||caches.match('./')))); return; }",
+      " e.respondWith(caches.open(CACHE).then(c=>c.match(req).then(hit=>hit||fetch(req).then(res=>{try{if(res&&res.ok&&(req.url.indexOf(self.location.origin)===0)) c.put(req,res.clone());}catch(x){} return res;}).catch(()=>hit))));",
+      "});"
+    ].join('\\n');
+    try{
+      navigator.serviceWorker.getRegistration().then(function(reg){
+        if (reg) return;
+        var blob = new Blob([swCode], {type:'application/javascript'});
+        var url = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(url).catch(function(){});
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* شارة الإصدار في الواجهة (غير مزعجة) */
+  function injectVersionBadge(){
+    if (document.getElementById('awVerBadge')) return;
+    var b = document.createElement('div');
+    b.id = 'awVerBadge';
+    b.textContent = 'v'+APP_VER;
+    b.title = 'أوراد وروحانيات الإصدار '+APP_VER;
+    b.style.cssText = 'position:fixed;top:8px;left:8px;z-index:40;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(7,28,20,.75);color:#6f8f7c;border:1px solid #1b3d2e;pointer-events:none;opacity:.7';
+    document.body.appendChild(b);
+  }
+
+  /* منع انهيار التطبيق من أخطاء غير ملتقطة في مستمعات */
+  window.addEventListener('error', function(ev){
+    try{ console.warn('[awrad v3.1]', ev.message, ev.filename, ev.lineno); }catch(e){}
+  });
+  window.addEventListener('unhandledrejection', function(ev){
+    try{ console.warn('[awrad v3.1 rejection]', ev.reason); }catch(e){}
+  });
+
+  function boot(){
+    try{ runDedupe(); }catch(e){}
+    try{ injectVersionBadge(); }catch(e){}
+    try{ registerInlineSW(); }catch(e){}
+    setTimeout(runDedupe, 800);
+    setTimeout(runDedupe, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.AW_APP_VERSION = APP_VER;
+})();
+</script>
+
+
+<script id="aw-premium-home-script">
+(function(){
+  'use strict';
+  var HIDE_KEY='aw_home_dashboard_hidden_v1';
+  function num(n){try{return Number(n||0).toLocaleString('ar-EG')}catch(e){return String(n||0)}}
+  function refresh(){
+    try{
+      var all=typeof awAllCards==='function'?awAllCards():[];
+      var target=0,count=0,done=0;
+      all.forEach(function(x){var c=x.card||{};var t=Math.max(1,Number(c.target)||1),n=Math.max(0,Number(c.count)||0);target+=t;count+=n;if(n>=t)done++});
+      var pct=target?Math.max(0,Math.min(100,Math.round(count/target*100))):0;
+      var history=[];try{history=JSON.parse(localStorage.getItem('aw_progress_history_v1')||'[]')}catch(e){}
+      var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      var todayCount=history.filter(function(x){var d=new Date(x.t);return d instanceof Date&&!isNaN(d)&&d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')===today}).length;
+      var favorites=[];try{favorites=JSON.parse(localStorage.getItem('aw_favorites_v1')||'[]')}catch(e){}
+      var put=function(id,val){var el=document.getElementById(id);if(el)el.textContent=num(val)};
+      put('awHomeDone',done);put('awHomeRemaining',Math.max(0,all.length-done));put('awHomeToday',todayCount);put('awHomeFavorites',favorites.length||0);var pctEl=document.getElementById('awHomePercent');if(pctEl)pctEl.textContent=num(pct)+'٪';
+      var bar=document.getElementById('awHomeProgress');if(bar)bar.style.width=pct+'%';
+      var progress=bar&&bar.parentElement;if(progress)progress.setAttribute('aria-valuenow',String(pct));
+      var date=document.getElementById('awHomeDate');if(date)date.textContent=new Intl.DateTimeFormat('ar',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now)+' · محفوظ محليًا';
+    }catch(e){}
+  }
+  window.awToggleHomeDashboard=function(){var body=document.getElementById('awHomeDashboardBody'),btn=document.querySelector('#awHomeDashboard button');if(!body)return;var hide=!body.hidden;body.hidden=hide;try{localStorage.setItem(HIDE_KEY,hide?'1':'0')}catch(e){}if(btn)btn.textContent=hide?'إظهار اللوحة':'إخفاء اللوحة'};
+  function init(){try{var hide=localStorage.getItem(HIDE_KEY)==='1',body=document.getElementById('awHomeDashboardBody'),btn=document.querySelector('#awHomeDashboard button');if(body){body.hidden=hide;if(btn)btn.textContent=hide?'إظهار اللوحة':'إخفاء اللوحة'}}catch(e){}refresh();setInterval(refresh,2500);window.addEventListener('storage',refresh)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
+
+<script id="aw-wird-perf-fix">
+/* طبقة أداء الأوراد: تخفيف النسخ الاحتياطي + حماية الضغطات المتتالية */
+(function(){
+  'use strict';
+  if (window.__awWirdPerf) return; window.__awWirdPerf = true;
+
+  /* حماية من تكرار renderDailyWirds */
+  try {
+    if (typeof window.renderDailyWirds === 'function' && !window.renderDailyWirds.__perf) {
+      var _rd = window.renderDailyWirds;
+      var _t = null, _pending = false;
+      window.renderDailyWirds = function(){
+        _pending = true;
+        clearTimeout(_t);
+        _t = setTimeout(function(){
+          if (!_pending) return;
+          _pending = false;
+          try { _rd(); } catch(e){}
+        }, 80);
+      };
+      window.renderDailyWirds.__perf = true;
+    }
+  } catch(e){}
+
+  /* تخفيف لقطات الخزنة عند كل إخفاء للصفحة أثناء استخدام الورد */
+  try {
+    if (window.awVault && typeof window.awVault.snap === 'function' && !window.awVault.snap.__perf) {
+      var _snap = window.awVault.snap;
+      var _lastSnap = 0;
+      window.awVault.snap = function(){
+        var now = Date.now();
+        if (now - _lastSnap < 15000) return false;
+        _lastSnap = now;
+        return _snap.apply(this, arguments);
+      };
+      window.awVault.snap.__perf = true;
+    }
+  } catch(e){}
+
+  /* وضع خفيف تلقائي على الهواتف الضعيفة */
+  try {
+    var mem = navigator.deviceMemory || 4;
+    var cores = navigator.hardwareConcurrency || 4;
+    if (mem <= 2 || cores <= 2) {
+      document.documentElement.classList.add('aw-light-device');
+      try { if (window.awBoost && typeof awBoost.setLightMode === 'function') awBoost.setLightMode(true); } catch(e){}
+    }
+  } catch(e){}
+})();
+</script>
+
+<script>
+/* مولّد QR (qrcode-generator, MIT) — مضمّن للعمل بدون إنترنت */
+/**
+ * Minified by jsDelivr using Terser v5.37.0.
+ * Original file: /npm/qrcode-generator@1.4.4/qrcode.js
+ *
+ * Do NOT use SRI with dynamically generated files! More information: https://www.jsdelivr.com/using-sri-with-dynamic-files
+ */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,
