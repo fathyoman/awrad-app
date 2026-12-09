@@ -21,6 +21,7 @@
   "changes/2.00.json",
   "docs/guards.md",
   "reviews/TEMPLATE.json",
+  "reviews/2.00.json",
   "src_bundle.json",
   "tools/content_inventory.py",
   "tools/counts_1498.json",
