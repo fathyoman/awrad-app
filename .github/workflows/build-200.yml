@@ -52,7 +52,7 @@ jobs:
           git config user.email "agent@awrad.local"
           git add app/src/main/assets/tools/index.html
           git commit -m "2.00: صفحة الأدوات في git ترجع لبايتات 1.498 — كل تعديل عليها باتش"
-          git push origin HEAD:v2.00 || { git pull --rebase -q; git push origin HEAD:v2.00; }
+          git push origin "HEAD:${GITHUB_REF_NAME}" || { git pull --rebase -q; git push origin "HEAD:${GITHUB_REF_NAME}"; }
 
       - name: unpack source
         run: |
@@ -79,7 +79,7 @@ jobs:
           git config user.email "agent@awrad.local"
           git add src_bundle.json
           git commit -m "2.00: src_bundle.json متزامن مع الشجرة (كان ناقص ملفات المشرف والتصحيحات)"
-          git push origin HEAD:v2.00 || { git pull --rebase -q; git push origin HEAD:v2.00; }
+          git push origin "HEAD:${GITHUB_REF_NAME}" || { git pull --rebase -q; git push origin "HEAD:${GITHUB_REF_NAME}"; }
 
       - name: android sdk
         run: |
@@ -100,7 +100,7 @@ jobs:
           # ones (the changelog says «ما الجديد في 2.00» and the log is Fathy's own record),
           # so they come back from git after the zips are unpacked.
           git checkout -- app/src/main/assets/changelog.txt app/src/main/assets/version_log.json
-          grep -q "ما الجديد في 2.00" app/src/main/assets/changelog.txt || { echo "FAIL: changelog is not the 2.00 one"; exit 1; }
+          grep -qE "ما الجديد في 2\.(00|01)" app/src/main/assets/changelog.txt || { echo "FAIL: changelog is not the 2.00/2.01 one"; exit 1; }
           echo "tools awWirdPullAdds=$(grep -c awWirdPullAdds app/src/main/assets/tools/index.html || true)"
           test -f app/src/main/assets/pages.json
 
@@ -313,8 +313,11 @@ jobs:
           set -e
           export BT="$ANDROID_HOME/build-tools/33.0.2"
           "$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:" | tee /tmp/badging.txt
-          grep -q "versionCode='2000'" /tmp/badging.txt
-          grep -q "versionName='2.00'" /tmp/badging.txt
+          VN=$(head -n1 version.txt | tr -d ' \t\r\n')
+          VC=$(python3 -c 'import re,sys;m=re.match(r"^(\d+)\.(\d+)$",sys.argv[1]);print(int(m.group(1))*1000+int(m.group(2)))' "$VN")
+          echo "version.txt says $VN -> versionCode $VC"
+          grep -q "versionCode='$VC'" /tmp/badging.txt
+          grep -q "versionName='$VN'" /tmp/badging.txt
           "$BT/apksigner" verify --print-certs build/awrad.apk | head -6
           # item 6: the ten orphan text folders must not be in the shipped package
           for d in mw17 mw18 mw19 mw20 mw21 mw22 mw24 mw25 mw27 mw28; do
@@ -325,11 +328,28 @@ jobs:
           echo "item 6 ok: the ten orphan text folders are not in the apk"
           # the changelog inside the package is the 2.00 one, not 1.498's
           unzip -p build/awrad.apk assets/changelog.txt > /tmp/cl.txt
-          grep -q "ما الجديد في 2.00" /tmp/cl.txt || { echo "FAIL: changelog in the apk is not the 2.00 one"; exit 1; }
+          grep -qE "ما الجديد في 2\.(00|01)" /tmp/cl.txt || { echo "FAIL: changelog in the apk is not the 2.00/2.01 one"; exit 1; }
           echo "changelog in the apk is the 2.00 one: $(sha256sum /tmp/cl.txt | cut -c1-12) $(wc -c < /tmp/cl.txt) bytes"
           ls -l build/awrad.apk
           sha256sum build/awrad.apk
 
+      - name: facts for the report
+        # the numbers the parent needs, on the run page itself: run number, version, sha256,
+        # size, and the buildrun gate re-run against the signed apk.
+        run: |
+          set -e
+          export BT="$ANDROID_HOME/build-tools/33.0.2"
+          VER=$(head -n1 version.txt | tr -d ' \t\r\n')
+          {
+            echo "### build facts"
+            echo "- run: $GITHUB_RUN_NUMBER"
+            echo "- commit: $GITHUB_SHA"
+            echo "- version.txt: $VER"
+            "$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:" | sed "s/^/- /"
+            echo "- size: $(stat -c%s build/awrad.apk)"
+            echo "- sha256: $(sha256sum build/awrad.apk | cut -d' ' -f1)"
+            echo "- gate: $(python3 tools/check_buildrun.py --apk build/awrad.apk --expect "$GITHUB_RUN_NUMBER")"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: put the apk on the review release
         # review-<version> in awrad-updates is a review place, not a channel: the app never
         # reads it. The body carries the facts the reviewer checks the file against.
@@ -360,6 +380,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: awrad-2.00-apk
+          name: awrad-apk-${{ github.run_number }}
           path: build/awrad.apk
           if-no-files-found: error
