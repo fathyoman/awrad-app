@@ -12,7 +12,6 @@ The rules are deliberately narrow, so nothing is mangled:
     not a label, and is left alone.
   * «غير مؤكد» and «غير موثوق» are removed as whole words only: «غير موثوقة» is a different
     word and stays.
-  * app/src/main/assets/tools/index.html is skipped: the patch scripts pin its sha256.
 
   python3 tools/strip_source_words.py . [--write] [--report out/source_words.txt]
 Without --write it only counts and prints.
@@ -23,7 +22,6 @@ import re
 import sys
 
 ROOT = 'app/src/main/assets'
-SKIP = {'app/src/main/assets/tools/index.html'}
 EXT = {'.json', '.js', '.txt', '.html', '.htm', '.md', '.csv'}
 LETTER = '\u0621-\u064A'
 LABEL = re.compile(r'(^|[\s\n\t>"\'،()\[\]؛])المصدر\s*:\s?')
@@ -57,8 +55,6 @@ def main():
                 continue
             p = os.path.join(dirpath, name)
             rel = p.replace(os.sep, '/').lstrip('./')
-            if rel in SKIP:
-                continue
             try:
                 with open(p, encoding='utf-8') as fh:
                     s = fh.read()
