@@ -251,6 +251,33 @@ public final class Update {
         return apk.runId != seenRun(a);
     }
 
+    /**
+     * 2.01 (Fathy 81926932 + 81942485): رقم التشغيل اللي البناء كتبه جوه الـAPK (assets/buildrun.txt،
+     * build.sh بيكتبه). ده الأدق: كل جهاز بياخد رقم تشغيل البناء اللي هو عليه، مش اللي منشور في
+     * apk.json. 0 = الملف مش موجود (نسخة 2.00 اتبنت قبل التغيير) أو بناء محلي.
+     */
+    public static int embeddedRun(Context c) {
+        if (c == null) {
+            return 0;
+        }
+        try {
+            InputStream in = c.getAssets().open("buildrun.txt");
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] buf = new byte[64];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                o.write(buf, 0, n);
+                if (o.size() > 256) {
+                    break;
+                }
+            }
+            in.close();
+            return Integer.parseInt(new String(o.toByteArray(), "UTF-8").trim());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
     /** رقم النسخة المنشور في apk.json (0 لو مش متاح). */
     public static int publishedVersionCode(Context a) {
         JSONObject info = pubInfo;
@@ -263,10 +290,15 @@ public final class Update {
     /**
      * رقم تشغيل البناء المركّب = أساس اختيار حزمة المحتوى (pack-b&lt;رقم التشغيل&gt;) ومقارنة
      * الـcodeFor. 2.01 (Fathy 81926932 + 81942485): كان versionCode - 1010، وده صح في 1.x بس.
-     * الترتيب: بناء قديم (versionCode أقل من 1500) = نفس الطرح القديم، غير كده رقم التشغيل من
-     * apk.json المنشور، ولو مش متاح آخر حل رقم تشغيل الـartifact نفسه.
+     * الترتيب: (1) رقم التشغيل المكتوب جوه الـAPK نفسه — الأدق، كل جهاز بيقرا بناءه،
+     * (2) بناء قديم (versionCode أقل من 1500) = نفس الطرح القديم، (3) apk.json المنشور لما
+     * الملف جوه الـAPK ما يكونش موجود (نسخ 2.00 المبنية قبل التغيير ده)، (4) رقم تشغيل الـartifact.
      */
     public static int packBase(Context c, List<Artifact> list) {
+        int mine = embeddedRun(c);
+        if (mine > 0) {
+            return mine;
+        }
         int vc = currentVersionCode(c);
         if (vc > 0 && vc < 1500) {
             return vc - 1010;

@@ -113,6 +113,15 @@ else
     echo "WARNING: row banners skipped (Pillow could not be installed) - the drawer keeps its text rows"
 fi
 
+echo "== build run number into the apk"
+# 2.01 (Fathy 81926932 + 81942485): التطبيق لازم يعرف رقم تشغيل البناء اللي هو عليه عشان يختار
+# حزمة المحتوى pack-b<رقم التشغيل>. versionCode بقى من version.txt (2000) فمفيش طرح ينفع،
+# ورقم التشغيل اللي في apk.json بيوصف آخر نسخة منشورة مش بالضرورة اللي على الجهاز.
+# 0 = بناء محلي بلا رقم تشغيل، والتطبيق ساعتها بيرجع لـapk.json.
+BUILD_RUN="${GITHUB_RUN_NUMBER:-0}"
+printf '%s\n' "$BUILD_RUN" > app/src/main/assets/buildrun.txt
+echo "buildrun.txt = $BUILD_RUN"
+
 echo "== integrity manifest"
 # Runtime file-integrity baseline (feature-list section 13): sha256 of every
 # bundled text/quran asset, checked by Backup.checkIntegrity() on device.
@@ -223,6 +232,11 @@ BADGING=$("$BT/aapt2" dump badging "$OUT/awrad.apk" | head -1)
 echo "$BADGING"
 case "$BADGING" in *"versionCode='$VC'"*) ;; *) echo "FAIL: versionCode is not $VC"; exit 1;; esac
 case "$BADGING" in *"versionName='$VN'"*) ;; *) echo "FAIL: versionName is not $VN"; exit 1;; esac
+
+echo "== buildrun check: the apk carries the run number that built it (blocking)"
+# شرط فتحي 81926932: لو الملف اللي جوه الـAPK مش رقم التشغيل اللي بنى النسخة، النسخة ما تنشرش.
+python3 tools/check_buildrun.py --apk "$OUT/awrad.apk" --expect "$BUILD_RUN"
+rm -f app/src/main/assets/buildrun.txt
 
 echo "== guard 2 + 3: the numbers against the frozen 1.498 reference (blocking)"
 # tools/counts_1498.json is the frozen reference, written once from the apk that was live as
