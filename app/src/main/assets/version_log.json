@@ -654,7 +654,7 @@
   {
    "date": "9 ديسمبر 1:29 ص",
    "type": "تعديل",
-   "text": "حراسة 5: tools/guard_signoff.py — النشر مش بيعدّي غير لما reviews/<version>.json يكون فيه بصمة الـAPK نفسه، ومراجع غير اللي بنى وغير اللي رفع، وتأكيد النسخة الكاملة",
+   "text": "حراسة 5: tools/guard_signoff.py — النشر مش بيعدّي غير لما reviews/<version>.json يطابق بصمة الـAPK، والنشر من غير تجربة النسخة الكاملة بيتطلب تأكيد صريح من اللي بينشر",
    "source": "tools/guard_signoff.py + reviews/TEMPLATE.json",
    "status": "اتعمل في الكود — الملف نفسه لسه بيتوقّع بعد البناء",
    "version": "2.00"
@@ -662,7 +662,7 @@
   {
    "date": "9 ديسمبر 1:30 ص",
    "type": "تعديل",
-   "text": "حراسة 6: .github/workflows/rollback.yml — الرجوع لنسخة 1.498 من apk-prev لـapp-latest بضغطة من صفحة Actions",
+   "text": "حراسة 6: .github/workflows/rollback.yml — الرجوع للنسخة اللي قبلها من apk-prev لـapp-latest بضغطة من صفحة Actions",
    "source": ".github/workflows/rollback.yml",
    "status": "اتعمل — لسه مااتشغّلش",
    "version": "2.00"
