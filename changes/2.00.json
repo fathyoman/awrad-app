@@ -19,6 +19,7 @@
   "build.sh",
   "bundle_zzspell2.json.gz.b64",
   "changes/2.00.json",
+  ".build/trigger",
   "docs/guards.md",
   "reviews/TEMPLATE.json",
   "reviews/2.00.json",
