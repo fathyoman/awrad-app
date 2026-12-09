@@ -13,6 +13,10 @@ python3 tools/patch_index_names.py
 # وبيرفض يكمّل إلا لو الناتج fc29a300 بالظبط. زرار «مقامات الأولياء» في صفحة الأدوات
 # (سطر 2062) بيفضل مكانه زي ما هو.
 python3 tools/patch_sufi_cards.py
+# محاذاة نصوص مربعات الورد اليومي يمين: قرار فتحي، تليجرام 82271981، 9 ديسمبر 2026، 3:20 ص:
+# «النصوص اللي جوه المربعات في الورد اليومي تبقى محاذاة يمين بدل النص أو الشمال». الباتش بيقلب
+# إعلان واحد في قالب الورد (.card .name) من center لـright، وبيرفض يكمّل إلا لو الناتج c2655ad3.
+python3 tools/patch_wird_align.py
 
 # the parts directories were a carrier attempt that cannot reproduce the file (one line of
 # the page is 1.4 MB, so a part cannot always end at a line break). They must never ship.

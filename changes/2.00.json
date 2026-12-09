@@ -36,6 +36,7 @@
   "app/src/main/java/com/fathyoman/awrad/ToolsActivity.java",
   "tools/patch_index_names.py",
   "tools/patch_sufi_cards.py",
+  "tools/patch_wird_align.py",
   "unpack.py",
   "tools/prune_jawahir_mn36.py"
  ],
