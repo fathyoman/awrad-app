@@ -46,16 +46,29 @@ def rows(menu):
                 yield c
 
 
+# the drawer's own lettering fonts live in assets/menufonts; assets/fonts is kept as a
+# fallback for a pack that ships them the other way (build.sh used to warn and skip).
+FONT_DIRS = ('menufonts', 'fonts', 'tools/fonts')
+# Banners.java:627 draws the shipped row plates with these two; a drawn banner has to use
+# the same lettering so a replaced row does not change typeface.
+FONT_NAMES = ('jazeera_bold.otf', 'boutros.ttf', 'yyyy.ttf', 'iii.ttf', 'mmm.ttf')
+
+
 def pick_font(assets):
     from PIL import ImageFont
-    for name in ('yyyy.ttf', 'iii.ttf', 'mmm.ttf'):
-        p = os.path.join(assets, 'fonts', name)
-        if os.path.isfile(p):
-            return p, ImageFont.truetype(p, 10)
-    for f in sorted(os.listdir(os.path.join(assets, 'fonts'))):
-        if f.endswith(('.ttf', '.otf')):
-            p = os.path.join(assets, 'fonts', f)
-            return p, ImageFont.truetype(p, 10)
+    for d in FONT_DIRS:
+        for name in FONT_NAMES:
+            p = os.path.join(assets, d, name)
+            if os.path.isfile(p):
+                return p, ImageFont.truetype(p, 10)
+    for d in FONT_DIRS:
+        folder = os.path.join(assets, d)
+        if not os.path.isdir(folder):
+            continue
+        for f in sorted(os.listdir(folder)):
+            if f.endswith(('.ttf', '.otf')):
+                p = os.path.join(folder, f)
+                return p, ImageFont.truetype(p, 10)
     return None, None
 
 
@@ -114,7 +127,7 @@ def main(argv=None):
     titles = (load(os.path.join(A, 'titles.json'), {}) or {}).get('pages') or {}
     font_path, _ = pick_font(A)
     if not font_path:
-        print('make_row_banners: no font under assets/fonts - nothing drawn')
+        print('make_row_banners: no font under %s - nothing drawn' % ', '.join(FONT_DIRS))
         return 2
 
     lines = []
