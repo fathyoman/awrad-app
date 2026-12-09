@@ -1,0 +1,907 @@
+لة ~1 يوم)
+  function mansionFromMoon(jd){
+    var ph=moonPhase(jd);
+    // من المحاق: المنزلة تتحرك ~1/يوم — تقريب من الاقتران
+    var idx=Math.floor(ph.elong/ (360/28)) % 28;
+    return MANSIONS[idx];
+  }
+  function zodiacFromLon(lon){
+    var i=Math.floor(((lon%360)+360)%360 / 30);
+    var deg=((lon%360)+360)%360 - i*30;
+    return {sign:ZOD[i], deg:deg};
+  }
+  function planetaryHour(date, lat, lon){
+    // تقدير شروق/غروب تقريبي
+    var y=date.getFullYear(), m=date.getMonth()+1, d=date.getDate();
+    var jd0=julianDay(y,m,d,12);
+    var dec=23.44*Math.sin((360/365)*(jd0-2451545+10)*Math.PI/180*Math.PI/180? (2*Math.PI/365)*(jd0-2451545+10) : 0);
+    // simpler day length
+    var dayLen=12; // hours default; better formula:
+    var phi=lat*Math.PI/180;
+    var delta=23.44*Math.sin(2*Math.PI*(284+ (function(y,m,d){var N=Math.floor(275*m/9)-(m>2&&(y%4===0?1:2))+d-30;return N;})(y,m,d))/365)*Math.PI/180;
+    var cosH=-Math.tan(phi)*Math.tan(delta*Math.PI/180);
+    cosH=Math.max(-1,Math.min(1,cosH));
+    var H=Math.acos(cosH)*180/Math.PI/15; // half day length hours from noon
+    var sunrise=12-H, sunset=12+H;
+    var h=date.getHours()+date.getMinutes()/60;
+    var dayIdx=date.getDay(); // 0 sun
+    var ruler0=DAY_RULERS[dayIdx];
+    var startIdx=CHALDEAN.indexOf(ruler0);
+    if(startIdx<0) startIdx=0;
+    var hourIndex, isDay;
+    if(h>=sunrise && h<sunset){
+      isDay=true;
+      var len=(sunset-sunrise)/12;
+      hourIndex=Math.min(11, Math.floor((h-sunrise)/len));
+    } else {
+      isDay=false;
+      var nightStart=h>=sunset?sunset:sunrise-12; // messy
+      // night from sunset to next sunrise
+      var nlen=((24-(sunset-sunrise))/12);
+      var fromSet = h>=sunset ? (h-sunset) : (h+24-sunset);
+      hourIndex=12+Math.min(11, Math.floor(fromSet/nlen));
+    }
+    var planet=CHALDEAN[(startIdx+hourIndex)%7];
+    return {planet:planet, hourIndex:hourIndex+1, isDay:isDay, sunrise:sunrise, sunset:sunset, dayRuler:ruler0};
+  }
+
+  window.awMiqatInit=function(){
+    var sel=document.getElementById('mqCity');
+    if(sel && !sel.options.length){
+      CITIES.forEach(function(c){ var o=document.createElement('option'); o.value=c.id; o.textContent=c.name; sel.appendChild(o); });
+    }
+    var di=document.getElementById('mqDate');
+    var ti=document.getElementById('mqTime');
+    var now=new Date();
+    if(di && !di.value) di.value=now.toISOString().slice(0,10);
+    if(ti && !ti.value) ti.value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  };
+
+  function getMoment(){
+    var cityId=(document.getElementById('mqCity')||{}).value||'cairo';
+    var city=CITIES.filter(function(c){return c.id===cityId;})[0]||CITIES[0];
+    var ds=(document.getElementById('mqDate')||{}).value;
+    var ts=(document.getElementById('mqTime')||{}).value||'12:00';
+    var parts=(ds||'').split('-');
+    var tp=ts.split(':');
+    var y=+parts[0]||new Date().getFullYear();
+    var m=+parts[1]||1, d=+parts[2]||1;
+    var hh=+tp[0]||12, mm=+tp[1]||0;
+    var local=new Date(y,m-1,d,hh,mm,0);
+    var ut=hh-city.tz+mm/60;
+    var jd=julianDay(y,m,d,ut);
+    return {city:city, date:local, jd:jd, y:y,m:m,d:d,hh:hh,mm:mm};
+  }
+
+  window.awMiqatObserve=function(){
+    awMiqatInit();
+    var mo=getMoment();
+    var sun=sunLon(mo.jd);
+    var sz=zodiacFromLon(sun);
+    var ph=moonPhase(mo.jd);
+    var man=mansionFromMoon(mo.jd);
+    var phour=planetaryHour(mo.date, mo.city.lat, mo.city.lon);
+    var dayNames=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    var lightNote=ph.waxing?'نور متزايد — أنسب للبناء والجلب':'نور متناقص — أنسب للدفع والإزالة';
+    var out=document.getElementById('mqOut');
+    if(!out)return;
+    out.innerHTML=
+      '<div class="rounded-2xl border border-indigo-600/40 bg-slate-900/80 p-4 space-y-2 text-sm">'+
+      '<h3 class="text-indigo-200 font-bold text-base">تقرير رصد اللحظة</h3>'+
+      '<p class="text-xs text-slate-400">'+mo.city.name+' · '+dayNames[mo.date.getDay()]+' '+mo.y+'/'+mo.m+'/'+mo.d+' · '+String(mo.hh).padStart(2,'0')+':'+String(mo.mm).padStart(2,'0')+'</p>'+
+      '<div class="grid sm:grid-cols-2 gap-2 mt-2">'+
+      '<div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3"><b class="text-amber-300">الشمس</b><br>~ '+sz.sign+' '+sz.deg.toFixed(1)+'°</div>'+
+      '<div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3"><b class="text-sky-300">القمر</b><br>إضاءة ~ '+(ph.illum*100).toFixed(0)+'% · '+(ph.waxing?'متزايد':'متناقص')+'</div>'+
+      '<div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3"><b class="text-violet-300">المنزلة</b><br>'+man.n+'. '+man.name+' · '+man.nature+'</div>'+
+      '<div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3"><b class="text-emerald-300">ساعة كوكبية</b><br>'+phour.planet+' (ساعة '+phour.hourIndex+(phour.isDay?' نهار':' ليل')+') · حاكم اليوم: '+phour.dayRuler+'</div>'+
+      '</div>'+
+      '<p class="text-amber-100/90 mt-2">'+lightNote+'</p>'+
+      '<p class="text-[11px] text-slate-500">للمنازل السعيدة يُرجَّح الجلب؛ وللنحسة أو النور المتناقص يُرجَّح الدفع. راجع جدول المنازل للتفاصيل.</p>'+
+      '</div>';
+  };
+
+  window.awMiqatElect=function(){
+    awMiqatInit();
+    var work=(document.getElementById('mqWork')||{}).value||'jalb';
+    var mo=getMoment();
+    var ph=moonPhase(mo.jd);
+    var man=mansionFromMoon(mo.jd);
+    var phour=planetaryHour(mo.date, mo.city.lat, mo.city.lon);
+    var score=50;
+    var notes=[];
+    // قواعد مبسطة من الموسوعة
+    if(work==='jalb'||work==='tijara'||work==='safar'){
+      if(ph.waxing){ score+=8; notes.push('+ نور متزايد يناسب البناء والجلب'); }
+      else { score-=6; notes.push('− نور متناقص يضعف البدايات'); }
+      if(man.nature.indexOf('سعد')>=0){ score+=10; notes.push('+ منزلة سعدية'); }
+      else if(man.nature.indexOf('نحس')>=0){ score-=8; notes.push('− منزلة تميل للنحس'); }
+      if(phour.planet==='المشتري'||phour.planet==='الزهرة'){ score+=10; notes.push('+ ساعة سعد ('+phour.planet+')'); }
+      if(phour.planet==='زحل'||phour.planet==='المريخ'){ score-=4; notes.push('− ساعة '+phour.planet+' أقل ملاءمة للجلب'); }
+    } else if(work==='daf'){
+      if(!ph.waxing){ score+=8; notes.push('+ نور متناقص يناسب الإزالة والدفع'); }
+      else { score-=4; notes.push('− نور متزايد أضعف للدفع'); }
+      if(man.nature.indexOf('نحس')>=0||man.nature.indexOf('ممتزج')>=0){ score+=6; notes.push('+ المنزلة تدعم الدفع'); }
+      if(phour.planet==='المريخ'||phour.planet==='زحل'){ score+=6; notes.push('+ ساعة '+phour.planet+' للدفع'); }
+      if(phour.planet==='المشتري'){ score+=8; notes.push('+ المشتري يصلح للنوعين (دفع/جلب)'); }
+    } else { // thabit
+      if(phour.planet==='زحل'||phour.planet==='الشمس'){ score+=8; notes.push('+ ساعة تثبيت'); }
+      if(!ph.waxing){ score+=3; notes.push('+ طور مناسب للتثبيت'); }
+    }
+    score=Math.max(0,Math.min(100,score));
+    var label=score>=80?'ممتازة':score>=60?'جيدة':score>=45?'مقبولة':'ضعيفة';
+    var out=document.getElementById('mqOut');
+    if(!out)return;
+    out.innerHTML=
+      '<div class="rounded-2xl border border-emerald-600/40 bg-slate-900/80 p-4 space-y-2 text-sm">'+
+      '<h3 class="text-emerald-200 font-bold">انتخاب العمل — النتيجة</h3>'+
+      '<p>القوة: <b class="text-2xl text-emerald-300">'+score+'</b> / 100 — <span class="text-amber-200">'+label+'</span></p>'+
+      '<p class="text-xs text-slate-400">'+mo.city.name+' · '+man.name+' · ساعة '+phour.planet+'</p>'+
+      '<ul class="text-xs text-slate-300 space-y-1 list-disc list-inside">'+notes.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ul>'+
+      '<p class="text-[11px] text-slate-500 mt-2">ابدأ من ٥٠ ثم تُعدَّل وفق النور والمنزلة والساعة. للحكم الدقيق (راجع/شرف/احتراق) استخدم إفيزيميريس كاملة.</p>'+
+      '</div>';
+  };
+
+  window.awMiqatMansions=function(){
+    var out=document.getElementById('mqOut');
+    if(!out)return;
+    out.innerHTML='<div class="rounded-2xl border border-slate-700 bg-slate-900/80 p-4"><h3 class="text-slate-200 font-bold mb-2">منازل القمر الثمانية والعشرون</h3><div class="space-y-1 text-xs">'+
+      MANSIONS.map(function(m){return '<div class="flex gap-2 border-b border-slate-800/80 py-1"><span class="text-indigo-300 w-6">'+m.n+'</span><span class="text-slate-200 font-bold w-28">'+m.name+'</span><span class="text-slate-400 flex-1">'+m.nature+' · '+m.use+'</span></div>';}).join('')+
+      '</div></div>';
+  };
+})();
+</script>
+<div id="awSessionBar"><div class="inner">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <strong style="color:#6ee7b7">جلسة حية</strong>
+    <span id="awSessionProgress" style="font-size:.8rem;color:#a9bfae">0/0</span>
+  </div>
+  <div style="height:6px;background:#04140e;border-radius:99px;overflow:hidden;margin-bottom:8px"><div id="awSessionFill" style="height:100%;width:0%;background:linear-gradient(90deg,#059669,#34d399)"></div></div>
+  <div id="awSessionCurrent" style="font-size:.88rem;color:#e8eee4;margin-bottom:8px;line-height:1.55"></div>
+  <div style="display:flex;gap:8px">
+    <button onclick="awSessionInc()" style="flex:1;padding:10px;border:none;border-radius:10px;background:#059669;color:#fff;font-weight:700;cursor:pointer">+1</button>
+    <button onclick="awSessionOpenBC()" style="padding:10px 12px;border:1px solid #0e7490;border-radius:10px;background:#164e63;color:#a5f3fc;cursor:pointer">عداد كبير</button>
+    <button onclick="awSessionSkip()" style="padding:10px 12px;border:1px solid #1b3d2e;border-radius:10px;background:#0f2a1f;color:#d6e0d4;cursor:pointer">تخطي</button>
+    <button onclick="awEndSession()" style="padding:10px 12px;border:1px solid #7f1d1d;border-radius:10px;background:#450a0a;color:#fecaca;cursor:pointer">إنهاء</button>
+  </div>
+</div></div>
+
+    <!-- ============================================================ -->
+    <!-- ==================== القائمة الجانبية ====================== -->
+    <!-- ============================================================ -->
+    
+
+    
+<script>
+(function(){
+  var KEY='aw_idris_pdf_v3';
+  /* محتوى PDF الأسماء الإدريسية + السرياني + الخواص — لا غير */
+  var INTRO='بسم الله الرحمن الرحيم وصلى الله على سيدنا محمد وعلى آله وسلم\n\nالأسماء الإدريسية وخواصها الصحيحة — مع الأسماء بالسرياني.\n\nقال الحسن: فإذا أردت أن تدعو الله التماس المغفرة لجميع الذنوب والخطايا فصم ثلاثة أيام واغتسل والبس ثيابًا جددًا وقم إذا نام كل ذي عين فاخرج إلى فضاء من الأرض فادع الله بهن أربعين مرة فإنهن أربعون اسمًا عدد أيام التوبة ثم سل حاجتك من أمر آخرتك ودنياك.\n\nدعاء الاختتام: اللهم إني أسألك بحق هذه الأسماء الشريفة وشرفها وكرامتها أن تصلي على سيدنا محمد وعلى آل سيدنا محمد أسألك إيمانًا وأمانًا من عقوبات الدنيا والآخرة وأن تحبس عني أبصار الظلمة المريدين بي السوء وأن تصرف قلوبهم عن شر ما يضمرونه إلى خير ما لا يملكه غيرك اللهم هذا الدعاء مني ومنك الإجابة وهذا الجهد مني وعليك التكلان ولا حول ولا قوة إلا بالله العلي العظيم.\n\nدعاء الاستجابة: اللهم يا مفتح الأبواب ويا مسبب الأسباب ويا مقلب القلوب والأبصار ويا دليل المتحيرين ويا غياث المستغيثين ويا مخرج المحزونين أغثني (٥) توكلت عليك يا رب. قضيت فرضيت فوضت أمري إليك يا رزاق يا فتاح يا باسط.';
+  var SYR=[
+    'يَا هَمْرَائِيل وَيَا هَمْرَاكِيل بِحَقِّ شَتْخِيثَا',
+    'يَا إِسْرَافِيل يَا هَمْرَائِيل بِحَقِّ سَمُوطِيثَا',
+    'يَا إِسْرَافِيل بِحَقِّ مَغْرُوش',
+    'يَا أَمْوَاكِيل بِحَقِّ طَهْفَتُون',
+    'يَا تَنْكَفِيل بِحَقِّ خَشْيَنُوذ',
+    'يَا عَطْرَائِيل بِحَقِّ مَتْرَقَب',
+    'يَا رَفَثْمَائِيل بِحَقِّ حَجْطَرْكُو',
+    'يَا دَرْدَائِيل بِحَقِّ هَيْجَر',
+    'يَا أَهْجَمَائِيل بِحَقِّ كَفْكَفْ وَأَرْفَخْشَذْ',
+    'يَا جَبْرَائِيل بِحَقِّ كَهْكَفْ وَمُسْتَطِيع',
+    'يَا حَرُوزَائِيل بِحَقِّ مُسْتَطِيع',
+    'يَا جَبْرَائِيل بِحَقِّ الْخَشْفَفْ',
+    'يَا صَرْفَيَائِيل بِحَقِّ أَبْطَرْزَخَ',
+    'يَا حَرُوزَائِيل بِحَقِّ عَيْطَرْزَخَ',
+    'يَا حَوْلَائِيل بِحَقِّ دَيْنُونَى',
+    'يَا تَنْكَفِيل بِحَقِّ دَنِير',
+    'يَا رَوْيَائِيل بِحَقِّ ضَنُون',
+    'يَا دَرْدَائِيل خَمُونَاع',
+    'يَا مَهْكَائِيل بِحَقِّ فَلْطِيخَ',
+    'يَا أَمْوَاكِيل بِحَقِّ غَنَا كَفَى',
+    'يَا عَزْرَال بِحَقِّ بَزَا أَغِثْنِي',
+    'يَا رَوْيَائِيل بِحَقِّ يَظْفَرْ نَانِي',
+    'يَا لَوْمَائِيل بِحَقِّ طَجِينُوخَ',
+    'يَا تَنْكَفِيل بِحَقِّ حَيّ',
+    'يَا رَوْيَائِيل بِحَقِّ نَصْر',
+    'يَا تَنْكَفِيل بِحَقِّ حَجْرَة',
+    'يَا لَوْمَائِيل بِحَقِّ رَسْنُوس',
+    'يَا عَطْرَايِيل بِحَقِّ طَسْجَنْسَ',
+    'يَا عَطْرَائِيل بِحَقِّ عَطِيرَات',
+    'يَا رَوْيَائِيل بِحَقِّ عَدَمُولَى',
+    'يَا حَوْلَائِيل بِحَقِّ وَاه',
+    'يَا لَوْمَائِيل بِحَقِّ ضَمْنُونَ',
+    'يَا عَطْرَائِيل بِحَقِّ طَاطُوتَ',
+    'يَا رَوْيَائِيل بِحَقِّ طَفَفَعَانَ',
+    'يَا كَلْكَائِيل بِحَقِّ مُنْتَظَر',
+    'يَا رَوْيَائِيل بِحَقِّ أَزَل',
+    'يَا حَرُوزَائِيل بِحَقِّ عَضَاجُو',
+    '',
+    '',
+    ''
+  ];
+  var DEF=[
+    {n:1,name:'سُبْحَانَكَ لَا إِلَهَ إِلَّا أَنْتَ يَا رَبَّ كُلِّ شَيْءٍ وَوَارِثَهُ وَرَازِقَهُ وَرَاحِمَهُ سُبْحَانَكَ',f:'خاصية هذا الاسم الشريف أنّ من كان له عدو - وهو خائف منه، أو ظالم يخشى بطشه - فليقرأ في وجهه هذا الاسم ١٧ مرة؛ فإنّ الله تعالى يغيّر له خاطره، ويبدّل غضبه حلمًا. ومن كان عنده زرع، وأراد أن يزيد الله له في خيره، فعليه أن يقرأه في أركان الحقل الأربعة. ومن أكثر من ذكره رزقه الله القبول، ووسّع رزقه، ونجّاه من الآفات. إن قُرئ إلى كل شيء مدة ثلاثة أيام انكشف له ضمائر الخلق.'},
+    {n:2,name:'يَا إِلَهَ الْآلِهَةِ الرَّفِيعَ جَلَالُهُ يَا إِلَه',f:'خاصية هذا الاسم الشريف أن كثرة ذكره تورث الهيبة والرفعة، ومن ذكره قبل صلاة الفجر - بين السنة والفريضة - خمس عشرة مرة يوميًا رزقه الله تعالى التقوى والهيبة وسعة الرزق. ومن واظب على ذكره خمس عشرة مرة عقب كل صلاة نوّر الله سرّه. ومن واظب على ذكره ألف مرة بعد صلاة العشاء فتح الله عليه أبواب الخير، وبارك له في أمواله وأولاده.'},
+    {n:3,name:'يَا أَللهُ الْمَحْمُودَ فِي كُلِّ فَعَالِهِ يَا أَلله',f:'هذا الاسم من الأسماء العظيمة، والأولياء والعارفون يكثرون من ذكره. رُوي أن من قرأه قبل صلاة الجمعة ألفي مرة قضى الله حاجته، ومن نقشه على خاتم ولبسه في إصبعه الخنصر من اليد اليمنى، وتوجه إلى حاجة فإنها تُقضى بإذن الله تعالى.'},
+    {n:4,name:'يَا رَحْمَنَ كُلِّ شَيْءٍ وَرَاحِمَهُ يَا رَحْمَن',f:'هذا الاسم الشريف جمالي؛ لأنّ الرحمة رقّة تقتضي التفضّل والإحسان. ومن أكثر من ذكره رزقه الله حُسن الخلق، وصار عند الله وجيهًا، وعند الناس خيّرًا.'},
+    {n:5,name:'يَا حَيُّ حِينَ لَا حَيَّ فِي دَيْمُومَةِ مُلْكِهِ وَبَقَائِهِ يَا حَيّ',f:'هذا الاسم الشريف جلالي؛ لأن الحياة الدائمة من صفات الله تعالى وحده. ومن داوم على ذكره أحياه الله حياة طيبة، وشفاه من كل داء، وكان مجاب الدعوة.'},
+    {n:6,name:'يَا قَيُّومُ فَلَا يَفُوتُ شَيْءٌ مِنْ عِلْمِهِ وَلَا يَؤُودُهُ حِفْظُهُ يَا قَيُّوم',f:'هذا الاسم الشريف كماليّ، لا يواظب عليه إلا الكُمَّل من أهل الطريق. ومن واظب على ذكره خمسًا وعشرين مرة يوميًا هوّن الله عليه حفظ ما يريد حفظه. ويُصلح للمسحور والمريض، فمن كتبه على سبع ورقات من سدر كل ورقة ثلاث مرّات، ووضع تلك الورق في ماء، وغلاه واغتسل به - فإن كان مسحورًا بطل سحره، وإن كان مريضًا شفاه الله - بإذنه تعالى. ومن أكثر من ذكره أقام الله ذكره بين العباد، وجعل أمره مطاعًا.'},
+    {n:7,name:'يَا وَاحِدُ الْبَاقِي أَوَّلَ كُلِّ شَيْءٍ وَآخِرَهُ يَا وَاحِد',f:'هذا الاسم جلالي؛ لأن الأحدية والبقاء المطلق من صفات الله تعالى وحده. ومن كان خائفًا من ظالم، وقرأه خمسمائة مرة، ثم توجه إليه - فإنه يتبدّل حاله، ويُقضى له بحقّه. ومن أكثر من ذكره أطال الله عمره.'},
+    {n:8,name:'يَا دَائِمُ فَلَا فَنَاءَ وَلَا زَوَالَ لِمُلْكِهِ وَبَقَائِهِ يَا دَائِم',f:'هذا الاسم الشريف جلاليّ؛ لأنه لا دائم إلا الله تعالى. ورُوي أن من كان في منزلة أو ولاية، وأكثر قراءته، أدام الله عليه منزلته وأعزّه. ومن ذكره كل يوم ثلاثمائة وستين مرة يسّر الله له جميع حوائجه. ومن واظب على ذكره أدام الله الألفة بينه وبين أهله.'},
+    {n:9,name:'يَا صَمَدُ مِنْ غَيْرِ شَبِيهٍ فَلَا شَيْءَ كَمِثْلِهِ يَا صَمَد',f:'من واظب على ذكره، كمّله الله تعالى، وأصلح أحواله، وأوفقه لقضاء حوائج العباد. ومن أراد أن يتوب الله عليه، ويقلع عن المعاصي - فليصم أيام الخميس والجمعة والسبت، وليقرأ هذا الاسم الشريف ألف مرة في كل يوم منها؛ فإن الله تعالى يرزقه التوبة والهدى.... سبحانه فهو التواب الرحيم.'},
+    {n:10,name:'يَا بَارُّ فَلَا شَيْءَ كُفْؤُهُ يُدَانِيهِ وَلَا إِمْكَانَ لِوَصْفِهِ يَا بَارّ',f:'من قرأه كل ليلة ألف مرة فتح الله عليه، ويسّر له أبواب الخير. ومن أكثر من ذكره رزقه الله التقوى وحسن الطاعة. ومن واظب على ذكره رضي الله عنه، وكتب له الرضى في قلوب العباد. ويُصلح ذكره لأرباب الصنائع والحرف.'},
+    {n:11,name:'يَا كَبِيرُ أَنْتَ الَّذِي لَا تَهْتَدِي الْعُقُولُ لِوَصْفِ عَظَمَتِهِ يَا كَبِير',f:'هذا الاسم جلالي، ومن واظب على ذكره رأى عجبًا؛ فله فوائد عظيمة، وأسرار جليلة، منها: أن من كان عليه دين وذكره كل يوم ثلاثمائة وستين مرة (٣٦٠) ليلًا، ومثلها نهارًا - قضى الله دينه، ويسّر رزقه، وجعله من الآمنين. ومن أراد نيل منصب من المناصب العالية، فليقرأه كل يوم ثلاثة آلاف (٣٠٠٠) مرة في مجلس واحد؛ فإنه ينال مطلوبه - بإذن الله تعالى. ولهذا الاسم تأثير عجيب في تفريج الهموم، وكشف الغموم، والشفاء من الأمراض النفسية.'},
+    {n:12,name:'يَا بَارِئَ النُّفُوسِ بِلَا مِثَالٍ خَلَا مِنْ غَيْرِهِ يَا بَارِئ',f:'هذا الاسم الشريف جمالي؛ فمن داوم على ذكره جمّل الله ظاهره وباطنه. ورُوي أن سيدنا أيوب عليه السلام كان يذكره. قال تعالى: ﴿وَأَيُّوبَ إِذْ نَادَىٰ رَبَّهُ أَنِّي مَسَّنِيَ الضُّرُّ وَأَنتَ أَرْحَمُ الرَّاحِمِينَ ۞ فَاسْتَجَبْنَا لَهُ فَكَشَفْنَا مَا بِهِ مِن ضُرٍّ وَآتَيْنَاهُ أَهْلَهُ وَمِثْلَهُم مَّعَهُمْ رَحْمَةً مِّنَّا...﴾ [الأنبياء ٨٣-٨٤]. ويُصلح ذكره لمن كان مريضًا وأعيا الأطباء دواؤه، فإذا ذكره سبعة أيام - في كل يوم ألف مرة - وهو مستقبل القبلة في جلسة واحدة - شفاه الله وعافاه - بإذنه تعالى. ومن أكثر من ذكره لا يصيبه هم ولا غم. وفي المداومة على ذكره شفاء ودواء ورحمة وبركة. وقد جرّبه الكثيرون، فوجدوا له خيرًا كثيرًا.'},
+    {n:13,name:'يَا زَاكِي الطَّاهِرَ مِنْ كُلِّ آفَةٍ بِقُدْسِهِ يَا زَاكِي',f:'هذا الاسم الشريف كمالي، ومن أكثر من ذكره كمّله الله تعالى في دينه، ومكّن له في دنياه، ونجاه من كل بلاء. ومن كان سيء الخلق، كثير المعاصي، فليداوم على ذكره؛ فإنّ الله تعالى يجعل العفة في قلبه، والطهارة في بدنه، وييسّر له أموره. ومن كان كثير الصيام، وجلس في خلوة، وواظب على ذكره سبعة آلاف مرة - قضى الله حوائجه، وأظهر على يديه الكرامات، ورزقه من حيث لا يحتسب.'},
+    {n:14,name:'يَا كَافِي الْمُوَسِّعَ لِمَا خَلَقَ مِنْ عَطَايَا فَضْلِهِ يَا كَافِي',f:'هذا الاسم قطب الأسماء الملكية - كما أن «الله» قطب الأسماء الملكوتية. وهو اسم سريع الإجابة، ويُقرأ لتوسيع الرزق اثني عشر يومًا، كل يوم اثني عشر ألف مرّة... وهو مجرّب صحيح. ومن ذكره في يوم - وهو في خلوة - سبعة آلاف مرة، ثم واظب على قراءته كل يوم ثلاثمائة وستين مرة - كفاه الله شر حوادث الدنيا، ورزقه خيرًا كثيرًا. ومن واظب على ذكره نجّاه الله من أعدائه.'},
+    {n:15,name:'يَا نَقِيًّا مِنْ كُلِّ جَوْرٍ وَلَمْ يَرْضَهُ وَلَمْ يُخَالِطْهُ فَعَالُهُ يَا نَقِيًّا',f:'هذا الاسم الشريف يذكره الرجال الصالحون، وهو اسم سريع الإجابة؛ فمن اشتغل بذكره ليلًا ونهارًا تظهر له أسرار عجيبة وكرامات كثيرة. ولا يقلّ ذكره عن ألفي مرة.'},
+    {n:16,name:'يَا حَنَّانُ أَنْتَ الَّذِي وَسِعْتَ كُلَّ شَيْءٍ رَحْمَةً وَعِلْمًا يَا حَنَّان',f:'هذا الاسم الشريف بذكره تنجلي القلوب، وتنار البصائر، وتطمئن النفوس؛ فإذا ذكره خائف أمّنه الله، وإذا ذكره عاصٍ تاب الله عليه. ومن واظب على ذكره ثلاثمائة وستين مرة رفع الله منزلته، وكساه المهابة، وحبّب فيه العباد. ويُصلح ذكره لمن فاتها قطار الزواج؛ فإن أكثرت من ذكره يسّر الله لها ذلك... بإذنه تعالى.'},
+    {n:17,name:'يَا مَنَّانُ ذَا الْإِحْسَانِ قَدْ عَمَّ كُلَّ الْخَلَائِقِ مَنُّهُ يَا مَنَّان',f:'هذا الاسم جمالي، ومن واظب على ذكره يسّر الله رزقه، وبارك له في ماله وولده، ورزقه العطف على الخلق. ومن ذكره مدّة أربعين يومًا، في كل يوم ألف مرة صباحًا، ومثلها بعد العصر، ومثلها بعد العشاء - رزقه الله علمًا لدنيًا، وأفاض الخيرات والبركات على يديه.'},
+    {n:18,name:'يَا دَيَّانَ الْعِبَادِ كُلٌّ يَقُومُ خَاضِعًا لِرَهْبَتِهِ وَرَغْبَتِهِ يَا دَيَّان',f:'هذا الاسم جلالي، ومن أكثر من ذكره أعزّه الله تعالى، وكان مطاعًا في قومه، ومن اتخذه وردًا فقرأه كل يوم مائة مرة - كتب الله محبته وهيبته في قلوب العباد.'},
+    {n:19,name:'يَا خَالِقَ مَنْ فِي السَّمَوَاتِ وَالْأَرْضِ كُلٌّ إِلَيْهِ مَعَادُهُ يَا خَالِق',f:'هذا الاسم الشريف من خصائصه أن من ذكره في الثلث الأخير من الليل أربعين مرة، فإنّ الله تعالى ينوّر له قلبه، ويبارك له في رزق يومه. ومنها أنه إذا غاب لك شخص - ولا تعرف مكانه - فصُم لله تعالى خمسة أيام، واذكر هذا الاسم خمسة آلاف مرة في اليوم والليلة؛ فإنّ الله تعالى يكشف لك أمره.'},
+    {n:20,name:'يَا رَحِيمَ كُلِّ صَرِيخٍ وَمَكْرُوبٍ وَغِيَاثَهُ وَمَعَاذَهُ يَا رَحِيم',f:'هذا الاسم جلاليّ، ويذكره أرباب الخلوات وأصحاب السلوك. ومن أكثر من ذكره حفظه الله من كل مكروه. ونجا من كل خوف. ويُصلح ذكره لمن وقع في كرب شديد، فيقرأه بهمة ورجاء؛ فإن الله تعالى يكتب له النجاة وكشف الكرب. ومن واظب على ذكره في كل يوم ثلاثمائة وستين مرة، وبعده يصلّي على النبي صلى الله عليه وسلم - فتح الله عليه، وألهمه الحفظ ودقة الفهم.'},
+    {n:21,name:'يَا تَامُّ فَلَا تَصِفُ الْأَلْسُنُ كُلَّ جَلَالِهِ وَمُلْكِهِ وَعِزِّهِ يَا تَامّ',f:'هذا الاسم الشريف كماليّ، وهو يوافق اسمه تعالى (الملك). ورُوي أن سيدنا سليمان عليه السلام كان يذكره فأتمّ الله ملكه، وسخّر له جميع الخلائق لخدمته. وهذا الاسم الشريف يذكره من أراد الكمال في الأمور كلها؛ فالمداومة على ذكره تورث الهيبة والعزّة والرفعة والمجد. ومن أكثر من ذكره، جعل الله البركة في رزقه، وقضى له حوائجه، وكان في أمان الله تعالى. وتصلح قراءته على سبيل الرقية للحفظ من المعاصي.'},
+    {n:22,name:'يَا مُبْدِعَ الْبَدَائِعِ لَمْ يَبْغِ فِي إِنْشَائِهَا عَوْنًا مِنْ خَلْقِهِ يَا مُبْدِع',f:'هذا الاسم الشريف كماليّ، وهو يناسب اسمه تعالى (المبدع) و (القوي)، ومن داوم على ذكره فتح الله عليه بعلوم غيبية، وأورثه نورًا في القلب، وحكمة في العقل. ومن ذكره كل ليلة أربعين مرة، تفجّرت ينابيع الحكمة على لسانه.'},
+    {n:23,name:'يَا عَلَّامَ الْغُيُوبِ فَلَا يَفُوتُ شَيْءٌ مِنْ حِفْظِهِ يَا عَلَّام',f:'هذا الاسم كمالي، ومن واظب على ذكره وهبه الله تعالى حُسن الفهم والحفظ. ومن أراد أن ينكشف له أمر من الأمور الخفيّة فليقرأه في الليل ألفين وخمسمائة مرة (٢٥٠٠) - قبل أن ينام - ثم يقول: (اللهم ببركة هذا الاسم الشريف أرني في ليلتي هذه كذا وكذا) - فإنه يرى ذلك - بإذن الله تعالى. وقد جرّبه الكثيرون في ذلك، فنجح معهم. ومن لم ير له أثرًا فعليه بكثرة الاستغفار والتوبة، حتى ينجلي حجاب قلبه.'},
+    {n:24,name:'يَا حَلِيمُ ذَا الْأَنَاةِ فَلَا يُعَادِلُهُ شَيْءٌ مِنْ خَلْقِهِ يَا حَلِيم',f:'هذا الاسم الشريف جماليّ. ورُوي أن سيدنا إبراهيم عليه السلام كان يذكره، وببركته أعطاه الله تعالى الحلم وحسن الخلق، وأثنى عليه بقوله: ﴿إِنَّ إِبْرَاهِيمَ لَحَلِيمٌ أَوَّاهٌ مُّنِيبٌ﴾ [هود ٧٥]. ومن ذكره في كل يوم ثلاثمائة وستين مرة جمّل الله ظاهره وباطنه. وخاصيته أن من كان غاضبًا وذكره ثمان وثمانين مرة ذهب غضبه، ومن ذكره عن من غضب سكن غضبه. ومن كان جبارًا في طبعه، وأراد أن يجعله حليمًا، فليكثر من ذكره. ومن قرأه على شيء من المأكولات وأطعمه لإنسان أحبه حبًّا شديدًا. وخلوص النيّة للخير سر لصحة العمل.'},
+    {n:25,name:'يَا مُعِيدَ مَا أَفْنَاهُ إِذَا بَرَزَ الْخَلَائِقُ لِدَعْوَتِهِ مِنْ مَخَافَتِهِ يَا مُعِيد',f:'هذا الاسم الشريف يُصلح ذكره لجمع الشمل وردّ الغائب، والخلاص من الشدائد، والأمن من الخوف؛ وذلك بأن يُقرأ قبل صلاة الفجر ثلاثمائة مرة متصلة. ومن خواصه أن من قرأه على مريض على سبيل الرقية إحدى وعشرين مرة - عافاه الله بإذنه تعالى. ومن أكثر من ذكره كان عند الله وجيهًا.'},
+    {n:26,name:'يَا حَمِيدَ الْفِعَالِ ذَا الْمَنِّ عَلَى جَمِيعِ خَلْقِهِ بِلُطْفِهِ يَا حَمِيدَ الْفِعَال',f:'هذا الاسم جماليّ، وله تأثير عجيب في جلب الخيرات واللطف في جميع الحالات، ومن داوم على ذكره كان من واجبه ألا يتركه. قال أحد العارفين: (إنّ للأسماء ملائكة، وهي تتغيّر على مستعملها إذا تركها). ورُوي أنّ من داوم على ذكره حضرت الملائكة مجلسه - حتى يعتادوا الحضور، وفتح الله عليه، وأورثه الغنى... فإن ترك الذكر رجعوا عن مجلسه، وقالوا: لعله في شغل، ودعوا له. فإذا ترك الذكر، وجاءوا إلى مجلسه في وقت آخر فوجده ساكنًا أو نائمًا - سعوا في ضرره معاقبة له. ويُذكر هذا الاسم الشريف بكسر الفاء من كلمة (فِعَال). ومن قرأه ثلاثمائة وستين مرة بعد قوله تعالى: ﴿إِنَّا جَعَلْنَا فِي أَعْنَاقِهِمْ أَغْلَالًا فَهِيَ إِلَى الْأَذْقَانِ فَهُم مُّقْمَحُونَ﴾ ونوى بها قهر أعدائه وتشتيتهم - انهزموا وتشتتوا بإذن الله تعالى. ومن واظب عليه عقب كل فرض ٦٢ فإنه يصير غنيًا بإذن الله.'},
+    {n:27,name:'يَا عَزِيزَ الْغَالِبَ عَلَى أَمْرِهِ فَلَا شَيْءَ يُعَادِلُهُ يَا عَزِيز',f:'هذا الاسم الشريف جلاليّ، ورُوي أن سيدنا يوسف عليه السلام كان يذكره، فصار عزيز مصر، وهو من الأذكار عالية القدر. وخاصيته أن من داوم على ذكره صار عزيزًا في قومه، ورفع الله قدره وأعزّه، ونصره، وآمنه من كل خوف. ومن ذكره عقب كل صلاة خمسين مرة، ثم دعا بهذا الدعاء: (يا دائم العز والبقاء، يا واهب الجود والعطاء، يا ودود، يا ذا العرش المجيد، يا فعّال لما يريد: أنزل علينا مائدة من السماء تكون لنا عيدًا لأوّلنا وآخرنا، وآية منك، وارزقنا، وأنت خير الرازقين) - من واظب على هذا أربعين يومًا - أغناه الله من حيث لا يحتسب. ومن قرأه كل يوم ثلاثمائة وستين مرة نهارًا، ومثلها ليلًا - انعقدت له الرئاسة في قومه. ومن ذكره (١٢٠٢ مرة) على حاجة - قُضيت بإذن الله تعالى. ويُصلح ذكره للحكام وولاة الأمور. وشرط النفع مداومة الذكر.'},
+    {n:28,name:'يَا قَاهِرُ ذَا الْبَطْشِ الشَّدِيدِ أَنْتَ الَّذِي لَا يُطَاقُ انْتِقَامُهُ يَا قَاهِر',f:'هذا الاسم الشريف جلاليّ جماليّ. ومن أكثر من ذكره ألبسه الله تعالى حلّة الجلال والبهاء والمهابة. ومن أراده للانتقام من العدو وإهلاكه فليذكره بالمبالغة فيقول: (يا قهّار...)، ويُصلح ذكره للحكام وولاة الأمور. وهو من الأسماء سريعة الإجابة، وكل من جرّبه وجد له فوائد عظيمة.'},
+    {n:29,name:'يَا قَرِيبَ الْمُتَعَالِي فَوْقَ كُلِّ شَيْءٍ عُلُوَّ ارْتِفَاعِهِ يَا قَرِيب',f:'لإجابة الدعوة. يُذكر صباحًا ومساءً.'},
+    {n:30,name:'يَا مُذِلَّ كُلِّ جَبَّارٍ عَنِيدٍ بِقَهْرِ عَزِيزِ سُلْطَانِهِ يَا مُذِلّ',f:'مع يا قاهر لقهر الظالمين والمتجبرين.'},
+    {n:31,name:'يَا نُورَ كُلِّ شَيْءٍ وَهُدَاهُ أَنْتَ الَّذِي فَلَقَ الظُّلُمَاتِ نُورُهُ يَا نُور',f:'نور القلب والفتوحات والعلوم اللدنية.'},
+    {n:32,name:'يَا عَالِيَ الشَّامِخَ فَوْقَ كُلِّ شَيْءٍ عُلُوَّ ارْتِفَاعِهِ يَا عَالِي',f:'لإجابة الدعاء. يُذكر نهارًا وليلًا.'},
+    {n:33,name:'يَا قُدُّوسُ الطَّاهِرَ مِنْ كُلِّ سُوءٍ فَلَا شَيْءَ يُعَادِلُهُ فِي خَلْقِهِ يَا قُدُّوس',f:'للتوبة وصلاح الحال. يُذكر نهارًا وليلًا.'},
+    {n:34,name:'يَا مُبْدِئَ الْبَرَايَا وَمُعِيدَهَا بَعْدَ فَنَائِهَا بِقُدْرَتِهِ يَا مُبْدِئ',f:'عند بدء كل عمل. وعلى المريض. للحفظ يده على الصدر.'},
+    {n:35,name:'يَا جَلِيلُ الْمُتَكَبِّرَ عَلَى كُلِّ شَيْءٍ فَالْعَدْلُ أَمْرُهُ وَالصِّدْقُ وَعْدُهُ يَا جَلِيل',f:'للعدل والحكم. لا يُترك بعد المداومة.'},
+    {n:36,name:'يَا مَحْمُودُ فَلَا تَبْلُغُ الْأَوْهَامُ كُلَّ ثَنَائِهِ وَمَجْدِهِ يَا مَحْمُود',f:'لقطع الأوصاف الذميمة. يُذكر بوفرة.'},
+    {n:37,name:'يَا كَرِيمَ الْعَفْوِ ذَا الْعَدْلِ أَنْتَ الَّذِي مَلَأَ كُلَّ شَيْءٍ عَدْلُهُ يَا كَرِيم',f:'للعفو والرزق. للمحبوس ظلمًا يُكثر منه أيامًا.'},
+    {n:38,name:'يَا عَظِيمُ ذَا الثَّنَاءِ الْفَاخِرِ وَالْعِزِّ وَالْمَجْدِ وَالْكِبْرِيَاءِ فَلَا يَذِلُّ عِزُّهُ يَا عَظِيم',f:'للعظمة والشرف. يُذكر معه: يا قريب المجيب.'},
+    {n:39,name:'يَا عَجِيبَ الصَّنَائِعِ فَلَا تَنْطِقُ الْأَلْسُنُ بِكُلِّ آلَائِهِ وَثَنَائِهِ وَنَعْمَائِهِ يَا عَجِيب',f:'للتأمل في آلاء الله وكثرة الشكر.'},
+    {n:40,name:'يَا غِيَاثِي عِنْدَ كُلِّ كُرْبَةٍ وَمُجِيبِي عِنْدَ كُلِّ دَعْوَةٍ وَمَعَاذِي عِنْدَ كُلِّ شِدَّةٍ وَيَا رَجَائِي حِينَ تَنْقَطِعُ حِيلَتِي يَا غِيَاثِي',f:'عند الكرب والشدة وانقطاع الحيلة. يُختم بدعاء الاختتام من المقدّمة.'}
+  ]
+  function load(){try{var s=localStorage.getItem(KEY);if(s){var j=JSON.parse(s);if(j&&j.names&&j.names.length)return j;}}catch(e){}return{intro:INTRO,names:DEF.map(function(x,i){return{n:x.n,name:x.name,f:x.f,syr:SYR[i]||''};})};}
+  function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+  window.awIdrisData=load();
+  window.awIdrisEditMode=false;
+  window.awIdrisRender=function(){
+    var d=window.awIdrisData||load();
+    var intro=document.getElementById('idrisIntro');
+    var out=document.getElementById('idrisOut');
+    if(!out)return;
+    if(intro){
+      if(window.awIdrisEditMode){
+        intro.innerHTML='<textarea id="idrisIntroTa" class="w-full min-h-[120px] rounded-xl bg-slate-950 border border-slate-700 p-2 text-sm text-slate-200">'+String(d.intro||INTRO).replace(/</g,'&lt;')+'</textarea>';
+      }else{
+        intro.innerHTML='<div class="whitespace-pre-wrap text-slate-300 text-sm leading-7">'+String(d.intro||INTRO).replace(/</g,'&lt;')+'</div>';
+      }
+    }
+    var h='';
+    (d.names||[]).forEach(function(it,i){
+      var nm=it.name||'', ff=it.f||'', sy=it.syr||SYR[i]||'';
+      if(window.awIdrisEditMode){
+        h+='<div class="rounded-2xl border border-slate-700 bg-slate-900/80 p-3 space-y-2"><div class="text-cyan-300 font-bold text-sm">الاسم '+it.n+'</div>';
+        h+='<textarea data-i="'+i+'" data-k="name" class="idris-ta w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-sm leading-7">'+nm.replace(/</g,'&lt;')+'</textarea>';
+        h+='<textarea data-i="'+i+'" data-k="syr" class="idris-ta w-full rounded-lg bg-slate-950 border border-cyan-900 p-2 text-xs text-cyan-200">'+sy.replace(/</g,'&lt;')+'</textarea>';
+        h+='<textarea data-i="'+i+'" data-k="f" class="idris-ta w-full rounded-lg bg-slate-950 border border-slate-700 p-2 text-xs text-slate-300">'+ff.replace(/</g,'&lt;')+'</textarea></div>';
+      }else{
+        h+='<div class="rounded-2xl border border-cyan-800/40 bg-gradient-to-b from-cyan-950/20 to-slate-950 p-3 space-y-2">';
+        h+='<div class="flex items-center justify-between gap-2"><span class="text-cyan-300 font-extrabold text-sm">'+it.n+'</span>';
+        h+='<button type="button" onclick=\'navigator.clipboard&&navigator.clipboard.writeText('+JSON.stringify(nm+'\\n'+sy)+')\' class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 text-slate-300">نسخ</button></div>';
+        h+='<p class="text-slate-100 leading-8 text-[0.98rem]" style="font-family:Amiri,serif">'+nm.replace(/</g,'&lt;')+'</p>';
+        if(sy) h+='<p class="text-cyan-200/90 text-xs leading-6 border-t border-slate-800 pt-2">'+sy.replace(/</g,'&lt;')+'</p>';
+        if(ff) h+='<p class="text-slate-400 text-xs leading-6 bg-slate-950/50 rounded-lg p-2">'+ff.replace(/</g,'&lt;')+'</p>';
+        h+='</div>';
+      }
+    });
+    out.innerHTML=h||'<p class="text-slate-500 text-sm">لا بيانات</p>';
+  };
+  window.awIdrisEditToggle=function(on){
+    if(typeof on==='boolean') window.awIdrisEditMode=on;
+    else window.awIdrisEditMode=!window.awIdrisEditMode;
+    var bar=document.getElementById('idrisEditBar');
+    if(bar) bar.classList.toggle('hidden',!window.awIdrisEditMode);
+    if(window.awIdrisEditMode){/* keep */}
+    else {/* no-op */}
+    window.awIdrisRender();
+  };
+  window.awIdrisSave=function(){
+    var d=window.awIdrisData||load();
+    var ta=document.getElementById('idrisIntroTa');
+    if(ta) d.intro=ta.value;
+    document.querySelectorAll('#idrisOut .idris-ta').forEach(function(el){
+      var i=+el.getAttribute('data-i'), k=el.getAttribute('data-k');
+      if(d.names[i]) d.names[i][k]=el.value;
+    });
+    window.awIdrisData=d; save(d);
+    window.awIdrisEditMode=false;
+    var bar=document.getElementById('idrisEditBar'); if(bar) bar.classList.add('hidden');
+    window.awIdrisRender();
+    if(typeof showToast==='function') showToast('تم حفظ الأسماء الإدريسية');
+  };
+  window.awIdrisReset=function(){
+    try{localStorage.removeItem(KEY);}catch(e){}
+    window.awIdrisData={intro:INTRO,names:DEF.map(function(x,i){return{n:x.n,name:x.name,f:x.f,syr:SYR[i]||''};})};
+    window.awIdrisEditMode=false;
+    var bar=document.getElementById('idrisEditBar'); if(bar) bar.classList.add('hidden');
+    window.awIdrisRender();
+    if(typeof showToast==='function') showToast('تمت الاستعادة');
+  };
+  document.addEventListener('DOMContentLoaded',function(){ try{window.awIdrisRender();}catch(e){} });
+  // عند فتح التبويب
+  var _st=window.switchTab;
+  if(typeof _st==='function'){
+    window.switchTab=function(t){
+      var r=_st.apply(this,arguments);
+      if(t==='idris') try{window.awIdrisRender();}catch(e){}
+      return r;
+    };
+  }
+})();
+</script>
+
+    <!-- قرآن standalone -->
+    <div id="quranView" class="hidden view-anim px-3 pb-24">
+            <!-- مربعات المستخدم القابلة للتعديل -->
+            <div class="aw-extra-wrap mb-4" data-aw-extra="quran">
+              <div id="awExtra_quran" class="space-y-2"></div>
+            </div>
+
+      <div class="mb-3 flex items-center justify-between">
+        <h2 class="font-bold text-emerald-300 text-lg">📖 القرآن الكريم</h2>
+        <button type="button" onclick="switchTab('dhikr')" class="text-xs text-slate-400">الرئيسية</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">الفاتحة · الدخان · الرحمن · الحديد · يس · الفتح · ق · الصافات · الرعد</p>
+      <div id="quranOut" class="min-h-[40vh]"></div>
+    </div>
+    <!-- رقية standalone -->
+
+        
+        <div id="sidebarOverlay" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-[60] hidden" onclick="closeSidebar()"></div>
+    <aside id="sidebar" class="fixed top-0 right-0 h-full w-[88%] max-w-sm bg-slate-900 border-l border-slate-800 z-[61] transform translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between p-4 border-b border-slate-800">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">📿</div>
+                <div>
+                    <p class="font-bold text-emerald-300 text-sm">القائمة الجانبية</p>
+                    <p class="text-[11px] text-slate-400">تنقّل سريع وإدارة الأوراد</p>
+                </div>
+            </div>
+            <button onclick="closeSidebar()" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 active:scale-95 transition"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4 space-y-6">
+            <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-2 tracking-wide">التنقل</p>
+                <div class="space-y-1.5">
+                    <button onclick="sidebarGo('planetary')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><i class="fa-solid fa-moon text-emerald-400"></i> حكم يومية</button>
+                    <button onclick="sidebarGo('wird')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><i class="fa-solid fa-calendar-check text-emerald-400"></i> وردي اليومي</button>
+                    <button onclick="sidebarGo('dhikr')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><i class="fa-solid fa-book-open text-emerald-400"></i> الأذكار والتسبيح</button>
+                    <button onclick="awOpenTool('awShowJournal')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><i class="fa-solid fa-pen-nib text-emerald-400"></i> المفكرة الروحانية</button>
+                    <button onclick="awOpenTool('awShowHifz')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><i class="fa-solid fa-book-quran text-emerald-400"></i> خطة حفظ القرآن</button>
+                    <button onclick="sidebarGoEso('quran')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-900/40 border border-emerald-700/50 hover:bg-emerald-900/60 text-slate-200 text-sm transition text-right"><i class="fa-solid fa-book-quran text-emerald-400"></i> القرآن الكريم</button>
+                    <button onclick="switchTab('tawqifi'); closeSidebar();" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-cyan-900/50 border border-cyan-500/60 hover:bg-cyan-900/70 text-cyan-100 text-sm transition text-right font-bold"><i class="fa-solid fa-calculator text-cyan-300 text-sm w-5 text-center"></i> حساب القرآن التوقيفي</button>
+                    <button onclick="sidebarGo('plus')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-900/40 border border-emerald-700/50 hover:bg-emerald-900/60 text-slate-200 text-sm font-bold transition active:scale-95"><span>🕋</span> مواعيد الصلاة واتجاه القبلة</button>
+                </div>
+            </div>
+            <div>
+                <p class="text-[11px] font-bold text-slate-500 mb-2 tracking-wide">أدوات وتطوير التطبيق</p>
+                <div class="space-y-1.5">
+                    <button onclick="awOpenTool('awShowLibrary')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📚</span> مكتبة الأوراد</button>
+                    <button onclick="awOpenTool('awShowFavorites')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>⭐</span> المفضلة</button>
+                    <button onclick="awOpenTool('awExportMenu')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📤</span> تصدير وحفظ</button>
+                    <button onclick="awOpenTool('awShowRecite')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-30 12 12)"/></svg> وضع التسميع</button>
+                    <button onclick="awOpenTool('awShowPrayerTimes')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🕌</span> مواقيت الصلاة</button>
+                    <button onclick="awOpenTool('awShowSufi')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🤲</span> سلاسل التصوف</button>
+                    <button onclick="AwBridge.openMaqamat()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📍</span> مقامات الأولياء</button>
+                    <button onclick="awOpenTool('awShowTalismanHistory')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📜</span> تاريخ الطلاسم</button>
+                    <button onclick="awOpenTool('awShowTasbihPlus')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📿</span> مسبحة بالاهتزاز</button>
+                    <button onclick="awOpenTool('awShowCircle')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>👥</span> حلقة جماعية</button>
+                    <button onclick="awOpenTool('awShowWirdCard')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🖼️</span> بطاقة ورد اليوم</button>
+                    <button onclick="awOpenTool('awShowHijriCal')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🌙</span> التقويم الهجري</button>
+                    <button onclick="awOpenTool('awShowSituations')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🧭</span> أذكار حسب الحالة</button>
+                    <button onclick="awOpenTool('awShowHeatmap')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🗓️</span> خريطة الالتزام</button>
+                    <button onclick="awOpenTool('awShowGratitude')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🙏</span> دفتر الامتنان</button>
+                    <button onclick="awOpenTool('awShowSRS')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🧠</span> المراجعة الذكية</button>
+                    <button onclick="awOpenTool('awShowLinks')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🔗</span> خواطر مترابطة</button>
+                    <button onclick="awOpenTool('awShowTags')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🏷️</span> الوسوم والفلاتر</button>
+                    <button onclick="awOpenTool('awShowHomeArrange')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🖐️</span> ترتيب الرئيسية</button>
+                    <button onclick="try{closeSidebar()}catch(e){};openAwCmd2()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🔎</span> بحث شامل Ctrl+K</button>
+                    <button onclick="awOpenTool('awShowStacking')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>⛓️</span> ربط العادات</button>
+                    <button onclick="awOpenTool('awShowXP')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🎮</span> النقاط والمستويات</button>
+                    <button onclick="awOpenTool('awShowChallenge')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🏁</span> تحدي الأسبوع</button>
+                    <button onclick="awOpenTool('awShowWrapped')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🎁</span> ملخصك كصورة</button>
+                    <button onclick="awOpenTool('awShowRhythm')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>⏰</span> إيقاعك الأفضل</button>
+                    <button onclick="awOpenTool('awShowWord')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📖</span> كلمة اليوم واختبار</button>
+                    <button onclick="awOpenTool('awShowMushafMap')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🗺️</span> خريطة المصحف</button>
+                    <button onclick="awOpenTool('awShowKhalwa')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🕯️</span> خلوة الأربعين</button>
+                    <button onclick="awOpenTool('awShowBusy')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🌧️</span> وضع الانشغال</button>
+                    <button onclick="awOpenTool('awShowShareWeek')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>📤</span> شارك أسبوعك</button>
+                    <button onclick="awGoSqwafq()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-800/50 border border-slate-800 hover:bg-slate-800 text-slate-200 text-sm transition text-right"><span>🔢</span> الأبجد والأوفاق</button>
+                </div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <p id="sidebarWirdsTitle" class="text-[11px] font-bold text-slate-500 tracking-wide">الأوراد اليومية</p>
+                    <button onclick="openAddWirdModal()" class="text-[11px] px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition active:scale-95"><i class="fa-solid fa-plus"></i> إضافة</button>
+                </div>
+                <div id="sidebarWirds" class="space-y-1.5"></div>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <p class="text-[11px] font-bold text-slate-500 tracking-wide">أقسام الأذكار</p>
+                    <button onclick="openAddSectionModal(); closeSidebar();" class="text-[11px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-bold transition active:scale-95"><i class="fa-solid fa-folder-plus"></i> قسم</button>
+                </div>
+                <div id="sidebarSections" class="space-y-1.5"></div>
+            </div>
+        </div>
+        <div class="p-4 border-t border-slate-800 space-y-2">
+            <button onclick="openAddWirdModal()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition active:scale-95"><i class="fa-solid fa-plus ml-1"></i> إضافة ورد جديد</button>
+            <div class="flex gap-2">
+                <button onclick="openWirdHistory()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition active:scale-95"><i class="fa-solid fa-clock-rotate-left ml-1"></i> السجل</button>
+                <button onclick="awOpenSettings()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-bold transition active:scale-95"><i class="fa-solid fa-gear ml-1"></i> الإعدادات</button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ============================================================ -->
+    <!-- ================ مودال إضافة ورد جديد (رئيسي) ============== -->
+    <!-- ============================================================ -->
+    <div id="addWirdModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[70] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-fade-in">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-emerald-400"><i class="fa-solid fa-calendar-plus ml-1"></i> إضافة ورد جديد</h3>
+                <button onclick="closeAddWirdModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">اسم الورد</label>
+                    <input type="text" id="newWirdName" maxlength="80" placeholder="مثال: قراءة صفحة من القرآن" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none" autocomplete="off">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">العدد المطلوب</label>
+                    <input type="number" id="newWirdTarget" min="1" max="100000" value="1" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">ملاحظة (اختياري)</label>
+                    <input type="text" id="newWirdNote" maxlength="120" placeholder="مثال: بعد صلاة الفجر" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none" autocomplete="off">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">التكرار</label>
+                    <div class="flex flex-wrap gap-2 mb-2">
+                      <label class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border cursor-pointer bg-emerald-900/40 border-emerald-600 text-emerald-200">
+                        <input type="radio" name="newWirdRepeat" value="daily" checked class="accent-emerald-500" onchange="document.getElementById('newWirdDaysWrap').classList.add('hidden')"> كل يوم
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border cursor-pointer bg-slate-800 border-slate-600 text-slate-200">
+                        <input type="radio" name="newWirdRepeat" value="days" class="accent-emerald-500" onchange="document.getElementById('newWirdDaysWrap').classList.remove('hidden')"> يوم محدد من الأسبوع
+                      </label>
+                    </div>
+                    <div id="newWirdDaysWrap" class="hidden flex flex-wrap gap-1.5">
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="0"> الأحد</label>
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="1"> الإثنين</label>
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="2"> الثلاثاء</label>
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="3"> الأربعاء</label>
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="4"> الخميس</label>
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="5"> الجمعة</label>
+                      <label class="text-[11px] px-2 py-1 rounded-lg border border-slate-600 bg-slate-950 text-slate-200 cursor-pointer"><input type="checkbox" class="newWirdDay accent-emerald-500 ml-1" value="6"> السبت</label>
+                    </div>
+                    <p class="text-[10px] text-slate-500 mt-1">إن اخترت أيامًا محددة يظهر الورد في تلك الأيام فقط وليس يوميًا.</p>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="handleAddWirdSubmit()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-medium shadow-md transition">حفظ الورد</button>
+                    <button type="button" onclick="closeAddWirdModal()" class="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl font-medium transition">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== مودال إضافة / تعديل ذكر ===== -->
+    <div id="dhikrModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl relative animate-fade-in">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-800 pb-3">
+                <h3 id="modalTitle" class="text-lg font-bold text-emerald-400">إضافة ذكر جديد</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form id="dhikrForm" class="space-y-4">
+                <input type="hidden" id="editSectionId" value="main">
+                <input type="hidden" id="editIndex" value="-1">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">نص الدعاء / الذكر</label>
+                    <div class="flex flex-wrap gap-1 mb-1.5 items-center">
+                        <button type="button" onclick="dhikrFmt('bold')" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">B</button>
+                        <button type="button" onclick="dhikrFontStep(-0.1)" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 text-xs">أ−</button>
+                        <span id="dhikrFontLabel" class="text-[10px] text-slate-400 w-9 text-center">115%</span>
+                        <button type="button" onclick="dhikrFontStep(0.1)" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 text-xs">أ+</button>
+                        <label class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 text-xs cursor-pointer">🎨
+                          <input type="color" id="dhikrColor" value="#e8eee4" class="sr-only" onchange="dhikrApplyPreview()">
+                        </label>
+                        <select id="dhikrAlign" onchange="dhikrApplyPreview()" class="bg-slate-800 border border-slate-600 rounded-lg text-xs text-slate-200 px-1.5 py-1">
+                          <option value="right">يمين</option>
+                          <option value="center">وسط</option>
+                          <option value="left">يسار</option>
+                        </select>
+                    </div>
+                    <textarea id="dhikrText" oninput="dhikrApplyPreview()" rows="3" placeholder="اكتب الذكر هنا..." class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none font-amiri text-lg leading-relaxed"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">صورة مرفقة (اختياري)</label>
+                    <input type="file" id="dhikrImage" accept="image/*" class="aw-file-hidden">
+                    <div id="dhikrImagePreview" class="hidden mt-2"><img class="max-h-36 rounded-lg border border-slate-700 object-contain" alt=""></div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">عدد التسبيحات المطلوبة</label>
+                    <input type="number" id="dhikrTarget" min="1" max="100000" value="33" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">تكرار الذكر</label>
+                    <select id="dhikrFreq" onchange="awFreqToggle('dhikr')" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100">
+                        <option value="daily">يومي</option>
+                        <option value="weekly">يوم واحد في الأسبوع</option>
+                    </select>
+                    <select id="dhikrFreqDay" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 mt-2 hidden"><option value="0">الأحد</option><option value="1">الإثنين</option><option value="2">الثلاثاء</option><option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option></select>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="handleFormSubmit()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-medium shadow-md transition">حفظ الذكر</button>
+                    <button type="button" onclick="closeModal()" class="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl font-medium transition">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== مودال إضافة قسم ===== -->
+    <div id="sectionModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 max-w-md w-full shadow-2xl relative animate-fade-in">
+            <div class="flex justify-between items-center mb-5 border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-emerald-400">إضافة قسم جديد</h3>
+                <button onclick="closeSectionModal()" class="text-slate-400 hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">اسم القسم</label>
+                    <input type="text" id="sectionName" maxlength="60" placeholder="مثال: أذكار الصباح والمساء" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none" autocomplete="off">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">صورة القسم (اختياري)</label>
+                    <input type="file" id="sectionImage" accept="image/*" class="w-full text-xs text-slate-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white file:text-xs">
+                    <div id="sectionImagePreview" class="hidden mt-2"><img class="max-h-24 rounded-lg border border-slate-700" alt=""></div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">حجم خط الأذكار</label>
+                        <select id="sectionFontSize" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm text-slate-100">
+                            <option value="1">عادي</option>
+                            <option value="1.15">كبير</option>
+                            <option value="1.3" selected>أكبر</option>
+                            <option value="1.5">كبير جداً</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">لون الخط</label>
+                        <input type="color" id="sectionFontColor" value="#e8eee4" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl cursor-pointer">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500"><i class="fa-solid fa-circle-info ml-1"></i> يمكن لاحقاً ضبط كل ذكر على حدة من شاشة الإضافة.</p>
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="handleAddSection()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-medium shadow-md transition">إضافة القسم</button>
+                    <button type="button" onclick="closeSectionModal()" class="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl font-medium transition">إلغاء</button>
+                </div>
+</form>
+        </div>
+    </div>
+
+    <!-- ===== إشعار ===== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 border border-emerald-500/40 text-emerald-300 px-4 py-2.5 rounded-xl shadow-xl z-[80] flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg" class="text-sm font-medium">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ======= قالب تطبيق الورد اليومي (يُحمَّل في iframe) ======= -->
+    <!-- ============================================================ -->
+    <script type="text/template" id="wirdAppTemplate">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متابعة الورد اليومي</title>
+<style>
+  :root{
+    --bg-grad:linear-gradient(180deg,#f0fdfa 0%,#f8fafc 60%);
+    --bg-solid:#f8fafc; --card:#fff; --text:#0f2a1f; --text-muted:#6f8f7c;
+    --text-faint:#a9bfae; --primary:#0f766e; --primary-light:#f0fdfa;
+    --primary-soft:#ccfbf1; --primary-border:#5eead4; --border:#e8eee4;
+    --danger:#ef4444; --success:#10b981; --shadow:0 1px 3px rgba(7,28,20,.07);
+    --shadow-lg:0 10px 25px rgba(15,118,110,.18); --wird-scale:1;
+  }
+  [data-theme="dark"]{
+    --bg-grad:linear-gradient(180deg,#04140e 0%,#071c14 60%);
+    --bg-solid:#04140e; --card:#0f2a1f; --text:#f1f5f9; --text-muted:#a9bfae;
+    --text-faint:#6f8f7c; --primary:#2dd4bf; --primary-light:#0f2e2a;
+    --primary-soft:#115e59; --primary-border:#14b8a6; --border:#1b3d2e;
+    --shadow:0 1px 3px rgba(0,0,0,.35); --shadow-lg:0 10px 25px rgba(45,212,191,.15);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg-grad);background-attachment:fixed;color:var(--text);min-height:100vh;padding-bottom:230px;transition:background .3s,color .3s}
+  .app{max-width:none;margin:0 auto;padding:10px 16px}
+  .header{margin-bottom:18px}
+  .title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+  .title-row h1{font-size:22px;color:var(--primary);font-weight:800}
+  .icon-btn{background:var(--card);border:1.5px solid var(--border);border-radius:12px;width:40px;height:40px;font-size:17px;cursor:pointer;display:grid;place-items:center;color:var(--text);transition:.2s}
+  .icon-btn:active{transform:scale(.92)}
+  .dates{font-size:13px;color:var(--text-muted);text-align:center;line-height:1.7}
+  .dates .hijri{color:var(--primary);font-weight:600}
+  .progress-section{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow)}
+  .progress-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px}
+  .progress-header .pct{color:var(--primary);font-size:15px}
+  .progress-bar{height:10px;background:var(--border);border-radius:20px;overflow:hidden}
+  .progress-fill{height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#0f766e,#2dd4bf);transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px rgba(45,212,191,.5)}
+  .quick-stats{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13px}
+  .streak{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#92400e;padding:7px 14px;border-radius:20px;font-weight:700;white-space:nowrap}
+  [data-theme="dark"] .streak{background:linear-gradient(135deg,#78350f,#92400e);color:#fde68a}
+  .quote{color:var(--text-muted);font-size:12.5px;line-height:1.5;font-style:italic;text-align:left;flex:1}
+  /* v5: الشريط العلوي والبحث محذوفان بطلبه */
+  .title-row{display:none!important}
+  .search-bar{display:none!important}
+  .week-view{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px}
+  .day-dot{background:var(--card);border-radius:10px;padding:7px 2px;text-align:center;font-size:12px;color:var(--text-faint);border:1.5px solid var(--border);transition:.2s;min-width:0;overflow:hidden}
+  .day-dot.active{background:var(--primary-soft);border-color:var(--primary-border);color:var(--primary);font-weight:700}
+  .day-dot.today{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+  .day-dot .num{font-weight:700;font-size:13px;display:block;margin-top:2px}
+  .search-bar{margin:18px 0 12px}
+  .search-bar input{width:100%;padding:12px 16px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);font-family:inherit;font-size:14px;color:var(--text);outline:none;transition:.2s}
+  .search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-light)}
+  /* بطاقات الأوراد — قريبة من بطاقات الأذكار + أزرار باردة */
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:0;
+    margin-bottom:16px;
+    box-shadow:0 10px 28px rgba(7,28,20,.08);
+    overflow:hidden;
+    position:relative;
+    transition:border-color .2s ease, box-shadow .2s ease, transform .15s ease;
+  }
+  .card:active{transform:scale(.985)}
+  .card:hover{border-color:rgba(34,211,238,.4);box-shadow:0 14px 32px rgba(8,145,178,.12)}
+  .card.done{opacity:.8;border-color:rgba(34,211,238,.35)}
+  .card.done .name{color:#0e7490}
+  [data-theme="dark"] .card.done .name{color:#67e8f9}
+  .card.selected{border-color:#22d3ee!important;box-shadow:0 0 0 2px rgba(34,211,238,.28),0 12px 30px rgba(8,145,178,.16)}
+  .card.selected::before{
+    content:"◉ مربوطة بالسبحة";
+    position:absolute;top:8px;left:10px;font-size:12px;font-weight:800;
+    color:#04392d;background:#a5f3fc;border:1px solid #22d3ee;
+    padding:3px 9px;border-radius:999px;z-index:2
+  }
+  [data-theme="dark"] .card{
+    background:linear-gradient(160deg,#071c14 0%,#04140e 100%);
+    border-color:#0f2a1f;
+    box-shadow:0 12px 32px rgba(0,0,0,.28);
+  }
+  [data-theme="dark"] .card.selected{border-color:#22d3ee!important;box-shadow:0 0 0 2px rgba(34,211,238,.32),0 0 28px rgba(8,145,178,.18)}
+  [data-theme="dark"] .card.selected::before{color:#ecfeff;background:#0e7490;border-color:#67e8f9}
+  .card.removing{opacity:0;transform:translateX(-50px) scale(.94)}
+  .card-inner{display:flex;flex-direction:column}
+  .card-top{display:flex;gap:12px;padding:16px 16px 10px;align-items:flex-start}
+  .box{width:44px;height:44px;border-radius:14px;border:2px solid #1b3d2e;display:grid;place-items:center;font-size:18px;font-weight:700;color:transparent;transition:.2s;background:#071c14;cursor:pointer;font-family:inherit;padding:0;flex:0 0 auto;margin-top:2px}
+  .box.checked{background:linear-gradient(145deg,#0e7490,#155e75);border-color:#22d3ee;color:#ecfeff;box-shadow:0 8px 20px rgba(8,145,178,.35)}
+  .box:active{transform:scale(.9)}
+  .ord-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto}
+  .ord-num{width:44px;height:28px;border-radius:8px;border:1.5px solid #1b3d2e;background:#071c14;color:var(--primary);font-weight:800;font-size:13px;text-align:center;font-family:inherit;padding:0;margin:0;direction:ltr}
+  .ord-num:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+  .note-badge.aw-long-text{display:block;max-height:7.5em;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;position:relative;z-index:0}
+  .card .actions{position:relative;z-index:3}
+  .card .mini-btn[data-act="del"]{color:#dc2626;border-color:#fecaca;background:#fef2f2;min-width:54px;min-height:54px;font-size:19px}
+  .card .mini-btn[data-act="del"]:active{background:#fee2e2;color:#b91c1c}
+  [data-theme="dark"] .card .mini-btn[data-act="del"]{color:#fda4af;border-color:#9f1239;background:#450a0a}
+  [data-theme="dark"] .card .mini-btn[data-act="del"]:active{background:#7f1d1d;color:#fff}
+  .card-body{min-width:0;flex:1}
+  .name{font-size:calc(16.8px * var(--wird-scale));font-weight:800;margin-bottom:10px;cursor:pointer;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--text)}
+  .name:active{opacity:.6}
+  .day-tag{display:inline-block;font-size:12px;font-weight:700;color:#0891b2;background:rgba(8,145,178,.12);border:1px solid rgba(34,211,238,.35);padding:2px 8px;border-radius:999px;margin-inline-start:4px;vertical-align:middle}
+  [data-theme="dark"] .day-tag{color:#67e8f9;background:rgba(8,145,178,.18);border-color:rgba(34,211,238,.3)}
+  .note-badge{font-size:calc(12.5px * var(--wird-scale));color:var(--text-muted);display:block;margin-top:8px;font-weight:400;line-height:1.6;background:rgba(7,28,20,.04);border-radius:12px;padding:8px 11px;border:1px dashed var(--border)}
+  [data-theme="dark"] .note-badge{background:rgba(4,20,14,.45);border-color:#1b3d2e}
+  .counter-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+  .counter{display:flex;align-items:center;gap:6px;background:rgba(7,28,20,.04);border:1.5px solid #1b3d2e;border-radius:14px;padding:5px 8px}
+  [data-theme="dark"] .counter{background:#04140e;border-color:#0f2a1f}
+  .cbtn{width:34px;height:34px;border-radius:11px;border:1px solid #1b3d2e;background:#071c14;color:#67e8f9;font-size:18px;font-weight:800;cursor:pointer;line-height:1;display:grid;place-items:center;box-shadow:none}
+  .cbtn:active{background:#164e63;transform:scale(.92)}
+  .count{width:56px;text-align:center;border:none;background:transparent;font-family:inherit;font-size:calc(18px * var(--wird-scale));font-weight:900;color:#0891b2;-moz-appearance:textfield;outline:none}
+  [data-theme="dark"] .count{color:#67e8f9}
+  .count::-webkit-outer-spin-button,.count::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .unit{font-size:12px;color:var(--text-faint);font-weight:700}
+  .target-pill{font-size:12px;font-weight:800;color:#0e7490;background:rgba(8,145,178,.1);border:1px solid rgba(34,211,238,.3);padding:5px 11px;border-radius:999px}
+  [data-theme="dark"] .target-pill{color:#a5f3fc;background:rgba(8,145,178,.15);border-color:rgba(34,211,238,.28)}
+  .card-progress{height:4px;background:rgba(148,163,184,.25);width:100%}
+  [data-theme="dark"] .card-progress{background:#0f2a1f}
+  .card-progress > i{display:block;height:100%;background:linear-gradient(90deg,#0891b2,#22d3ee);width:0%;transition:width .35s ease}
+  .card.done .card-progress > i{width:100%!important}
+/* بطاقات الورد اليومي بنفس شكل بطاقات مسابح الأذكار (الأزرار كما هي) — الألوان تتبع السمة الفعالة */
+.card{border-radius:16px!important}
+.card .card-top{padding:20px 20px 12px}
+.card .name{font-family:"Traditional Arabic","Noto Naskh Arabic","Times New Roman",serif;font-weight:500;font-size:calc(20px * var(--wird-scale,1));line-height:1.9;color:var(--text)}
+.card .box{border-color:var(--border);background:var(--card)}
+.card .box.checked{background:linear-gradient(145deg,#059669,#047857);border-color:#10b981;box-shadow:0 8px 20px rgba(16,185,129,.35)}
+.card .box{width:58px;height:58px;font-size:28px;border-radius:50%}
+.card .ord-num{border-color:var(--border);background:var(--card);color:var(--primary)}
+.card .counter{border-color:var(--border)}
+.card .cbtn{border-color:var(--border);background:var(--card);color:var(--primary)}
+.card .cbtn:active{background:var(--primary-soft)}
+[data-theme="dark"] .card{background:#071c14!important;border:1px solid #0f2a1f!important;box-shadow:0 0 20px rgba(16,185,129,.15)!important}
+[data-theme="dark"] .card.done{opacity:1;border-color:rgba(16,185,129,.5)!important;box-shadow:0 0 25px rgba(16,185,129,.35)!important}
+[data-theme="dark"] .card:hover{border-color:#0f2a1f!important}
+[data-theme="dark"] .card.done:hover{border-color:rgba(16,185,129,.5)!important}
+[data-theme="dark"] .card.selected{border-color:#10b981!important;box-shadow:0 0 0 2px rgba(16,185,129,.3),0 0 28px rgba(16,185,129,.2)!important}
+[data-theme="dark"] .card .name{color:#e8eee4}
+[data-theme="dark"] .card.done .name{color:#6ee7b7}
+[data-theme="dark"] .card .box{border-color:#0f2a1f;background:#04140e}
+[data-theme="dark"] .card .ord-num{border-color:#0f2a1f;background:#04140e;color:#a9bfae}
+[data-theme="dark"] .card .counter{background:#04140e;border-color:#0f2a1f}
+[data-theme="dark"] .card .cbtn{border-color:#0f2a1f;background:#071c14;color:#6ee7b7}
+[data-theme="dark"] .card .cbtn:active{background:#064e3b}
+[data-theme="dark"] .card .count{color:#f1f5f9}
+[data-theme="dark"] .card .target-pill,[data-theme="dark"] .card .day-tag{color:#a9bfae;background:#0f2a1f;border-color:#0f2a1f}
+[data-theme="dark"] .card .actions{border-top:1px solid rgba(15,42,31,.6)}
+[data-theme="dark"] .card .card-progress{background:#0f2a1f}
+[data-theme="dark"] .card .card-progress>i{background:#10b981}
+[data-theme="dark"] .card .note-badge{background:#04140e;border-color:#0f2a1f;color:#a9bfae}
+.card .card-top{flex-direction:column;gap:0;padding:16px 18px 6px;align-items:stretch}
+.card .ord-wrap{flex-direction:row-reverse;justify-content:space-between;align-items:center;width:100%;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.card .ord-wrap .box{width:48px;height:48px;border-radius:999px;font-size:22px;margin-top:0}
+.card .ord-wrap .ord-num{width:54px;height:26px;border-radius:999px;font-size:12px}
+[data-theme="dark"] .card .ord-wrap{border-bottom-color:rgba(15,42,31,.8)}
+[data-theme="dark"] .card .ord-wrap .ord-num{background:#0f2a1f;border-color:#0f2a1f;color:#a9bfae}
+.card .name{text-align:center;font-family:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif;font-size:calc(22px * var(--wird-scale,1));line-height:2;padding:14px 4px 6px;margin-bottom:6px}
+.card .counter-row{justify-content:center}
+.card .note-badge{text-align:right}
+.card .actions{padding:12px 14px 16px}
+/* v9: النص المضاف كبير وواضح مثل صفحة الأذكار، والأيقونات والأزرار كما هي */
+/* batch-e1: larger check circle + larger bottom icons, no arrows/complete-btn */
+.card .name{font-size:calc(18px * var(--wird-scale,1));line-height:1.8;padding:8px 4px 4px}
+.card .note-badge.aw-long-text{font-family:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif!important;font-size:calc(21px * var(--wird-scale,1))!important;line-height:2.15!important;max-height:none!important;overflow:visible!important;text-align:right!important;color:var(--text)!important;background:transparent!important;border:none!important;padding:8px 2px!important;margin-top:8px!important;white-space:pre-wrap}
+
+  .card .note-badge.aw-long-text.aw-text-edit{max-height:none;outline:none;-webkit-tap-highlight-color:transparent;cursor:text;user-select:text;-webkit-user-select:text}
+  .card .note-badge.aw-long-text.aw-text-edit:empty:before{content:attr(data-ph);opacity:.5}
+  .aw-te-resetline{text-align:center;margin-top:2px}
+  .aw-te-resetline button{background:none;border:none;color:var(--text);opacity:.55;font-family:inherit;font-size:12px;padding:6px 10px;min-height:32px;text-decoration:underline;cursor:pointer}
+  .actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--border);background:transparent}
+  [data-theme="dark"] .actions{border-top-color:#0f2a1f}
+  .complete-btn{background:linear-gradient(135deg,#0e7490,#155e75);border:1px solid #22d3ee;color:#ecfeff;font-family:inherit;font-size:13px;font-weight:800;padding:10px 16px;border-radius:14px;cursor:pointer;white-space:nowrap;transition:.15s;box-shadow:0 6px 16px rgba(8,145,178,.28)}
+  .complete-btn:active{filter:brightness(1.08);transform:scale(.94)}
+  .mini-btn{background:var(--card);border:1.5px solid var(--border);color:var(--text-muted);font-size:19px;cursor:pointer;padding:12px 14px;border-radius:14px;line-height:1;min-width:54px;min-height:54px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+  .mini-btn:active{background:var(--primary-soft);color:var(--text);border-color:var(--primary-border);transform:scale(.94)}
+  .mini-btn:disabled{opacity:.3;pointer-events:none}
+  .move-btns{display:flex;flex-direction:row;gap:6px}
+  .move-btns .mini-btn{font-size:13px;padding:10px 14px;min-width:46px;color:var(--primary);border-color:var(--primary-border)}
+  [data-theme="dark"] .mini-btn{background:#071c14;border-color:#1b3d2e;color:#a9bfae}
+  [data-theme="dark"] .mini-btn:active{background:#0f2a1f;color:#e8eee4;border-color:#2c5a45}
+  [data-theme="dark"] .move-btns .mini-btn{color:#67e8f9;border-color:#155e75}
+
+  /* 1.421 (فتحي): العدادات الثلاثة في صف واحد، وكل الأيقونات جنب بعض تحت في نفس المربع */
+  .aw-saved{position:absolute;top:8px;left:10px;z-index:6;pointer-events:none;background:#15803d;color:#fff;font-size:13px;font-weight:800;padding:3px 10px;border-radius:10px;opacity:0}
+  .aw-saved.show{animation:awSavedK 2.4s ease forwards}
+  @keyframes awSavedK{0%{opacity:0;transform:translateY(-4px)}10%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+  /* 1.421: الكروت خارج الشاشة لا تُرسم ولا تُقاس (نصوص طويلة كثيرة) */
+  #todayList .card{content-visibility:auto;contain-intrinsic-size:auto 340px}
+  .mchip-row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:6px;margin-top:8px;direction:rtl}
+  .mchip-row .mchip{flex:1 1 0;min-width:0;max-width:110px}
+  .card .actions,.actions{flex-wrap:nowrap;gap:6px;padding-left:8px;padding-right:8px}
+  .card .actions .mini-btn,.actions .mini-btn{flex:1 1 0;min-width:0;max-width:72px;padding:12px 4px;text-align:center}
+  .card .mini-btn[data-act="del"]{min-width:0;min-height:0}
+  .lifetime-box{background:var(--card);border-radius:18px;padding:16px;margin:18px 0 24px;box-shadow:var(--shadow);border:1.5px solid var(--primary-border)}
+  .lifetime-box h3{font-size:15px;font-weight:800;color:var(--primary);margin-bottom:4px}
+  .lifetime-box .lt-sub{font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.5}
+  .lifetime-list{list-style:none;max-height:320px;overflow-y:auto}
+  .lifetime-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--border);font-size:calc(13.5px * var(--wird-scale));line-height:1.5}
+  .lifetime-list li:last-child{border-bottom:none}
+  .lifetime-list .lt-name{color:var(--text);font-weight:600;flex:1;text-align:right;word-break:break-word}
+  .lifetime-list .lt-cnt{color:var(--primary);font-weight:800;white-space:nowrap;background:var(--primary-soft);padding:3px 10px;border-radius:999px;font-size:13px}
+  
+.lifetime-empty{color:var(--text-faint);font-size:13px;text-align:center;padding:12px 0}
+  .month-prog-box{background:var(--card);border-radius:18px;padding:16px;margin:18px 0 24px;box-shadow:var(--shadow);border:1.5px solid #f59e0b55}
+  .month-prog-box h3{font-size:15px;font-weight:800;color:#f59e0b;margin-bottom:4px}
+  .month-prog-box .mp-sub{font-size:12px;color:var(--text-muted);margin-bottom:12px;line-height:1.55}
+  .month-prog-table{width:100%;border-collapse:collapse;font-size:calc(12.5px * var(--wird-scale));table-layout:fixed}
+  .month-prog-table th{background:var(--primary-soft);color:var(--primary);font-weight:800;padding:8px 4px;border-bottom:2px solid var(--primary-border);text-align:center;font-size:12px}
+  .month-prog-table td{padding:8px 4px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle;word-break:break-word}
+  .month-prog-table td.mp-name{text-align:right;font-weight:700;color:var(--text);font-size:12.5px}
+  .month-prog-table input.mp-inp{width:100%;max-width:72px;text-align:center;border:1.5px solid var(--border);border-radius:8px;background:var(--bg-solid);color:var(--text);font-weight:800;font-size:13px;padding:5px 2px;font-family:inherit}
+  .month-prog-table input.mp-inp:focus{outline:none;border-color:var(--primary)}
+  .mchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:3px 6px;border-radius:10px;border:1.5px solid;line-height:1.25;cursor:default}
+  .mchip small{font-size:12px;font-weight:700;opacity:.85}
+  .mchip b{font-size:12.5px;font-weight:900;direction:ltr}
+  .mp-red{color:#ef4444!important;background:#fef2f2!important;border-color:#fca5a5!important}
+  .mp-yellow{color:#d97706!important;background:#fffbeb!important;border-color:#fcd34d!important}
+  .mp-green{color:#059669!important;background:#ecfdf5!important;border-color:#6ee7b7!important}
+  [data-theme="dark"] .mp-red{color:#fca5a5!important;background:#450a0a!important;border-color:#991b1b!important}
+  [data-theme="dark"] .mp-yellow{color:#fcd34d!important;background:#451a03!important;border-color:#b45309!important}
+  [data-theme="dark"] .mp-green{color:#6ee7b7!important;background:#022c22!important;border-color:#059669!important}
+  .mp-tgt{color:#d97706!important;font-weight:800}
+  [data-theme="dark"] .mp-tgt{color:#fcd34d!important}
+  .mp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:flex-end}
+  .mp-actions button{border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .mp-actions button.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+  .add-btn{width:100%;padding:13px;border-radius:14px;border:2px dashed var(--primary-border);background:var(--card);color:var(--primary);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+  .add-btn:active{background:var(--primary-light)}
+  .toggle-done{width:100%;background:transparent;border:none;color:var(--primary);font-family:inherit;font-size:13.5px;font-weight:600;padding:10px;margin-top:2px;cursor:pointer;text-decoration:underline;text-underline-offset:5px;display:none}
+  .empty-today{text-align:center;background:var(--card);border-radius:16px;padding:36px 18px;box-shadow:var(--shadow)}
+  .empty-today .big{font-size:42px;margin-bottom:10px}
+  .empty-today p{color:var(--text-muted);font-size:14.5px;line-height:1.8}
+  .bottom-bar{position:static;padding:12px 16px 20px 16px;margin-top:14px;display:flex;justify-content:center;gap:10px}
+  .main-btn{background:var(--primary);color:#fff;border:none;border-radius:14px;padding:14px 24px;font-family:inherit;font-size:15px;font-weight:700;box-shadow:var(--shadow-lg);cursor:pointer;flex:1;max-width:340px}
+  .main-btn.secondary{background:var(--card);color:var(--primary);flex:0 0 auto;padding:14px 18px;border:1.5px solid var(--border)}
+  .main-btn:active{transform:scale(.98)}
+  .page{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg-solid);z-index:100;overflow-y:auto;overflow-x:hidden;transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);padding:20px 16px 50px}
+  .page.open{transform:translateY(0)}
+  .page-inner{max-width:640px;margin:0 auto}
+  .page-head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .back{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:9px 14px;font-family:inherit;font-size:14px;font-weight:600;color:var(--primary);cursor:pointer}
+  .page-head h2{font-size:19px;color:var(--primary);font-weight:800}
+  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
+  
+.hijri-line{display:block;margin-top:4px;color:#a9bfae;font-size:0.82em;font-weight:500}
+.period-stats{margin:18px 0 24px;padding-top:8px;border-top:1px solid #1b3d2e}
+.pstat-section-title{font-weight:800;color:#e8eee4;margin:8px 0 12px;font-size:1rem}
+.pstat-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.pstat-grid{grid-template-columns:1fr 1fr 1fr}}
+.pstat{background:#071c14;border:1px solid #1b3d2e;border-radius:14px;padding:12px 14px}
+.pstat-arch{opacity:0.95;border-style:dashed}
+.pstat-t{font-weight:700;color:#38bdf8;margin-bottom:4px;font-size:0.95rem}
+.pstat-sub{color:#6f8f7c;font-size:0.75rem;margin-bottom:8px}
+.pstat-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:0.85rem;color:#a9bfae}
+.pstat-row b{color:#e8eee4;font-size:0.95rem}
+.pstat-detail-title{margin-top:10px;padding-top:8px;border-top:1px solid #0f2a1f;color:#a9bfae;font-size:0.8rem;font-weight:600}
+.pstat-items{list-style:none;padding:0;margin:6px 0 0}
+.pstat-items li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #0f2a1f;font-size:0.82rem}
+.pstat-items .pn{color:#d6e0d4;text-align:right;flex:1}
+.pstat-items .pc{color:#34d399;font-weight:700;white-space:nowrap}
+.pstat-empty{color:#6f8f7c;font-size:0.8rem;padding:6px 0}
+.pstat-archive-title{margin:18px 0 10px;font-weight:800;color:#fbbf24;font-size:0.95rem}
+
+.stat{background:var(--card);border-radius:14px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:18px;color:var(--primary)}
+  .stat span{font-size:12px;color:var(--text-muted)}
+  .calendar{background:var(--card);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow);overflow:hidden}
+  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .cal-head button{background:var(--bg-solid);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--primary);font-size:15px;font-family:inherit}
+  .cal-head .month-label{font-weight:700;color:var(--text);font-size:14px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cal-day-label{font-size:12px;color:var(--text-faint);text-align:center;padding:4px 0;font-weight:600;min-width:0;overflow:hidden}
+  .cal-day{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:12px;color:var(--text-muted);cursor:default;background:var(--bg-solid);transition:.15s;position:relative;min-width:0;overflow:hidden}
+  .cal-day.empty{background:transparent}
+  .cal-day.has{background:var(--primary-soft);color:var(--primary);font-weight:700}
+  .cal-day.full{background:var(--primary);color:#fff;font-weight:700}
+  .cal-day.today{outline:2px solid var(--primary);outline-offset:-2px}
+  .day-card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .day-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+  .day-title{font-size:14px;font-weight:700;color:var(--text)}
+  .badge{background:var(--primary-soft);color:var(--primary);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px}
+  .day-items{list-style:none}
+  .day-items li{display:flex;justify-content:space-between;align-items:center;font-size:calc(14px * var(--wird-scale));padding:6px 0;color:var(--text-muted);line-height:1.6}
+  .day-items li .ok{color:var(--success);font-weight:700;margin-inline-end:6px}
+  .day-items li .cnt{font-size:12px;font-weight:700;color:var(--primary);background:var(--primary-light);padding:2px 9px;border-radius:20px}
+  .empty{text-align:center;color:var(--text-faint);font-size:15px;padding:50px 20px}
+  .sheet{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:150;opacity:0;pointer-events:none;transition:opacity .25s;display:flex;align-items:flex-end;justify-content:center}
+  .sheet.open{opacity:1;pointer-events:auto}
+  .sheet-content{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:640px;padding:20px 20px 30px;transform:translateY(100%);transition:transform .3s;max-height:85vh;overflow-y:auto}
+  .sheet.open .sheet-content{transform:translateY(0)}
+  .sheet-handle{width:40px;height:4px;background:var(--border);border-radius:10px;margin:0 auto 16px}
+  .sheet-title{font-size:18px;font-weight:800;color:var(--primary);margin-bottom:16px}
+  .sheet-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+  .sheet-item:last-child{border-bottom:none}
+  .sheet-item .label{font-size:14.5px;font-weight:600;color:var(--text)}
+  .sheet-item .sub{font-size:12px;color:var(--text-muted);margin-top:2px}
+  .switch{position:relative;width:48px;height:26px;background:var(--border);border-radius:20px;cursor:pointer;transition:.2s;border:none}
+  .switch.on{background:var(--primary)}
+  .switch::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+  .switch.on::after{right:auto;left:3px}
+  .sheet-btn{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg-solid);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+  .sheet-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .sheet-btn.danger{color:var(--danger);border-color:#fecaca}
+  .sheet-btn:active{transform:scale(.98)}
+  .toast{position:fixed;bottom:90px;right:50%;transform:translate(50%,100px);background:#0f2a1f;color:#fff;padding:12px 20px;border-radius:12px;font-size:14px;font-weight:600;z-index:200;box-shadow:0 10px 25px rgba(0,0,0,.25);display:flex;align-items:center;gap:12px;opacity:0;transition:.3s cubic-bezier(.4,0,.2,1);pointer-events:none;max-width:90vw}
+  .toast.show{opacity:1;transform:translate(50%,0);pointer-events:auto}
+  .confetti-container{position:fixed;top:0;left:0;right:0;bottom:0;
