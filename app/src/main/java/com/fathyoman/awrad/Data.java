@@ -3125,6 +3125,148 @@ public final class Data {
         }
     }
 
+    /** 2.01 (Fathy 81926932 + 81942485): صفحة نصها أقل من كده بتتحسب ناقصة في التشخيص. */
+    public static final int SHORT_PAGE_CHARS = 80;
+
+    /**
+     * 2.01 (Fathy 81926932 + 81942485): «محتوى الصفحات» بقى تشخيص فعلي. بيرجّع قايمة مشاكل،
+     * كل واحدة {kind, page, label, note, open}، مرتّبة زي ما فتحي طلب:
+     * notext (صفحة بلا نص) / norow (صفحة بلا صف في الدرج) / missingpage (صف بيشاور على صفحة
+     * مش موجودة) / short (نصها أقل من الحد) / orphantitle (مدخل في titles.json من غير صفحة).
+     * open = الصفحة موجودة، يعني السطر ينفع يتفتح.
+     */
+    public static JSONArray pageDiagnostics() {
+        JSONArray out = new JSONArray();
+        try {
+            JSONArray ids = pageIds();
+            java.util.Set<String> have = new java.util.HashSet<>();
+            java.util.List<String> noRow = new java.util.ArrayList<>();
+            java.util.List<String> shortOnes = new java.util.ArrayList<>();
+            java.util.List<String> emptyOnes = new java.util.ArrayList<>();
+            for (int i = 0; i < ids.length(); i++) {
+                String id = ids.optString(i);
+                if (id.length() == 0) {
+                    continue;
+                }
+                have.add(id);
+                int chars = pageCharCount(id);
+                if (chars == 0) {
+                    emptyOnes.add(id);
+                } else if (chars < SHORT_PAGE_CHARS || shortVsOriginal(id, chars) > 0) {
+                    shortOnes.add(id);
+                }
+                if (referrersToPage(id, new java.util.ArrayList<String>()).isEmpty()) {
+                    noRow.add(id);
+                }
+            }
+            for (String id : emptyOnes) {
+                out.put(diag("notext", id, pageTitle(id), "مفيش فيها أي نص", true));
+            }
+            for (String id : noRow) {
+                out.put(diag("norow", id, pageTitle(id), "مفيش صف في الدرج بيفتحها", true));
+            }
+            JSONArray miss = rowsWithMissingPage();
+            for (int i = 0; i < miss.length(); i++) {
+                JSONObject o = miss.optJSONObject(i);
+                if (o == null) {
+                    continue;
+                }
+                String pg = o.optString("page");
+                String lbl = o.optString("label");
+                out.put(diag("missingpage", pg, lbl, "الصف «" + lbl + "» بيفتح صفحة مش موجودة: " + pg,
+                        false));
+            }
+            for (String id : shortOnes) {
+                int chars = pageCharCount(id);
+                int orig = shortVsOriginal(id, chars);
+                out.put(diag("short", id, pageTitle(id),
+                        orig > 0
+                                ? "نصها " + chars + " حرف من " + orig + " (أقل من العُشر)"
+                                : "نصها " + chars + " حرف بس",
+                        true));
+            }
+            JSONObject tp = titles().optJSONObject("pages");
+            if (tp != null) {
+                Iterator<String> it = tp.keys();
+                while (it.hasNext()) {
+                    String id = it.next();
+                    if (!have.contains(id) && !isDeletedPage(id)) {
+                        out.put(diag("orphantitle", id, tp.optString(id),
+                                "عنوان في titles.json من غير صفحة: " + id, false));
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return out;
+    }
+
+    /**
+     * نص الصفحة اتقصّ لأقل من عُشره؟ بيرجّع طول الأصل لما آه (نفس شرط PageActivity اللي
+     * بيطلّع شريط «يبدو ناقصًا»)، و0 لما لأ. أقصر من الحد الثابت بيتحسب بره الدالة دي.
+     */
+    private static int shortVsOriginal(String pageId, int chars) {
+        try {
+            JSONArray tx = page(pageId).optJSONArray("texts");
+            int orig = 0;
+            for (int i = 0; tx != null && i < tx.length(); i++) {
+                orig += originalText(pageId, i).length();
+            }
+            if (orig >= 300 && chars < orig / 10) {
+                return orig;
+            }
+        } catch (Throwable ignored) {
+        }
+        return 0;
+    }
+
+    private static JSONObject diag(String kind, String page, String label, String note,
+            boolean open) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("kind", kind);
+            o.put("page", page == null ? "" : page);
+            o.put("label", label == null || label.length() == 0 ? (page == null ? "" : page) : label);
+            o.put("note", note);
+            o.put("open", open && pageExists(page));
+        } catch (Throwable ignored) {
+        }
+        return o;
+    }
+
+    /** عنوان النوع اللي بيتكتب فوق كل مجموعة في شاشة «محتوى الصفحات». */
+    public static String diagKindLabel(String kind) {
+        if ("notext".equals(kind)) {
+            return "صفحة بلا نص";
+        }
+        if ("norow".equals(kind)) {
+            return "صفحة بلا صف في الدرج";
+        }
+        if ("missingpage".equals(kind)) {
+            return "صف بيشاور على صفحة مش موجودة";
+        }
+        if ("short".equals(kind)) {
+            return "صفحة نصها أقل من حد معين";
+        }
+        if ("orphantitle".equals(kind)) {
+            return "مدخل في titles.json من غير صفحة";
+        }
+        return kind;
+    }
+
+    public static boolean pageExists(String id) {
+        if (id == null || id.length() == 0) {
+            return false;
+        }
+        JSONArray ids = pageIds();
+        for (int i = 0; i < ids.length(); i++) {
+            if (id.equals(ids.optString(i))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static JSONArray rowsWithMissingPage() {
         JSONArray out = new JSONArray();
         java.util.Set<String> have = new java.util.HashSet<>();

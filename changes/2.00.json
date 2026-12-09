@@ -21,7 +21,6 @@
   "changes/2.00.json",
   "docs/guards.md",
   "reviews/TEMPLATE.json",
-  "reviews/2.00.json",
   "src_bundle.json",
   "tools/content_inventory.py",
   "tools/counts_1498.json",
@@ -46,19 +45,7 @@
   "app/src/main/java/com/fathyoman/awrad/StarFab.java",
   "app/src/main/java/com/fathyoman/awrad/MenuActivity.java",
   "app/src/main/java/com/fathyoman/awrad/LibraryActivity.java",
-  ".github/workflows/build-200.yml",
-  "tools/patch_admin_web.py",
-  "app/src/main/assets/books_catalog.json",
-  "app/src/main/assets/tools/spell_page.js",
-  "app/src/main/assets/awliya/cov.js",
-  "app/src/main/assets/awliya/g/g18.js",
-  "app/src/main/assets/awliya/g/g53.js",
-  "app/src/main/assets/awliya/g/gT1.js",
-  "app/src/main/assets/relics/relics.json",
-  "app/src/main/assets/gharib/aa18.json",
-  "app/src/main/assets/text/mn04/s0.txt",
-  "app/src/main/assets/awliya/credits.html",
-  ".github/workflows/publish-200.yml"
+  "app/src/main/java/com/fathyoman/awrad/ContentAdminActivity.java"
  ],
  "removals": [
   "tools/jawahir.html",
@@ -72,12 +59,9 @@
   "text/mw25/*",
   "text/mw27/*",
   "text/mw28/*",
-  "text/mn36/*",
-  "tools/index.html",
-  "tools/spell_page.js",
-  "* -> *"
+  "text/mn36/*"
  ],
- "removals_note": "tools/jawahir.html = صفحة الجواهر الخمس اللي اتشالت. مجلدات text/mw* = نص صفحات مش في القايمة (بند 6). الباقي ممنوع يتشال. صفحة mn36 ومجلد نصها اتشالوا بقرار فتحي (2.00)، وصفحة الجواهر الخمس معاهم. tools/index.html و tools/spell_page.js مش removals بالمعنى: الجرد بيرصد إن الصفحة اتغيرت (الباتشات زوّدت الكروت وأزرار الأدمن) وإن spell_page.js اتغير بالمسح، والاتنين مقصودين. و«* -> *» = تغيّر عدد مدخلات البصمة لما ملف اتشال بقرار (mn36).",
+ "removals_note": "tools/jawahir.html = صفحة الجواهر الخمس اللي اتشالت. مجلدات text/mw* = نص صفحات مش في القايمة (بند 6). الباقي ممنوع يتشال. صفحة mn36 ومجلد نصها اتشالوا بقرار فتحي (2.00)، وصفحة الجواهر الخمس معاهم.",
  "counts_floor": {
   "pages": 254,
   "menu": 180,
