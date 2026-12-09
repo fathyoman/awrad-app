@@ -193,13 +193,42 @@ public final class AdminFab {
                 .setTitle(title)
                 .setItems(items, new DialogInterface.OnClickListener() {
                     @Override
-                    public void onClick(DialogInterface d, int which) {
-                        boolean ok;
+                    public void onClick(DialogInterface d, final int which) {
                         if (what == 1) {
-                            ok = Data.deleteBlock(pid, which);
-                        } else {
-                            ok = Data.moveBlock(pid, which, what == 2 ? -1 : 1);
+                            /* 2.03 (Fathy 84708361): «مسح بلوك» is the second way text used to
+                               go without a word. A block that still has text asks first; an empty
+                               one goes straight, and the undo point is the same one
+                               Data.deleteBlock already leaves. */
+                            final String was = Data.text(pid, which);
+                            if (was.trim().length() == 0) {
+                                Data.deleteBlock(pid, which);
+                                Toast.makeText(a, "تم. التراجع متاح.", Toast.LENGTH_SHORT).show();
+                                a.recreate();
+                                return;
+                            }
+                            new ImgBuilder(a)
+                                    .setTitle("مسح الجزء " + (which + 1) + "؟")
+                                    .setMessage("فيه " + was.length()
+                                            + " حرف وهيتشال من الصفحة:\n\n"
+                                            + was.substring(0, Math.min(140, was.length()))
+                                                    .replace('\n', ' '))
+                                    .setPositiveButton("امسح", new DialogInterface.OnClickListener() {
+                                        @Override
+                                        public void onClick(DialogInterface d2, int w2) {
+                                            boolean ok = Data.deleteBlock(pid, which);
+                                            Toast.makeText(a, ok ? "تم. التراجع متاح." : "مش هينفع",
+                                                    Toast.LENGTH_SHORT).show();
+                                            if (ok) {
+                                                a.recreate();
+                                            }
+                                        }
+                                    })
+                                    .setNegativeButton("إلغاء", null)
+                                    .setPositiveColor(0xFFB00020)
+                                    .show();
+                            return;
                         }
+                        boolean ok = Data.moveBlock(pid, which, what == 2 ? -1 : 1);
                         Toast.makeText(a, ok ? "تم. التراجع متاح." : "مش هينفع",
                                 Toast.LENGTH_SHORT).show();
                         if (ok) {
@@ -972,7 +1001,7 @@ public final class AdminFab {
     }
 
     /** Supervisor: delete a drawer row and the page it opens, naming any other row that uses that page. */
-    private static void deleteRowDialog(final Activity a, final JSONObject item, final Runnable refresh) {
+    public static void deleteRowDialog(final Activity a, final JSONObject item, final Runnable refresh) {
         final String rowId = item.optString("id", "");
         final String pid = item.optString("page", "");
         final String title = Data.entryTitle(item, 0);
@@ -1182,10 +1211,16 @@ public final class AdminFab {
      * unless «الحذف النهائي» is on). A built-in row has no page of its own to delete, so it
      * leaves the drawer instead and says so.
      */
-    private static void deleteRowWithPage(final Activity a, final String key, final String title,
+    public static void deleteRowWithPage(final Activity a, final String key, final String title,
             final Runnable refresh) {
-        final boolean builtIn = Data.menuNode(key) == null;
-        if (builtIn && !key.startsWith("n")) {
+        /* 2.03 (Fathy 84694885): a row comes in by its look key - "n<kind>" for a built-in row
+           and "e<id>" for a row that lives in the menu - while the tree knows only the bare id.
+           Looking up "e<id>" found nothing, so every delete of a menu row from here was refused
+           as "not known" and the row stayed. Strip the prefix first. */
+        final boolean builtIn = key.startsWith("n");
+        final String rowId = builtIn ? key.substring(1)
+                : (key.startsWith("e") ? key.substring(1) : key);
+        if (!builtIn && Data.menuNode(rowId) == null) {
             Toast.makeText(a, "مش قادر: الصف ده مش معروف", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -1210,10 +1245,10 @@ public final class AdminFab {
                             if (!Data.finalDelete()) {
                                 Data.saveUndo();
                             }
-                            Data.setNativeHidden(Integer.parseInt(key.substring(1)), true);
+                            Data.setNativeHidden(Integer.parseInt(rowId), true);
                             ok = true;
                         } else {
-                            ok = Data.deleteEntryAndPage(key);
+                            ok = Data.deleteEntryAndPage(rowId);
                         }
                         if (!ok) {
                             Toast.makeText(a, "مش قادر: الصفحة مستخدمة في صف تاني",
@@ -1235,7 +1270,7 @@ public final class AdminFab {
                 .show();
     }
 
-    private static void rowColorDialog(final Activity a, final String key, final String title,
+    public static void rowColorDialog(final Activity a, final String key, final String title,
             final Runnable refresh) {
         final String[] names = {"الافتراضي", "أخضر داكن", "كحلي", "عنابي", "بنفسجي داكن", "بني", "رمادي مزرق"};
         final int[] colors = {0, 0xFF16382C, 0xFF1F3A5F, 0xFF5B2333, 0xFF3E2A56, 0xFF4A3728, 0xFF2F4858};
@@ -1252,6 +1287,85 @@ public final class AdminFab {
                         }
                     }
                 })
+                .show();
+    }
+
+    // ---------------------------------------------------------------- right drawer rows
+
+    /** A right-drawer row moved by one visible place: true when it actually moved. */
+    public interface RowMover {
+        boolean move(int delta);
+    }
+
+    /**
+     * 2.03 (Fathy 84694885 + 84708361): one menu for a row in the right drawer, reached with the
+     * same single long-press the left drawer already answers to. Only what makes sense on one
+     * row is here - move it, hide it, restyle it, delete it - because a row has no page of its
+     * own to merge or copy into. A built-in row (key "n" + the row kind) has no page: its delete
+     * takes the row out of the drawer, leaves its screen alone and carries the same undo point
+     * as every other delete. The mushaf card is pinned first, so it gets no move items.
+     */
+    public static void drawerRowMenu(final Activity a, final String key, final String title,
+            final JSONObject item, final Runnable refresh, final RowMover mover) {
+        final boolean builtIn = item == null;
+        final boolean pinned = "n7".equals(key);
+        java.util.List<String> items = new java.util.ArrayList<String>();
+        if (!pinned) {
+            items.add("تحريك لأعلى");
+            items.add("تحريك لأسفل");
+        }
+        if (!builtIn) {
+            items.add(Data.isHidden(item.optString("id")) ? "إظهار في القائمة" : "إخفاء من القائمة");
+        }
+        items.add("تغيير لون الخلفية");
+        items.add("حجم المربع");
+        if (builtIn) {
+            items.add("حذف من القائمة");
+        } else {
+            items.add("إدارة العنصر (كل الخيارات)");
+            items.add("حذف الصف والصفحة");
+        }
+        final String[] arr = items.toArray(new String[0]);
+        int[] colors = new int[arr.length];
+        colors[arr.length - 1] = 0xFFE06C6C;
+        new ImgBuilder(a)
+                .setTitle(title)
+                .setItems(arr, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        String choice = arr[which];
+                        if (choice.equals("تحريك لأعلى") || choice.equals("تحريك لأسفل")) {
+                            boolean moved = mover != null
+                                    && mover.move(choice.equals("تحريك لأعلى") ? -1 : 1);
+                            if (!moved) {
+                                Toast.makeText(a, "الصف مش هينفع يتحرك أكتر من كده",
+                                        Toast.LENGTH_SHORT).show();
+                            }
+                            if (refresh != null) {
+                                refresh.run();
+                            }
+                        } else if (choice.startsWith("إخفاء") || choice.startsWith("إظهار")) {
+                            boolean hide = choice.startsWith("إخفاء");
+                            Data.setHidden(item.optString("id"), hide);
+                            Toast.makeText(a, hide ? "الصف اتخفى من القوائم" : "الصف رجع للقوائم",
+                                    Toast.LENGTH_SHORT).show();
+                            if (refresh != null) {
+                                refresh.run();
+                            }
+                        } else if (choice.equals("تغيير لون الخلفية")) {
+                            rowColorDialog(a, key, title, refresh);
+                        } else if (choice.equals("حجم المربع")) {
+                            rowLookDialog(a, key, title, refresh);
+                        } else if (choice.equals("إدارة العنصر (كل الخيارات)")) {
+                            entryMenu(a, null, item, refresh);
+                        } else if (choice.equals("حذف الصف والصفحة")) {
+                            deleteRowDialog(a, item, refresh);
+                        } else if (choice.equals("حذف من القائمة")) {
+                            deleteRowWithPage(a, key, title, refresh);
+                        }
+                    }
+                })
+                .setItemColors(colors)
                 .show();
     }
 

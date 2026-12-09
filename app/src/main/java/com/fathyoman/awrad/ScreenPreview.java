@@ -26,11 +26,6 @@ final class ScreenPreview {
     }
 
     static View build(Activity a, String pageId) {
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        int pad = Ui.dp(a, 8);
-        box.setPadding(pad, pad, pad, pad);
         StringBuilder sb = new StringBuilder();
         int n = Data.blockCount(pageId);
         for (int i = 0; i < n; i++) {
@@ -39,12 +34,32 @@ final class ScreenPreview {
                 sb.append(t).append("\n\n");
             }
         }
-        String body = sb.toString();
-        if (body.length() > 1500) {
-            body = body.substring(0, 1500) + "\n\n… (أول جزء من الصفحة)";
+        return buildText(a, sb.toString(), null);
+    }
+
+    /**
+     * 2.03 (Fathy 84708361 via main): the same three widths for text that is not saved yet -
+     * the editor's own preview. Read-only, exactly like the page preview above it.
+     */
+    static View buildText(Activity a, String body, String lead) {
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = Ui.dp(a, 8);
+        box.setPadding(pad, pad, pad, pad);
+        if (lead != null && lead.length() > 0) {
+            TextView l = Ui.text(a, lead, 14f, Theme.text());
+            l.setGravity(Gravity.START);
+            box.addView(l);
         }
-        if (body.length() == 0) {
-            TextView none = Ui.text(a, "الصفحة دي مالهاش نص", 15f, Theme.textDim());
+        if (body == null) {
+            body = "";
+        }
+        if (body.length() > 1500) {
+            body = body.substring(0, 1500) + "\n\n… (أول جزء من النص)";
+        }
+        if (body.trim().length() == 0) {
+            TextView none = Ui.text(a, "مفيش نص في الجزء ده", 15f, Theme.textDim());
             box.addView(none);
             return box;
         }

@@ -6,11 +6,15 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
-/** 1.388: the floating update button — one tap checks, then pulls whichever update
- *  applies: a small content-only pack when only assets changed, the full APK when
- *  native code changed. Downloads run in the background (direct in-app download with
- *  the 1.387 fallback, no hard dependence on DownloadManager) and the home screen
- *  shows a thin progress bar while they run. */
+/** the floating update button — one tap checks, then pulls whichever update applies:
+ *  a small content pack when only content changed, the full APK when the code changed.
+ *
+ *  2.02: the pack now comes from the public channel (content.json in content-latest), the
+ *  same one ContentUpdater already fetches silently at launch. The old branch read Actions
+ *  artifacts with a read token, which no workflow produces any more, so the button never
+ *  saw a pack at all. Downloads run in the background (direct in-app download with the
+ *  1.387 fallback, no hard dependence on DownloadManager) and the home screen shows a thin
+ *  progress bar while they run. */
 public final class UpdateFlow {
     private static volatile boolean busy;
 
@@ -39,53 +43,179 @@ public final class UpdateFlow {
         }, "awrad-upd-tap").start();
     }
 
+    /** 2.02: the pack first, the apk second. The pack decides for itself whether this phone
+     *  may take it (minVersionCode in content.json), so a phone on an older build falls
+     *  through to the apk branch without any rule written here. */
     private static void check(final Activity act, final Context ctx) {
-        // 1) القناة العامة: مرجع تحديثات الـAPK لكل الأجهزة
+        // 1) الحزمة الأول. لو اتثبتت، بنكمل لفحص الـAPK برضه: ممكن يكون فيه الاتنين،
+        //    والمستخدم مش المفروض يدوس تاني عشان يعرف.
+        final boolean packed = contentBranch(act, ctx);
+        if (packed) {
+            Update.recordCheck(ctx, "تم تحديث المحتوى (" + Data.appliedContentVersion() + ")");
+            toast(act, "تم تحديث المحتوى");
+        }
+        // 2) القناة العامة: مرجع تحديثات الـAPK لكل الأجهزة
         final JSONObject pub = UpdatePub.fetchInfo(ctx);
         final int vc = Update.currentVersionCode(ctx);
         final boolean newerApk = pub != null && pub.optInt("versionCode") > vc;
         if (pub != null && !newerApk) {
             UpdateDl.clearIfInstalled(ctx);
         }
-        Update.recordCheck(ctx, pub == null
-                ? (UpdatePub.lastErr.length() > 0 ? UpdatePub.lastErr : "تعذر فحص القناة العامة")
-                : newerApk ? "توجد نسخة أحدث (" + pub.optInt("versionCode") + ")" : "أنت على أحدث نسخة");
-        // 2) حزم المحتوى الصغيرة (لمن عنده توكن القراءة)
-        Update.Artifact content = null;
-        boolean codeChanged = false;
-        if (Update.token(ctx).length() > 0) {
-            try {
-                java.util.List<Update.Artifact> list = Update.fetch(Update.token(ctx));
-                int baseRun = Update.packBase(ctx, list);
-                content = Update.newestContent(list, baseRun);
-                codeChanged = content != null && content.codeFor.contains(baseRun);
-            } catch (Exception ignored) {
-            }
-        }
-        final Update.Artifact contentF = content;
-        final boolean newerContent = content != null
-                && content.version > Data.appliedContentVersion() && !codeChanged;
         if (newerApk) {
+            Update.recordCheck(ctx, "توجد نسخة أحدث (" + pub.optInt("versionCode") + ")");
             apkBranch(act, ctx, pub);
-        } else if (newerContent) {
-            act.runOnUiThread(new Runnable() {
+            return;
+        }
+        if (pub == null) {
+            Update.recordCheck(ctx, UpdatePub.lastErr.length() > 0 ? UpdatePub.lastErr : "تعذر فحص القناة العامة");
+            toast(act, UpdatePub.lastErr.length() > 0 ? UpdatePub.lastErr : "تعذر فحص التحديث، حاول لاحقًا");
+            return;
+        }
+        if (packed) {
+            // قلنا للمستخدم إن المحتوى اتحدث؛ مش محتاجين نقول كمان «مفيش أحدث»
+            return;
+        }
+        // مفيش حزمة ومفيش APK: نقول سبب آخر فحص للمحتوى (مفيش أحدث، أو محتاج نسخة أحدث)
+        final String why = ContentUpdater.lastCheckText(ctx);
+        Update.recordCheck(ctx, why);
+        toast(act, why);
+        android.util.Log.i("awrad-upd", "pack check: " + ContentUpdater.lastCheckLabel(ctx));
+    }
+
+    /** Fetches and installs the public content pack.
+     *  Returns true only when a newer pack was really installed during this call. */
+    private static boolean contentBranch(final Activity act, final Context ctx) {
+        final int before = Data.appliedContentVersion();
+        try {
+            ContentUpdater.check(ctx, true, new PackProgress(act), new PackAsk(act));
+        } catch (Throwable ignored) {
+        }
+        // المقارنة قبل/بعد: installedThisProcess() مش بيتصفّر، فأول تثبيت في عمر العملية بيفضل
+        // صحيح للأبد ومش يصلح يسأل "هل اتثبت في الضغطة دي".
+        return Data.appliedContentVersion() > before;
+    }
+
+    /** مؤشر التقدّم. الحوار بيتعمل على خيط الواجهة أول ما التنزيل يبدأ فعلاً: قبل كده كان
+     *  بيتعمل في بانى الدالة على الخيط الخلفي، وnew ProgressDialog هناك بترمي
+     *  RuntimeException (Can't create handler inside thread ... Looper.prepare) فالزرار
+     *  كله كان بيموت على التوست. */
+    private static final class PackProgress implements ContentUpdater.Progress {
+        private final Activity act;
+        private final android.os.Handler ui =
+                new android.os.Handler(android.os.Looper.getMainLooper());
+        private android.app.ProgressDialog dlg;
+
+        PackProgress(Activity a) {
+            act = a;
+        }
+
+        @Override
+        public void onBegin(long total) {
+            ui.post(new Runnable() {
                 @Override
                 public void run() {
-                    if (act.isFinishing()) {
-                        return;
-                    }
-                    Toast.makeText(act, "جارٍ تنزيل تحديث المحتوى (صغير) في الخلفية…",
-                            Toast.LENGTH_LONG).show();
-                    UpdateService.start(act, contentF, false);
-                    if (act instanceof MenuActivity) {
-                        ((MenuActivity) act).startDlBar();
+                    try {
+                        if (act.isFinishing()) {
+                            return;
+                        }
+                        dlg = new android.app.ProgressDialog(act);
+                        dlg.setMessage("جارٍ تنزيل تحديث المحتوى…");
+                        dlg.setCancelable(false);
+                        dlg.show();
+                    } catch (Throwable t) {
+                        dlg = null;
                     }
                 }
             });
-        } else if (pub == null) {
-            toast(act, UpdatePub.lastErr.length() > 0 ? UpdatePub.lastErr : "تعذر فحص التحديث، حاول لاحقًا");
-        } else {
-            toast(act, "أنت على أحدث نسخة");
+        }
+
+        @Override
+        public void onBytes(final long done, final long total) {
+            if (total <= 0) {
+                return;
+            }
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (dlg != null) {
+                            dlg.setMessage("جارٍ تنزيل تحديث المحتوى… "
+                                    + (done * 100 / total) + "%");
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onEnd() {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (dlg != null) {
+                            dlg.dismiss();
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                    dlg = null;
+                }
+            });
+        }
+    }
+
+    /** الحزمة الكبيرة على بيانات الجوال: نفس سؤال مسار الـAPK بالحرف. الخيط اللي بيسأل خيط
+     *  خلفي، فالسؤال بيتعرض على خيط الواجهة والجواب بينتظر هنا. */
+    private static final class PackAsk implements ContentUpdater.Ask {
+        private final Activity act;
+
+        PackAsk(Activity a) {
+            act = a;
+        }
+
+        @Override
+        public boolean allow(long size) {
+            final long mb = Math.max(1, size / 1048576L);
+            final java.util.concurrent.CountDownLatch gate =
+                    new java.util.concurrent.CountDownLatch(1);
+            final boolean[] yes = {false};
+            act.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (act.isFinishing()) {
+                            gate.countDown();
+                            return;
+                        }
+                        new ImgBuilder(act)
+                                .setMessage("تحديث المحتوى حجمه " + mb
+                                        + " م.ب. أنت على بيانات الجوال، والتنزيل سيستهلك من باقتك. تنزّله الآن بالبيانات؟")
+                                .setPositiveButton("تنزيل", new android.content.DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(android.content.DialogInterface d, int w) {
+                                        yes[0] = true;
+                                        gate.countDown();
+                                    }
+                                })
+                                .setNegativeButton("لاحقًا", new android.content.DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(android.content.DialogInterface d, int w) {
+                                        gate.countDown();
+                                    }
+                                })
+                                .show();
+                    } catch (Throwable t) {
+                        gate.countDown();
+                    }
+                }
+            });
+            try {
+                gate.await(60, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return yes[0];
         }
     }
 

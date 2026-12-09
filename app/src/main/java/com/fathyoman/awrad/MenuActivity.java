@@ -127,7 +127,6 @@ public class MenuActivity extends Activity {
 
     static final String[][] TOOLS = {
             {"القرآن الكريم", "sidebarGoEso('quran')"},
-            {"حكم يومية", "sidebarGo('planetary')"},
             {"وردي اليومي", "sidebarGo('wird')"},
             {"الأذكار والتسبيح", "sidebarGo('dhikr')"},
             {"المفكرة الروحانية", "awOpenTool('awShowJournal')"},
@@ -181,6 +180,13 @@ public class MenuActivity extends Activity {
     }
     private LinearLayout rightHost;
     private LinearLayout colored;
+    // 2.03 (Fathy 84694885): the right drawer's rows kept in fields, so a supervisor action
+    // rebuilds the list where it stands instead of recreating the screen (the left drawer
+    // already works that way since 1.490).
+    private JSONArray rightItems;
+    private String[][] rightTools;
+    private Object[][] rightNat;
+    private android.widget.ListView rightList;
     private TextView tabTopics;
     private TextView tabBoard;
     private TextView infoFast;
@@ -1201,25 +1207,11 @@ public class MenuActivity extends Activity {
 
         // ---- tinted rows: recycled ListView (only the visible rows are ever built)
         // topics that also sit in the left drawer are removed here (Fathy 33124138)
-        final JSONArray items = new JSONArray();
-        {
-            JSONArray allTop = Data.visibleChildren(null);
-            JSONArray inLeft = Data.leftChildren();
-            java.util.HashSet<String> leftIds = new java.util.HashSet<String>();
-            for (int q = 0; q < inLeft.length(); q++) {
-                leftIds.add(inLeft.optJSONObject(q).optString("id"));
-            }
-            for (int q = 0; q < allTop.length(); q++) {
-                JSONObject o = allTop.optJSONObject(q);
-                if (o != null && !leftIds.contains(o.optString("id")) && !"m56".equals(o.optString("id")) && !"m83".equals(o.optString("id"))) {
-                    items.put(o);
-                }
-            }
-        }
-        final String[][] tl0 = visibleTools();
-        final Object[][] nat = nativeRows();
-        final String[][] tl = tl0;
+        rightItems = rightRowItems();
+        rightTools = visibleTools();
+        rightNat = nativeRows();
         android.widget.ListView rowsList = new android.widget.ListView(this);
+        rightList = rowsList;
         rowsList.setDivider(null);
         rowsList.setDividerHeight(0);
         rowsList.setSelector(new android.graphics.drawable.ColorDrawable(Skin.c(0x00000000)));
@@ -1235,16 +1227,17 @@ public class MenuActivity extends Activity {
         rowsList.setAdapter(new android.widget.BaseAdapter() {
             @Override
             public int getCount() {
-                return nat.length + tl.length + items.length();
+                return rightNat.length + rightTools.length + rightItems.length();
             }
 
             @Override
             public Object getItem(int p) {
-                if (p < nat.length) {
+                if (p < rightNat.length) {
                     return null;
                 }
-                p -= nat.length;
-                return p < tl.length ? null : items.optJSONObject(p - tl.length);
+                p -= rightNat.length;
+                return p < rightTools.length ? null
+                        : rightItems.optJSONObject(p - rightTools.length);
             }
 
             @Override
@@ -1254,14 +1247,15 @@ public class MenuActivity extends Activity {
 
             @Override
             public View getView(int p, View convert, ViewGroup parent) {
-                final boolean isNat = p < nat.length;
+                final boolean isNat = p < rightNat.length;
                 final int p0 = p;
                 rowPos = p0;
                 if (!isNat) {
-                    p -= nat.length;
+                    p -= rightNat.length;
                 }
-                final boolean tool = !isNat && p < tl.length;
-                final JSONObject item = (isNat || tool) ? null : items.optJSONObject(p - tl.length);
+                final boolean tool = !isNat && p < rightTools.length;
+                final JSONObject item = (isNat || tool) ? null
+                        : rightItems.optJSONObject(p - rightTools.length);
                 FrameLayout cell;
                 if (convert instanceof FrameLayout) {
                     cell = (FrameLayout) convert;
@@ -1277,9 +1271,9 @@ public class MenuActivity extends Activity {
                 }
                 LinearLayout row = (LinearLayout) cell.getChildAt(0);
                 if (isNat) {
-                    drawerBindNative(row, nat[p0], p0);
+                    drawerBindNative(row, rightNat[p0], p0);
                 } else if (tool) {
-                    drawerBindTool(row, tl[p], p);
+                    drawerBindTool(row, rightTools[p], p);
                 } else {
                     drawerBind(row, item, p);
                 }
@@ -1721,8 +1715,29 @@ public class MenuActivity extends Activity {
         ImageView ic = (ImageView) row.findViewWithTag("i");
         final boolean mushaf = "القرآن الكريم".equals(t[0]);
         ic.setImageResource(mushaf ? R.drawable.ic_dr_quran : ROW_ICONS[index % ROW_ICONS.length]);
-        row.setOnLongClickListener(null);
-        row.setLongClickable(false);
+        row.setAlpha(1f);
+        View del = row.findViewWithTag("x");
+        if (del != null) {
+            del.setVisibility(View.GONE);
+            del.setOnClickListener(null);
+        }
+        /* a tool row is app code, not a page: nothing here can delete or move it, and the
+           supervisor hears that instead of tapping a row that answers nothing (84694885) */
+        if (Data.adminSessionActive()) {
+            row.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View v) {
+                    Toast.makeText(MenuActivity.this,
+                            "الصف ده أداة جوه التطبيق مش صفحة: مفيش له حذف ولا ترتيب من هنا.",
+                            Toast.LENGTH_LONG).show();
+                    return true;
+                }
+            });
+            row.setLongClickable(true);
+        } else {
+            row.setOnLongClickListener(null);
+            row.setLongClickable(false);
+        }
         row.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -1799,12 +1814,31 @@ public class MenuActivity extends Activity {
         }
         ImageView ic = (ImageView) row.findViewWithTag("i");
         ic.setImageResource((Integer) n[1]);
-        // supervisor: long-press resizes/recolors this box (Fathy via parent)
+        row.setAlpha(1f);
+        /* a recycled cell may still carry the delete cross of the page row it showed before:
+           clear it here, or the cross would delete that other row from under this one */
+        View del = row.findViewWithTag("x");
+        if (del != null) {
+            del.setVisibility(View.GONE);
+            del.setOnClickListener(null);
+        }
+        // supervisor: long-press this box for its own menu (Fathy 84694885)
         row.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
                 if (Data.adminSessionActive()) {
-                    AdminFab.rowLookDialog(MenuActivity.this, "n" + (Integer) n[2], (String) n[0], null);
+                    AdminFab.drawerRowMenu(MenuActivity.this, "n" + (Integer) n[2], (String) n[0],
+                            null, new Runnable() {
+                                @Override
+                                public void run() {
+                                    refreshRightRows();
+                                }
+                            }, new AdminFab.RowMover() {
+                                @Override
+                                public boolean move(int delta) {
+                                    return DrawerOrder.move(MenuActivity.this, (Integer) n[2], delta);
+                                }
+                            });
                 }
                 return true;
             }
@@ -1873,27 +1907,26 @@ public class MenuActivity extends Activity {
                 openEntry(item);
             }
         });
+        /* the supervisor sees a hidden row dimmed here too, the same way the left drawer shows it */
+        row.setAlpha(Data.adminSessionActive() && Data.isHidden(item.optString("id")) ? 0.4f : 1f);
         row.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
                 if (Data.adminSessionActive()) {
-                    // supervisor: manage the entry or resize/recolor its box (Fathy via parent)
-                    new ImgBuilder(MenuActivity.this)
-                            .setTitle(Data.entryTitle(item, index))
-                            .setItems(new String[]{"إدارة العنصر", "حجم ولون المربع"},
-                                    new DialogInterface.OnClickListener() {
-                                        @Override
-                                        public void onClick(DialogInterface d, int which) {
-                                            if (which == 0) {
-                                                AdminFab.entryMenu(MenuActivity.this, null, item, null);
-                                            } else {
-                                                AdminFab.rowLookDialog(MenuActivity.this,
-                                                        "e" + item.optString("id"),
-                                                        Data.entryTitle(item, index), null);
-                                            }
-                                        }
-                                    })
-                            .show();
+                    // supervisor: this row's own menu - the same single long-press the left
+                    // drawer answers to, with delete, move, hide and the box look on it
+                    AdminFab.drawerRowMenu(MenuActivity.this, "e" + item.optString("id"),
+                            Data.entryTitle(item, index), item, new Runnable() {
+                                @Override
+                                public void run() {
+                                    refreshRightRows();
+                                }
+                            }, new AdminFab.RowMover() {
+                                @Override
+                                public boolean move(int delta) {
+                                    return moveRightRow(item.optString("id"), delta);
+                                }
+                            });
                 }
                 return true;
             }
@@ -2044,6 +2077,75 @@ public class MenuActivity extends Activity {
         if (!open) {
             openDrawer();
         }
+    }
+
+    /** The right drawer's page rows: every top-level row the left drawer does not already carry. */
+    private JSONArray rightRowItems() {
+        JSONArray out = new JSONArray();
+        JSONArray allTop = Data.visibleChildren(null);
+        JSONArray inLeft = Data.leftChildren();
+        java.util.HashSet<String> leftIds = new java.util.HashSet<String>();
+        for (int q = 0; q < inLeft.length(); q++) {
+            leftIds.add(inLeft.optJSONObject(q).optString("id"));
+        }
+        for (int q = 0; q < allTop.length(); q++) {
+            JSONObject o = allTop.optJSONObject(q);
+            if (o != null && !leftIds.contains(o.optString("id"))
+                    && !"m56".equals(o.optString("id")) && !"m83".equals(o.optString("id"))) {
+                out.put(o);
+            }
+        }
+        return out;
+    }
+
+    /** 2.03 (Fathy 84694885): a supervisor action leaves the drawer where it is - the row moves
+     *  or goes from its place and the list stays open, no recreate and no jump to the home screen. */
+    private void refreshRightRows() {
+        rightItems = rightRowItems();
+        rightTools = visibleTools();
+        rightNat = nativeRows();
+        if (rightList != null && rightList.getAdapter() != null) {
+            ((android.widget.BaseAdapter) rightList.getAdapter()).notifyDataSetChanged();
+        }
+    }
+
+    /**
+     * 2.03 (Fathy 84694885): one place up or down in the order this drawer shows, not in the
+     * whole file. A row here sits among all the top-level rows, and most of those live in the
+     * left drawer, so a plain step of one would walk past rows this list never shows and the
+     * press would look like it did nothing.
+     */
+    private boolean moveRightRow(String id, int delta) {
+        JSONArray shown = rightRowItems();
+        int at = -1;
+        for (int i = 0; i < shown.length(); i++) {
+            JSONObject o = shown.optJSONObject(i);
+            if (o != null && id.equals(o.optString("id"))) {
+                at = i;
+            }
+        }
+        if (at < 0) {
+            return false;
+        }
+        int nb = at + delta;
+        if (nb < 0 || nb >= shown.length()) {
+            return false;
+        }
+        String other = shown.optJSONObject(nb).optString("id");
+        JSONArray sibs = Data.childrenOf(null);
+        int theirs = -1;
+        for (int i = 0; i < sibs.length(); i++) {
+            JSONObject o = sibs.optJSONObject(i);
+            if (o != null && other.equals(o.optString("id"))) {
+                theirs = i;
+            }
+        }
+        if (theirs < 0) {
+            return false;
+        }
+        /* moveEntryTo takes the 1-based place among the rows as they stand after this one leaves:
+           right after the neighbour it swaps with, which is the same place in both directions */
+        return Data.moveEntryTo(null, id, theirs + 1);
     }
 
     private void toggleBoard() {

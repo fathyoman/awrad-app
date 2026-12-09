@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
-"""Does the new content pack carry anything the live one does not?
+"""هل الحزمة دي هتغيّر اللي التطبيق بيقراه؟
 
-The workflow used to decide this by comparing the sha256 of the two zip files, and the
-zip carries every file's mtime, so a build with no content change still looked different
-and bumped the pack version on every release (v18 -> v19 was 187 identical files).
+  python3 tools/pack_unchanged.py [--manifest assets.sha256] LIVE_ZIP PACK_DIR
 
-This compares the files themselves: same names, same bytes. Directory entries and mtimes
-are ignored on purpose.
+التطبيق بيقرا صفحاته كده: أصول الـAPK، متراكبة عليها ملفات الحزمة. فالسؤال مش «الزيبين
+متطابقين» — الحزمة تراكب بيحمل الملفات اللي بتختلف عن الـAPK بس، والمجموعة دي بتتغير مع
+كل إصدار، فأي مقارنة مباشرة بين زيبين تراكبين بترجع «مختلف» كل مرة. السؤال الصح: هل كل
+ملف التطبيق شايفه ليه نفس البايتات في الحالتين.
 
-  python3 tools/pack_unchanged.py LIVE_ZIP PACK_DIR
+مع --manifest (assets.sha256 بتاع الـAPK الحيّ) الملف اللي مش في الحزمة بيرجع لبصمة الـAPK
+— بالظبط زي التطبيق. من غير --manifest بيتقارن الزيبين على طول (للمسارات اللي بتبعت حزمة
+كاملة).
 
-exit 0 - the pack is the same content, keep the live version
-exit 1 - the content changed, publish a new version
-exit 2 - could not read one of the two sides
+  python3 tools/pack_unchanged.py /tmp/live.zip /tmp/pack
+  python3 tools/pack_unchanged.py --manifest /tmp/live/assets.sha256 /tmp/live/tools.zip /tmp/pack
+
+exit 0 - التطبيق شايف نفس البايتات، سيب النسخة الحيّة
+exit 1 - فيه حاجة التطبيق بيقراها بتتغير، انشر نسخة جديدة
+exit 2 - واحد من المدخلات ما اتقريش (مش قادر أقارن = مفيش نشر)
 """
+import argparse
 import hashlib
 import os
 import sys
 import zipfile
+
+ABSENT = object()
 
 
 def digest(b):
@@ -46,31 +54,69 @@ def pack_files(root):
     return out
 
 
+def manifest_files(path):
+    out = {}
+    with open(path, encoding='utf-8') as fh:
+        for n, line in enumerate(fh, 1):
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2:
+                raise ValueError('line %d: %r is not "<sha256> <path>"' % (n, line[:100]))
+            h, name = parts
+            h = h.lower()
+            if len(h) != 64 or any(c not in '0123456789abcdef' for c in h):
+                raise ValueError('line %d: %r is not a sha256' % (n, h[:100]))
+            if name.startswith('assets/'):
+                name = name[len('assets/'):]
+            out[name] = h
+    return out
+
+
 def main(argv):
-    if len(argv) != 3:
-        sys.exit(__doc__)
-    live_zip, pack_dir = argv[1], argv[2]
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--manifest', default='', help='assets.sha256 of the live APK (overlay mode)')
+    ap.add_argument('live_zip')
+    ap.add_argument('pack_dir')
+    a = ap.parse_args(argv[1:])
+
+    # مفيش حزمة حيّة = أول نشر للحزمة، ودي تغيير بالتأكيد.
+    if not os.path.exists(a.live_zip) or os.path.getsize(a.live_zip) == 0:
+        print('pack_unchanged: مفيش حزمة حيّة على القناة (%s) — الحزمة دي جديدة' % a.live_zip)
+        return 1
+
     try:
-        live = live_files(live_zip)
-        new = pack_files(pack_dir)
+        live = live_files(a.live_zip)
+        new = pack_files(a.pack_dir)
+        apk = manifest_files(a.manifest) if a.manifest else {}
     except Exception as e:  # noqa: BLE001 - the caller only needs a clear failure
         print('pack_unchanged: cannot compare: %s' % e)
         return 2
 
-    only_live = sorted(set(live) - set(new))
-    only_new = sorted(set(new) - set(live))
-    differ = sorted(k for k in set(live) & set(new) if live[k] != new[k])
+    differ, only_live, only_new = [], [], []
+    for name in sorted(set(live) | set(new)):
+        left = live.get(name, apk.get(name, ABSENT))
+        right = new.get(name, apk.get(name, ABSENT))
+        if left is ABSENT and right is ABSENT:
+            continue
+        if left is ABSENT:
+            only_new.append(name)
+        elif right is ABSENT:
+            only_live.append(name)
+        elif left != right:
+            differ.append(name)
 
-    print('pack files: live %d new %d, differing %d, only live %d, only new %d'
-          % (len(live), len(new), len(differ), len(only_live), len(only_new)))
-    for label, names in (('removed', only_live), ('added', only_new), ('changed', differ)):
+    print('app-visible files: live pack %d, new pack %d, apk %d | changed %d, only in new %d, only in live %d'
+          % (len(live), len(new), len(apk), len(differ), len(only_new), len(only_live)))
+    for label, names in (('changed', differ), ('only-new', only_new), ('only-live', only_live)):
         for n in names[:10]:
             print('  %s: %s' % (label, n))
         if len(names) > 10:
             print('  %s: ... and %d more' % (label, len(names) - 10))
 
-    if not only_live and not only_new and not differ:
-        print('pack content unchanged')
+    if not differ and not only_new and not only_live:
+        print('pack content unchanged — التطبيق شايف نفس البايتات')
         return 0
     print('pack content changed')
     return 1

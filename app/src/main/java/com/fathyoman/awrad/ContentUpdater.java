@@ -29,6 +29,28 @@ final class ContentUpdater {
     private static final long MAX_METERED = 5L * 1024 * 1024;
     private static final long MAX_MANIFEST = 64L * 1024;
 
+    /** تنزيل واحد بس في المرة: الفحص الصامت عند فتح التطبيق (AwradApp:50) وزرار التحديث
+     *  ممكن يبدأوا في نفس اللحظة، وبدون القفل ده الـ3.2 ميجا بتنزل مرتين. */
+    private static final Object LOCK = new Object();
+
+    /** تقدّم التنزيل، عشان الزرار يعرض نسبة بدل ما التنزيل يبقى صامت. */
+    interface Progress {
+        void onBytes(long done, long total);
+
+        /** بداية التنزيل الفعلي (بعد المانيفست وقرار النسخة). */
+        default void onBegin(long total) {
+        }
+
+        /** نهاية التنزيل، نجح أو فشل: مكان إقفال المؤشر. */
+        default void onEnd() {
+        }
+    }
+
+    /** تأكيد المستخدم قبل تنزيل أكبر من MAX_METERED على شبكة مقنطرة (مسار الزرار). */
+    interface Ask {
+        boolean allow(long size);
+    }
+
     private ContentUpdater() {
     }
 
@@ -113,6 +135,15 @@ final class ContentUpdater {
         return when + " · " + textOf(code);
     }
 
+    /** نص آخر فحص بعربي، من غير وقت: للزرار والرسائل القصيرة. */
+    static String lastCheckText(Context c) {
+        try {
+            return textOf(c.getSharedPreferences("awrad", 0).getString("contentCheckResult", ""));
+        } catch (Throwable t) {
+            return textOf("");
+        }
+    }
+
     private static String textOf(String code) {
         if (code == null || code.length() == 0) {
             return "missing";
@@ -130,10 +161,10 @@ final class ContentUpdater {
             return "فشل تنزيل content.json";
         }
         if (code.equals("min-version")) {
-            return "يحتاج APK أحدث";
+            return "فيه تحديث محتوى محتاج نسخة أحدث من التطبيق";
         }
         if (code.equals("already-current")) {
-            return "لا يوجد أحدث";
+            return "أنت على أحدث نسخة";
         }
         if (code.equals("too-big")) {
             return "الحزمة أكبر من الحد";
@@ -151,14 +182,29 @@ final class ContentUpdater {
     }
 
     static void check(Context c) {
-        check(c, false);
+        check(c, false, null);
     }
 
     /**
-     * manual = فحص من زر المشرف: بيتخطى شرط الشبكة غير المقنطرة لأن المستخدم طلبه بنفسه.
-     * المانيفست (بضع مئات بايت) بينزل على أي شبكة؛ الحزمة (3MB) على شبكة غير مقنطرة فقط.
+     * manual = فحص من زر المشرف. المانيفست (بضع مئات بايت) بينزل على أي شبكة.
+     * الحزمة الكبيرة على شبكة مقنطرة بتحتاج تأكيد المستخدم (Ask) زي مسار الـAPK؛ الفحص
+     * الصامت عند فتح التطبيق (ask == null) بيستنى شبكة غير مقنطرة زي ما كان.
      */
     static void check(Context c, boolean manual) {
+        check(c, manual, null);
+    }
+
+    static void check(Context c, boolean manual, Progress p) {
+        check(c, manual, p, null);
+    }
+
+    static void check(Context c, boolean manual, Progress p, Ask ask) {
+        synchronized (LOCK) {
+            checkLocked(c, manual, p, ask);
+        }
+    }
+
+    private static void checkLocked(Context c, boolean manual, Progress p, Ask ask) {
         try {
             String net = Data.networkLabel(c);
             if (!Data.connected(c)) {
@@ -194,13 +240,33 @@ final class ContentUpdater {
                 mark(c, "too-big");
                 return;
             }
-            if (!manual && size > MAX_METERED && !Data.unmeteredNow(c)) {
-                // المانيفست نزل (بايتات)، والحزمة بتستنى شبكة غير مقنطرة أو ضغطة المشرف
-                mark(c, "metered:" + net);
-                return;
+            if (size > MAX_METERED && !Data.unmeteredNow(c)) {
+                // المانيفست نزل (بايتات). حزمة كبيرة على شبكة مقنطرة بتستنى تأكيد المستخدم
+                // زي مسار الـAPK بالظبط. الفحص الصامت (ask == null) بيستنى Wi-Fi.
+                if (ask == null || !ask.allow(size)) {
+                    mark(c, "metered:" + net);
+                    return;
+                }
             }
             File zip = new File(c.getFilesDir(), "content.zip");
-            if (!download(url, zip, MAX_ZIP)) {
+            if (p != null) {
+                try {
+                    p.onBegin(size);
+                } catch (Throwable ignored) {
+                }
+            }
+            boolean got;
+            try {
+                got = download(url, zip, MAX_ZIP, p);
+            } finally {
+                if (p != null) {
+                    try {
+                        p.onEnd();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            if (!got) {
                 //noinspection ResultOfMethodCallIgnored
                 zip.delete();
                 mark(c, "download-fail");
@@ -223,7 +289,7 @@ final class ContentUpdater {
         }
     }
 
-    private static boolean download(String url, File out, long max) {
+    private static boolean download(String url, File out, long max, Progress p) {
         InputStream in = null;
         FileOutputStream os = null;
         try {
@@ -248,6 +314,12 @@ final class ContentUpdater {
                     return false;
                 }
                 os.write(buf, 0, n);
+                if (p != null && (total >> 16) != ((total - n) >> 16)) {
+                    try {
+                        p.onBytes(total, len > 0 ? len : max);
+                    } catch (Throwable ignored) {
+                    }
+                }
             }
             os.close();
             os = null;
@@ -314,6 +386,9 @@ final class ContentUpdater {
             cn.setReadTimeout(30000);
             cn.setInstanceFollowRedirects(true);
             cn.setRequestProperty("User-Agent", "awrad-android");
+            // 2.02: نفس اللي UpdatePub.getSmall بيعمله. بدونها ممكن جيت هَب يخدم نسخة قديمة
+            // من content.json من الكاش، فالحزمة الجديدة توصل متأخرة أو ما توصلش.
+            cn.setRequestProperty("Cache-Control", "no-cache");
             int code = cn.getResponseCode();
             if (code < 200 || code >= 300) {
                 cn.disconnect();

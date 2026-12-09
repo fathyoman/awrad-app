@@ -33,6 +33,8 @@ def _check(argv=None):
     ap.add_argument('--version', default='')
     ap.add_argument('--actor', default=os.environ.get('GITHUB_ACTOR', ''))
     ap.add_argument('--builder', default=os.environ.get('GITHUB_ACTOR', ''))
+    ap.add_argument('--require-full', action='store_true',
+                    help='كمان اشترط إن النسخة الكاملة اتجربت على تليفون (full_version_ok)')
     a = ap.parse_args(argv)
 
     if not os.path.isfile(a.apk):
@@ -61,7 +63,7 @@ def _check(argv=None):
         problems.append('اللي بنى هو نفسه اللي مضى')
     if reviewer and a.actor and reviewer == a.actor:
         problems.append('اللي رفع هو نفسه اللي مضى')
-    if not rv.get('full_version_ok'):
+    if a.require_full and not rv.get('full_version_ok'):
         problems.append('النسخة الكاملة مااتأكدتش على تليفون')
     if not str(rv.get('signed_at') or '').strip():
         problems.append('مفيش تاريخ توقيع')
@@ -78,16 +80,26 @@ def _check(argv=None):
 
 
 def main(argv=None):
-    """Record the review; never block on it."""
+    """Record the review; never block on it - unless the caller asks for a gate.
+
+    --gate يحوّل الفحص لبوابة حقيقية: ملف المراجعة لازم يكون موجود، وبصمته لازم تطابق
+    الـAPK اللي هيطلع، وفيه اسم مراجع وتاريخ توقيع، والمراجع مش هو اللي بنى ولا اللي رفع.
+    ده اللي channel-push-422 بينادي بيه (كان بينادي الدالة بـ|| true فالبوابة كانت متخطّاة).
+    full_version_ok بتفضل مسؤولية publish-201، لأنها اللي عندها مفتاح confirm_full_version.
+    """
+    gate = '--gate' in list(argv if argv is not None else sys.argv[1:])
+    args = [x for x in (argv if argv is not None else sys.argv[1:]) if x != '--gate']
     try:
-        code = _check(argv)
+        code = _check(args)
     except SystemExit as e:
         code = e.code or 0
     if code == 0:
         print('guard_signoff: سجل المراجعة مطابق للـAPK')
+    elif gate:
+        print('guard_signoff: BUILD STOPPED — مفيش مراجعة موقعة مطابقة للـAPK')
     else:
         print('guard_signoff: مفيش مراجعة موقعة مطابقة للـAPK — دي ملاحظة مسجلة، مش بوابة')
-    return 0
+    return code if gate else 0
 
 
 if __name__ == '__main__':
