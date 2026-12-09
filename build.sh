@@ -72,9 +72,11 @@ echo "== book sections"
 # folded into their topic page, so each one has a page entry and a row of its own again.
 python3 tools/restore_book_pages.py .
 python3 tools/apply_book_sections.py .
-# صفحة «الجواهر الخمس» وصفحة mn36: فتحي قرر إنهم يتشالوا خالص، فبيتشالوا هنا مع
-# كل أثر ليهم (الصفحة، عنوانها، بصمتها، مجلد نصها، وملف jawahir.html اللي كان
-# لسه بيتحط في الحزمة من حزمة المحتوى).
+# صفحة «الجواهر الخمس» وصفحة mn36: فتحي قرر إنهم يتشالوا خالص (تليجرام 82186764،
+# 9 ديسمبر 2026، 2:49 ص): «صفحه الجواهر الخمسه ولو ليها محتوى تاني امسحهم» و«الصفحه دي
+# فيها تم بعون الله خلاص طالما انحذفت واتشالت شيلها خالص وما تجعلش لها اثر».
+# فبيتشالوا هنا مع كل أثر ليهم (الصفحة، عنوانها، بصمتها، مجلد نصها، وملف jawahir.html
+# اللي كان لسه بيتحط في الحزمة من حزمة المحتوى).
 python3 tools/prune_jawahir_mn36.py .
 
 echo "== item 5: banners for the rows that were drawn as text"
