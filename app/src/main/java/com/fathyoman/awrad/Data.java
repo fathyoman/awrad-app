@@ -391,6 +391,67 @@ public final class Data {
         }
     }
 
+
+    /**
+     * 2.00 (Fathy 81926932 + 81942485): ينقل صف أو قسم تحت أب تاني، مش فوق وتحت بس.
+     * الأب null = الجذر. بيرفض النقل لو الهدف هو العنصر نفسه أو أي حاجة جواه.
+     */
+    public static boolean moveEntryAcross(String fromParent, String toParent, String entryId) {
+        if (entryId == null || entryId.length() == 0) {
+            return false;
+        }
+        if (toParent != null && (toParent.equals(entryId) || subtreeIds(entryId).contains(toParent))) {
+            return false;
+        }
+        try {
+            JSONArray copy = new JSONArray(menu().toString());
+            JSONArray from = fromParent == null ? copy : kidsIn(copy, fromParent);
+            JSONArray to = toParent == null ? copy : kidsIn(copy, toParent);
+            if (from == null || to == null || from == to) {
+                return false;
+            }
+            JSONObject moved = null;
+            for (int i = 0; i < from.length(); i++) {
+                JSONObject o = from.optJSONObject(i);
+                if (o != null && entryId.equals(o.optString("id"))) {
+                    moved = o;
+                    break;
+                }
+            }
+            if (moved == null) {
+                return false;
+            }
+            saveUndo();
+            JSONArray rest = new JSONArray();
+            for (int i = 0; i < from.length(); i++) {
+                JSONObject o = from.optJSONObject(i);
+                if (o == null || !entryId.equals(o.optString("id"))) {
+                    rest.put(from.get(i));
+                }
+            }
+            to.put(moved);
+            if (fromParent == null) {
+                setMenu(rest);
+            } else {
+                JSONObject p = findNode(copy, fromParent);
+                if (p == null) {
+                    return false;
+                }
+                p.put("children", rest);
+                setMenu(copy);
+            }
+            return true;
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    /** أبناء عقدة داخل نسخة من القايمة (مش النسخة الحية). */
+    private static JSONArray kidsIn(JSONArray arr, String id) {
+        JSONObject n = findNode(arr, id);
+        return n == null ? null : n.optJSONArray("children");
+    }
+
     /** Finds a menu node's children by its id (walks the whole tree). */
     public static JSONArray childrenOf(String id) {
         if (id == null) {

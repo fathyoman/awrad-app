@@ -40,7 +40,8 @@
   "tools/strip_source_words.py",
   "unpack.py",
   "tools/prune_jawahir_mn36.py",
-  "app/src/main/java/com/fathyoman/awrad/AdminFab.java"
+  "app/src/main/java/com/fathyoman/awrad/AdminFab.java",
+  "app/src/main/java/com/fathyoman/awrad/Data.java"
  ],
  "removals": [
   "tools/jawahir.html",

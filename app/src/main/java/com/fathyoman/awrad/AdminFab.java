@@ -770,6 +770,72 @@ public final class AdminFab {
 
     // ---------------------------------------------------------------- entries
 
+    /** 2.00 (Fathy 81926932 + 81942485): نقل الصف أو القسم تحت أب تاني من قايمة الأقسام. */
+    private static void moveToSection(final Activity a, final String parentId, final String id,
+            final Runnable refresh) {
+        final java.util.List<String> ids = new java.util.ArrayList<String>();
+        final java.util.List<String> names = new java.util.ArrayList<String>();
+        ids.add(null);
+        names.add("الجذر (أول الدرج)");
+        collectSections(Data.menu(), 0, id, ids, names);
+        final String[] arr = names.toArray(new String[0]);
+        new ImgBuilder(a)
+                .setTitle("نقل إلى")
+                .setItems(arr, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        String target = ids.get(which);
+                        boolean same = (target == null && parentId == null)
+                                || (target != null && target.equals(parentId));
+                        if (same) {
+                            Toast.makeText(a, "الصف في المكان ده أصلًا", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        boolean ok = Data.moveEntryAcross(parentId, target, id);
+                        Toast.makeText(a, ok ? "اتنقل. التراجع متاح." : "مقدرتش أنقل الصف",
+                                Toast.LENGTH_SHORT).show();
+                        if (ok) {
+                            if (refresh != null) {
+                                refresh.run();
+                            } else {
+                                a.recreate();
+                            }
+                        }
+                    }
+                })
+                .show();
+    }
+
+    /** كل الأقسام اللي ينفع النقل تحتها، ما عدا الصف نفسه وكل اللي جواه. */
+    private static void collectSections(JSONArray arr, int depth, String skip,
+            java.util.List<String> ids, java.util.List<String> names) {
+        if (arr == null) {
+            return;
+        }
+        java.util.List<String> inside = Data.subtreeIds(skip);
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) {
+                continue;
+            }
+            String cid = o.optString("id", "");
+            JSONArray kids = o.optJSONArray("children");
+            if (cid.length() == 0 || cid.equals(skip) || inside.contains(cid)) {
+                continue;
+            }
+            if (kids != null && kids.length() > 0) {
+                StringBuilder nm = new StringBuilder();
+                for (int k = 0; k < depth; k++) {
+                    nm.append("— ");
+                }
+                nm.append(Data.entryTitle(o, 0));
+                ids.add(cid);
+                names.add(nm.toString());
+                collectSections(kids, depth + 1, skip, ids, names);
+            }
+        }
+    }
+
     /** Long-press menu for one list entry during an admin session. */
     public static void entryMenu(final Activity a, final String parentId, final JSONObject item,
             final Runnable refresh) {
@@ -780,6 +846,7 @@ public final class AdminFab {
         items.add(hideLabel);
         items.add("نقل لأعلى");
         items.add("نقل لأسفل");
+        items.add("نقل إلى قسم آخر");
         items.add(Data.isPinned(id) ? "إلغاء التثبيت" : "تثبيت في الأعلى");
         items.add("نسخ الصف");
         items.add("صف جديد تحته");
@@ -811,6 +878,9 @@ public final class AdminFab {
                             Data.moveEntry(parentId, id, -1);
                         } else if (choice.equals("نقل لأسفل")) {
                             Data.moveEntry(parentId, id, +1);
+                        } else if (choice.equals("نقل إلى قسم آخر")) {
+                            moveToSection(a, parentId, id, refresh);
+                            return;
                         } else if (choice.equals("تثبيت في الأعلى") || choice.equals("إلغاء التثبيت")) {
                             Data.setPinned(id, choice.equals("تثبيت في الأعلى"));
                         } else if (choice.equals("تراجع عن آخر تعديل")) {
