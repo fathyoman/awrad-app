@@ -35,7 +35,6 @@
   "app/src/main/java/com/fathyoman/awrad/ToolsActivity.java",
   "tools/patch_index_names.py",
   "unpack.py",
-  "tools/patch_sufi_cards.py",
   "tools/apply_book_sections.py"
  ],
  "removals": [
