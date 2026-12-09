@@ -35,7 +35,7 @@
   "app/src/main/java/com/fathyoman/awrad/ToolsActivity.java",
   "tools/patch_index_names.py",
   "unpack.py",
-  "tools/apply_book_sections.py"
+  "tools/prune_jawahir_mn36.py"
  ],
  "removals": [
   "tools/jawahir.html",
@@ -48,9 +48,10 @@
   "text/mw24/*",
   "text/mw25/*",
   "text/mw27/*",
-  "text/mw28/*"
+  "text/mw28/*",
+  "text/mn36/*"
  ],
- "removals_note": "tools/jawahir.html = صفحة الجواهر الخمس اللي اتشالت. مجلدات text/mw* = نص صفحات مش في القايمة (بند 6). الباقي ممنوع يتشال.",
+ "removals_note": "tools/jawahir.html = صفحة الجواهر الخمس اللي اتشالت. مجلدات text/mw* = نص صفحات مش في القايمة (بند 6). الباقي ممنوع يتشال. صفحة mn36 ومجلد نصها اتشالوا بقرار فتحي (2.00)، وصفحة الجواهر الخمس معاهم.",
  "counts_floor": {
   "pages": 254,
   "menu": 180,
