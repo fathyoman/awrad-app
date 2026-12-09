@@ -3,9 +3,9 @@ name: build-200
 # 2.00: build only. Runs build.sh on this branch and uploads the APK as a workflow artifact.
 # Nothing here touches the update channel: no release, no content pack, no app-latest.
 # The publish path stays channel-push-422.yml, and it waits for Fathy's word.
-# بناء بالطلب بس (قرار فتحي): مفيش trigger على الـpush. التشغيل من Actions ← build-200 ←
-# Run workflow، أو workflow_dispatch على ref v2.00. كل تشغيل بيطلع artifact بس، ومفيش
-# trigger هنا بيقدر ينشر.
+# بناء بالطلب بس (قرار المنسّق اللي بيدير الدفعة — مش فتحي): مفيش trigger على الـpush.
+# التشغيل بتعديل .build/trigger، أو workflow_dispatch على ref v2.01. كل تشغيل بيطلع
+# artifact بس، ومفيش trigger هنا بيقدر ينشر.
 on:
   workflow_dispatch:
   # البناء بالطلب: التشغيل من ملف trigger، مش مع كل دفعة.
