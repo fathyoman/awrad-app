@@ -37,6 +37,7 @@
   "tools/patch_index_names.py",
   "tools/patch_sufi_cards.py",
   "tools/patch_wird_align.py",
+  "tools/strip_source_words.py",
   "unpack.py",
   "tools/prune_jawahir_mn36.py"
  ],

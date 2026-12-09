@@ -99,6 +99,13 @@ else
     echo "WARNING: row banners skipped (Pillow could not be installed) - the drawer keeps its text rows"
 fi
 
+echo "== source words out of the visible text"
+# قرار فتحي، تليجرام 82253956، 9 ديسمبر 2026: شيل «غير مؤكد» و«غير موثوق» و«المصدر» من النصوص
+# الظاهرة. الكلمة بس: «المصدر» اللي جوه جملة (نص المصدر، بالمصدر) سايبينها، و«غير موثوقة»
+# كلمة تانية فسايبينها. tools/index.html مستثنى لأن بصمته مربوطة بباتشات الصفحة.
+mkdir -p out
+python3 tools/strip_source_words.py . --write --report out/source_words.txt | tee out/source_words_out.txt
+
 echo "== integrity manifest"
 # Runtime file-integrity baseline (feature-list section 13): sha256 of every
 # bundled text/quran asset, checked by Backup.checkIntegrity() on device.
