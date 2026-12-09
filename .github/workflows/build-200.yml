@@ -3,12 +3,10 @@ name: build-200
 # 2.00: build only. Runs build.sh on this branch and uploads the APK as a workflow artifact.
 # Nothing here touches the update channel: no release, no content pack, no app-latest.
 # The publish path stays channel-push-422.yml, and it waits for Fathy's word.
-# workflow_dispatch is here, and the push trigger is scoped to v2.00: GitHub does not list a
-# dispatchable workflow that exists only off the default branch, so a push to the build branch
-# is what starts it. Every run is an artifact; neither trigger can publish.
+# بناء بالطلب بس (قرار فتحي): مفيش trigger على الـpush. التشغيل من Actions ← build-200 ←
+# Run workflow، أو workflow_dispatch على ref v2.00. كل تشغيل بيطلع artifact بس، ومفيش
+# trigger هنا بيقدر ينشر.
 on:
-  push:
-    branches: [v2.00]
   workflow_dispatch:
 
 permissions:
