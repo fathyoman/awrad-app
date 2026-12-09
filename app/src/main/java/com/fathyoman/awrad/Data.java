@@ -98,6 +98,7 @@ public final class Data {
             // overlay.tmp; read it rather than starting from an empty overlay
             overlay = readJsonFile(new File(overlayDir, "overlay.tmp"));
         }
+        noticeBaseline = overlay.toString();
         theme = mergeTheme();
         int vc = 0;
         try {
@@ -222,6 +223,8 @@ public final class Data {
             ok = false;
         }
         if (ok) {
+            // 2.00 (Fathy 81926932): a short word to the supervisor after any change lands.
+            noticeIfChanged();
             /* every successful save of any kind - text, image, page, block - reaches the
                auto-publish, so an admin edit is published within a minute (Fathy). */
             try {
@@ -1869,6 +1872,52 @@ public final class Data {
     // ---------------------------------------------------------------- admin tools
 
     /** One-level undo: snapshot the overlay before each admin mutation. */
+    // ------------------------------------------------------- after-edit notice (supervisor)
+
+    /** Overlay text as last written, so the notice only shows when something really changed. */
+    private static String noticeBaseline = null;
+    /** Last time the notice showed, so a burst of writes shows one and not five. */
+    private static long noticeAt = 0L;
+
+    /** One short word to the supervisor that a change landed (Fathy 81926932). */
+    public static void editDone(final String what) {
+        if (app == null || !adminSessionActive()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - noticeAt < 900L) {
+            return;
+        }
+        noticeAt = now;
+        final String msg = (what == null || what.length() == 0)
+                ? "اتحفظ التعديل — فيه «تراجع»"
+                : "اتحفظ: " + what + " — فيه «تراجع»";
+        try {
+            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+                public void run() {
+                    try {
+                        android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_SHORT).show();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Called from save(): the supervisor hears about it only when the overlay really changed. */
+    private static void noticeIfChanged() {
+        try {
+            String now = overlay.toString();
+            String was = noticeBaseline;
+            noticeBaseline = now;
+            if (was != null && !was.equals(now)) {
+                editDone(null);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Keeps the last UNDO_DEPTH pre-edit snapshots on disk (u1 = newest). */
     public static void saveUndo() {
         try {
@@ -1975,6 +2024,7 @@ public final class Data {
         } else {
             prefs.edit().putFloat("rowS_" + key, scale).putInt("rowC_" + key, color).apply();
         }
+        editDone(null);
     }
 
     public static boolean isHidden(String id) {
