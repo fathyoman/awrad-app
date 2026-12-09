@@ -3,12 +3,12 @@ name: build-200
 # 2.00: build only. Runs build.sh on this branch and uploads the APK as a workflow artifact.
 # Nothing here touches the update channel: no release, no content pack, no app-latest.
 # The publish path stays channel-push-422.yml, and it waits for Fathy's word.
-# workflow_dispatch is here, and a push trigger scoped to the branch build-200 only: GitHub
-# does not list a dispatchable workflow that exists only off the default branch, so this one
-# branch exists to start exactly one build and nothing else. Neither trigger can publish.
+# workflow_dispatch is here, and the push trigger is scoped to v2.00: GitHub does not list a
+# dispatchable workflow that exists only off the default branch, so a push to the build branch
+# is what starts it. Every run is an artifact; neither trigger can publish.
 on:
   push:
-    branches: [build-200]
+    branches: [v2.00]
   workflow_dispatch:
 
 permissions:
