@@ -3,18 +3,19 @@
 
 البناء 14 (b905046) عدّى بكارثة صامتة: make_row_banners أعاد رسم كل صف عنوانه img/،
 فـ283 صورة زخرفية (أغلفة الكتب book_*.webp وصور الدرج) بقت لوحات نص فاضية، ومجموع
-بايتات المجلد نزل من 20,165,268 لـ~18.5M وحجم الـAPK نزل 1.6 ميجا، ومحدش لاحظ غير
-المراجع بعد البناء (Fathy 82198763، 9 ديسمبر 2026).
+بايتات المجلد نزل 1.6 ميجا، ومحدش لاحظ غير المراجع بعد البناء (Fathy 82198763).
 
-الحراسة دي بتقارن المجلد بـtools/img_base.json (أسماء وأحجام صور الـAPK المنشور) وبتوقف
-البناء لو: صورة ناقصة، صورة زيادة، أو حجم صورة اتغير. الاستثناء الوحيد هو الـ14 بانر
-اللي بيتولدوا (img/row_m185.webp … img/row_m392.webp) — دول بس اللي حجمهم مسموح يتغير،
-وعددهم ثابت.
+الحراسة بتقارن كل صورة في assets/img بالأساس في tools/img_base.json — الاسم، الحجم،
+وsha256 (البصمة، عشان صورة اتعاد ترميزها بنفس الحجم بالظبط ما تعديش). الأساس من الـAPK
+المنشور 2.00 (cb5aad4d). بتوقف البناء لو: صورة ناقصة، صورة زيادة، أو صورة اتغيرت
+بصمتها. الاستثناء الوحيد الـ14 بانر اللي make_row_banners بيولّدها
+(img/row_m185.webp … img/row_m392.webp) — دول بس اللي مسموح يتغيروا.
 
   python3 tools/guard_img.py . --base tools/img_base.json
-  python3 tools/guard_img.py . --list tools/img_base.json --allow img/row_m385.webp
+  python3 tools/guard_img.py . --allow img/row_m385.webp      # اختبار
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -30,7 +31,16 @@ ALLOW = frozenset('img/row_%s.webp' % r for r in (
 ))
 
 
+def digest(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def scan(img_dir):
+    """مسار نسبي -> [الحجم، sha256] لكل صورة تحت المجلد."""
     out = {}
     for root, _dirs, files in os.walk(img_dir):
         for f in files:
@@ -38,7 +48,7 @@ def scan(img_dir):
                 continue
             p = os.path.join(root, f)
             rel = 'img/' + os.path.relpath(p, img_dir).replace(os.sep, '/')
-            out[rel] = os.path.getsize(p)
+            out[rel] = [os.path.getsize(p), digest(p)]
     return out
 
 
@@ -47,49 +57,53 @@ def main(argv=None):
     ap.add_argument('repo', nargs='?', default='.')
     ap.add_argument('--base', default='tools/img_base.json')
     ap.add_argument('--allow', default=None,
-                    help='ملفات مسموح حجمها يتغير، مفصولة بفاصلة (الافتراضي: البانرات الـ14)')
+                    help='ملفات مسموح بصمتها تتغير، مفصولة بفاصلة (الافتراضي: البانرات الـ14)')
     a = ap.parse_args(argv)
 
     base_path = os.path.join(a.repo, a.base)
     try:
         with open(base_path, encoding='utf-8') as fh:
-            base = json.load(fh)
+            base_doc = json.load(fh)
     except Exception as e:
-        print('guard_img: مش قادر أقرا الأساس %s: %s' % (a.base, e))
+        print('guard_img: مش قادر أقرا الأساس %s: %s — الحارس مش قادر يفحص، وده مش نجاح.'
+              % (a.base, e))
         return 2
+    base = base_doc.get('files') or base_doc
     allow = set(x.strip() for x in a.allow.split(',') if x.strip()) if a.allow else set(ALLOW)
 
     img_dir = os.path.join(a.repo, 'app/src/main/assets/img')
     if not os.path.isdir(img_dir):
-        print('guard_img: مفيش مجلد %s' % img_dir)
+        print('guard_img: مفيش مجلد %s — الصور لسه ما اتفكّتش (خطوة unpack/assets بتيجي '
+              'قبل build.sh). الحارس مش قادر يفحص، وده مش نجاح.' % img_dir)
         return 2
     cur = scan(img_dir)
 
     missing = sorted(set(base) - set(cur))
     extra = sorted(set(cur) - set(base))
     changed = sorted(k for k in set(base) & set(cur)
-                     if base[k] != cur[k] and k not in allow)
+                     if list(base[k]) != list(cur[k]) and k not in allow)
 
-    b_files, b_bytes = len(base), sum(base.values())
-    c_files, c_bytes = len(cur), sum(cur.values())
-    print('guard_img: الأساس %d صورة / %d بايت — الحالي %d صورة / %d بايت'
-          % (b_files, b_bytes, c_files, c_bytes))
+    b_files, b_bytes = len(base), sum(v[0] for v in base.values())
+    c_files, c_bytes = len(cur), sum(v[0] for v in cur.values())
+    print('guard_img: الأساس %d صورة / %d بايت (%s) — الحالي %d صورة / %d بايت'
+          % (b_files, b_bytes, (base_doc.get('apk_sha256') or '')[:12], c_files, c_bytes))
     if not (missing or extra or changed):
-        print('guard_img: مفيش صورة اتغيرت برّه قايمة البانرات (%d مسموح)' % len(allow))
+        print('guard_img: مفيش صورة اتغيرت بصمتها برّه قايمة البانرات (%d مسموح)' % len(allow))
         return 0
 
     if missing:
         print('FAIL: %d صورة ناقصة:' % len(missing))
         for k in missing[:60]:
-            print('  - %s (%d بايت في الأساس)' % (k, base[k]))
+            print('  - %s (%d بايت في الأساس)' % (k, base[k][0]))
     if extra:
         print('FAIL: %d صورة زيادة:' % len(extra))
         for k in extra[:60]:
-            print('  + %s (%d بايت)' % (k, cur[k]))
+            print('  + %s (%d بايت)' % (k, cur[k][0]))
     if changed:
-        print('FAIL: %d صورة اتغير حجمها برّه قايمة البانرات:' % len(changed))
+        print('FAIL: %d صورة اتغيرت بصمتها برّه قايمة البانرات:' % len(changed))
         for k in changed[:60]:
-            print('  ~ %s: %d → %d بايت' % (k, base[k], cur[k]))
+            print('  ~ %s: %d → %d بايت، sha256 %s → %s'
+                  % (k, base[k][0], cur[k][0], base[k][1][:12], cur[k][1][:12]))
     return 1
 
 

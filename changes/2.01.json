@@ -6,6 +6,7 @@
   "commit": "c9d5e17891cee4b400bd7dc29a3b8ba7a63f2869",
   "branch": "v2.00"
  },
+ "base_note": "الأساس c9d5e178 مش آخر كوميت على v2.00 (77fdb9a) — وده مقصود. c9d5e178 هو الكود اللي جوّه الـAPK المنشور فعلاً (cb5aad4d)، والفرق بينه وبين 77fdb9a وثايق وworkflows بس (مفيش كود ولا أصول). القايمة مقاسة على اللي اتنشر، مش على آخر كوميت على الفرع، فمتغيّرهاش لـ77fdb9a ولا لأي كوميت أحدث.",
  "note": "قايمة نطاق 2.01: كل ملف مسموح يتغيّر في 2.01، مقاسة على 2.00 اللي اتنشرت (c9d5e178). أي ملف بيتغيّر برّاها بيوقف البناء (حراسة 4).",
  "files": [
   ".github/workflows/channel-push-422.yml",
@@ -72,10 +73,8 @@
   "changes/2.01.json",
   "reviews/2.01.json",
   ".github/workflows/publish-201.yml",
-  "tools/guard_assets_img.py",
   "tools/guard_img.py",
-  "tools/img_base.json",
-  "tools/assets_img_baseline.json"
+  "tools/img_base.json"
  ],
  "removals": [
   "tools/jawahir.html",
