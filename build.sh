@@ -8,7 +8,9 @@ cd "$(dirname "$0")"
 # write route to the branch is the web editor, so the fix travels as a script that applies
 # the two hunks and refuses to continue unless the result is the reviewed page byte for byte.
 python3 tools/patch_index_names.py
-python3 tools/patch_sufi_cards.py
+# كروت «مقامات الأولياء» و«الطرق الصوفية» في أعلى صفحة السلاسل: فتحي شالهم بقراره في 1.494،
+# و1.497 حط زرار «مقامات الأولياء» مكانهم (سطر 2062 في الصفحة). مفيش باتش بيرجّعهم،
+# والصفحة بتتبني زي ما هي.
 
 # the parts directories were a carrier attempt that cannot reproduce the file (one line of
 # the page is 1.4 MB, so a part cannot always end at a line break). They must never ship.
