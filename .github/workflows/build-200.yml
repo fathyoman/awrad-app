@@ -345,8 +345,13 @@ jobs:
           SHA=$(sha256sum build/awrad.apk | cut -d' ' -f1)
           PKG=$("$BT/aapt2" dump badging build/awrad.apk | grep -E "^package:")
           cp build/awrad.apk "/tmp/awrad-$VER.apk"
-          gh release view "review-$VER" -R "$UPDATES_REPO" >/dev/null 2>&1 || \
-            gh release create "review-$VER" -R "$UPDATES_REPO" -t "مراجعة $VER" -n "review"
+          # create-only: once a review release exists, the file on it is the one the reviewer
+          # signed off, so a later build must never replace it.
+          if gh release view "review-$VER" -R "$UPDATES_REPO" >/dev/null 2>&1; then
+            echo "review-$VER already exists - leaving the reviewed apk alone"
+            exit 0
+          fi
+          gh release create "review-$VER" -R "$UPDATES_REPO" -t "مراجعة $VER" -n "review"
           gh release upload "review-$VER" "/tmp/awrad-$VER.apk" -R "$UPDATES_REPO" --clobber
           gh release edit "review-$VER" -R "$UPDATES_REPO" -n "APK للمراجعة، مش منشور على أي قناة.
           commit: $GITHUB_SHA
