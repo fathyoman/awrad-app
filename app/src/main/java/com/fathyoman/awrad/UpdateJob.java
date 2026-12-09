@@ -276,10 +276,10 @@ public class UpdateJob extends JobService {
             Update.recordCheck(c, "تعذر الفحص في الخلفية: " + e.getClass().getSimpleName());
             throw e;
         }
-        Update.recordCheck(c, Update.describe(c, list, Update.currentVersionCode(c) - 1010));
+        Update.recordCheck(c, Update.describe(c, list, Update.packBase(c, list)));
         SharedPreferences p = c.getSharedPreferences("awrad", Context.MODE_PRIVATE);
         int vc = Update.currentVersionCode(c);
-        int baseRun = vc - 1010;
+        int baseRun = Update.packBase(c, list);
         Update.Artifact content = Update.newestContent(list, baseRun);
         Update.Artifact apk = Update.newestApk(list);
         boolean newerContent = content != null && content.version > p.getInt("contentVersion", 0);

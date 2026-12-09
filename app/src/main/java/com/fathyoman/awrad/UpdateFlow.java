@@ -56,7 +56,7 @@ public final class UpdateFlow {
         if (Update.token(ctx).length() > 0) {
             try {
                 java.util.List<Update.Artifact> list = Update.fetch(Update.token(ctx));
-                int baseRun = vc - 1010;
+                int baseRun = Update.packBase(ctx, list);
                 content = Update.newestContent(list, baseRun);
                 codeChanged = content != null && content.codeFor.contains(baseRun);
             } catch (Exception ignored) {

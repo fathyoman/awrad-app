@@ -2109,7 +2109,7 @@ public class SettingsActivity extends Activity {
             public void done(java.util.List<Update.Artifact> list, String error) {
                 Update.recordCheck(SettingsActivity.this, error != null ? "تعذر الفحص"
                         : Update.describe(SettingsActivity.this, list,
-                                Update.currentVersionCode(SettingsActivity.this) - 1010));
+                                Update.packBase(SettingsActivity.this, list)));
                 if (updLast != null) {
                     updLast.setText(Update.lastCheckText(SettingsActivity.this));
                 }
@@ -2126,7 +2126,7 @@ public class SettingsActivity extends Activity {
                     }
                     return;
                 }
-                int baseRun = Update.currentVersionCode(SettingsActivity.this) - 1010;
+                int baseRun = Update.packBase(SettingsActivity.this, list);
                 Update.Artifact apk = Update.newestApk(list);
                 Update.Artifact content = Update.newestContent(list, baseRun);
                 boolean newerContent = content != null && content.version > Data.appliedContentVersion();

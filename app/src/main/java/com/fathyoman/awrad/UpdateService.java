@@ -112,7 +112,8 @@ public class UpdateService extends Service {
                         Update.setSeenRun(app, runId);
                     } else {
                         File tmp = new File(app.getCacheDir(), "awrad-content.zip");
-                        String want = "pack-b" + (Update.currentVersionCode(app) - 1010); // 1.391: run base = vc - 1010 (was -1000 = versionName math: BADZIP on every pack)
+                        // 2.01 (Fathy 81926932 + 81942485): الأساس من apk.json (run) مش vc - 1010
+                        String want = "pack-b" + Update.packBase(app, null);
                         if (!Update.extractEntry2(zip, tmp, null, want)) {
                             throw new Exception("BADZIP no pack for this build in artifact");
                         }

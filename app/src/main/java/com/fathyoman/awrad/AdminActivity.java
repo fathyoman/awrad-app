@@ -227,7 +227,7 @@ public class AdminActivity extends Activity {
                     return;
                 }
                 Update.Artifact apk = Update.newestApk(list);
-                int baseRun = Update.currentVersionCode(AdminActivity.this) - 1000;
+                int baseRun = Update.packBase(AdminActivity.this, list);
                 Update.Artifact content = Update.newestContent(list, baseRun);
                 boolean newerApk = apk != null && apk.runId != Update.seenRun(AdminActivity.this);
                 boolean newerContent = content != null && content.version > Data.appliedContentVersion();

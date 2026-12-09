@@ -33,7 +33,9 @@ import java.util.zip.ZipInputStream;
  *   Awrad-apk                     full app build
  *   Awrad-content-v<N>-b<base>    content-only pack (texts, images, audio)
  *
- * versionCode = workflow run_number + 1010, so Android always accepts the newer build.
+ * 2.01 (Fathy 81926932 + 81942485): versionCode بقى من version.txt (2.00 = 2000) مش من رقم التشغيل،
+ * فكل حساب كان بيعتمد على run + 1010 أو versionCode - 1010 بقى غلط. رقم التشغيل بيتقرا من
+ * apk.json المنشور (packBase)، ومقارنة النسخ بقت على versionCode اللي في apk.json نفسه.
  */
 public final class Update {
 
@@ -47,7 +49,8 @@ public final class Update {
         public long id;
         public String name = "";
         public long runId;
-        /** Workflow run_number of the producing run (0 = unknown). versionCode = runNumber + 1010. */
+        /** Workflow run_number of the producing run (0 = unknown). من 2.00 رقم النسخة من version.txt
+         *  مش runNumber + 1010، فالأساس بيتقرا من apk.json (Update.packBase). */
         public int runNumber;
         public long sizeBytes;
         public String createdAt = "";
@@ -90,6 +93,9 @@ public final class Update {
         c.getSharedPreferences("awrad", Context.MODE_PRIVATE).edit().remove("ghToken").apply();
         c.getSharedPreferences("awrad_pubkey", Context.MODE_PRIVATE).edit().putString("ghToken", t.trim()).apply();
     }
+
+    /** apk.json المنشور آخر مرة اتقرأ في فحص خلفي (versionCode + run). */
+    private static volatile JSONObject pubInfo = null;
 
     public static long seenRun(Context c) {
         return c.getSharedPreferences("awrad", Context.MODE_PRIVATE).getLong("seenRun", 0);
@@ -148,6 +154,15 @@ public final class Update {
                             return y.createdAt.compareTo(x.createdAt);
                         }
                     });
+                    // 2.01 (Fathy 81926932 + 81942485): apk.json المنشور مرة واحدة في نفس الفحص
+                    // الخلفي، وبعدها packBase وapkNewer بيقروا منه بلا شبكة.
+                    try {
+                        JSONObject info = UpdatePub.fetchInfo(null);
+                        if (info != null) {
+                            pubInfo = info;
+                        }
+                    } catch (Throwable ignored) {
+                    }
                     Artifact newest = newestApk(out);
                     if (newest != null && newest.runId > 0) {
                         try {
@@ -211,16 +226,61 @@ public final class Update {
         }
     }
 
-    /** True when this APK artifact is newer than the installed build. Uses the run number
-     *  (versionCode = run + 1010), so a build installed by hand is not offered again. */
+    /**
+     * True when this APK artifact is newer than the installed build. 2.01 (Fathy 81926932 +
+     * 81942485): المقارنة بقت على versionCode اللي في apk.json المنشور، مش على run + 1010 —
+     * من 2.00 رقم النسخة 2000 ورقم التشغيل 510، فـ510+1010=1520 < 2000 والتطبيق كان بيقول
+     * لأي حد «أنت على آخر نسخة» ومش بيعرضله أي تحديث.
+     */
     public static boolean apkNewer(Context a, Artifact apk) {
         if (apk == null) {
             return false;
         }
+        int vc = currentVersionCode(a);
+        int pub = publishedVersionCode(a);
+        if (pub > 0) {
+            return pub > vc;
+        }
+        if (vc >= 1500) {
+            // رقم النسخة مش من رقم التشغيل خلاص: مفيش طرح ينفع، فالمقياس هو آخر تشغيل شافه الجهاز
+            return apk.runId != seenRun(a);
+        }
         if (apk.runNumber > 0) {
-            return apk.runNumber + 1010 > currentVersionCode(a);
+            return apk.runNumber + 1010 > vc;
         }
         return apk.runId != seenRun(a);
+    }
+
+    /** رقم النسخة المنشور في apk.json (0 لو مش متاح). */
+    public static int publishedVersionCode(Context a) {
+        JSONObject info = pubInfo;
+        if (info == null && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            info = UpdatePub.fetchInfo(a);   // شبكة: في الخلفية بس، الشاشة بتقرا من pubInfo
+        }
+        return info == null ? 0 : info.optInt("versionCode", 0);
+    }
+
+    /**
+     * رقم تشغيل البناء المركّب = أساس اختيار حزمة المحتوى (pack-b&lt;رقم التشغيل&gt;) ومقارنة
+     * الـcodeFor. 2.01 (Fathy 81926932 + 81942485): كان versionCode - 1010، وده صح في 1.x بس.
+     * الترتيب: بناء قديم (versionCode أقل من 1500) = نفس الطرح القديم، غير كده رقم التشغيل من
+     * apk.json المنشور، ولو مش متاح آخر حل رقم تشغيل الـartifact نفسه.
+     */
+    public static int packBase(Context c, List<Artifact> list) {
+        int vc = currentVersionCode(c);
+        if (vc > 0 && vc < 1500) {
+            return vc - 1010;
+        }
+        JSONObject info = pubInfo;
+        if (info == null && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
+            info = UpdatePub.fetchInfo(c);   // شبكة: في الخلفية بس
+        }
+        int run = info == null ? 0 : info.optInt("run", 0);
+        if (run > 0) {
+            return run;
+        }
+        Artifact apk = list == null ? null : newestApk(list);
+        return apk == null ? 0 : apk.runNumber;
     }
 
     // ------------------------------------------------------------- last check status
@@ -249,7 +309,8 @@ public final class Update {
         Artifact apk = newestApk(list);
         Artifact content = newestContent(list, baseRun);
         if (apkNewer(c, apk)) {
-            return "نسخة أحدث متاحة (" + (apk.runNumber + 1010) + ")، أنت على " + currentVersionCode(c);
+            int pub = publishedVersionCode(c);
+            return "نسخة أحدث متاحة (" + (pub > 0 ? pub : apk.runNumber) + ")، أنت على " + currentVersionCode(c);
         }
         if (content != null && content.version > Data.appliedContentVersion()) {
             return "محتوى جديد متاح";
@@ -332,7 +393,7 @@ public final class Update {
                     File zip = downloadResumable(activity, API + "/actions/artifacts/" + art.id + "/zip",
                             new File(activity.getCacheDir(), "awrad-artifact-" + art.id + ".zip"), 80);
                     File tmp = new File(activity.getCacheDir(), "awrad-content.zip");
-                    String want = "pack-b" + (currentVersionCode(activity) - 1010);
+                    String want = "pack-b" + packBase(activity, null);
                     if (!extractEntry(zip, tmp, null, want)) {
                         throw new Exception("BADZIP no pack for this build in artifact");
                     }

@@ -598,8 +598,8 @@ public class MenuActivity extends Activity {
                     return;
                 }
                 Update.recordCheck(MenuActivity.this, Update.describe(MenuActivity.this, list,
-                        Update.currentVersionCode(MenuActivity.this) - 1010));
-                int baseRun = Update.currentVersionCode(MenuActivity.this) - 1010;
+                        Update.packBase(MenuActivity.this, list)));
+                int baseRun = Update.packBase(MenuActivity.this, list);
                 final Update.Artifact content = Update.newestContent(list, baseRun);
                 final Update.Artifact apk = Update.newestApk(list);
                 boolean newerContent = content != null
