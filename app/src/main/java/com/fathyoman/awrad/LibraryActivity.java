@@ -944,7 +944,10 @@ public class LibraryActivity extends Activity {
                 public void onClick(DialogInterface d, int w) {
                     new ImgBuilder(LibraryActivity.this)
                             .setTitle("حذف هذا الكتاب؟")
-                            .setMessage(b.optString("title"))
+                            .setMessage(b.optString("title")
+                                    + "\n\nالملف بيتشال من المكتبة ومن تخزين التطبيق، "
+                                    + "والعلامات والملاحظات وموضع القراءة بيتشالوا معاه. "
+                                    + "الحذف نهائي ومفيش تراجع.")
                             .setNegativeButton("إلغاء", null)
                             .setPositiveButton("حذف", new DialogInterface.OnClickListener() {
                                 @Override

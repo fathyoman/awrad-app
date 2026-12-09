@@ -1,0 +1,19 @@
+== فحص صياغة الجافاسكريبت (blocking) exit=0
+js syntax: 160 units checked, 0 broken
+== رسم كل صفحة في كروم (blocking) exit=0
+  tools/index.html           tags  9205/9926  text 2438602/2586953 ok
+  tools/mufakkira.html       tags   408/408   text  541955/541955  ok
+  awliya/index.html          tags   239/239   text   24294/24294   ok
+  maqamat/index.html         tags  5337/5337  text  171521/171215  ok
+  sufi/index.html            tags 10073/10073 text  237487/236789  ok
+  library/warraq.html        tags   125/125   text   19723/19713   ok
+page render: every page renders its content
+== كل صفحة: وسم/حرف/بايت (وباقي النسبة من المرجع)
+  awliya/index.html                        وسم   135  حرف  23541  بايت    28585  نص 97% من المرجع
+  library/warraq.html                      وسم   125  حرف  19722  بايت    27437  نص 100% من المرجع
+  maqamat/index.html                       وسم  5337  حرف 171646  بايت   407553  نص 100% من المرجع
+  sufi/index.html                          وسم 10073  حرف 239686  بايت   649045  نص 101% من المرجع
+  tools/index.html                         وسم  7329  حرف 2401644  بايت  3290798  نص 93% من المرجع
+  tools/mufakkira.html                     وسم   295  حرف 541735  بايت   555553  نص 100% من المرجع
+
+guard_pages: كل الصفحات بتتقرأ وبترسم
