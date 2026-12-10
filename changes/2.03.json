@@ -43,6 +43,7 @@
     "app/src/main/java/com/fathyoman/awrad/AdminPickActivity.java",
     "app/src/main/java/com/fathyoman/awrad/AudioLibraryActivity.java",
     "app/src/main/java/com/fathyoman/awrad/AwradApp.java",
+    "app/src/main/java/com/fathyoman/awrad/Backup.java",
     "app/src/main/java/com/fathyoman/awrad/CenterActivity.java",
     "app/src/main/java/com/fathyoman/awrad/ContentAdminActivity.java",
     "app/src/main/java/com/fathyoman/awrad/ContentUpdater.java",
