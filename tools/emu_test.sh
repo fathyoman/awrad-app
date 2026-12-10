@@ -11,6 +11,14 @@ RES=results
 mkdir -p "$RES"
 FIXED_APK="${FIXED_APK:-build/fixed.apk}"
 
+# leg0 runs first and on its own: it answers "does a password the app says it
+# saved survive a real process kill?", which is the bug Fathy keeps hitting.
+# Its verdict decides the exit status of this whole script (see the end).
+echo "=== leg0: save after kill (learnings batch) ==="
+bash tools/save_after_kill.sh
+SAVEKILL=$?
+echo "=== leg0 done: save-kill=$SAVEKILL ==="
+
 adb root >/dev/null 2>&1 || true
 adb wait-for-device
 sleep 3
@@ -277,3 +285,10 @@ tail -3 "$RES/logcat-leg9b.txt" 2>/dev/null
 
 echo "=== done ==="
 ls -l "$RES"
+
+# The other legs are the repo's own proof that nothing else broke; leg0 is the
+# new gate, so its failure has to fail the run.
+if [ "$SAVEKILL" -ne 0 ]; then
+  echo "SAVE-KILL: leg0 failed, this run is red on purpose"
+  exit 1
+fi
