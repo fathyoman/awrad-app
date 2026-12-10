@@ -3291,7 +3291,7 @@ window.__awGo=function(code){
   .month-prog-table{width:100%;border-collapse:collapse;font-size:calc(12.5px * var(--wird-scale));table-layout:fixed}
   .month-prog-table th{background:var(--primary-soft);color:var(--primary);font-weight:800;padding:8px 4px;border-bottom:2px solid var(--primary-border);text-align:center;font-size:11px}
   .month-prog-table td{padding:8px 4px;border-bottom:1px solid var(--border);text-align:center;vertical-align:middle;word-break:break-word}
-  .month-prog-table td.mp-name{text-align:right;font-weight:700;color:var(--text);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+  .month-prog-table td.mp-name{text-align:right;font-weight:700;color:var(--text);font-size:12.5px}
   .month-prog-table input.mp-inp{width:100%;max-width:72px;text-align:center;border:1.5px solid var(--border);border-radius:8px;background:var(--bg-solid);color:var(--text);font-weight:800;font-size:13px;padding:5px 2px;font-family:inherit}
   .month-prog-table input.mp-inp:focus{outline:none;border-color:var(--primary)}
   .mchip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;padding:3px 6px;border-radius:10px;border:1.5px solid;line-height:1.25;cursor:default}
@@ -3341,7 +3341,7 @@ window.__awGo=function(code){
 .pstat-detail-title{margin-top:10px;padding-top:8px;border-top:1px solid #0f2a1f;color:#a9bfae;font-size:0.8rem;font-weight:600}
 .pstat-items{list-style:none;padding:0;margin:6px 0 0}
 .pstat-items li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #0f2a1f;font-size:0.82rem}
-.pstat-items .pn{color:#d6e0d4;text-align:right;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstat-items .pn{color:#d6e0d4;text-align:right;flex:1}
 .pstat-items .pc{color:#34d399;font-weight:700;white-space:nowrap}
 .pstat-empty{color:#6f8f7c;font-size:0.8rem;padding:6px 0}
 .pstat-archive-title{margin:18px 0 10px;font-weight:800;color:#fbbf24;font-size:0.95rem}
@@ -5793,7 +5793,7 @@ function renderHistory(opts){
           const cnt = r.count > 0 ? `<span class="cnt">×${r.count}</span>`
                                   : `<span class="cnt">تم</span>`;
           return `<li>
-                    <span>${r.done ? '<span class="ok">✓</span>' : '•'} ${escapeHtml(awShortWirdName(nameOf(id)))}</span>
+                    <span>${r.done ? '<span class="ok">✓</span>' : '•'} ${escapeHtml(nameOf(id))}</span>
                     ${cnt}
                   </li>`;
         }).join('');
