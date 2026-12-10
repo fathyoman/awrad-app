@@ -4893,10 +4893,20 @@ function awRollWeekArchiveIfNeeded(){
     localStorage.setItem('aw_wird_week_roll_v1', thisKey);
   } catch(e){}
 }
+/** اسم الورد في السجل: أول سطر، ولو لسه أطول من 40 حرف أول كلمتين + "…" */
+function awShortWirdName(s){
+  var t = String(s == null ? '' : s);
+  var nl = t.indexOf('\n');
+  if (nl >= 0) t = t.slice(0, nl);
+  t = t.replace(/\s+/g, ' ').trim();
+  if (t.length <= 40) return t;
+  var w = t.split(' ');
+  return (w.slice(0, 2).join(' ') || t.slice(0, 40)) + '…';
+}
 function awRenderDetailList(list){
   if (!list || !list.length) return '<div class="pstat-empty">لا أوراد مسجّلة في هذه الفترة</div>';
   return '<ul class="pstat-items">' + list.map(function(it){
-    return '<li><span class="pn">' + escapeHtml(it.name) + '</span>' +
+    return '<li><span class="pn">' + escapeHtml(awShortWirdName(it.name)) + '</span>' +
       '<span class="pc">×' + it.count + (it.doneDays ? ' · ' + it.doneDays + ' يوم' : '') + '</span></li>';
   }).join('') + '</ul>';
 }
@@ -5783,7 +5793,7 @@ function renderHistory(opts){
           const cnt = r.count > 0 ? `<span class="cnt">×${r.count}</span>`
                                   : `<span class="cnt">تم</span>`;
           return `<li>
-                    <span>${r.done ? '<span class="ok">✓</span>' : '•'} ${escapeHtml(nameOf(id))}</span>
+                    <span>${r.done ? '<span class="ok">✓</span>' : '•'} ${escapeHtml(awShortWirdName(nameOf(id)))}</span>
                     ${cnt}
                   </li>`;
         }).join('');
@@ -27051,7 +27061,7 @@ body:has(#wirdView:not(.hidden)) header>div{padding-top:6px!important;padding-bo
 body:has(#wirdView:not(.hidden)) header button{box-shadow:none}
 body:has(#wirdView:not(.hidden)) main{max-width:none!important;padding:0!important}
 body:has(#wirdView:not(.hidden)) #wirdView .aw-extra-wrap{margin:0!important}
-body:has(#wirdView:not(.hidden)) #wirdFrame{height:calc(100vh - 54px)!important;height:calc(100dvh - 54px)!important;min-height:0!important;display:block}
+body:has(#wirdView:not(.hidden)) #wirdFrame{height:100vh!important;height:100dvh!important;min-height:0!important;display:block}
 body:has(#wirdView:not(.hidden)) #awFabWrap{bottom:84px!important}
 html:has(#wirdView:not(.hidden)),body:has(#wirdView:not(.hidden)){overflow:hidden!important;height:100dvh;background:#f0fdfa!important;min-height:0!important}
 body:has(#wirdView:not(.hidden)) footer{display:none!important}
