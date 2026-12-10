@@ -3567,7 +3567,13 @@ public class PageActivity extends Activity {
     private static final java.util.Map<String, int[][]> INLINE_COUNTERS = new java.util.HashMap<String, int[][]>();
 
     static {
-        // 1.430 (Fathy): the counters belong to the daily wird page only, not to the book pages.
+        // 2.03 fix (Fathy, 10 Dec 2026): the counters on wazefa and almotr are back.
+        // a416219 (1.430) removed them and left the comment that used to sit here, which said the
+        // counters belonged to the daily wird page only - wazefa IS the daily wird page, so the
+        // comment was false and the removal took them off the page that needed them.
+        // tools/ui_manifest.json now requires these two entries: the build fails if they go again.
+        INLINE_COUNTERS.put("wazefa", new int[][]{{0, 66}, {2, 1}, {3, 100}, {4, 1}, {5, 1}, {6, 100}});
+        INLINE_COUNTERS.put("almotr", new int[][]{{0, 129}});
     }
 
     private int inlineCounterTarget(int block) {
