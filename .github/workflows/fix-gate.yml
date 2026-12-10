@@ -279,8 +279,12 @@ jobs:
   # It publishes exactly one tag, review-2.03-fix, and exactly one asset, the APK. It does not
   # touch app-latest, content-latest, apk-prev or any content.json, and it prints that boundary
   # in its own log before it writes anything.
+  # workflow_dispatch cannot be used here: this workflow lives only on awrad-fix-2.03, and
+  # GitHub only offers the "Run workflow" button for a workflow that is on the default branch.
+  # So the manual trigger is the commit message marker [publish-review]: an ordinary push skips
+  # this job, and only a commit that says so on purpose publishes.
   publish-review:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-review]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
