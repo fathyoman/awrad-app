@@ -115,6 +115,17 @@ export JAVA_HOME="${JAVA_HOME:-$HOME/android/jdk-17.0.21.1+2}"
 export PATH="$JAVA_HOME/bin:$PATH"
 BT="${BT:-$HOME/android/build-tools/33.0.2}"
 PLATFORM="${PLATFORM:-$HOME/android/platforms/android-33/android.jar}"
+# A runner installs the sdk through sdkmanager and puts it on PATH, so the build-tools are not
+# under $HOME/android there. Take the ones on PATH when the default is missing.
+if [ ! -x "$BT/aapt2" ] && command -v aapt2 >/dev/null 2>&1; then
+  BT="$(dirname "$(command -v aapt2)")"
+fi
+if [ ! -f "$PLATFORM" ] && [ -n "$ANDROID_HOME" ]; then
+  PLATFORM="$ANDROID_HOME/platforms/android-33/android.jar"
+fi
+if [ ! -x "$BT/aapt2" ] || [ ! -f "$PLATFORM" ]; then
+  echo "build.sh: no build-tools or no android.jar (BT=$BT PLATFORM=$PLATFORM)"; exit 1
+fi
 
 APP=app/src/main
 OUT=build

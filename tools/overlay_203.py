@@ -90,9 +90,11 @@ print('!! CONTENT OVERLAY: took the page map, %d page text file(s) in %d page(s)
 print('!! THIS IS A TEST BUILD, NOT A RELEASE: its content is the released 2.03 content, '
       'not what the content pack serves today.')
 
-# strict: everything the apk carries has to be in the tree now, byte for byte
+# strict: everything this step copied has to be in the tree now, byte for byte. Files the
+# pack already carries are left alone on purpose - the pack rewrites its texts (tashkeel
+# strip) so they are not byte-identical to the apk's, and that is not this step's business.
 bad = []
-for n in apk_text + apk_img:
+for n in add_text + add_img:
     p = tree(n)
     if not os.path.exists(p):
         bad.append((n, 'missing'))
@@ -112,5 +114,6 @@ if bad:
 
 with open(os.path.join(A, 'pages2.json'), encoding='utf-8') as fh:
     now = json.load(fh)
-print('overlay_203: %d pages in the map, %d text files, %d images, every one matching the apk'
-      % (len(now['pages']), len(apk_text), len(apk_img)))
+print('overlay_203: %d pages in the map, %d text files, %d images; the %d file(s) this step '
+      'copied all match the apk' % (len(now['pages']), len(apk_text), len(apk_img),
+                                    len(add_text) + len(add_img)))
