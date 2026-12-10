@@ -151,15 +151,48 @@ rc, out = run_check(good)
 case('I the same byte count with different text fails', rc != 0, str(rc))
 case('I it says the text changed', 'changed' in out, out[-300:])
 
-# J: a tree whose own page map disagrees with its own texts cannot be hash-checked,
-# and the check says so instead of blaming the app for it
+# J: the pack's own map/text disagreements are a recorded baseline, not a threshold.
+# The same tree passes when every disagreement is named in known_gaps.texts, and fails the
+# moment there is one more than the baseline says - on any tree, no percentage rule.
+def manifest_with_known(known):
+    d = tempfile.mkdtemp(prefix='uiman-man-')
+    p = os.path.join(d, 'm.json')
+    json.dump({'pages': {'p1': {}}, 'counts': {'pages': 1, 'menu_rows': 0, 'web_pages': 0,
+               'tools_entries': 0, 'settings_rows': 0, 'required_inline_counter_pages': 0,
+               'known_gap_pages': 0}, 'tools_entries': {}, 'web_pages': {}, 'menu': [],
+               'settings_rows': [], 'required_inline_counters': [],
+               'known_gaps': {'pages': [], 'texts': known}}, open(p, 'w', encoding='utf-8'))
+    return p
+
+
+def run_check_with(tree, manifest):
+    r = subprocess.run([sys.executable, CHECK, tree, '--repo', '.', '--manifest', manifest],
+                       capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
 mixed = synthetic_assets({'text/p1/s%d.txt' % i: 'نص %d' % i for i in range(5)})
+known = {}
 for i in range(4):
-    f = os.path.join(mixed, 'text/p1/s%d.txt' % i)
-    open(f, 'w', encoding='utf-8').write('تبديل %d' % i)
-rc, out = run_check(mixed)
-case('J a self-inconsistent tree does not fail on hashes', rc == 0, out[-300:])
-case('J and it says the hashes were not checked', 'not checked here' in out, out[-300:])
+    f = 'text/p1/s%d.txt' % i
+    body = 'تبديل %d' % i
+    open(os.path.join(mixed, f), 'w', encoding='utf-8').write(body)
+    known[f] = hashlib.sha256(body.encode()).hexdigest()
+
+man_known = manifest_with_known(known)
+rc, out = run_check_with(mixed, man_known)
+case('J the named disagreements are known gaps, not failures', rc == 0, out[-300:])
+case('J and it names them as known pack gaps', 'known pack gap' in out, out[-300:])
+
+rc, out = run_check_with(mixed, MAN)
+case('J without the baseline the same tree fails', rc != 0, str(rc))
+
+# one more disagreement than the baseline records
+f5 = os.path.join(mixed, 'text/p1/s4.txt')
+open(f5, 'w', encoding='utf-8').write('نص 4'[::-1])
+rc, out = run_check_with(mixed, man_known)
+case('J a 239th disagreement fails', rc != 0, str(rc))
+case('J it names the file that moved', 's4.txt' in out, out[-300:])
 
 print('%d failed' % len(FAILED))
 sys.exit(1 if FAILED else 0)

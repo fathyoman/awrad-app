@@ -162,28 +162,14 @@ def main():
     # ---- what the pages point at: a count alone let one block be swapped for another.
     # Every text must still be there and hash to what the page map recorded, every audio
     # file must still be there at its recorded size, every image must still exist.
-    # The hashes come from the tree's own page map, so they can only be trusted where the
-    # map and the texts agree with each other. The served pack is a different edition whose
-    # texts were rewritten after its map was built (238 files disagree on 10 Dec); that is
-    # the pack's problem and it is recorded as known gaps, so there the hash test stands
-    # down and says so instead of blaming the app for the pack.
-    want_hash = {}
-    for pid, page in pages.items():
-        if pid not in man.get('pages', {}):
-            continue
-        for t in (page.get('texts') or []):
-            f, want = (t or {}).get('file'), (t or {}).get('sha256')
-            if f and want and f in assets:
-                want_hash[f] = want
-    disagree = [f for f, w in want_hash.items()
-                if hashlib.sha256(assets[f]).hexdigest() != w]
-    check_hashes = True
-    if want_hash and len(disagree) > max(3, len(want_hash) // 4):
-        check_hashes = False
-        print(f'note: this tree\'s page map and its texts already disagree in '
-              f'{len(disagree)} of {len(want_hash)} files, so content hashes are not '
-              f'checked here (a pack-edition problem, not an app regression)')
-
+    # Every text must still be there and hash to what the page map recorded, every audio file
+    # must still be there at its recorded size, every image must still exist.
+    # A count alone let one block be swapped for another; a hash alone would blame the app for the
+    # pack, whose texts were rewritten after its map was built (238 files, recorded in
+    # known_gaps.texts with the hash they have). So hashes are enforced everywhere, and the only
+    # thing the baseline buys is that those exact known hashes are reported as known gaps. A file
+    # that is not in the baseline, or is in it with a different hash now, is a regression.
+    known_texts = ((man.get('known_gaps') or {}).get('texts')) or {}
     for pid, page in pages.items():
         if pid not in man.get('pages', {}):
             continue
@@ -194,9 +180,16 @@ def main():
             data = assets.get(f)
             if data is None:
                 problems.append(f'page {pid}: text file {f} gone')
-            elif check_hashes and hashlib.sha256(data).hexdigest() != want:
+                continue
+            got = hashlib.sha256(data).hexdigest()
+            if got == want:
+                continue
+            if known_texts.get(f) == got:
+                gaps.append(f'page {pid}: text {f} differs from this tree\'s page map '
+                            f'(known pack gap)')
+            else:
                 problems.append(f'page {pid}: text {f} changed '
-                                f'(sha256 {want[:12]}... -> {hashlib.sha256(data).hexdigest()[:12]}...)')
+                                f'(sha256 {want[:12]}... -> {got[:12]}...)')
         for au in (page.get('audio') or []):
             f = (au or {}).get('file')
             if not f:
@@ -302,6 +295,10 @@ def main():
         for p in pending:
             print('MISSING (required, not yet restored):', p)
         if gaps:
+            for g in gaps[:8]:
+                print('known gap:', g)
+            if len(gaps) > 8:
+                print(f'known gap: ... and {len(gaps) - 8} more, all recorded in the manifest')
             print(f'known content gaps (accepted, not failing): {len(gaps)}')
         if problems:
             print(f'FAIL: {len(problems)} regression(s), {len(pending)} pending item(s), '

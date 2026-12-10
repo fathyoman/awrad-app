@@ -184,11 +184,45 @@ def main():
                 pack_ids |= set(pages_.keys() if isinstance(pages_, dict)
                                 else [p.get('id') for p in pages_])
         gap_pages = sorted(set(manifest['pages']) - pack_ids)
+    # The pack's own page map and its own text files disagree in 238 files: the pack's texts were
+    # rewritten after its map was built. That is the pack's defect, so it is recorded here as a
+    # named baseline instead of being handled by a threshold in the check. The check then enforces
+    # hashes on every tree: a file whose hash is the one written here is a known gap, and any other
+    # difference - a 239th file, or one of these changing again - is a regression.
+    gap_texts = {}
+    if args.pack_dir:
+        pack_map = {}
+        for name in ('pages2.json', 'pages.json'):
+            path = os.path.join(args.pack_dir, name)
+            if os.path.isfile(path):
+                doc = json.load(open(path, encoding='utf-8'))
+                pages_ = doc.get('pages') or {}
+                items = (pages_.items() if isinstance(pages_, dict)
+                         else [(p.get('id'), p) for p in pages_])
+                for pid, page in items:
+                    if not (isinstance(page, dict) and pid):
+                        continue
+                    for t in (page.get('texts') or []):
+                        f, want = (t or {}).get('file'), (t or {}).get('sha256')
+                        if f and want:
+                            pack_map.setdefault(f, want)
+        for f, want in sorted(pack_map.items()):
+            full = os.path.join(args.pack_dir, f)
+            if not os.path.isfile(full):
+                continue
+            got = hashlib.sha256(open(full, 'rb').read()).hexdigest()
+            if got != want:
+                gap_texts[f] = got
+
     manifest['known_gaps'] = {
         'note': ('Pages the app has and the current content zips do not carry (the pack is a '
                  'smaller edition; decision 10 Dec 2026: leave the pack as it is). A build from '
-                 'those zips reports them as MISSING (known content gap), not as regressions.'),
+                 'those zips reports them as MISSING (known content gap), not as regressions. '
+                 'texts records the pack files whose own hash differs from the pack page map, '
+                 'with the hash they have: those are reported as known gaps, anything else is a '
+                 'regression.'),
         'pages': gap_pages,
+        'texts': gap_texts,
     }
 
     manifest['counts'] = {
