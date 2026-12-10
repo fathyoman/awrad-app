@@ -5,12 +5,11 @@
 <ImageView android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"/>
 <LinearLayout android:id="@+id/card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
-<ImageView android:id="@+id/mo" android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_mosque_card" android:tint="#1D1B16" android:scaleType="fitCenter"/>
 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:layout_marginLeft="6dp" android:layoutDirection="ltr">
 <TextView android:id="@+id/s" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="26dp" android:textStyle="bold" android:textColor="#1D1B16" android:maxLines="1" android:includeFontPadding="false"/>
-<Chronometer android:id="@+id/ch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#5A5547" android:textSize="15dp" android:layoutDirection="ltr" android:includeFontPadding="false"/>
+<Chronometer android:id="@+id/ch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#5A5547" android:textSize="20dp" android:layoutDirection="ltr" android:includeFontPadding="false"/>
 </LinearLayout>
-<LinearLayout android:id="@+id/dv" android:layout_width="1.2dp" android:layout_height="60dp" android:background="#1D1B16"/>
+<LinearLayout android:id="@+id/dv" android:layout_width="1.2dp" android:layout_height="72dp" android:background="#1D1B16"/>
 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2" android:orientation="vertical" android:gravity="center_vertical|right" android:layoutDirection="rtl" android:layout_marginLeft="8dp">
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/k" android:text="الآن" android:textSize="12dp" android:textColor="#5A5547" android:maxLines="1" android:gravity="right" android:includeFontPadding="false"/>
 <TextView android:id="@+id/t" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="36dp" android:textColor="#1D1B16" android:textStyle="bold" android:maxLines="1" android:gravity="right" android:includeFontPadding="false"/>

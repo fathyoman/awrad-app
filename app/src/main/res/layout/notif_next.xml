@@ -3,14 +3,13 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/notif_card_cream" android:clipToOutline="true">
 <ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone"/>
 <ImageView android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"/>
-<LinearLayout android:id="@+id/card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="10dp" android:paddingRight="12dp" android:paddingTop="3dp" android:paddingBottom="3dp">
+<LinearLayout android:id="@+id/card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="14dp" android:paddingRight="12dp" android:paddingTop="3dp" android:paddingBottom="3dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">
-<ImageView android:id="@+id/mo" android:layout_width="30dp" android:layout_height="32dp" android:src="@drawable/ic_mosque_card" android:tint="#1D1B16" android:scaleType="fitCenter"/>
 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center" android:layout_marginLeft="6dp" android:layoutDirection="ltr">
 <TextView android:id="@+id/s" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="17dp" android:textStyle="bold" android:textColor="#1D1B16" android:maxLines="1" android:includeFontPadding="false"/>
-<Chronometer android:id="@+id/ch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#5A5547" android:textSize="12dp" android:layoutDirection="ltr" android:includeFontPadding="false"/>
+<Chronometer android:id="@+id/ch" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#5A5547" android:textSize="16dp" android:layoutDirection="ltr" android:includeFontPadding="false"/>
 </LinearLayout>
-<LinearLayout android:id="@+id/dv" android:layout_width="1.2dp" android:layout_height="34dp" android:background="#1D1B16"/>
+<LinearLayout android:id="@+id/dv" android:layout_width="1.2dp" android:layout_height="42dp" android:background="#1D1B16"/>
 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.2" android:orientation="vertical" android:gravity="center_vertical|right" android:layoutDirection="rtl" android:layout_marginLeft="8dp">
 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/k" android:text="الآن" android:textSize="10dp" android:textColor="#5A5547" android:maxLines="1" android:gravity="right" android:includeFontPadding="false"/>
 <TextView android:id="@+id/t" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="24dp" android:textColor="#1D1B16" android:textStyle="bold" android:maxLines="1" android:gravity="right" android:includeFontPadding="false"/>

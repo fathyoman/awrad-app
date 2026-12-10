@@ -141,6 +141,10 @@ final class PrayerNotif {
                 if (customOk) {
                     b.setCustomContentView(small);
                     b.setCustomBigContentView(big);
+                    // الشريط بلون الكارت الكريمي (قرار فتحي): setColor + setColorized.
+                    // جوه customOk عشان النسخة الاحتياطية العادية تفضل بلونها الأخضر 0xFF0B7A5A.
+                    b.setColor(0xFFF5F1E8);
+                    b.setColorized(true);
                 }
             }
             Intent st = new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -222,7 +226,6 @@ final class PrayerNotif {
                 rv.setTextColor(R.id.t, look[0]);
                 rv.setTextColor(R.id.k, look[0]);
                 rv.setTextColor(R.id.ch, look[0]);
-                rv.setInt(R.id.mo, "setColorFilter", look[0]);
                 rv.setInt(R.id.dv, "setBackgroundColor", look[0]);
             }
             for (int k = 0; k < 5; k++) {
