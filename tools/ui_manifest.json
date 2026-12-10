@@ -1,0 +1,2851 @@
+{
+ "code_features": {
+  "inline_counters": {
+   "note": "page id -> [block index, target count]. Removed in a416219 (1.430); the manifest requires them back, so the build stays red until they are.",
+   "pages": {
+    "almotr": [
+     [
+      0,
+      129
+     ]
+    ],
+    "wazefa": [
+     [
+      0,
+      66
+     ],
+     [
+      2,
+      1
+     ],
+     [
+      3,
+      100
+     ],
+     [
+      4,
+      1
+     ],
+     [
+      5,
+      1
+     ],
+     [
+      6,
+      100
+     ]
+    ]
+   }
+  }
+ },
+ "counts": {
+  "known_gap_pages": 76,
+  "menu_rows": 249,
+  "pages": 330,
+  "required_inline_counter_pages": 2,
+  "settings_rows": 47,
+  "tools_entries": 32,
+  "web_pages": 7
+ },
+ "known_gaps": {
+  "note": "Pages the app has and the current content zips do not carry (the pack is a smaller edition; decision 10 Dec 2026: leave the pack as it is). A build from those zips reports them as MISSING (known content gap), not as regressions.",
+  "pages": [
+   "awd",
+   "awd1",
+   "awd2",
+   "awd3",
+   "awd4",
+   "awd5",
+   "awd6",
+   "awd7",
+   "awd8",
+   "drs1",
+   "drs2",
+   "drs2a",
+   "drs2h",
+   "drs2j",
+   "drs2m",
+   "drs2n",
+   "drs2o",
+   "drs2r",
+   "drs2s",
+   "drs2t",
+   "drs2w",
+   "drs2x",
+   "drs3",
+   "drs3d",
+   "drs3f",
+   "drs3q",
+   "mfh1",
+   "mfh2",
+   "mn01",
+   "mn02",
+   "mn03",
+   "mn04",
+   "mn05",
+   "mn06",
+   "mn07",
+   "mn08",
+   "mn10",
+   "mn11",
+   "mn14",
+   "mn15",
+   "mn16",
+   "mn17",
+   "mn18",
+   "mn19",
+   "mn20",
+   "mn21",
+   "mn22",
+   "mn23",
+   "mn24",
+   "mn25",
+   "mn37",
+   "mw03",
+   "mw04",
+   "mw05",
+   "mw06",
+   "mw07",
+   "mw08",
+   "mw09",
+   "mw10",
+   "mw13",
+   "mw15",
+   "mw16",
+   "mw23",
+   "mw26",
+   "mwt01",
+   "mwt07",
+   "mwt08",
+   "mwt09",
+   "mwt10",
+   "mwt11",
+   "mwt12",
+   "mwt13",
+   "qsd1",
+   "qsd2",
+   "sf07",
+   "sf09"
+  ]
+ },
+ "manifest_version": 1,
+ "menu": [
+  {
+   "id": "m1",
+   "page": "mokadma"
+  },
+  {
+   "id": "m2",
+   "page": "bbbbff"
+  },
+  {
+   "id": "m3",
+   "page": "a2222"
+  },
+  {
+   "id": "m4",
+   "page": "nasb"
+  },
+  {
+   "id": "m5",
+   "page": "bbbbb"
+  },
+  {
+   "id": "m6",
+   "page": "wazefa"
+  },
+  {
+   "id": "m7",
+   "page": "hooood"
+  },
+  {
+   "id": "m8",
+   "page": "kahf"
+  },
+  {
+   "id": "m9",
+   "page": "gds"
+  },
+  {
+   "id": "m10",
+   "page": "yasenh"
+  },
+  {
+   "id": "m11",
+   "page": "jhf"
+  },
+  {
+   "id": "m12",
+   "page": "alrhman"
+  },
+  {
+   "id": "m13",
+   "page": "bbbb"
+  },
+  {
+   "id": "m14",
+   "page": "tabak"
+  },
+  {
+   "id": "m15",
+   "page": "a444"
+  },
+  {
+   "id": "m16",
+   "page": "alzakera"
+  },
+  {
+   "id": "m17",
+   "page": "vggf"
+  },
+  {
+   "id": "m18",
+   "page": "a666"
+  },
+  {
+   "id": "m19",
+   "page": "wagh"
+  },
+  {
+   "id": "m20",
+   "page": "aa16"
+  },
+  {
+   "id": "m21",
+   "page": "a555"
+  },
+  {
+   "id": "m22",
+   "page": "a18"
+  },
+  {
+   "id": "m23",
+   "page": "a22"
+  },
+  {
+   "id": "m24",
+   "page": "a20"
+  },
+  {
+   "id": "m25",
+   "page": "a21"
+  },
+  {
+   "id": "m26",
+   "page": "aa18"
+  },
+  {
+   "id": "m27",
+   "page": "vav"
+  },
+  {
+   "id": "m28",
+   "page": "alstkasa"
+  },
+  {
+   "id": "m29",
+   "page": "bder"
+  },
+  {
+   "id": "m30",
+   "page": "estkasa"
+  },
+  {
+   "id": "m31",
+   "page": "ohd"
+  },
+  {
+   "id": "m32",
+   "page": "zat"
+  },
+  {
+   "id": "m33",
+   "page": "estgfar"
+  },
+  {
+   "id": "m34",
+   "page": "almotr"
+  },
+  {
+   "id": "m35",
+   "page": null
+  },
+  {
+   "id": "m36",
+   "page": "a88"
+  },
+  {
+   "id": "m37",
+   "page": "a99"
+  },
+  {
+   "id": "m38",
+   "page": "aa10"
+  },
+  {
+   "id": "m39",
+   "page": "aa11"
+  },
+  {
+   "id": "m40",
+   "page": "aa12"
+  },
+  {
+   "id": "m41",
+   "page": "aa13"
+  },
+  {
+   "id": "m42",
+   "page": "aa14"
+  },
+  {
+   "id": "m43",
+   "page": null
+  },
+  {
+   "id": "m44",
+   "page": "aa17"
+  },
+  {
+   "id": "m45",
+   "page": "anshed"
+  },
+  {
+   "id": "m46",
+   "page": "kkk"
+  },
+  {
+   "id": "m47",
+   "page": "nasab"
+  },
+  {
+   "id": "m48",
+   "page": "ashabh"
+  },
+  {
+   "id": "m49",
+   "page": "mazakna"
+  },
+  {
+   "id": "m50",
+   "page": "nobza"
+  },
+  {
+   "id": "m51",
+   "page": "aklak"
+  },
+  {
+   "id": "m52",
+   "page": "emam"
+  },
+  {
+   "id": "m53",
+   "page": "fgf"
+  },
+  {
+   "id": "m54",
+   "page": "fghh"
+  },
+  {
+   "id": "m55",
+   "page": "a3333"
+  },
+  {
+   "id": "m56",
+   "page": "yakoder"
+  },
+  {
+   "id": "m75",
+   "page": "sahr"
+  },
+  {
+   "id": "m76",
+   "page": "awalma"
+  },
+  {
+   "id": "m77",
+   "page": "takbel"
+  },
+  {
+   "id": "m78",
+   "page": "alnshad"
+  },
+  {
+   "id": "m79",
+   "page": "bgx"
+  },
+  {
+   "id": "m80",
+   "page": "dfg"
+  },
+  {
+   "id": "m81",
+   "page": "faedh"
+  },
+  {
+   "id": "m82",
+   "page": "ekam"
+  },
+  {
+   "id": "m83",
+   "page": "ahkamfkhya"
+  },
+  {
+   "id": "m132",
+   "page": "manzw"
+  },
+  {
+   "id": "m133",
+   "page": "adab"
+  },
+  {
+   "id": "m141",
+   "page": null
+  },
+  {
+   "id": "m142",
+   "page": "gff"
+  },
+  {
+   "id": "m143",
+   "page": "nnnnn"
+  },
+  {
+   "id": "m144",
+   "page": "yamn"
+  },
+  {
+   "id": "m145",
+   "page": "aba"
+  },
+  {
+   "id": "m146",
+   "page": "hgffk"
+  },
+  {
+   "id": "m147",
+   "page": "sale"
+  },
+  {
+   "id": "m148",
+   "page": "nafhat"
+  },
+  {
+   "id": "m149",
+   "page": "ccv"
+  },
+  {
+   "id": "m150",
+   "page": "bbhg"
+  },
+  {
+   "id": "m151",
+   "page": "vvvvv"
+  },
+  {
+   "id": "m152",
+   "page": "hfdyu"
+  },
+  {
+   "id": "m153",
+   "page": "vvc"
+  },
+  {
+   "id": "m154",
+   "page": "ggggh"
+  },
+  {
+   "id": "m155",
+   "page": "vvbn"
+  },
+  {
+   "id": "m156",
+   "page": "xcgg"
+  },
+  {
+   "id": "m157",
+   "page": "ggf"
+  },
+  {
+   "id": "m158",
+   "page": "hgdd"
+  },
+  {
+   "id": "m159",
+   "page": "vgvgfddg"
+  },
+  {
+   "id": "m160",
+   "page": "vhj"
+  },
+  {
+   "id": "m161",
+   "page": "vhju"
+  },
+  {
+   "id": "m162",
+   "page": "fgh"
+  },
+  {
+   "id": "m163",
+   "page": "vhjjgd"
+  },
+  {
+   "id": "m164",
+   "page": "xvw"
+  },
+  {
+   "id": "m165",
+   "page": "ggfdk"
+  },
+  {
+   "id": "m166",
+   "page": null
+  },
+  {
+   "id": "m167",
+   "page": "vvcg"
+  },
+  {
+   "id": "m168",
+   "page": "ghjj"
+  },
+  {
+   "id": "m169",
+   "page": "ffryu"
+  },
+  {
+   "id": "m170",
+   "page": "vvhf"
+  },
+  {
+   "id": "m254",
+   "page": "qsd1"
+  },
+  {
+   "id": "m255",
+   "page": "qsd2"
+  },
+  {
+   "id": "m256",
+   "page": "drs1"
+  },
+  {
+   "id": "m257",
+   "page": "drs2"
+  },
+  {
+   "id": "m258",
+   "page": "drs2w"
+  },
+  {
+   "id": "m259",
+   "page": "drs2x"
+  },
+  {
+   "id": "m260",
+   "page": "drs2s"
+  },
+  {
+   "id": "m261",
+   "page": "drs2n"
+  },
+  {
+   "id": "m262",
+   "page": "drs2t"
+  },
+  {
+   "id": "m263",
+   "page": "drs2a"
+  },
+  {
+   "id": "m264",
+   "page": "drs2o"
+  },
+  {
+   "id": "m265",
+   "page": "drs2r"
+  },
+  {
+   "id": "m266",
+   "page": "drs2j"
+  },
+  {
+   "id": "m267",
+   "page": "drs2m"
+  },
+  {
+   "id": "m268",
+   "page": "drs2h"
+  },
+  {
+   "id": "m269",
+   "page": "drs3"
+  },
+  {
+   "id": "m270",
+   "page": "drs3q"
+  },
+  {
+   "id": "m271",
+   "page": "drs3f"
+  },
+  {
+   "id": "m272",
+   "page": "drs3d"
+  },
+  {
+   "id": "m273",
+   "page": "mfh1"
+  },
+  {
+   "id": "m274",
+   "page": "mfh2"
+  },
+  {
+   "id": "m275",
+   "page": "awd"
+  },
+  {
+   "id": "m276",
+   "page": "awd1"
+  },
+  {
+   "id": "m277",
+   "page": "awd2"
+  },
+  {
+   "id": "m278",
+   "page": "awd3"
+  },
+  {
+   "id": "m279",
+   "page": "awd4"
+  },
+  {
+   "id": "m280",
+   "page": "awd5"
+  },
+  {
+   "id": "m281",
+   "page": "awd6"
+  },
+  {
+   "id": "m282",
+   "page": "awd7"
+  },
+  {
+   "id": "m283",
+   "page": "awd8"
+  },
+  {
+   "id": "m171",
+   "page": "hfdy"
+  },
+  {
+   "id": "m172",
+   "page": "hgffs"
+  },
+  {
+   "id": "m173",
+   "page": "gguiu"
+  },
+  {
+   "id": "m174",
+   "page": "ggfddl"
+  },
+  {
+   "id": "m175",
+   "page": "hgffj"
+  },
+  {
+   "id": "m176",
+   "page": "vguig"
+  },
+  {
+   "id": "m177",
+   "page": "vgjj"
+  },
+  {
+   "id": "m178",
+   "page": "gguj"
+  },
+  {
+   "id": "m179",
+   "page": "ggddy"
+  },
+  {
+   "id": "m180",
+   "page": "hfdr"
+  },
+  {
+   "id": "m181",
+   "page": "gtii"
+  },
+  {
+   "id": "m182",
+   "page": "bgff"
+  },
+  {
+   "id": "m183",
+   "page": "hgff"
+  },
+  {
+   "id": "m184",
+   "page": "vfddy"
+  },
+  {
+   "id": "m185",
+   "page": "anwar"
+  },
+  {
+   "id": "m186",
+   "page": "taba2"
+  },
+  {
+   "id": "m187",
+   "page": "slma1"
+  },
+  {
+   "id": "m188",
+   "page": "sss3"
+  },
+  {
+   "id": "m189",
+   "page": "sss4"
+  },
+  {
+   "id": "m190",
+   "page": "cccc4"
+  },
+  {
+   "id": "m191",
+   "page": "bnb6"
+  },
+  {
+   "id": "m192",
+   "page": "vvbb7"
+  },
+  {
+   "id": "m193",
+   "page": "bbbm6"
+  },
+  {
+   "id": "m194",
+   "page": "ttt9"
+  },
+  {
+   "id": "m195",
+   "page": "gggg9"
+  },
+  {
+   "id": "m196",
+   "page": "vvvv55"
+  },
+  {
+   "id": "m197",
+   "page": "www9"
+  },
+  {
+   "id": "m198",
+   "page": "ggg6"
+  },
+  {
+   "id": "m199",
+   "page": "vvvv66"
+  },
+  {
+   "id": "m200",
+   "page": "ff33"
+  },
+  {
+   "id": "m201",
+   "page": "mor3"
+  },
+  {
+   "id": "m202",
+   "page": "bbnch10"
+  },
+  {
+   "id": "m203",
+   "page": "vbbff5"
+  },
+  {
+   "id": "m204",
+   "page": "hgf46"
+  },
+  {
+   "id": "m205",
+   "page": "bbbbbm"
+  },
+  {
+   "id": "m206",
+   "page": "gg22"
+  },
+  {
+   "id": "m207",
+   "page": "vvvv"
+  },
+  {
+   "id": "m208",
+   "page": "mmmk"
+  },
+  {
+   "id": "m209",
+   "page": "uuuu"
+  },
+  {
+   "id": "m210",
+   "page": "yyre"
+  },
+  {
+   "id": "m211",
+   "page": "gtii"
+  },
+  {
+   "id": "m212",
+   "page": "piuf"
+  },
+  {
+   "id": "m213",
+   "page": "vvcft"
+  },
+  {
+   "id": "m214",
+   "page": "vbnf"
+  },
+  {
+   "id": "m215",
+   "page": "vgyh"
+  },
+  {
+   "id": "m216",
+   "page": "hhff"
+  },
+  {
+   "id": "m217",
+   "page": "ggfd"
+  },
+  {
+   "id": "m218",
+   "page": "vgf6"
+  },
+  {
+   "id": "m219",
+   "page": null
+  },
+  {
+   "id": "m220",
+   "page": "hfdd"
+  },
+  {
+   "id": "m221",
+   "page": "bvhf"
+  },
+  {
+   "id": "m222",
+   "page": "jvc"
+  },
+  {
+   "id": "m223",
+   "page": "kefbnada"
+  },
+  {
+   "id": "m224",
+   "page": "xfs"
+  },
+  {
+   "id": "m225",
+   "page": "soaf"
+  },
+  {
+   "id": "m226",
+   "page": "nsba"
+  },
+  {
+   "id": "m227",
+   "page": "alahmfey"
+  },
+  {
+   "id": "m228",
+   "page": "kadrya"
+  },
+  {
+   "id": "m229",
+   "page": "wordal"
+  },
+  {
+   "id": "m230",
+   "page": "talken"
+  },
+  {
+   "id": "m231",
+   "page": "shazolya"
+  },
+  {
+   "id": "m232",
+   "page": "tmken"
+  },
+  {
+   "id": "m233",
+   "page": "rfaeya"
+  },
+  {
+   "id": "m234",
+   "page": "aekodsya"
+  },
+  {
+   "id": "m235",
+   "page": "alahdya"
+  },
+  {
+   "id": "m236",
+   "page": "alkwsya"
+  },
+  {
+   "id": "m237",
+   "page": "nabwya"
+  },
+  {
+   "id": "m238",
+   "page": null
+  },
+  {
+   "id": "m239",
+   "page": "doo"
+  },
+  {
+   "id": "m240",
+   "page": "gfg"
+  },
+  {
+   "id": "m241",
+   "page": "alsedek"
+  },
+  {
+   "id": "m242",
+   "page": "laekals"
+  },
+  {
+   "id": "m243",
+   "page": "almorak"
+  },
+  {
+   "id": "m244",
+   "page": "almhph"
+  },
+  {
+   "id": "m245",
+   "page": "alzohd"
+  },
+  {
+   "id": "m246",
+   "page": "alfkr"
+  },
+  {
+   "id": "m247",
+   "page": "alrya"
+  },
+  {
+   "id": "m248",
+   "page": "almarfa"
+  },
+  {
+   "id": "m249",
+   "page": "alfna"
+  },
+  {
+   "id": "m250",
+   "page": "albka"
+  },
+  {
+   "id": "m251",
+   "page": "alwlya"
+  },
+  {
+   "id": "m252",
+   "page": "wlyakasa"
+  },
+  {
+   "id": "m253",
+   "page": "mok"
+  },
+  {
+   "id": "m301",
+   "page": "mn01"
+  },
+  {
+   "id": "m302",
+   "page": "mn02"
+  },
+  {
+   "id": "m303",
+   "page": "mn03"
+  },
+  {
+   "id": "m304",
+   "page": "mn04"
+  },
+  {
+   "id": "m305",
+   "page": "mn05"
+  },
+  {
+   "id": "m306",
+   "page": "mn06"
+  },
+  {
+   "id": "m307",
+   "page": "mn07"
+  },
+  {
+   "id": "m308",
+   "page": "mn08"
+  },
+  {
+   "id": "m310",
+   "page": "mn10"
+  },
+  {
+   "id": "m311",
+   "page": "mn11"
+  },
+  {
+   "id": "m314",
+   "page": "mn14"
+  },
+  {
+   "id": "m381",
+   "page": "mn15"
+  },
+  {
+   "id": "m382",
+   "page": "mn16"
+  },
+  {
+   "id": "m383",
+   "page": "mn17"
+  },
+  {
+   "id": "m384",
+   "page": "mn18"
+  },
+  {
+   "id": "m385",
+   "page": "mn19"
+  },
+  {
+   "id": "m386",
+   "page": "mn20"
+  },
+  {
+   "id": "m387",
+   "page": "mn21"
+  },
+  {
+   "id": "m388",
+   "page": "mn22"
+  },
+  {
+   "id": "m389",
+   "page": "mn23"
+  },
+  {
+   "id": "m390",
+   "page": "mn24"
+  },
+  {
+   "id": "m319",
+   "page": "mn25"
+  },
+  {
+   "id": "m324",
+   "page": "mn37"
+  },
+  {
+   "id": "m331",
+   "page": "mwt01"
+  },
+  {
+   "id": "m336",
+   "page": "mw08"
+  },
+  {
+   "id": "m391",
+   "page": "mw09"
+  },
+  {
+   "id": "m392",
+   "page": "mw10"
+  },
+  {
+   "id": "m339",
+   "page": "mw13"
+  },
+  {
+   "id": "m340",
+   "page": "mw15"
+  },
+  {
+   "id": "m341",
+   "page": "mw16"
+  },
+  {
+   "id": "m342",
+   "page": "mwt07"
+  },
+  {
+   "id": "m364",
+   "page": "mwt08"
+  },
+  {
+   "id": "m344",
+   "page": "mwt09"
+  },
+  {
+   "id": "m362",
+   "page": "mwt10"
+  },
+  {
+   "id": "m345",
+   "page": "mwt11"
+  },
+  {
+   "id": "m348",
+   "page": "mwt12"
+  },
+  {
+   "id": "m352",
+   "page": "mwt13"
+  },
+  {
+   "id": "m372",
+   "page": "sf07"
+  },
+  {
+   "id": "m371",
+   "page": "sf09"
+  }
+ ],
+ "note": "Everything the app must have, recorded from a shipped APK plus the sources. tools/check_ui_manifest.py fails a build when any of it disappears. Recorded as the target state: code_features holds things that must exist even where the current source has lost them.",
+ "pages": {
+  "a18": {
+   "banner": true,
+   "class": "com.my.al.A18Activity",
+   "texts": 1
+  },
+  "a20": {
+   "banner": true,
+   "class": "com.my.al.A20Activity",
+   "texts": 1
+  },
+  "a21": {
+   "banner": true,
+   "class": "com.my.al.A21Activity",
+   "texts": 1
+  },
+  "a22": {
+   "banner": true,
+   "class": "com.my.al.A22Activity",
+   "texts": 1
+  },
+  "a2222": {
+   "class": "com.my.al.A2222Activity",
+   "images": 63
+  },
+  "a3333": {
+   "banner": true,
+   "class": "com.my.al.A3333Activity",
+   "texts": 1
+  },
+  "a444": {
+   "banner": true,
+   "class": "com.my.al.A444Activity",
+   "texts": 1
+  },
+  "a555": {
+   "banner": true,
+   "class": "com.my.al.A555Activity",
+   "texts": 1
+  },
+  "a666": {
+   "audio": 1,
+   "banner": true,
+   "class": "com.my.al.A666Activity",
+   "texts": 1
+  },
+  "a88": {
+   "banner": true,
+   "class": "com.my.al.A88Activity",
+   "texts": 1
+  },
+  "a99": {
+   "banner": true,
+   "class": "com.my.al.A99Activity",
+   "texts": 1
+  },
+  "aa10": {
+   "banner": true,
+   "class": "com.my.al.Aa10Activity",
+   "texts": 1
+  },
+  "aa11": {
+   "banner": true,
+   "class": "com.my.al.Aa11Activity",
+   "texts": 1
+  },
+  "aa12": {
+   "banner": true,
+   "class": "com.my.al.Aa12Activity",
+   "texts": 1
+  },
+  "aa13": {
+   "banner": true,
+   "class": "com.my.al.Aa13Activity",
+   "texts": 1
+  },
+  "aa14": {
+   "banner": true,
+   "class": "com.my.al.Aa14Activity",
+   "texts": 1
+  },
+  "aa16": {
+   "banner": true,
+   "class": "com.my.al.Aa16Activity",
+   "texts": 1
+  },
+  "aa17": {
+   "banner": true,
+   "class": "com.my.al.Aa17Activity",
+   "texts": 1
+  },
+  "aa18": {
+   "banner": true,
+   "class": "com.my.al.Aa18Activity",
+   "texts": 1
+  },
+  "aba": {
+   "banner": true,
+   "class": "com.my.al.AbaActivity",
+   "texts": 1
+  },
+  "adab": {
+   "banner": true,
+   "class": "com.my.al.AdabActivity",
+   "images": 7
+  },
+  "adeyt": {
+   "banner": true,
+   "class": "com.my.al.AdeytActivity",
+   "texts": 1
+  },
+  "aekodsya": {
+   "banner": true,
+   "class": "com.my.al.AekodsyaActivity",
+   "texts": 1
+  },
+  "ahkamfkhya": {
+   "banner": true,
+   "buttons": 1,
+   "class": "com.my.al.AhkamfkhyaActivity",
+   "images": 46
+  },
+  "aklak": {
+   "banner": true,
+   "class": "com.my.al.AklakActivity",
+   "texts": 1
+  },
+  "alahdya": {
+   "banner": true,
+   "class": "com.my.al.AlahdyaActivity",
+   "texts": 1
+  },
+  "alahmfey": {
+   "banner": true,
+   "class": "com.my.al.AlahmfeyActivity",
+   "texts": 1
+  },
+  "albka": {
+   "banner": true,
+   "class": "com.my.al.AlbkaActivity",
+   "texts": 1
+  },
+  "alfkr": {
+   "banner": true,
+   "class": "com.my.al.AlfkrActivity",
+   "texts": 1
+  },
+  "alfna": {
+   "banner": true,
+   "class": "com.my.al.AlfnaActivity",
+   "texts": 1
+  },
+  "alkwsya": {
+   "banner": true,
+   "class": "com.my.al.AlkwsyaActivity",
+   "texts": 1
+  },
+  "almarfa": {
+   "banner": true,
+   "class": "com.my.al.AlmarfaActivity",
+   "texts": 1
+  },
+  "almhph": {
+   "banner": true,
+   "class": "com.my.al.AlmhphActivity",
+   "texts": 1
+  },
+  "almorak": {
+   "banner": true,
+   "class": "com.my.al.AlmorakActivity",
+   "texts": 1
+  },
+  "almotr": {
+   "banner": true,
+   "buttons": 2,
+   "class": "com.my.al.AlmotrActivity",
+   "texts": 1
+  },
+  "alnshad": {
+   "banner": true,
+   "class": "com.my.al.AlnshadActivity",
+   "texts": 1
+  },
+  "alrhman": {
+   "banner": true,
+   "class": "com.my.al.AlrhmanActivity",
+   "images": 3
+  },
+  "alrya": {
+   "banner": true,
+   "class": "com.my.al.AlryaActivity",
+   "texts": 1
+  },
+  "alsedek": {
+   "banner": true,
+   "class": "com.my.al.AlsedekActivity",
+   "texts": 1
+  },
+  "alstkasa": {
+   "banner": true,
+   "class": "com.my.al.AlstkasaActivity",
+   "texts": 1
+  },
+  "alwlya": {
+   "banner": true,
+   "class": "com.my.al.AlwlyaActivity",
+   "texts": 1
+  },
+  "alzakera": {
+   "banner": true,
+   "class": "com.my.al.AlzakeraActivity",
+   "texts": 1
+  },
+  "alzohd": {
+   "banner": true,
+   "class": "com.my.al.AlzohdActivity",
+   "texts": 1
+  },
+  "anshed": {
+   "banner": true,
+   "class": "com.my.al.AnshedActivity",
+   "texts": 1
+  },
+  "anwar": {
+   "banner": true,
+   "class": "com.my.al.AnwarActivity",
+   "texts": 2
+  },
+  "arkan": {
+   "banner": true,
+   "class": "com.my.al.ArkanActivity",
+   "texts": 1
+  },
+  "ashabh": {
+   "banner": true,
+   "class": "com.my.al.AshabhActivity",
+   "texts": 1
+  },
+  "awalma": {
+   "banner": true,
+   "class": "com.my.al.AwalmaActivity",
+   "texts": 1
+  },
+  "awd": {
+   "banner": true,
+   "class": "com.my.al.AwdActivity",
+   "texts": 1
+  },
+  "awd1": {
+   "banner": true,
+   "class": "com.my.al.Awd1Activity",
+   "texts": 1
+  },
+  "awd2": {
+   "banner": true,
+   "class": "com.my.al.Awd2Activity",
+   "texts": 1
+  },
+  "awd3": {
+   "banner": true,
+   "class": "com.my.al.Awd3Activity",
+   "texts": 1
+  },
+  "awd4": {
+   "banner": true,
+   "class": "com.my.al.Awd4Activity",
+   "texts": 1
+  },
+  "awd5": {
+   "banner": true,
+   "class": "com.my.al.Awd5Activity",
+   "texts": 1
+  },
+  "awd6": {
+   "banner": true,
+   "class": "com.my.al.Awd6Activity",
+   "texts": 1
+  },
+  "awd7": {
+   "banner": true,
+   "class": "com.my.al.Awd7Activity",
+   "texts": 1
+  },
+  "awd8": {
+   "banner": true,
+   "class": "com.my.al.Awd8Activity",
+   "texts": 1
+  },
+  "awlea2": {
+   "banner": true,
+   "class": "com.my.al.Awlea2Activity",
+   "texts": 1
+  },
+  "bab": {
+   "banner": true,
+   "class": "com.my.al.BabActivity",
+   "texts": 1
+  },
+  "babehram": {
+   "banner": true,
+   "class": "com.my.al.BabehramActivity",
+   "texts": 1
+  },
+  "babfard": {
+   "banner": true,
+   "class": "com.my.al.BabfardActivity",
+   "texts": 1
+  },
+  "babfe": {
+   "banner": true,
+   "class": "com.my.al.BabfeActivity",
+   "texts": 1
+  },
+  "babfrd": {
+   "banner": true,
+   "class": "com.my.al.BabfrdActivity",
+   "texts": 1
+  },
+  "babty": {
+   "banner": true,
+   "class": "com.my.al.BabtyActivity",
+   "texts": 1
+  },
+  "babzermatkdm": {
+   "banner": true,
+   "class": "com.my.al.BabzermatkdmActivity",
+   "texts": 1
+  },
+  "bbb": {
+   "banner": true,
+   "class": "com.my.al.BbbActivity",
+   "texts": 1
+  },
+  "bbbb": {
+   "banner": true,
+   "class": "com.my.al.BbbbActivity",
+   "images": 3
+  },
+  "bbbbb": {
+   "banner": true,
+   "class": "com.my.al.BbbbbActivity",
+   "texts": 1
+  },
+  "bbbbbm": {
+   "banner": true,
+   "class": "com.my.al.BbbbbmActivity",
+   "texts": 1
+  },
+  "bbbbff": {
+   "banner": true,
+   "class": "com.my.al.BbbbffActivity",
+   "texts": 1
+  },
+  "bbbm6": {
+   "banner": true,
+   "class": "com.my.al.Bbbm6Activity",
+   "texts": 1
+  },
+  "bbhg": {
+   "banner": true,
+   "class": "com.my.al.BbhgActivity",
+   "texts": 1
+  },
+  "bbnch10": {
+   "banner": true,
+   "class": "com.my.al.Bbnch10Activity",
+   "texts": 1
+  },
+  "bcs": {
+   "banner": true,
+   "class": "com.my.al.BcsActivity",
+   "texts": 1
+  },
+  "bcxs": {
+   "banner": true,
+   "class": "com.my.al.BcxsActivity",
+   "texts": 1
+  },
+  "bcxt": {
+   "banner": true,
+   "class": "com.my.al.BcxtActivity",
+   "texts": 1
+  },
+  "bder": {
+   "banner": true,
+   "class": "com.my.al.BderActivity",
+   "texts": 1
+  },
+  "bgff": {
+   "banner": true,
+   "class": "com.my.al.BgffActivity",
+   "texts": 1
+  },
+  "bgx": {
+   "banner": true,
+   "class": "com.my.al.BgxActivity",
+   "texts": 1
+  },
+  "bnb6": {
+   "banner": true,
+   "class": "com.my.al.Bnb6Activity",
+   "texts": 1
+  },
+  "bnng": {
+   "banner": true,
+   "class": "com.my.al.BnngActivity",
+   "texts": 1
+  },
+  "bvhf": {
+   "banner": true,
+   "class": "com.my.al.BvhfActivity",
+   "texts": 1
+  },
+  "cccc4": {
+   "banner": true,
+   "class": "com.my.al.Cccc4Activity",
+   "texts": 1
+  },
+  "ccv": {
+   "banner": true,
+   "class": "com.my.al.CcvActivity",
+   "texts": 1
+  },
+  "ddd": {
+   "banner": true,
+   "class": "com.my.al.DddActivity",
+   "texts": 1
+  },
+  "dddd1": {
+   "banner": true,
+   "class": "com.my.al.Dddd1Activity",
+   "texts": 1
+  },
+  "ddo": {
+   "banner": true,
+   "class": "com.my.al.DdoActivity",
+   "texts": 1
+  },
+  "dfg": {
+   "banner": true,
+   "class": "com.my.al.DfgActivity",
+   "texts": 1
+  },
+  "doo": {
+   "banner": true,
+   "class": "com.my.al.DooActivity",
+   "texts": 1
+  },
+  "drs1": {
+   "banner": true,
+   "class": "com.my.al.Drs1Activity",
+   "texts": 1
+  },
+  "drs2": {
+   "banner": true,
+   "class": "com.my.al.Drs2Activity",
+   "texts": 1
+  },
+  "drs2a": {
+   "banner": true,
+   "class": "com.my.al.Drs2aActivity",
+   "texts": 1
+  },
+  "drs2h": {
+   "banner": true,
+   "class": "com.my.al.Drs2hActivity",
+   "texts": 1
+  },
+  "drs2j": {
+   "banner": true,
+   "class": "com.my.al.Drs2jActivity",
+   "texts": 1
+  },
+  "drs2m": {
+   "banner": true,
+   "class": "com.my.al.Drs2mActivity",
+   "texts": 1
+  },
+  "drs2n": {
+   "banner": true,
+   "class": "com.my.al.Drs2nActivity",
+   "texts": 1
+  },
+  "drs2o": {
+   "banner": true,
+   "class": "com.my.al.Drs2oActivity",
+   "texts": 1
+  },
+  "drs2r": {
+   "banner": true,
+   "class": "com.my.al.Drs2rActivity",
+   "texts": 1
+  },
+  "drs2s": {
+   "banner": true,
+   "class": "com.my.al.Drs2sActivity",
+   "texts": 1
+  },
+  "drs2t": {
+   "banner": true,
+   "class": "com.my.al.Drs2tActivity",
+   "texts": 1
+  },
+  "drs2w": {
+   "banner": true,
+   "class": "com.my.al.Drs2wActivity",
+   "texts": 1
+  },
+  "drs2x": {
+   "banner": true,
+   "class": "com.my.al.Drs2xActivity",
+   "texts": 1
+  },
+  "drs3": {
+   "banner": true,
+   "class": "com.my.al.Drs3Activity",
+   "texts": 1
+  },
+  "drs3d": {
+   "banner": true,
+   "class": "com.my.al.Drs3dActivity",
+   "texts": 1
+  },
+  "drs3f": {
+   "banner": true,
+   "class": "com.my.al.Drs3fActivity",
+   "texts": 1
+  },
+  "drs3q": {
+   "banner": true,
+   "class": "com.my.al.Drs3qActivity",
+   "texts": 1
+  },
+  "eddd4": {
+   "banner": true,
+   "class": "com.my.al.Eddd4Activity",
+   "images": 1,
+   "texts": 1
+  },
+  "ekam": {
+   "banner": true,
+   "class": "com.my.al.EkamActivity",
+   "texts": 1
+  },
+  "ekragelzakat": {
+   "banner": true,
+   "class": "com.my.al.EkragelzakatActivity",
+   "texts": 1
+  },
+  "elhagg": {
+   "banner": true,
+   "class": "com.my.al.ElhaggActivity",
+   "texts": 1
+  },
+  "elkrog": {
+   "banner": true,
+   "class": "com.my.al.ElkrogActivity",
+   "texts": 1
+  },
+  "elsyam": {
+   "banner": true,
+   "class": "com.my.al.ElsyamActivity",
+   "texts": 1
+  },
+  "eltshod": {
+   "banner": true,
+   "class": "com.my.al.EltshodActivity",
+   "texts": 1
+  },
+  "emam": {
+   "banner": true,
+   "class": "com.my.al.EmamActivity",
+   "texts": 1
+  },
+  "estgfar": {
+   "banner": true,
+   "class": "com.my.al.EstgfarActivity",
+   "texts": 1
+  },
+  "estkara": {
+   "banner": true,
+   "class": "com.my.al.EstkaraActivity",
+   "texts": 1
+  },
+  "estkasa": {
+   "banner": true,
+   "class": "com.my.al.EstkasaActivity",
+   "texts": 1
+  },
+  "estykaz1": {
+   "banner": true,
+   "class": "com.my.al.Estykaz1Activity",
+   "texts": 1
+  },
+  "faedh": {
+   "banner": true,
+   "buttons": 1,
+   "class": "com.my.al.FaedhActivity",
+   "texts": 1
+  },
+  "fardelkosel": {
+   "banner": true,
+   "class": "com.my.al.FardelkoselActivity",
+   "texts": 1
+  },
+  "ff33": {
+   "banner": true,
+   "class": "com.my.al.Ff33Activity",
+   "texts": 1
+  },
+  "ffryu": {
+   "banner": true,
+   "class": "com.my.al.FfryuActivity",
+   "texts": 1
+  },
+  "fgf": {
+   "banner": true,
+   "class": "com.my.al.FgfActivity",
+   "texts": 1
+  },
+  "fgh": {
+   "banner": true,
+   "class": "com.my.al.FghActivity",
+   "texts": 1
+  },
+  "fghh": {
+   "banner": true,
+   "class": "com.my.al.FghhActivity",
+   "texts": 1
+  },
+  "gds": {
+   "banner": true,
+   "buttons": 3,
+   "class": "com.my.al.GdsActivity",
+   "images": 2
+  },
+  "gff": {
+   "banner": true,
+   "class": "com.my.al.GffActivity",
+   "texts": 1
+  },
+  "gfg": {
+   "banner": true,
+   "class": "com.my.al.GfgActivity",
+   "texts": 1
+  },
+  "gg22": {
+   "banner": true,
+   "class": "com.my.al.Gg22Activity",
+   "texts": 1
+  },
+  "ggddy": {
+   "banner": true,
+   "class": "com.my.al.GgddyActivity",
+   "texts": 1
+  },
+  "ggf": {
+   "banner": true,
+   "class": "com.my.al.GgfActivity",
+   "texts": 1
+  },
+  "ggfd": {
+   "banner": true,
+   "class": "com.my.al.GgfdActivity",
+   "texts": 1
+  },
+  "ggfddl": {
+   "banner": true,
+   "class": "com.my.al.GgfddlActivity",
+   "texts": 1
+  },
+  "ggfdk": {
+   "banner": true,
+   "class": "com.my.al.GgfdkActivity",
+   "texts": 1
+  },
+  "ggg6": {
+   "banner": true,
+   "class": "com.my.al.Ggg6Activity",
+   "texts": 1
+  },
+  "gggg": {
+   "banner": true,
+   "class": "com.my.al.GgggActivity",
+   "texts": 1
+  },
+  "gggg9": {
+   "banner": true,
+   "class": "com.my.al.Gggg9Activity",
+   "texts": 1
+  },
+  "ggggh": {
+   "banner": true,
+   "class": "com.my.al.GggghActivity",
+   "texts": 1
+  },
+  "gguiu": {
+   "banner": true,
+   "class": "com.my.al.GguiuActivity",
+   "texts": 1
+  },
+  "gguj": {
+   "banner": true,
+   "class": "com.my.al.GgujActivity",
+   "texts": 1
+  },
+  "ghjj": {
+   "banner": true,
+   "class": "com.my.al.GhjjActivity",
+   "texts": 1
+  },
+  "gmmmmm": {
+   "banner": true,
+   "buttons": 1,
+   "class": "com.my.al.GmmmmmActivity"
+  },
+  "gnaez2": {
+   "banner": true,
+   "class": "com.my.al.Gnaez2Activity",
+   "texts": 1
+  },
+  "goma5": {
+   "banner": true,
+   "class": "com.my.al.Goma5Activity",
+   "texts": 1
+  },
+  "goshal": {
+   "banner": true,
+   "class": "com.my.al.GoshalActivity",
+   "texts": 1
+  },
+  "gtii": {
+   "banner": true,
+   "class": "com.my.al.GtiiActivity",
+   "texts": 2
+  },
+  "hfdd": {
+   "banner": true,
+   "class": "com.my.al.HfddActivity",
+   "texts": 1
+  },
+  "hfdr": {
+   "banner": true,
+   "class": "com.my.al.HfdrActivity",
+   "texts": 1
+  },
+  "hfdy": {
+   "banner": true,
+   "class": "com.my.al.HfdyActivity",
+   "texts": 1
+  },
+  "hfdyu": {
+   "banner": true,
+   "class": "com.my.al.HfdyuActivity",
+   "texts": 1
+  },
+  "hgdd": {
+   "banner": true,
+   "class": "com.my.al.HgddActivity",
+   "texts": 1
+  },
+  "hgf46": {
+   "banner": true,
+   "class": "com.my.al.Hgf46Activity",
+   "texts": 1
+  },
+  "hgff": {
+   "banner": true,
+   "class": "com.my.al.HgffActivity",
+   "texts": 1
+  },
+  "hgffj": {
+   "banner": true,
+   "class": "com.my.al.HgffjActivity",
+   "texts": 1
+  },
+  "hgffk": {
+   "banner": true,
+   "class": "com.my.al.HgffkActivity",
+   "texts": 1
+  },
+  "hgffs": {
+   "banner": true,
+   "class": "com.my.al.HgffsActivity",
+   "texts": 1
+  },
+  "hhff": {
+   "banner": true,
+   "class": "com.my.al.HhffActivity",
+   "texts": 1
+  },
+  "hooood": {
+   "banner": true,
+   "class": "com.my.al.HoooodActivity",
+   "images": 14
+  },
+  "jhf": {
+   "banner": true,
+   "buttons": 3,
+   "class": "com.my.al.JhfActivity",
+   "images": 2
+  },
+  "jjjelslah100": {
+   "banner": true,
+   "class": "com.my.al.Jjjelslah100Activity",
+   "texts": 1
+  },
+  "jjjjjslat2": {
+   "banner": true,
+   "class": "com.my.al.Jjjjjslat2Activity",
+   "texts": 1
+  },
+  "jvc": {
+   "banner": true,
+   "class": "com.my.al.JvcActivity",
+   "texts": 1
+  },
+  "kadrya": {
+   "banner": true,
+   "class": "com.my.al.KadryaActivity",
+   "texts": 1
+  },
+  "kahf": {
+   "banner": true,
+   "class": "com.my.al.KahfActivity",
+   "images": 11
+  },
+  "kefbnada": {
+   "banner": true,
+   "class": "com.my.al.KefbnadaActivity",
+   "texts": 1
+  },
+  "kkk": {
+   "banner": true,
+   "class": "com.my.al.KkkActivity",
+   "texts": 2
+  },
+  "kosof3": {
+   "banner": true,
+   "class": "com.my.al.Kosof3Activity",
+   "images": 1,
+   "texts": 1
+  },
+  "laekals": {
+   "banner": true,
+   "class": "com.my.al.LaekalsActivity",
+   "texts": 1
+  },
+  "lpesthawp": {
+   "banner": true,
+   "class": "com.my.al.LpesthawpActivity",
+   "texts": 1
+  },
+  "manzw": {
+   "audio": 1,
+   "banner": true,
+   "class": "com.my.al.ManzwActivity",
+   "texts": 1
+  },
+  "mard": {
+   "banner": true,
+   "class": "com.my.al.MardActivity",
+   "texts": 1
+  },
+  "mazakna": {
+   "banner": true,
+   "class": "com.my.al.MazaknaActivity",
+   "texts": 1
+  },
+  "mfh1": {
+   "banner": true,
+   "class": "com.my.al.Mfh1Activity",
+   "texts": 1
+  },
+  "mfh2": {
+   "banner": true,
+   "class": "com.my.al.Mfh2Activity",
+   "texts": 1
+  },
+  "mka": {
+   "banner": true,
+   "class": "com.my.al.MkaActivity",
+   "texts": 1
+  },
+  "mmmk": {
+   "banner": true,
+   "class": "com.my.al.MmmkActivity",
+   "texts": 1
+  },
+  "mn01": {
+   "texts": 1
+  },
+  "mn02": {
+   "texts": 1
+  },
+  "mn03": {
+   "texts": 1
+  },
+  "mn04": {
+   "texts": 1
+  },
+  "mn05": {
+   "texts": 1
+  },
+  "mn06": {
+   "texts": 1
+  },
+  "mn07": {
+   "texts": 1
+  },
+  "mn08": {
+   "texts": 1
+  },
+  "mn10": {
+   "texts": 1
+  },
+  "mn11": {
+   "texts": 1
+  },
+  "mn14": {
+   "texts": 1
+  },
+  "mn15": {
+   "texts": 1
+  },
+  "mn16": {
+   "texts": 1
+  },
+  "mn17": {
+   "texts": 1
+  },
+  "mn18": {
+   "texts": 1
+  },
+  "mn19": {
+   "texts": 1
+  },
+  "mn20": {
+   "texts": 1
+  },
+  "mn21": {
+   "texts": 1
+  },
+  "mn22": {
+   "texts": 1
+  },
+  "mn23": {
+   "texts": 1
+  },
+  "mn24": {
+   "texts": 1
+  },
+  "mn25": {
+   "texts": 1
+  },
+  "mn37": {
+   "texts": 1
+  },
+  "mobtlatg": {
+   "banner": true,
+   "class": "com.my.al.MobtlatgActivity",
+   "texts": 1
+  },
+  "mok": {
+   "class": "com.my.al.MokActivity"
+  },
+  "mokadma": {
+   "banner": true,
+   "class": "com.my.al.MokadmaActivity",
+   "texts": 1
+  },
+  "moptlas": {
+   "banner": true,
+   "class": "com.my.al.MoptlasActivity",
+   "texts": 1
+  },
+  "moptlat": {
+   "banner": true,
+   "class": "com.my.al.MoptlatActivity",
+   "texts": 1
+  },
+  "mor3": {
+   "banner": true,
+   "class": "com.my.al.Mor3Activity",
+   "texts": 1
+  },
+  "mw03": {
+   "texts": 1
+  },
+  "mw04": {
+   "texts": 1
+  },
+  "mw05": {
+   "texts": 1
+  },
+  "mw06": {
+   "texts": 1
+  },
+  "mw07": {
+   "texts": 1
+  },
+  "mw08": {
+   "texts": 1
+  },
+  "mw09": {
+   "texts": 1
+  },
+  "mw10": {
+   "texts": 1
+  },
+  "mw13": {
+   "texts": 1
+  },
+  "mw15": {
+   "texts": 1
+  },
+  "mw16": {
+   "texts": 1
+  },
+  "mw23": {
+   "texts": 1
+  },
+  "mw26": {
+   "texts": 1
+  },
+  "mwt01": {
+   "texts": 1
+  },
+  "mwt07": {
+   "texts": 1
+  },
+  "mwt08": {
+   "texts": 1
+  },
+  "mwt09": {
+   "texts": 1
+  },
+  "mwt10": {
+   "texts": 1
+  },
+  "mwt11": {
+   "texts": 1
+  },
+  "mwt12": {
+   "texts": 1
+  },
+  "mwt13": {
+   "texts": 1
+  },
+  "nabwya": {
+   "banner": true,
+   "class": "com.my.al.NabwyaActivity",
+   "texts": 1
+  },
+  "nafhat": {
+   "banner": true,
+   "class": "com.my.al.NafhatActivity",
+   "texts": 1
+  },
+  "nasab": {
+   "banner": true,
+   "class": "com.my.al.NasabActivity",
+   "images": 26,
+   "texts": 1
+  },
+  "nasb": {
+   "banner": true,
+   "class": "com.my.al.NasbActivity",
+   "texts": 1
+  },
+  "nawm": {
+   "banner": true,
+   "class": "com.my.al.NawmActivity",
+   "texts": 1
+  },
+  "nbc": {
+   "banner": true,
+   "buttons": 1,
+   "class": "com.my.al.NbcActivity",
+   "images": 1
+  },
+  "nnh": {
+   "banner": true,
+   "class": "com.my.al.NnhActivity",
+   "texts": 1
+  },
+  "nnnnn": {
+   "banner": true,
+   "class": "com.my.al.NnnnnActivity",
+   "texts": 1
+  },
+  "nobza": {
+   "banner": true,
+   "class": "com.my.al.NobzaActivity",
+   "texts": 1
+  },
+  "nsba": {
+   "banner": true,
+   "class": "com.my.al.NsbaActivity",
+   "texts": 1
+  },
+  "nvd": {
+   "banner": true,
+   "class": "com.my.al.NvdActivity",
+   "texts": 1
+  },
+  "ohd": {
+   "banner": true,
+   "class": "com.my.al.OhdActivity",
+   "texts": 1
+  },
+  "piuf": {
+   "banner": true,
+   "class": "com.my.al.PiufActivity",
+   "texts": 1
+  },
+  "qsd1": {
+   "banner": true,
+   "class": "com.my.al.Qsd1Activity",
+   "texts": 1
+  },
+  "qsd2": {
+   "banner": true,
+   "class": "com.my.al.Qsd2Activity",
+   "texts": 1
+  },
+  "rfaeya": {
+   "banner": true,
+   "class": "com.my.al.RfaeyaActivity",
+   "texts": 1
+  },
+  "sahr": {
+   "banner": true,
+   "class": "com.my.al.SahrActivity",
+   "texts": 1
+  },
+  "sale": {
+   "banner": true,
+   "class": "com.my.al.SaleActivity",
+   "texts": 1
+  },
+  "sf07": {
+   "texts": 1
+  },
+  "sf09": {
+   "texts": 1
+  },
+  "shazolya": {
+   "banner": true,
+   "class": "com.my.al.ShazolyaActivity",
+   "texts": 1
+  },
+  "shrat": {
+   "banner": true,
+   "class": "com.my.al.ShratActivity",
+   "texts": 1
+  },
+  "shrot": {
+   "banner": true,
+   "class": "com.my.al.ShrotActivity",
+   "texts": 1
+  },
+  "slah": {
+   "banner": true,
+   "class": "com.my.al.SlahActivity",
+   "texts": 1
+  },
+  "slahk": {
+   "banner": true,
+   "class": "com.my.al.SlahkActivity",
+   "texts": 1
+  },
+  "slahm": {
+   "banner": true,
+   "class": "com.my.al.SlahmActivity",
+   "texts": 1
+  },
+  "slam": {
+   "banner": true,
+   "class": "com.my.al.SlamActivity",
+   "texts": 1
+  },
+  "slma1": {
+   "banner": true,
+   "class": "com.my.al.Slma1Activity",
+   "texts": 1
+  },
+  "soaf": {
+   "banner": true,
+   "class": "com.my.al.SoafActivity",
+   "texts": 1
+  },
+  "softa": {
+   "banner": true,
+   "class": "com.my.al.SoftaActivity",
+   "texts": 1
+  },
+  "sss3": {
+   "banner": true,
+   "class": "com.my.al.Sss3Activity",
+   "texts": 1
+  },
+  "sss4": {
+   "banner": true,
+   "class": "com.my.al.Sss4Activity",
+   "texts": 1
+  },
+  "ssss": {
+   "banner": true,
+   "class": "com.my.al.SsssActivity",
+   "texts": 1
+  },
+  "syamttw": {
+   "banner": true,
+   "class": "com.my.al.SyamttwActivity",
+   "texts": 1
+  },
+  "taba2": {
+   "banner": true,
+   "class": "com.my.al.Taba2Activity",
+   "texts": 1
+  },
+  "tabak": {
+   "banner": true,
+   "buttons": 1,
+   "class": "com.my.al.TabakActivity",
+   "images": 4,
+   "texts": 1
+  },
+  "takbel": {
+   "banner": true,
+   "class": "com.my.al.TakbelActivity",
+   "texts": 1
+  },
+  "taklewamopshra": {
+   "banner": true,
+   "class": "com.my.al.TaklewamopshraActivity",
+   "texts": 1
+  },
+  "talken": {
+   "banner": true,
+   "class": "com.my.al.TalkenActivity",
+   "texts": 1
+  },
+  "tam": {
+   "banner": true,
+   "class": "com.my.al.TamActivity",
+   "texts": 1
+  },
+  "tanm7": {
+   "banner": true,
+   "class": "com.my.al.Tanm7Activity",
+   "texts": 1
+  },
+  "thar": {
+   "banner": true,
+   "class": "com.my.al.TharActivity",
+   "texts": 1
+  },
+  "tmken": {
+   "banner": true,
+   "class": "com.my.al.TmkenActivity",
+   "texts": 1
+  },
+  "ttt9": {
+   "banner": true,
+   "class": "com.my.al.Ttt9Activity",
+   "texts": 1
+  },
+  "twar": {
+   "banner": true,
+   "class": "com.my.al.TwarActivity",
+   "texts": 1
+  },
+  "twasl": {
+   "banner": true,
+   "class": "com.my.al.TwaslActivity",
+   "texts": 1
+  },
+  "uuuu": {
+   "banner": true,
+   "class": "com.my.al.UuuuActivity",
+   "texts": 1
+  },
+  "vav": {
+   "banner": true,
+   "class": "com.my.al.VavActivity",
+   "texts": 1
+  },
+  "vbbff5": {
+   "banner": true,
+   "class": "com.my.al.Vbbff5Activity",
+   "texts": 1
+  },
+  "vbn": {
+   "banner": true,
+   "class": "com.my.al.VbnActivity",
+   "texts": 1
+  },
+  "vbnf": {
+   "banner": true,
+   "class": "com.my.al.VbnfActivity",
+   "texts": 1
+  },
+  "vfddy": {
+   "banner": true,
+   "class": "com.my.al.VfddyActivity",
+   "texts": 1
+  },
+  "vgf6": {
+   "banner": true,
+   "class": "com.my.al.Vgf6Activity",
+   "texts": 1
+  },
+  "vggf": {
+   "banner": true,
+   "class": "com.my.al.VggfActivity",
+   "texts": 1
+  },
+  "vgjj": {
+   "banner": true,
+   "class": "com.my.al.VgjjActivity",
+   "texts": 1
+  },
+  "vguig": {
+   "banner": true,
+   "class": "com.my.al.VguigActivity",
+   "texts": 1
+  },
+  "vgvgfddg": {
+   "banner": true,
+   "class": "com.my.al.VgvgfddgActivity",
+   "texts": 1
+  },
+  "vgyh": {
+   "banner": true,
+   "class": "com.my.al.VgyhActivity",
+   "texts": 1
+  },
+  "vhj": {
+   "banner": true,
+   "class": "com.my.al.VhjActivity",
+   "texts": 1
+  },
+  "vhjjgd": {
+   "banner": true,
+   "class": "com.my.al.VhjjgdActivity",
+   "texts": 1
+  },
+  "vhju": {
+   "banner": true,
+   "class": "com.my.al.VhjuActivity",
+   "texts": 1
+  },
+  "vvbb7": {
+   "banner": true,
+   "class": "com.my.al.Vvbb7Activity",
+   "texts": 1
+  },
+  "vvbn": {
+   "banner": true,
+   "class": "com.my.al.VvbnActivity",
+   "texts": 1
+  },
+  "vvc": {
+   "banner": true,
+   "class": "com.my.al.VvcActivity",
+   "texts": 1
+  },
+  "vvcft": {
+   "banner": true,
+   "class": "com.my.al.VvcftActivity",
+   "texts": 1
+  },
+  "vvcg": {
+   "banner": true,
+   "class": "com.my.al.VvcgActivity",
+   "texts": 1
+  },
+  "vvhf": {
+   "banner": true,
+   "class": "com.my.al.VvhfActivity",
+   "texts": 1
+  },
+  "vvjf": {
+   "banner": true,
+   "class": "com.my.al.VvjfActivity",
+   "texts": 1
+  },
+  "vvvv": {
+   "banner": true,
+   "class": "com.my.al.VvvvActivity",
+   "texts": 1
+  },
+  "vvvv55": {
+   "banner": true,
+   "class": "com.my.al.Vvvv55Activity",
+   "texts": 1
+  },
+  "vvvv66": {
+   "banner": true,
+   "class": "com.my.al.Vvvv66Activity",
+   "texts": 1
+  },
+  "vvvvv": {
+   "banner": true,
+   "class": "com.my.al.VvvvvActivity",
+   "texts": 1
+  },
+  "vvvvvv": {
+   "banner": true,
+   "class": "com.my.al.VvvvvvActivity",
+   "texts": 1
+  },
+  "wadoa": {
+   "banner": true,
+   "class": "com.my.al.WadoaActivity",
+   "texts": 1
+  },
+  "wageb": {
+   "banner": true,
+   "class": "com.my.al.WagebActivity",
+   "texts": 1
+  },
+  "wagh": {
+   "banner": true,
+   "class": "com.my.al.WaghActivity",
+   "texts": 3
+  },
+  "wasel1": {
+   "banner": true,
+   "class": "com.my.al.Wasel1Activity",
+   "texts": 1
+  },
+  "wasl1": {
+   "banner": true,
+   "class": "com.my.al.Wasl1Activity",
+   "texts": 1
+  },
+  "wasl2": {
+   "banner": true,
+   "class": "com.my.al.Wasl2Activity",
+   "texts": 1
+  },
+  "wasl3": {
+   "banner": true,
+   "class": "com.my.al.Wasl3Activity",
+   "texts": 1
+  },
+  "wasl4": {
+   "banner": true,
+   "class": "com.my.al.Wasl4Activity",
+   "texts": 1
+  },
+  "wasl5": {
+   "banner": true,
+   "class": "com.my.al.Wasl5Activity",
+   "texts": 1
+  },
+  "wasl6": {
+   "banner": true,
+   "class": "com.my.al.Wasl6Activity",
+   "texts": 1
+  },
+  "wasl7": {
+   "banner": true,
+   "class": "com.my.al.Wasl7Activity",
+   "texts": 1
+  },
+  "wasl8": {
+   "banner": true,
+   "class": "com.my.al.Wasl8Activity",
+   "texts": 1
+  },
+  "wasla3": {
+   "banner": true,
+   "class": "com.my.al.Wasla3Activity",
+   "texts": 1
+  },
+  "wasla4": {
+   "banner": true,
+   "class": "com.my.al.Wasla4Activity",
+   "texts": 1
+  },
+  "wast5": {
+   "banner": true,
+   "class": "com.my.al.Wast5Activity",
+   "texts": 1
+  },
+  "wast6": {
+   "banner": true,
+   "class": "com.my.al.Wast6Activity",
+   "texts": 1
+  },
+  "wazefa": {
+   "audio": 2,
+   "banner": true,
+   "buttons": 12,
+   "class": "com.my.al.WazefaActivity",
+   "counters": 8,
+   "texts": 8
+  },
+  "wlyakasa": {
+   "banner": true,
+   "class": "com.my.al.WlyakasaActivity",
+   "texts": 1
+  },
+  "wod": {
+   "banner": true,
+   "class": "com.my.al.WodActivity",
+   "texts": 1
+  },
+  "wordal": {
+   "banner": true,
+   "class": "com.my.al.WordalActivity",
+   "texts": 1
+  },
+  "www9": {
+   "banner": true,
+   "class": "com.my.al.Www9Activity",
+   "texts": 1
+  },
+  "xcgg": {
+   "banner": true,
+   "class": "com.my.al.XcggActivity",
+   "texts": 1
+  },
+  "xfs": {
+   "banner": true,
+   "class": "com.my.al.XfsActivity",
+   "texts": 1
+  },
+  "xvw": {
+   "banner": true,
+   "class": "com.my.al.XvwActivity",
+   "texts": 1
+  },
+  "yakoder": {
+   "banner": true,
+   "class": "com.my.al.YakoderActivity",
+   "images": 18
+  },
+  "yamn": {
+   "banner": true,
+   "class": "com.my.al.YamnActivity",
+   "texts": 1
+  },
+  "yasenh": {
+   "banner": true,
+   "class": "com.my.al.YasenhActivity",
+   "images": 7
+  },
+  "yyre": {
+   "banner": true,
+   "class": "com.my.al.YyreActivity",
+   "texts": 1
+  },
+  "zahb": {
+   "banner": true,
+   "class": "com.my.al.ZahbActivity",
+   "texts": 1
+  },
+  "zat": {
+   "banner": true,
+   "class": "com.my.al.ZatActivity",
+   "texts": 1
+  },
+  "zwag": {
+   "banner": true,
+   "class": "com.my.al.ZwagActivity",
+   "texts": 1
+  }
+ },
+ "settings_rows": [
+  "حجم الخط الافتراضي",
+  "نوع الخط",
+  "محاذاة النص",
+  "لون النص",
+  "لون الخلفية للنصوص",
+  "تباعد الأسطر",
+  "سرعة التمرير",
+  "الوضع الليلي",
+  "الوضع الذهبي",
+  "ملء الشاشة أثناء القراءة",
+  "الانتقال التلقائي للصفحة التالية",
+  "تقسيم النصوص الطويلة",
+  "إبقاء الشاشة مضاءة",
+  "المسافة بين الفقرات",
+  "مظهر التطبيق",
+  "ثيمات التطبيق",
+  "التشغيل التلقائي للمقطع التالي",
+  "استمرار التشغيل خارج الصوتيات",
+  "تنزيل الأصوات على الواي فاي فقط",
+  "اسم المستخدم",
+  "التذكيرات اليومية",
+  "إشعار الغياب",
+  "تصفير العدادات",
+  "إشعار التحديثات",
+  "تحديث تلقائي بالواي فاي",
+  "تحديث تلقائي بالبيانات",
+  "تفعيل وضع المشرف",
+  "وضع المشرف مفعّل",
+  "إنهاء وضع المشرف",
+  "استعادة الإعدادات الافتراضية",
+  "ترتيب القائمة",
+  "إشعار دائم بالصلاة القادمة",
+  "استثناء من توفير البطارية",
+  "تنبيه الصلاة",
+  "صلاة",
+  "تنبيه قبل الأذان",
+  "مدة التنبيه قبل الأذان",
+  "نوع صوت التنبيه المبكر",
+  "جملة التنبيه المنطوق",
+  "الأذان عند دخول الوقت",
+  "ختام الصلاة",
+  "تذكير بعد الصلاة بساعة",
+  "مستوى الصوت يتبع",
+  "صوت الأذان",
+  "أذان الفجر",
+  "إزالة اختيار الأذان",
+  "السماح بالمنبّهات الدقيقة"
+ ],
+ "source": {
+  "apk": "awrad-2.03-2003.apk",
+  "apk_bytes": 63182664,
+  "apk_sha256": "e8a71a24d0dd11e1ab2929b5ce0dc49ab549ec2e3c95e460e679a1c07814ac15",
+  "app_version": "2.03 (versionCode 2003)"
+ },
+ "tools_entries": [
+  "awExportMenu",
+  "awShowBusy",
+  "awShowChallenge",
+  "awShowCircle",
+  "awShowFavorites",
+  "awShowGratitude",
+  "awShowHeatmap",
+  "awShowHifz",
+  "awShowHijriCal",
+  "awShowHomeArrange",
+  "awShowJournal",
+  "awShowKhalwa",
+  "awShowLibrary",
+  "awShowLinks",
+  "awShowMushafMap",
+  "awShowPrayerTimes",
+  "awShowQibla",
+  "awShowQuran",
+  "awShowRecite",
+  "awShowRhythm",
+  "awShowSRS",
+  "awShowShareWeek",
+  "awShowSituations",
+  "awShowStacking",
+  "awShowSufi",
+  "awShowTags",
+  "awShowTalismanHistory",
+  "awShowTasbihPlus",
+  "awShowWirdCard",
+  "awShowWord",
+  "awShowWrapped",
+  "awShowXP"
+ ],
+ "web_pages": {
+  "awliya/credits.html": {
+   "bytes": 142108,
+   "markers": {
+    "<img": 330
+   },
+   "tags": 5964
+  },
+  "awliya/index.html": {
+   "bytes": 29483,
+   "markers": {
+    "<img": 3,
+    "◈": 3
+   },
+   "tags": 261
+  },
+  "library/warraq.html": {
+   "bytes": 28011,
+   "markers": {
+    "<img": 4,
+    "data-id=": 4
+   },
+   "tags": 238
+  },
+  "maqamat/index.html": {
+   "bytes": 489422,
+   "markers": {
+    "<img": 260,
+    "class=\"card\"": 153
+   },
+   "tags": 9689
+  },
+  "sufi/index.html": {
+   "bytes": 861806,
+   "markers": {
+    "<img": 139,
+    "class=\"card\"": 209
+   },
+   "tags": 20002
+  },
+  "tools/index.html": {
+   "bytes": 4113461,
+   "markers": {
+    "<img": 8,
+    "awOpenTool(": 52,
+    "data-id=": 19
+   },
+   "tags": 12749
+  },
+  "tools/mufakkira.html": {
+   "bytes": 557953,
+   "markers": {
+    "<img": 1,
+    "data-id=": 3
+   },
+   "tags": 517
+  }
+ }
+}

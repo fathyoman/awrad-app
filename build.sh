@@ -171,6 +171,14 @@ echo "== guard 5: صور assets/img مقابل الأساس المنشور"
 # حراسة واحدة بس للصور: اللي اتكتبت في e2d9694 (guard_assets_img) اتشالت في d03e215.
 python3 tools/guard_img.py . --base tools/img_base.json
 
+echo "== guard 6: everything in tools/ui_manifest.json is still there (blocking)"
+# فتحي، 10 ديسمبر 2026: «مش هروح ألفّ في التطبيق بعد كل تعديل». المانيفست بيسجّل كل صفحة
+# وعداداتها وأزرارها ونصوصها وصورها، وكل صفحة ويب وعلاماتها، والقائمة والإعدادات والأدوات،
+# والمطلوب في الكود (عدادات wazefa وalmotr اللي اتشالت في a416219). أي حاجة ناقصة = البناء يقف
+# وبيطبع اسمها. لو المطلوب مش موجود في السورس لسه، ده بيطلع «MISSING (required)» ويفشل كمان،
+# إلا لو اتشغل بـ--allow-pending صراحةً.
+python3 tools/check_ui_manifest.py app/src/main/assets --repo .
+
 echo "== build run number into the apk"
 # 2.01 (Fathy 81926932 + 81942485): التطبيق لازم يعرف رقم تشغيل البناء اللي هو عليه عشان يختار
 # حزمة المحتوى pack-b<رقم التشغيل>. versionCode بقى من version.txt (2000) فمفيش طرح ينفع،
