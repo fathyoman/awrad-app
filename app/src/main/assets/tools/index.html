@@ -4924,7 +4924,19 @@ function awSaveMonthProg(o){
 }
 function awMonthKey(d){
   d = d || new Date();
+  /* الشهر بقى هجري: المفتاح H<سنة>-<شهر> بدل YYYY-MM الميلادي */
+  var h = awHijriParts(d);
+  if (h && h.year) return 'H' + h.year + '-' + String(h.month).padStart(2,'0');
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+/** أول الشهر الهجري الحالي كتاريخ ميلادي: نرجع يوم بيوم لحد ما اليوم يبقى 1 */
+function awHijriMonthStart(refDate){
+  var d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+  for (var i = 0; i < 40; i++) {
+    if (awHijriParts(d).day === 1) return d;
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+  }
+  return new Date(refDate.getFullYear(), refDate.getMonth(), 1);
 }
 /** لون القراءة: أحمر أقل من المتوقع · أصفر مساوٍ · أخضر أكثر — المتوقع = أيام × الهدف اليومي */
 function awMonthReadColor(read, days, dailyT){
@@ -4942,11 +4954,10 @@ function awMonthProgColorClass(c){
 /** حساب تلقائي من السجل لشهر معيّن */
 function awComputeMonthProgress(refDate){
   refDate = refDate || new Date();
-  var y = refDate.getFullYear();
-  var m = refDate.getMonth();
-  var daysPassed = refDate.getDate();
-  var monthStart = new Date(y, m, 1);
-  var monthEnd = new Date(y, m, daysPassed, 23, 59, 59, 999);
+  var hp = awHijriParts(refDate);
+  var daysPassed = hp.day || refDate.getDate();
+  var monthStart = awHijriMonthStart(refDate);
+  var monthEnd = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), 23, 59, 59, 999);
   var mk = awMonthKey(refDate);
   var store = awLoadMonthProg();
   var ov = (store[mk] && store[mk].overrides) || {};
@@ -5004,7 +5015,7 @@ function awComputeMonthProgress(refDate){
       autoTarget: autoDaily * 30
     });
   });
-  return { monthKey: mk, daysPassed: daysPassed, rows: rows, monthLabel: monthStart.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}) };
+  return { monthKey: mk, daysPassed: daysPassed, rows: rows, monthLabel: (hp.monthName ? hp.monthName + ' · ' : '') + (hp.year ? hp.year + ' هـ' : '') };
 }
 /* ── المربع الصغير داخل كل ورد: إحصائية الشهر (أحمر أقل · أصفر مساوٍ · أخضر زايد) ── */
 /* ── كاش خفيف لإحصائيات الشهر/السنة/العمر — بدون مسح السجل في كل ضغطة ── */
