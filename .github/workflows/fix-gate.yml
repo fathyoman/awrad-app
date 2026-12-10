@@ -141,7 +141,9 @@ jobs:
 
       - name: content overlay from the released 2.03 apk (the served pack is not whole)
         run: |
-          set -e
+          # pipefail: the overlay is piped into tee, and a step that hides its own failure
+          # would let the build go on with content the apk carries and the tree does not.
+          set -eo pipefail
           # The three ASSETS_URL zips carry less than they did on 9 December: 254 pages and 525
           # images instead of 341 and 594, so a build from them loses the three books (39 pages)
           # and 69 banners, and guard_img stops it. That is a pack problem with its own owner.
