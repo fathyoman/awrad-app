@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the gate build's content exactly what the released apk shipped (2.00, Fathy's choice).
+"""Make the gate build's content exactly what the released 2.03 apk shipped.
 
 The three ASSETS_URL zips used to carry the whole content: on 9 December the 2.03 build got
 341 pages in the map and 594 images, and content_inventory said "nothing lost". The same three
@@ -14,9 +14,7 @@ the copy the tree carries exactly what that apk carried, and every guard still r
 nothing is loosened, and if any file the apk holds is missing or differs in the tree afterwards
 this exits 1.
 
-Fathy chose 2.00, the build on his phone, as the content base (10 December). The caller pins
-its sha256; content_inventory's own baseline is that same apk, so the gate now runs on the
-content it recorded.
+The caller pins the apk's sha256, and every file is verified against it after the copy.
 
   python3 tools/overlay_content.py <project_root> <apk>
 """
@@ -100,11 +98,11 @@ for name in MAPS + apk_text + apk_img + apk_gharib:
     put(name, blob)
 
 print('!! CONTENT OVERLAY: took the page maps and titles, and %d page text file(s) in %d page(s), '
-      '%d image(s) and %d gharib file(s) from the released 2.00 apk (%s): %d file(s) added, %d '
+      '%d image(s) and %d gharib file(s) from the released 2.03 apk (%s): %d file(s) added, %d '
       'replaced, %d already identical.'
       % (len(apk_text), len(set(n.split('/')[2] for n in apk_text)), len(apk_img), len(apk_gharib),
          os.path.basename(apk), copied['add'], copied['replace'], copied['same']))
-print('!! THIS IS A TEST BUILD, NOT A RELEASE: its content is the released 2.00 content, '
+print('!! THIS IS A TEST BUILD, NOT A RELEASE: its content is the released 2.03 content, '
       'not what the content pack serves today.')
 
 bad = []
