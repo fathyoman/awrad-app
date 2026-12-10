@@ -170,4 +170,23 @@ if [ "$FAIL" -eq 0 ]; then
 else
   log "ASSERT #3 FAIL"
 fi
+
+# layer 2: what the app has to show on a device (tools/ui_assert.json), on the same
+# installed build. The manifest is static and cannot see the screen; these 53 checks can.
+# A check that could not run is not a pass: run_ui_assert exits 2 for that, 1 for a real
+# failure, and both turn this leg red with the reason in the log and results/ui-assert.txt.
+if [ -f tools/ui_assert.json ] && [ -f tools/run_ui_assert.py ]; then
+  log "== ui asserts: what the app has to show on the device"
+  python3 tools/run_ui_assert.py --out results
+  UI_RC=$?
+  case "$UI_RC" in
+    0) log "ASSERT ui PASS" ;;
+    1) log "ASSERT ui FAIL"; bad "the ui assertions failed - see results/ui-assert.txt"; FAIL=1 ;;
+    *) log "ASSERT ui HARNESS"; bad "the ui assertions could not run (rc=$UI_RC) - see results/ui-assert.txt"; FAIL=1 ;;
+  esac
+else
+  log "ASSERT ui SKIP: tools/ui_assert.json is not here"
+  bad "tools/ui_assert.json is missing, so the on-device checks did not run"
+  FAIL=1
+fi
 exit "$FAIL"
