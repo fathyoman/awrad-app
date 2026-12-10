@@ -585,15 +585,6 @@ public class SettingsActivity extends Activity {
 
         // 1.428 (Fathy): the reader's slow-scroll speed, the same setting the reader's speed button writes
         card.addView(divider());
-        LinearLayout scspd = row(card, R.drawable.ic_scroll_down, "سرعة التمرير", null);
-        dropValue(scspd, scrollSpeedName(Data.scrollSpeedMs()));
-        scspd.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                scrollSpeedDialog();
-            }
-        });
-
         TextView sample = new TextView(this);
         sample.setText("بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ");
         sample.setTextSize(TypedValue.COMPLEX_UNIT_SP, Data.fontSize());

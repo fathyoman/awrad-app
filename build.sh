@@ -257,6 +257,15 @@ if [ -f version.txt ]; then
     echo "== version from version.txt: $VC / $VN"
   fi
 fi
+# ===== TRIAL BUILD, THROWAWAY BRANCH trial-removal-1900 =====
+# Fathy's deliberate-removal trial. This build must never be read as an update: versionCode
+# 1900 is below 2003 (the 2.03 on his phone) and below the 1498 floor that a real release may
+# not cross, and the name says TRIAL, so nothing on any channel will offer it.
+VC=1900
+VN="1.900-REMOVAL-TRIAL"
+echo "== TRIAL BUILD: versionCode $VC, versionName $VN (never to be published)"
+# ===== end trial block =====
+
 sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VN\"/" \
     "$APP/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
