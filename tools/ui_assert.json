@@ -42,7 +42,8 @@
   "tools": {
    "activity": ".ToolsActivity",
    "extras": {},
-   "scroll": false
+   "scroll": false,
+   "wait": 60
   },
   "menu": {
    "activity": ".MenuActivity",
@@ -95,14 +96,14 @@
    "id": "wazefa.text.0",
    "screen": "wazefa",
    "kind": "text",
-   "value": "الوظيفة الإخلاصية لمن أراد الو",
+   "value": "أعوذ بالله السميع العليم من ال",
    "why": "a line of text/wazefa/s0.txt"
   },
   {
    "id": "wazefa.text.1",
    "screen": "wazefa",
    "kind": "text",
-   "value": "اللهم بعلمك الغيب وقدرتك علي ا",
+   "value": "، وأسألك نعيما لا ينفذ وقرة عي",
    "why": "a line of text/wazefa/s0.txt"
   },
   {
@@ -204,7 +205,7 @@
    "id": "a18.text.0",
    "screen": "a18",
    "kind": "text",
-   "value": "{ أعوذ بالله العظيم وبوجهه الك",
+   "value": "﴿ أَلَمْ تَرَ إِلَى الْمَلَإِ",
    "why": "a line of text/a18/s0.txt"
   },
   {

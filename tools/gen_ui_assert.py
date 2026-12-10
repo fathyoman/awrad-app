@@ -43,7 +43,7 @@ SCREENS = [
                       "imgs:document.images.length,"
                       "links:document.querySelectorAll('a').length,"
                       "txt:(document.body.innerText||'').length});})()"}),
-    ('tools', {'activity': '.ToolsActivity', 'extras': {}, 'scroll': False}),
+    ('tools', {'activity': '.ToolsActivity', 'extras': {}, 'scroll': False, 'wait': 60}),
     ('menu', {'activity': '.MenuActivity', 'extras': {}, 'scroll': True}),
 ]
 
@@ -63,8 +63,15 @@ def lines_of(path):
 
 
 def snippets(text_path, want):
-    """Pick short, single-line excerpts of a page's own text: head, middle, tail."""
-    ls = [l for l in lines_of(text_path) if len(l) >= MIN_LINE]
+    """Pick short, single-line excerpts of a page's own text, skipping the title.
+
+    The first line of a page's text is the title, and the app draws it as a banner image
+    (the wazefa screenshot on the emulator shows the title inside the image), so a check
+    for it as text can never pass. Start at the second line: that one is the first line
+    the page actually renders as a text block.
+    """
+    all_l = [l for l in lines_of(text_path) if l]
+    ls = [l for l in all_l[1:] if len(l) >= MIN_LINE]
     if not ls:
         return []
     picks = [ls[0], ls[len(ls) // 2], ls[-1]][:want]

@@ -81,7 +81,9 @@ def launch(pkg, cfg, extra=None):
     for k, v in (extra or {}).items():
         cmd += ['--es', str(k), str(v)]
     adb(*cmd)
-    for _ in range(20):
+    # a screen that builds a 4.4 MB WebView needs longer than a plain list: the tools page
+    # was still starting at 20s on the emulator and the first version called that a failure.
+    for _ in range(int(cfg.get('wait', 25))):
         time.sleep(1)
         if pkg in focused():
             time.sleep(2)   # let the first layout settle before the first dump
@@ -90,25 +92,33 @@ def launch(pkg, cfg, extra=None):
 
 
 def walk(cfg):
-    """Dump the screen, scroll to the bottom, keep every node seen. Returns (nodes, shots)."""
+    """Scroll to the bottom of the screen, dumping as it goes, and keep every node seen.
+
+    A book page is a long column: wazefa's first block alone is 9,191 characters, about 25
+    screens at 20sp on a 320x640 emulator. The first version dumped every swipe of a short
+    scroll and never reached the counters, which is how 24 checks failed on a build that
+    was correct. So: a fast fling each time, a dump every third fling, and enough flings to
+    cross a 25,000-character page.
+    """
     seen = []
     hashes = []
-    steps = 14 if cfg.get('scroll') else 1
+    steps = 90 if cfg.get('scroll') else 1
+    size = adb('shell', 'wm', 'size').strip()
+    m = re.search(r'(\d+)x(\d+)', size)
+    w, hgt = (int(m.group(1)), int(m.group(2))) if m else (320, 640)
     for i in range(steps):
-        nodes = dump_nodes()
-        seen.extend(nodes)
-        h = hash(tuple(nodes))
-        hashes.append(h)
         if not cfg.get('scroll'):
+            seen.extend(dump_nodes())
             break
-        if len(hashes) >= 3 and hashes[-1] == hashes[-2] == hashes[-3]:
-            break
-        size = adb('shell', 'wm', 'size').strip()
-        m = re.search(r'(\d+)x(\d+)', size)
-        w, hgt = (int(m.group(1)), int(m.group(2))) if m else (320, 640)
-        adb('shell', 'input', 'swipe', str(w // 2), str(hgt * 80 // 100),
-            str(w // 2), str(hgt * 25 // 100), '300')
-        time.sleep(1)
+        if i % 3 == 0 or i == steps - 1:
+            nodes = dump_nodes()
+            seen.extend(nodes)
+            hashes.append(hash(tuple(nodes)))
+            if len(hashes) >= 3 and hashes[-1] == hashes[-2] == hashes[-3]:
+                break
+        adb('shell', 'input', 'swipe', str(w // 2), str(hgt * 95 // 100),
+            str(w // 2), str(hgt * 5 // 100), '80')
+        time.sleep(0.4)
     return seen
 
 
@@ -118,9 +128,11 @@ def js_facts(pkg, cfg, tag='AWLDBG'):
     if not expr:
         return None
     adb('logcat', '-c')
-    if not launch(pkg, cfg, {'js': expr}):
+    # js runs at 9s and js2 at 17s (AwliyaActivity), so pass both: a 4 MB page is often
+    # still parsing at 9s, and the later run is the one that reports real numbers.
+    if not launch(pkg, cfg, {'js': expr, 'js2': expr}):
         return None
-    time.sleep(13)   # AwliyaActivity runs the extra at 9s
+    time.sleep(22)
     out = adb('logcat', '-d')
     for line in reversed(out.splitlines()):
         if tag in line:
@@ -229,11 +241,18 @@ def main():
 
         adb('logcat', '-c')
         if not launch(pkg, cfg):
+            with open(os.path.join(a.out, 'ui-assert-%s.logcat.txt' % name), 'w',
+                      encoding='utf-8') as f:
+                f.write(adb('logcat', '-d', '-t', '200'))
             for c in mine:
                 FAILS.append((c['id'], 'the screen never came up (focus: %s)' % focused()))
             HARNESS.append('%s: the activity never reached the foreground' % name)
             continue
 
+        shot = os.path.join(a.out, 'ui-assert-%s.png' % name)
+        with open(shot, 'wb') as f:
+            f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'],
+                                   capture_output=True).stdout or b'')
         nodes = walk(cfg)
         texts = {t for _, t, _ in nodes if t}
         descs = {d for _, _, d in nodes if d}
@@ -241,10 +260,6 @@ def main():
         for cls, _, _ in nodes:
             classes[cls] = classes.get(cls, 0) + 1
         logtext = adb('logcat', '-d')
-        shot = os.path.join(a.out, 'ui-assert-%s.png' % name)
-        with open(shot, 'wb') as f:
-            f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'],
-                                   capture_output=True).stdout or b'')
 
         facts = js_facts(pkg, cfg) if any(c['kind'] == 'js_fact' for c in mine) else None
         if facts is not None:
