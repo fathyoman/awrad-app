@@ -89,6 +89,19 @@ if ! launch SettingsActivity 8; then
   exit 1
 fi
 shot 35-fixed-settings
+# Saving the PIN on 1.495 also started an admin session, and it lasts an hour, so the fixed
+# build comes up already unlocked and there is no gate to ask for anything. End the session
+# the way a user does - the "إنهاء وضع المشرف" row - and the gate has to ask again.
+if ! ui_has 'تفعيل وضع المشرف'; then
+  if tap_row 'إنهاء وضع المشرف'; then
+    echo "   ended the admin session the 1.495 save started, so the gate locks again"
+    sleep 2
+    launch SettingsActivity 6 || true
+    shot 35b-fixed-settings-after-ending-session
+  else
+    echo "   note: neither the gate row nor the end-session row was found in settings"
+  fi
+fi
 if ! tap_row 'تفعيل وضع المشرف'; then
   shot 36-fixed-gate-row-missing
   keep_evidence pin-new-gate-row
