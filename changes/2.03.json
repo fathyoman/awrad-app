@@ -107,7 +107,8 @@
     "tools/test/HijriArithmeticTest.java",
     "tools/test/OccasionDayBeforeTest.java",
     "unpack.py",
-    "version.txt"
+    "version.txt",
+    "tools/apply_book_sections.py"
   ],
   "removals": [
     "tools/jawahir.html",
