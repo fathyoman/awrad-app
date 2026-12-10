@@ -61,6 +61,20 @@ final class AdhanSheet {
         return new File(d, name);
     }
 
+    /** "", "ok" or "short": a file below the size floor is a broken download, not a missing one. */
+    static String state(Context c, String id) {
+        for (String[] v : VOICES) {
+            if (v[0].equals(id)) {
+                File f = file(c, v[2]);
+                if (!f.exists()) {
+                    return "";
+                }
+                return f.length() > 50000 ? "ok" : "short";
+            }
+        }
+        return "";
+    }
+
     static String uriOf(Context c, String id) {
         for (String[] v : VOICES) {
             if (v[0].equals(id)) {
@@ -217,11 +231,13 @@ final class AdhanSheet {
             }));
         }
         for (final String[] v : VOICES) {
-            final boolean ok = uriOf(a, v[0]).length() > 0;
+            final String st = state(a, v[0]);
+            final boolean ok = st.equals("ok");
+            final boolean shortFile = st.equals("short");
             boolean sel = ok && cur.equals(v[0]) && !ownSet();
             boolean b = busy.contains(v[0]);
-            String sub = v[3] + (ok ? "  \u2022  محمّل" : "");
-            String btnText = b ? "..." : (ok ? (playing.equals(v[0]) ? "\u25A0" : "\u25B6") : "تحميل");
+            String sub = v[3] + (ok ? "  \u2022  محمّل" : shortFile ? "  \u2022  الملف ناقص، نزّله تاني" : "");
+            String btnText = b ? "..." : (ok ? (playing.equals(v[0]) ? "\u25A0" : "\u25B6") : shortFile ? "إصلاح" : "تحميل");
             final String id = v[0];
             View.OnClickListener act = new View.OnClickListener() {
                 @Override
@@ -229,7 +245,7 @@ final class AdhanSheet {
                     if (busy.contains(id)) {
                         return;
                     }
-                    if (uriOf(a, id).length() > 0) {
+                    if (state(a, id).equals("ok")) {
                         togglePlay(id);
                     } else {
                         download(v, false);
@@ -242,7 +258,7 @@ final class AdhanSheet {
                     if (busy.contains(id)) {
                         return;
                     }
-                    if (uriOf(a, id).length() > 0) {
+                    if (state(a, id).equals("ok")) {
                         choose(id);
                     } else {
                         download(v, true);

@@ -1132,12 +1132,24 @@ public class PageActivity extends Activity {
     }
 
     private Bitmap decodeAsset(String path) {
+        java.io.InputStream in = null;
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inPreferredConfig = Bitmap.Config.RGB_565;
-            return BitmapFactory.decodeStream(getAssets().open(path), null, o);
+            /* Fix #6: this read the APK's assets only, so a picture that arrived in a content pack
+               never showed up. Data.assetOpen serves files/content first and the APK after it,
+               the same rule every other reader uses. */
+            in = Data.assetOpen(this, path);
+            return BitmapFactory.decodeStream(in, null, o);
         } catch (Exception e) {
             return null;
+        } finally {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Exception ignored) {
+                }
+            }
         }
     }
 

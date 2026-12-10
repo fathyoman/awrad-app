@@ -117,7 +117,16 @@ public final class Player {
             mp = new MediaPlayer();
             String fp = item.optString("file");
             File f = fp.startsWith("/") ? new File(fp) : Data.overlayFile(fp);
-            if (f != null) {
+            if (f == null || !f.isFile()) {
+                /* Fix #6: an audio file that arrived in a content pack lives in files/content,
+                   which this never looked at, so pack audio was silent. It is a real file on disk,
+                   so setDataSource(path) is enough; the APK asset stays the fallback. */
+                File packed = Data.contentFile(fp);
+                if (packed != null) {
+                    f = packed;
+                }
+            }
+            if (f != null && f.isFile()) {
                 FileInputStream in = new FileInputStream(f);
                 mp.setDataSource(in.getFD());
                 in.close();

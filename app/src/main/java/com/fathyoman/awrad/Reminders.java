@@ -115,8 +115,12 @@ public final class Reminders {
     /** Adds the section-6 reminder set once; each can be edited or disabled in the list. */
     public static void seed() {
         Context c = Extras.app();
-        if (c == null || c.getSharedPreferences("awrad", Context.MODE_PRIVATE)
+        if (c == null) {
+            return;
+        }
+        if (c.getSharedPreferences("awrad", Context.MODE_PRIVATE)
                 .getBoolean("smartRemindersMade", false)) {
+            migrateDayBefore(c);
             return;
         }
         c.getSharedPreferences("awrad", Context.MODE_PRIVATE)
@@ -135,22 +139,80 @@ public final class Reminders {
                 "clock", 0, 9, 0, ""), new int[]{Calendar.FRIDAY}, null);
         put(Extras.makeNotif("smart:monthu", "صيام الاثنين والخميس", "يستحب صيام اليوم",
                 "clock", 0, 8, 0, ""), new int[]{Calendar.MONDAY, Calendar.THURSDAY}, null);
-        put(Extras.makeNotif("smart:white", "الأيام البيض", "اليوم من الأيام البيض - يستحب صيامه",
-                "clock", 0, 8, 0, ""), null, "white");
+        put(Extras.makeNotif("smart:white", "الأيام البيض", "غدًا من الأيام البيض - يستحب صيامه",
+                "clock", 0, 9, 0, ""), null, "white", true);
         put(Extras.makeNotif("smart:ashura", "صيام عاشوراء", "غدًا عاشوراء - يستحب صيامه",
-                "clock", 0, 20, 0, ""), null, "1:9");
+                "clock", 0, 9, 0, ""), null, "1:9", true);
         put(Extras.makeNotif("smart:arafah", "صيام يوم عرفة", "غدًا يوم عرفة - يستحب صيامه لغير الحاج",
-                "clock", 0, 20, 0, ""), null, "12:8");
+                "clock", 0, 9, 0, ""), null, "12:9", true);
         put(Extras.makeNotif("smart:shawwal", "ستة أيام من شوال", "من صام رمضان ثم أتبعه ستاً من شوال",
                 "clock", 0, 9, 0, ""), null, "10range");
-        put(Extras.makeNotif("smart:monthstart", "بداية الشهر الهجري", "بدأ شهر هجري جديد",
-                "clock", 0, 8, 30, ""), null, "monthStart");
+        put(Extras.makeNotif("smart:monthstart", "بداية الشهر الهجري", "غدًا بداية شهر هجري جديد",
+                "clock", 0, 9, 0, ""), null, "monthStart", true);
         put(Extras.makeNotif("smart:ramadan", "ليالي رمضان", "ليلة من ليالي رمضان - قيام وقرآن",
                 "clock", 0, 21, 0, ""), null, "ramadanNights");
     }
 
+    /* The seeded set already exists on installed phones, so the new shape has to be written into
+       them once. Only a field that still carries the old seeded value is changed: a time or a
+       text Fathy edited himself stays his. */
+    private static final String[][] OCCASIONS = {
+            // id, old text, new text, old h, old m, old hijri, new hijri
+            {"smart:white", "اليوم من الأيام البيض - يستحب صيامه", "غدًا من الأيام البيض - يستحب صيامه", "8", "0", "white", "white"},
+            {"smart:ashura", "غدًا عاشوراء - يستحب صيامه", "غدًا عاشوراء - يستحب صيامه", "20", "0", "1:9", "1:9"},
+            {"smart:arafah", "غدًا يوم عرفة - يستحب صيامه لغير الحاج", "غدًا يوم عرفة - يستحب صيامه لغير الحاج", "20", "0", "12:8", "12:9"},
+            {"smart:monthstart", "بدأ شهر هجري جديد", "غدًا بداية شهر هجري جديد", "8", "30", "monthStart", "monthStart"},
+    };
+
+    private static void migrateDayBefore(Context c) {
+        if (c.getSharedPreferences("awrad", Context.MODE_PRIVATE)
+                .getBoolean("smartDayBeforeMade", false)) {
+            return;
+        }
+        JSONArray a = Extras.notifs();
+        for (String[] row : OCCASIONS) {
+            JSONObject o = null;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject x = a.optJSONObject(i);
+                if (x != null && row[0].equals(x.optString("id"))) {
+                    o = x;
+                }
+            }
+            if (o == null) {
+                continue;
+            }
+            try {
+                if (row[1].equals(o.optString("text", ""))) {
+                    o.put("text", row[2]);
+                }
+                if (row[3].equals(o.optString("h", "")) && row[4].equals(o.optString("m", ""))) {
+                    o.put("h", 9);
+                    o.put("m", 0);
+                }
+                if (row[5].equals(o.optString("hijri", ""))) {
+                    o.put("hijri", row[6]);
+                }
+                o.put("dayBefore", true);
+                Extras.putNotif(o);
+            } catch (Exception e) {
+                Data.log("day-before migration failed " + row[0] + ": " + e);
+            }
+        }
+        c.getSharedPreferences("awrad", Context.MODE_PRIVATE)
+                .edit().putBoolean("smartDayBeforeMade", true).apply();
+        Data.log("occasion reminders moved to the day before at 09:00");
+    }
+
     private static void put(JSONObject o, int[] weekdays, String hijri) {
+        put(o, weekdays, hijri, false);
+    }
+
+    /** dayBefore: the filter is checked against tomorrow's Hijri date (Fathy's requirement). */
+    private static void put(JSONObject o, int[] weekdays, String hijri, boolean dayBefore) {
         try {
+            if (dayBefore) {
+                o.put("dayBefore", true);
+            }
             if (weekdays != null) {
                 JSONArray a = new JSONArray();
                 for (int d : weekdays) {
@@ -191,6 +253,14 @@ public final class Reminders {
             return true;
         }
         int[] h = Hijri.today();
+        if (o.optBoolean("dayBefore", false)) {
+            /* Fathy: an occasion reminder must arrive the DAY BEFORE, at 09:00, and say "tomorrow".
+               So the Hijri filter is read on tomorrow's date, not today's. */
+            java.util.Calendar t = java.util.Calendar.getInstance();
+            t.add(java.util.Calendar.DAY_OF_YEAR, 1);
+            h = Hijri.of(t.get(java.util.Calendar.YEAR), t.get(java.util.Calendar.MONTH) + 1,
+                    t.get(java.util.Calendar.DAY_OF_MONTH));
+        }
         if ("white".equals(f)) {
             return h[0] >= 13 && h[0] <= 15;
         }

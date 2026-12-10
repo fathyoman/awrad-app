@@ -27,15 +27,41 @@ final class Pin {
     private static final String PREF = "awrad_pin";
     private static final String KEY = "pin_hash_v1";
     private static final String SALT = "awrad.pin.v1:";
-    /** 1.497: set once after the shipped default changed, so a PIN saved by an older build stops opening. */
-    private static final String MIGRATED = "pin_default_v2";
+    /** Pre-1.496 builds saved the admin password as plain text in the main prefs (Data.prefs, "awrad"). */
+    private static final String LEGACY_PREF = "awrad";
+    private static final String LEGACY_KEY = "password";
 
+    /**
+     * 1.497 put a one-time wipe here, on the reasoning that the shipped default had changed.
+     * There was nothing to convert: 1.495 already stored the PIN under this same key with this
+     * same salt, so the wipe deleted a hash that was already in the format this build reads. That
+     * threw away the user's own PIN and let the shipped default open admin instead. The wipe is
+     * gone: a saved PIN is never deleted, and the default opens only a device with no PIN at all.
+     *
+     * What is left is the cleanup for devices that already ran it. Pre-1.496 builds saved the admin
+     * password as plain text in the main prefs and nothing ever removed it, so if no PIN is stored
+     * and that text is a usable PIN, adopt it as the PIN (hashed) and drop the plain copy.
+     */
     private static void migrate(Context c) {
         SharedPreferences p = c.getSharedPreferences(PREF, 0);
-        if (p.getBoolean(MIGRATED, false)) {
+        if (p.contains(KEY)) {
             return;
         }
-        p.edit().remove(KEY).putBoolean(MIGRATED, true).commit();
+        SharedPreferences legacy = c.getSharedPreferences(LEGACY_PREF, 0);
+        String old = legacy.getString(LEGACY_KEY, null);
+        if (old == null) {
+            return;
+        }
+        old = old.trim();
+        if (!valid(old)) {
+            return;
+        }
+        String h = hash(old);
+        if (h == null) {
+            return;
+        }
+        p.edit().putString(KEY, h).commit();
+        legacy.edit().remove(LEGACY_KEY).commit();
     }
 
     static boolean has(Context c) {

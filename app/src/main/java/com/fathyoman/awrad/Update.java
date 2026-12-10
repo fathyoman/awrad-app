@@ -101,6 +101,27 @@ public final class Update {
         return c.getSharedPreferences("awrad", Context.MODE_PRIVATE).getLong("seenRun", 0);
     }
 
+    /** versionCode inside the APK that was last offered by the update row, or 0. */
+    public static int offeredVersionCode(Context c) {
+        return c.getSharedPreferences("awrad", Context.MODE_PRIVATE).getInt("offeredVersionCode", 0);
+    }
+
+    public static void setOfferedVersionCode(Context c, int vc) {
+        c.getSharedPreferences("awrad", Context.MODE_PRIVATE).edit()
+                .putInt("offeredVersionCode", vc).apply();
+    }
+
+    /** versionCode written inside a downloaded APK file, read without installing it. 0 = unknown. */
+    public static int archiveVersionCode(Context c, java.io.File apk) {
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager()
+                    .getPackageArchiveInfo(apk.getAbsolutePath(), 0);
+            return pi == null ? 0 : pi.versionCode;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
     public static void setSeenRun(Context c, long runId) {
         c.getSharedPreferences("awrad", Context.MODE_PRIVATE).edit().putLong("seenRun", runId).apply();
     }
@@ -240,6 +261,14 @@ public final class Update {
         int pub = publishedVersionCode(a);
         if (pub > 0) {
             return pub > vc;
+        }
+        /* Fix #9: seenRun used to stand for "installed", but it was written before the installer
+           screen even opened, so a download that was cancelled or never installed made the row say
+           "you are on the latest". What decides now is the versionCode inside the APK that was
+           actually offered, against the versionCode the phone really has. seenRun keeps only the
+           meaning it can honestly carry: this build was offered once. */
+        if (apk.runId == seenRun(a) && offeredVersionCode(a) > 0) {
+            return offeredVersionCode(a) > vc;
         }
         if (vc >= 1500) {
             // رقم النسخة مش من رقم التشغيل خلاص: مفيش طرح ينفع، فالمقياس هو آخر تشغيل شافه الجهاز

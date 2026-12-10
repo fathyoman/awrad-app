@@ -227,6 +227,55 @@ final class ContentChannel {
         }
     }
 
+    /**
+     * Fix #7: files/content has one writer. A pack that arrives through the admin or update path is
+     * a whole snapshot, so it goes through the same rotate the channel uses: prev <- current,
+     * content.new -> current, and the markers the channel reads are written into the new copy
+     * before the swap, so usable()/version() and the content admin screen describe what is really
+     * on the phone instead of reporting "no content". The caller has already verified every file in
+     * content.new against its manifest. Returns null on success, else the reason.
+     */
+    static String installSnapshot(File filesDir, int version) {
+        File base = base(filesDir);
+        File tmp = incoming(base);
+        File old = prev(base);
+        try {
+            if (!tmp.isDirectory()) {
+                return "no incoming content";
+            }
+            File idx = indexFile(tmp);
+            if (idx.isFile() && idx.length() > 0) {
+                String idxSha = sha256(idx);
+                if (idxSha.length() == 0 || !writeText(new File(tmp, "ok"), idxSha)) {
+                    deleteTree(tmp);
+                    return "cannot write marker";
+                }
+            }
+            // Never write a 0 version: version() reads 0 as "no content" and the channel would
+            // then think nothing is installed. Absent marker keeps the meaning it has today.
+            if (version > 0 && !writeText(new File(tmp, "version"), String.valueOf(version))) {
+                deleteTree(tmp);
+                return "cannot write marker";
+            }
+            deleteTree(old);
+            if (base.isDirectory() && !base.renameTo(old)) {
+                deleteTree(tmp);
+                return "cannot rotate current";
+            }
+            if (!tmp.renameTo(base)) {
+                if (old.isDirectory()) {
+                    old.renameTo(base);
+                }
+                deleteTree(tmp);
+                return "cannot promote incoming";
+            }
+            deleteTree(old);
+            return null;
+        } catch (Throwable t) {
+            return "install error: " + t.getClass().getSimpleName();
+        }
+    }
+
     /** يمسح المحتوى المنزّل بالكامل، فترجع الصفحة لأصول الـAPK. */
     static void wipe(File filesDir) {
         try {

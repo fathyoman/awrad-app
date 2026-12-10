@@ -283,6 +283,19 @@ public class AdminActivity extends Activity {
                     Toast.makeText(AdminActivity.this, "تعذر التنزيل: " + error, Toast.LENGTH_LONG).show();
                     return;
                 }
+                /* Fix #9: the "seen" flag was written here, before the installer opened, and the
+                   update row read it as "installed". Record what was really downloaded instead: the
+                   versionCode inside this APK, so the next open can compare it with the phone. */
+                int inApk = Update.archiveVersionCode(AdminActivity.this, file);
+                if (inApk > 0) {
+                    Update.setOfferedVersionCode(AdminActivity.this, inApk);
+                }
+                if (inApk > 0 && inApk <= Update.currentVersionCode(AdminActivity.this)) {
+                    Toast.makeText(AdminActivity.this,
+                            "الملف اللي اتنزّل مش أحدث من المثبّت (" + inApk + ")",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
                 Update.setSeenRun(AdminActivity.this, art.runId);
                 Update.install(AdminActivity.this, file);
             }

@@ -4333,20 +4333,26 @@ public final class Data {
         newDir.mkdirs();
         for (int i = 0; i < files.length(); i++) {
             String path = files.optJSONObject(i).optString("path");
-            byte[] data = zipEntry(zf, zf.getEntry(path));
-            File out = new File(newDir, path);
-            File parent = out.getParentFile();
-            if (parent != null) {
-                //noinspection ResultOfMethodCallIgnored
-                parent.mkdirs();
-            }
-            FileOutputStream fos = new FileOutputStream(out);
+            writeSynced(new File(newDir, path), zipEntry(zf, zf.getEntry(path)));
+        }
+        return ContentChannel.installSnapshot(app.getFilesDir(), 0);
+    }
+
+    /** Writes one file of a pack and gets it on disk before anything can swap it in. */
+    private static void writeSynced(File out, byte[] data) throws Exception {
+        File parent = out.getParentFile();
+        if (parent != null) {
+            //noinspection ResultOfMethodCallIgnored
+            parent.mkdirs();
+        }
+        FileOutputStream fos = new FileOutputStream(out);
+        try {
             fos.write(data);
+            fos.flush();
+            fos.getFD().sync();
+        } finally {
             fos.close();
         }
-        File cur = new File(app.getFilesDir(), "content");
-        deleteRec(cur);
-        return newDir.renameTo(cur) ? null : "could not install pack";
     }
 
     /**
@@ -4431,23 +4437,9 @@ public final class Data {
                 if (e.isDirectory()) {
                     continue;
                 }
-                byte[] data = zipEntry(zf, e);
-                File out = new File(newDir, e.getName());
-                File parent = out.getParentFile();
-                if (parent != null) {
-                    //noinspection ResultOfMethodCallIgnored
-                    parent.mkdirs();
-                }
-                FileOutputStream fos = new FileOutputStream(out);
-                fos.write(data);
-                fos.close();
+                writeSynced(new File(newDir, e.getName()), zipEntry(zf, e));
             }
-            File cur = new File(app.getFilesDir(), "content");
-            deleteRec(cur);
-            if (!newDir.renameTo(cur)) {
-                return "could not install pack";
-            }
-            return null;
+            return ContentChannel.installSnapshot(app.getFilesDir(), 0);
         } catch (Exception e) {
             return e.getClass().getSimpleName() + ": " + e.getMessage();
         } finally {
