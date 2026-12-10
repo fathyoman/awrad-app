@@ -189,4 +189,13 @@ else
   bad "tools/ui_assert.json is missing, so the on-device checks did not run"
   FAIL=1
 fi
+
+# Fathy, 10 Dec 2026 (93219795): some settings buttons send the page back to the top. The rows
+# are not named, so the device names them: each toggle row is pressed from a scrolled position
+# and the page's position is read before and after. Diagnostic only - it prints and never
+# decides the leg's result, so it cannot turn a green build red while the cause is being found.
+if [ -f tools/emu_settings_scroll.py ]; then
+  log "== settings scroll: does a button put the page back at the top"
+  python3 tools/emu_settings_scroll.py || log "settings-scroll: the probe itself failed to run"
+fi
 exit "$FAIL"
