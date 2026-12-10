@@ -46,6 +46,14 @@ clear_field() {  # clear_field <index>: tap the field and delete what is in it
   sleep 1
 }
 
+# how many PIN fields actually hold something. The PIN dialog masks its fields, so the dump
+# shows bullets (••••), never the digits: counting text="4317" always came back 0 and failed
+# a step where both fields had in fact taken the PIN. A field counts when it has any text at
+# all, masked or not, so an empty field still fails the check.
+filled_fields() {
+  python3 -c "import re; x = open('/tmp/ui.xml', encoding='utf-8').read(); nodes = re.findall(r'<node[^>]*?class=\"android.widget.EditText\"[^>]*?>', x); print(sum(1 for m in nodes if re.search(r'text=\"[^\"]+\"', m)))"
+}
+
 type_into() {  # type_into <text> [index]; index defaults to the last field (-1)
   local t="$1" idx="${2:--1}" xy
   dump
@@ -68,13 +76,13 @@ type_twice() {  # type_twice <text>: the set-a-PIN dialog has two fields
   adb shell input text "$t"
   sleep 1
   dump
-  n=$(grep -o "text=\"$t\"" /tmp/ui.xml | wc -l)
+  n=$(filled_fields)
   if [ "$n" -lt 2 ]; then
     # TAB did not reach the second field: clear both and type each one by hand
     clear_field -2; adb shell input text "$t"; sleep 1
     clear_field -1; adb shell input text "$t"; sleep 1
     dump
-    n=$(grep -o "text=\"$t\"" /tmp/ui.xml | wc -l)
+    n=$(filled_fields)
   fi
   [ "$n" -ge 2 ]
 }
