@@ -139,28 +139,28 @@ jobs:
           echo "KS=$RUNNER_TEMP/keys/release.jks" >> "$GITHUB_ENV"
           echo "KS_PASS=$KEYSTORE_PASS" >> "$GITHUB_ENV"
 
-      - name: content overlay from the released 2.03 apk (the served pack is not whole)
+      - name: content overlay from the released 2.00 apk (the served pack is not whole)
         run: |
           # pipefail: the overlay is piped into tee, and a step that hides its own failure
           # would let the build go on with content the apk carries and the tree does not.
           set -eo pipefail
-          # The three ASSETS_URL zips carry less than they did on 9 December: 254 pages and 525
-          # images instead of 341 and 594, so a build from them loses the three books (39 pages)
-          # and 69 banners, and guard_img stops it. That is a pack problem with its own owner.
-          # This gate does not prove a PIN fix against a half-empty book, so the content 2.03
-          # actually shipped is taken out of the released apk - sha256 pinned - and laid over
-          # the assets tree. Every guard stays strict on it: if the overlay misses a page or an
-          # image the apk carries, the step fails.
+          # The three ASSETS_URL zips carry a different, smaller edition than they did on 9
+          # December: 254 pages and 523 images instead of 330 and 594, 236 texts rewritten and
+          # four pages gone, so content_inventory stops the build. That is a pack problem with
+          # its own owner. This gate does not prove a PIN fix against a half-empty book, so the
+          # content Fathy chose - 2.00, the build on his phone - is taken out of that released
+          # apk, sha256 pinned, and laid over the assets tree. Every guard stays strict on it:
+          # if the overlay misses a file the apk carries, the step fails.
           curl -sSL --retry 3 \
-            https://github.com/fathyoman/awrad-updates/releases/download/review-2.03/awrad-2.03.apk \
-            -o /tmp/awrad-2.03.apk
-          echo "e8a71a24d0dd11e1ab2929b5ce0dc49ab549ec2e3c95e460e679a1c07814ac15  /tmp/awrad-2.03.apk" | sha256sum -c -
+            https://github.com/fathyoman/awrad-updates/releases/download/review-2.00/awrad-2.00.apk \
+            -o /tmp/awrad-2.00.apk
+          echo "cb5aad4d55b004811aae01b0eb71e4a8dc6386f584bba13720012b6e2c4e2ab2  /tmp/awrad-2.00.apk" | sha256sum -c -
           mkdir -p out
-          python3 tools/overlay_203.py . /tmp/awrad-2.03.apk | tee out/overlay_203.txt
+          python3 tools/overlay_content.py . /tmp/awrad-2.00.apk | tee out/overlay.txt
           {
             echo "### content overlay (gate build only, not a release)"
             echo '```'
-            cat out/overlay_203.txt
+            cat out/overlay.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
