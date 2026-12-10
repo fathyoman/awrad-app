@@ -96,6 +96,10 @@ if ! ui_has 'تفعيل وضع المشرف'; then
   if tap_row 'إنهاء وضع المشرف'; then
     echo "   ended the admin session the 1.495 save started, so the gate locks again"
     sleep 2
+    # am start alone lands on the instance already on top and the screen keeps its old rows,
+    # so stop the app first: the settings then rebuild in their locked form
+    adb shell am force-stop $PKG >/dev/null 2>&1
+    sleep 1
     launch SettingsActivity 6 || true
     shot 35b-fixed-settings-after-ending-session
   else
