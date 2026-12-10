@@ -171,46 +171,41 @@ public class SettingsActivity extends Activity {
                 }
             }, 500);
         }
-        scroll.getViewTreeObserver().addOnScrollChangedListener(new android.view.ViewTreeObserver.OnScrollChangedListener() {
-            @Override
-            public void onScrollChanged() {
-                if (scroll.getScrollY() > 0 || lastY == 0) {
-                    lastY = scroll.getScrollY();
-                }
-            }
-        });
-        if (pendingY <= 0) {
-            pendingY = lastY;
+        if (pendingY >= 0) {
+            restoreY = pendingY;
+            pendingY = -1;
         }
-        if (pendingY > 0) {
-            final int y = pendingY;
-            pendingY = 0;
-            /* 1.422 (Fathy 63164742): after a switch the page is rebuilt and its cards keep growing
-               for a moment, so a scrollTo at the first layout clamps to the still-short content and
-               the page lands somewhere else - he saw it jump up when he tapped «الأذان عند دخول الوقت».
-               Re-apply the saved position on every layout pass for a short window until it sticks. */
-            final long until = android.os.SystemClock.uptimeMillis() + 2500;
+        if (restoreY >= 0) {
+            final int y = restoreY;
+            /* 1.422 (Fathy 63164742) saw the page jump up after «الأذان عند دخول الوقت», and the
+               fix then re-applied the position until the first layout pass that matched. That pass
+               can match a page that does not exist yet: the sections arrive in six posted batches
+               (buildSections), so the page is still growing. So: re-apply for the whole window and
+               stop when the window ends, not when a pass happens to agree. */
+
+            final long until = android.os.SystemClock.uptimeMillis() + 3000;
+            restoreUntil = until;
             scroll.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
                 @Override
                 public void onGlobalLayout() {
-                    if (isFinishing()) {
+                    if (isFinishing() || isDestroyed()) {
                         scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                         return;
                     }
                     if (scroll.getScrollY() != y) {
                         scroll.scrollTo(0, y);
                     }
-                    if (scroll.getScrollY() == y || android.os.SystemClock.uptimeMillis() > until) {
+                    if (android.os.SystemClock.uptimeMillis() > until) {
                         scroll.getViewTreeObserver().removeOnGlobalLayoutListener(this);
                     }
                 }
             });
             final android.os.Handler rh = new android.os.Handler(getMainLooper());
-            for (int d : new int[]{400, 900, 1600}) {
+            for (int d : new int[]{200, 500, 1000, 1800, 2600}) {
                 rh.postDelayed(new Runnable() {
                     @Override
                     public void run() {
-                        if (!isFinishing() && scroll.getScrollY() != y) {
+                        if (!isFinishing() && !isDestroyed() && scroll.getScrollY() != y) {
                             scroll.scrollTo(0, y);
                         }
                     }
@@ -219,16 +214,27 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private static int pendingY = 0;
-    private static int lastY = 0;
+    // -1 means "nothing to restore". Zero is a real position and is restored as zero: a rebuild
+    // that happens while the page is at the top has to come back to the top. The old code saved
+    // only above zero and then fell back to a static last position that was never allowed to
+    // return to zero, so a rebuild could carry a scroll the user was no longer at.
+    private static int pendingY = -1;
+    private int restoreY = -1;
+    private long restoreUntil;
     private ScrollView scrollV;
 
     /** Switches rebuild the page; keep the list where it was so it does not jump to the top. */
     @Override
     public void recreate() {
-        if (scrollV != null && scrollV.getScrollY() > 0) {
-            pendingY = scrollV.getScrollY();
-            lastY = pendingY;
+        if (scrollV != null) {
+            int y = scrollV.getScrollY();
+            // a second rebuild can land before the first one's restore has been applied, and the
+            // live value is 0 only because the position is still on its way back: carry the
+            // position that was asked for, not that transient zero
+            if (y == 0 && restoreY > 0 && android.os.SystemClock.uptimeMillis() < restoreUntil) {
+                y = restoreY;
+            }
+            pendingY = y;
         }
         super.recreate();
     }
@@ -675,6 +681,19 @@ public class SettingsActivity extends Activity {
 
     private void buildSections(final Runnable[] steps, final int i) {
         if (i >= steps.length) {
+            // every section is in: put the carried position back one more time, now that the
+            // page has its final height, instead of trusting the first layout pass
+            if (restoreY >= 0 && scrollV != null) {
+                final int y = restoreY;
+                scrollV.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!isFinishing() && !isDestroyed() && scrollV.getScrollY() != y) {
+                            scrollV.scrollTo(0, y);
+                        }
+                    }
+                });
+            }
             return;
         }
         box.postDelayed(new Runnable() {
@@ -1365,8 +1384,7 @@ public class SettingsActivity extends Activity {
     protected void onDestroy() {
         updH.removeCallbacks(updPoll);
         if (isFinishing()) {
-            lastY = 0;
-            pendingY = 0;
+            pendingY = -1;
         }
         narrPoll.removeCallbacksAndMessages(null);
         super.onDestroy();

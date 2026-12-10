@@ -96,17 +96,20 @@ def screen_h():
     return (int(m.group(1)), int(m.group(2))) if m else (320, 640)
 
 
+# The first run swiped from 92% to 12% of the screen and never moved the page: 92% of 640 is
+# inside the fixed save bar at the bottom, which is outside the ScrollView. 75% to 25% is inside
+# the list on both ends.
 def fling_down(w, h, times=1):
     for _ in range(times):
-        adb('shell', 'input', 'swipe', str(w // 2), str(h * 92 // 100),
-            str(w // 2), str(h * 12 // 100), '90')
+        adb('shell', 'input', 'swipe', str(w // 2), str(h * 75 // 100),
+            str(w // 2), str(h * 25 // 100), '90')
         time.sleep(0.5)
 
 
 def to_top(w, h):
     for _ in range(40):
-        adb('shell', 'input', 'swipe', str(w // 2), str(h * 12 // 100),
-            str(w // 2), str(h * 92 // 100), '90')
+        adb('shell', 'input', 'swipe', str(w // 2), str(h * 25 // 100),
+            str(w // 2), str(h * 75 // 100), '90')
         time.sleep(0.15)
 
 
@@ -145,7 +148,9 @@ def probe(w, h):
                 break
             fling_down(w, h, 1)
         if not hit:
-            print('settings-scroll: %s: never came on screen, skipped' % label)
+            seen = sorted({t for t, _, _, _ in nodes})[:12]
+            print('settings-scroll: %s: never came on screen, skipped (last dump had: %s)'
+                  % (label, ' | '.join(seen)))
             continue
         tap_x, tap_y, tap_top = hit
         before_anchor = find(nodes, anchor[0])
