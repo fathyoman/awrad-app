@@ -36,11 +36,18 @@ final class Pin {
         return h != null && h.equals(c.getSharedPreferences(PREF, 0).getString(KEY, ""));
     }
 
-    static void set(Context c, String pin) {
+    /**
+     * Writes the gate's one and only secret, and does not return until it is on
+     * disk. commit(), not apply(): the screen tells him the password was saved,
+     * and a process kill right after that must not lose it (learnings batch,
+     * docs/DECISIONS.md). Returns false when the write did not reach the disk.
+     */
+    static boolean set(Context c, String pin) {
         String h = hash(pin);
-        if (h != null) {
-            c.getSharedPreferences(PREF, 0).edit().putString(KEY, h).apply();
+        if (h == null) {
+            return false;
         }
+        return c.getSharedPreferences(PREF, 0).edit().putString(KEY, h).commit();
     }
 
     private static String hash(String pin) {
@@ -66,7 +73,9 @@ final class Pin {
         return e;
     }
 
-    private static boolean valid(String p) {
+    /** 4 to 8 digits: the shape every admin gate asks for. Shared with the
+     *  admin-center screen so it cannot save something the gate cannot accept. */
+    static boolean valid(String p) {
         int n = p.length();
         if (n < 4 || n > 8) {
             return false;
@@ -137,12 +146,14 @@ final class Pin {
                     Toast.makeText(a, "الرقمان غير متطابقين", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                set(a, p1v);
+                if (!set(a, p1v)) {
+                    Toast.makeText(a, "تعذر الحفظ، حاول تاني", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 dlg.dismiss();
                 if (ok != null) {
                     ok.run();
-                }
-            }
+                }            }
         });
     }
 
@@ -184,7 +195,10 @@ final class Pin {
                     Toast.makeText(a, "الرقمان غير متطابقين", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                set(a, p1v);
+                if (!set(a, p1v)) {
+                    Toast.makeText(a, "تعذر الحفظ، حاول تاني", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 dlg.dismiss();
                 Toast.makeText(a, "تم تغيير الرقم السري", Toast.LENGTH_SHORT).show();
             }

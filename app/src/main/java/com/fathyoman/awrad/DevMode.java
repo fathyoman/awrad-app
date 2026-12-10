@@ -23,6 +23,8 @@ final class DevMode {
     /** PLACEHOLDER: no password works until the real verifier is baked here. */
     static final String VERIFIER = "PLACEHOLDER";
     static final int ROUNDS = 20000;
+    /** The verifier created on this phone (Settings > نسخة مطوّر > إنشاء بصمة كلمة السر). */
+    private static final String KEY_VERIFIER = "verifier";
 
     /** Drawer tool rows (TOOLS row titles) shown only in the advanced edition. Empty on purpose for now. */
     // مسابح الأذكار: مخفية عن القائمة إلا في وضع المطوّر (42841803) — الصفحة وكودها وبياناتها باقون
@@ -38,14 +40,36 @@ final class DevMode {
 
     static boolean on(Context c) {
         if (!loaded) {
-            DEV_MODE = sp(c).getBoolean("on", false) && !isPlaceholder();
+            DEV_MODE = sp(c).getBoolean("on", false) && !isPlaceholder(c);
             loaded = true;
         }
         return DEV_MODE;
     }
 
-    static boolean isPlaceholder() {
-        return VERIFIER.indexOf('$') < 0;
+    /** The verifier this install uses: the one he created on the phone, else the baked one. */
+    static String verifier(Context c) {
+        String v = sp(c).getString(KEY_VERIFIER, "");
+        return v != null && v.indexOf('$') > 0 ? v : VERIFIER;
+    }
+
+    static boolean isPlaceholder(Context c) {
+        return verifier(c).indexOf('$') < 0;
+    }
+
+    /**
+     * Stores the verifier created on this phone, and does not return until it is on
+     * disk. commit(), not apply(): the screen says the password was saved and a kill
+     * right after must not lose it (learnings batch, docs/DECISIONS.md). Before this
+     * the created password was never stored anywhere, so it could not unlock anything
+     * and did not survive a restart.
+     */
+    static boolean setVerifier(Context c, String v) {
+        if (v == null || v.indexOf('$') <= 0) {
+            return false;
+        }
+        boolean ok = sp(c).edit().putString(KEY_VERIFIER, v).commit();
+        loaded = false;
+        return ok;
     }
 
     static boolean isDevOnlyTool(String title) {
@@ -58,12 +82,13 @@ final class DevMode {
     }
 
     static boolean unlock(Context c, String pw) {
-        if (isPlaceholder() || pw == null || pw.length() == 0) {
+        String ver = verifier(c);
+        int i = ver.indexOf('$');
+        if (i < 0 || pw == null || pw.length() == 0) {
             return false;
         }
-        int i = VERIFIER.indexOf('$');
-        String salt = VERIFIER.substring(0, i);
-        String want = VERIFIER.substring(i + 1);
+        String salt = ver.substring(0, i);
+        String want = ver.substring(i + 1);
         if (!constEq(hash(salt, pw), want)) {
             return false;
         }
@@ -75,7 +100,7 @@ final class DevMode {
 
     /** Unlock after a successful fingerprint/face check (the gate is armed only after a correct password). */
     static void unlockBio(Context c) {
-        if (isPlaceholder()) {
+        if (isPlaceholder(c)) {
             return;
         }
         sp(c).edit().putBoolean("on", true).apply();

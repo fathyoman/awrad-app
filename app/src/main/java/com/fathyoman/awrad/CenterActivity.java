@@ -822,20 +822,27 @@ public class CenterActivity extends Activity {
 
     private void changePassword() {
         final EditText in = new EditText(this);
-        in.setHint("كلمة المرور الجديدة");
-        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        in.setHint("كلمة المرور الجديدة (٤ لـ ٨ أرقام)");
+        in.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        in.setGravity(android.view.Gravity.CENTER);
         new ImgBuilder(this).setTitle("كلمة مرور المشرف").setView(in)
                 .setPositiveButton("حفظ", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {
                         String p = in.getText().toString().trim();
-                        if (p.length() < 4) {
-                            toast("٤ أحرف على الأقل");
+                        if (!Pin.valid(p)) {
+                            toast("كلمة المرور من ٤ لـ ٨ أرقام");
                             return;
                         }
-                        Data.setPassword(p);
+                        // One secret, not two. This screen used to write a text password to a
+                        // key nothing ever read, so it said "saved" while every gate kept
+                        // checking the numeric PIN (learnings batch, docs/DECISIONS.md).
+                        if (!Pin.set(CenterActivity.this, p)) {
+                            toast("تعذر الحفظ، حاول تاني");
+                            return;
+                        }
                         Extras.audit("admin password changed");
-                        toast("تم تغيير كلمة المرور");
+                        toast("تم حفظ كلمة مرور المشرف");
                     }
                 }).setNegativeButton("إلغاء", null).show();
     }

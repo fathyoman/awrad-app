@@ -18,6 +18,21 @@ KS="${KS:-$HOME/awrad-keys/release.jks}"
 KS_PASS="${KS_PASS:?set KS_PASS env}"
 KEY_ALIAS="${KEY_ALIAS:-awrad}"
 
+# Component gate (learnings batch): every Activity/Service/Receiver/Provider class in
+# the code must be in the manifest, or the phone crashes with "not found" the first
+# time something touches it. Negative-tested: delete one <activity> line and this stops.
+echo "== component gate"
+python3 tools/check_components.py .
+
+# The OTA shell's guards are plain Java on purpose, so they are proved here on the
+# build machine instead of only on a phone (learnings batch, docs/DECISIONS.md).
+echo "== ota rules test"
+OTA_T="$(mktemp -d)"
+javac -encoding UTF-8 -d "$OTA_T" \
+  app/src/main/java/com/fathyoman/awrad/OtaRules.java tools/test/OtaRulesTest.java
+java -cp "$OTA_T" com.fathyoman.awrad.OtaRulesTest
+rm -rf "$OTA_T"
+
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 

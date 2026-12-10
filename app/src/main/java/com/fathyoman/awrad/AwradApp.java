@@ -41,6 +41,11 @@ public class AwradApp extends Application {
         super.onCreate();
         Skin.init(this);
         Publish.track(this);
+        // Structure and guards only in this batch: OtaShell.ENABLED is false, so this
+        // line changes nothing about which pages are shown; it applies the rules and
+        // records the reason (nvOtaWhy) so a wrong decision would be visible on the
+        // phone. docs/DECISIONS.md, learnings batch.
+        try { OtaShell.check(this); } catch (Throwable ignored) { }
         try { PrayerAlerts.schedule(this); } catch (Throwable ignored) { }
         registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
             // Fathy 42870090: the app ignores the system font scale and display

@@ -1547,9 +1547,9 @@ public class SettingsActivity extends Activity {
 
     private void devPasswordDialog() {
         formDialog("نسخة مطوّر",
-                DevMode.isPlaceholder() ? "لم تُضبط كلمة السر بعد. اضغط إنشاء بصمة كلمة السر." : "اكتب كلمة السر لتفعيل النسخة المطوّرة.",
+                DevMode.isPlaceholder(this) ? "لم تُضبط كلمة السر بعد. اضغط إنشاء بصمة كلمة السر." : "اكتب كلمة السر لتفعيل النسخة المطوّرة.",
                 new String[]{"كلمة السر"}, "فتح",
-                DevMode.isPlaceholder() ? "إنشاء بصمة كلمة السر" : null,
+                DevMode.isPlaceholder(this) ? "إنشاء بصمة كلمة السر" : null,
                 new Runnable() {
                     @Override
                     public void run() {
@@ -1581,7 +1581,12 @@ public class SettingsActivity extends Activity {
                         if (!v[0].equals(v[1])) {
                             return "كلمتا السر غير متطابقتين";
                         }
-                        showVerifier(DevMode.makeVerifier(v[0]));
+                        String made = DevMode.makeVerifier(v[0]);
+                        if (!DevMode.setVerifier(SettingsActivity.this, made)) {
+                            return "تعذر حفظ كلمة السر على الجهاز";
+                        }
+                        Toast.makeText(SettingsActivity.this, "تم حفظ كلمة السر على هذا الجهاز", Toast.LENGTH_SHORT).show();
+                        showVerifier(made);
                         return null;
                     }
                 });

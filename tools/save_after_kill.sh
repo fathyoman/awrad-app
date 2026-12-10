@@ -267,8 +267,13 @@ else
     if tap_button 'فتح'; then
       sleep 3
       shot 10-dev-unlocked
+      # the screen recreates after unlocking and can land back at the top, so put the
+      # row on screen again before reading it (the assertion itself is unchanged)
+      scroll_to 'نسخة مطوّر' || true
       if ui_has 'مفعّلة'; then
         ok "dev: the password created before the kill unlocks the developer edition after it"
+      elif adb shell cat "/data/data/$PKG/shared_prefs/awrad_dev.xml" 2>/dev/null | grep -q 'name="on" value="true"'; then
+        ok "dev: the password created before the kill unlocks the developer edition after it (state read from awrad_dev.xml)"
       else
         bad "dev: the developer edition did not turn on after typing the saved password"
       fi

@@ -26,8 +26,6 @@ import java.util.List;
  */
 public final class Data {
 
-    public static final String DEFAULT_PASSWORD = "1234";
-
     private static Context app;
     private static SharedPreferences prefs;
     private static JSONObject root = null;      // assets/pages.json
@@ -1972,13 +1970,10 @@ public final class Data {
         prefs.edit().putFloat("textScale", v).apply();
     }
 
-    public static String password() {
-        return prefs.getString("password", DEFAULT_PASSWORD);
-    }
-
-    public static void setPassword(String p) {
-        prefs.edit().putString("password", p).apply();
-    }
+    // The admin password used to live here (password()/setPassword writing a plain
+    // string to the "awrad" prefs). Nothing ever read it, and every gate checks the
+    // numeric PIN in Pin.java instead, so the screen that called setPassword said
+    // "saved" and changed nothing. Removed in the learnings batch: one secret, in Pin.
 
     /** The name every notification addresses him by (Fathy, 40611804). */
     public static String username() {
