@@ -35,9 +35,15 @@ MIN_LINE = 40      # a line shorter than this is a heading, not a sentence to lo
 # page and the menu. almotr rides with the daily wird page: it is the second page the
 # inline counters belong to, so it is the second place a silent removal shows up.
 SCREENS = [
-    ('wazefa', {'activity': '.PageActivity', 'extras': {'page': 'wazefa'}, 'scroll': True}),
-    ('almotr', {'activity': '.PageActivity', 'extras': {'page': 'almotr'}, 'scroll': True}),
-    ('a18', {'activity': '.PageActivity', 'extras': {'page': 'a18'}, 'scroll': True}),
+    # long: the page is taller than the screen on purpose (thousands of characters of text), so
+    # if the walker's swipes never moved it, the walker failed - not the app. The runner uses
+    # this to put those checks under HARNESS instead of reporting them as app failures.
+    ('wazefa', {'activity': '.PageActivity', 'extras': {'page': 'wazefa'}, 'scroll': True,
+                'long': True}),
+    ('almotr', {'activity': '.PageActivity', 'extras': {'page': 'almotr'}, 'scroll': True,
+                'long': True}),
+    ('a18', {'activity': '.PageActivity', 'extras': {'page': 'a18'}, 'scroll': True,
+             'long': True}),
     ('awliya', {'activity': '.AwliyaActivity', 'extras': {}, 'scroll': False,
                 'js': "(function(){return JSON.stringify({t:document.title,"
                       "imgs:document.images.length,"

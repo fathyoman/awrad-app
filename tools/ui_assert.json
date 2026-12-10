@@ -17,21 +17,24 @@
    "extras": {
     "page": "wazefa"
    },
-   "scroll": true
+   "scroll": true,
+   "long": true
   },
   "almotr": {
    "activity": ".PageActivity",
    "extras": {
     "page": "almotr"
    },
-   "scroll": true
+   "scroll": true,
+   "long": true
   },
   "a18": {
    "activity": ".PageActivity",
    "extras": {
     "page": "a18"
    },
-   "scroll": true
+   "scroll": true,
+   "long": true
   },
   "awliya": {
    "activity": ".AwliyaActivity",

@@ -119,7 +119,12 @@ def walk(cfg):
         adb('shell', 'input', 'swipe', str(w // 2), str(hgt * 95 // 100),
             str(w // 2), str(hgt * 5 // 100), '80')
         time.sleep(0.4)
-    return seen
+    # Did the page actually move? Every dump identical means the swipes did nothing, so the
+    # walk never saw anything below the fold - and a check failing there says nothing about
+    # the app. The old runner counted that as an app failure and still reported
+    # "0 harness problem(s)", which is the same defect as a check that passes on a missing row.
+    moved = len(set(hashes)) > 1 or not cfg.get('scroll')
+    return seen, moved
 
 
 def js_facts(pkg, cfg, tag='AWLDBG'):
@@ -154,7 +159,9 @@ def check(kind, chk, screen_nodes, texts, descs, exact_texts, exact_descs, class
     if kind == 'open':
         return None if screen_nodes else 'the screen came up empty'
     if kind == 'text':
-        if v in texts or v in descs:
+        # v is a short excerpt (SNIP characters) of a text block the page renders as one
+        # paragraph, so equality could never hold: it has to be found inside a node's text.
+        if any(v in t for t in texts) or any(v in d for d in descs):
             return None
         return 'not on the screen: %r' % v
     if kind == 'text_exact':
@@ -253,7 +260,7 @@ def main():
         with open(shot, 'wb') as f:
             f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'],
                                    capture_output=True).stdout or b'')
-        nodes = walk(cfg)
+        nodes, moved = walk(cfg)
         texts = {t for _, t, _ in nodes if t}
         descs = {d for _, _, d in nodes if d}
         classes = {}
@@ -271,7 +278,19 @@ def main():
             for cls, _, _ in nodes:
                 classes[cls] = classes.get(cls, 0) + 1
 
-        report['screens'][name] = {'nodes': len(nodes), 'facts': facts, 'shot': shot}
+        # keep what the walker actually saw, so the next failure can be read instead of guessed
+        with open(os.path.join(a.out, 'ui-assert-%s.nodes.txt' % name), 'w',
+                  encoding='utf-8') as f:
+            for t in sorted(texts):
+                f.write(t.replace('\n', ' ') + '\n')
+        blocked = None
+        if cfg.get('long') and not moved:
+            blocked = ('the page never scrolled: every dump was identical, so nothing below '
+                       'the fold was seen')
+            HARNESS.append('%s: %s' % (name, blocked))
+            print('   HARNESS %s: %s' % (name, blocked))
+        report['screens'][name] = {'nodes': len(nodes), 'facts': facts, 'shot': shot,
+                                   'moved': moved}
         for c in mine:
             why = check(c['kind'], c, nodes, texts, descs,
                         {t for _, t, _ in nodes if t}, {d for _, _, d in nodes if d},
@@ -280,13 +299,18 @@ def main():
                 PASSES.append(c['id'])
                 lines.append('PASS %s' % c['id'])
                 print('   PASS %s' % c['id'])
+            elif blocked:
+                HARNESS.append('%s: %s' % (c['id'], blocked))
+                lines.append('HARNESS %s: %s (%s)' % (c['id'], why, blocked))
+                print('   HARNESS %s: %s' % (c['id'], why))
             else:
                 FAILS.append((c['id'], why))
                 lines.append('FAIL %s: %s' % (c['id'], why))
                 print('   FAIL %s: %s' % (c['id'], why))
             report['checks'].append({'id': c['id'], 'screen': name, 'kind': c['kind'],
                                      'value': c.get('value') or c.get('key'),
-                                     'result': 'pass' if why is None else 'fail',
+                                     'result': ('pass' if why is None else
+                                                ('harness' if blocked else 'fail')),
                                      'why': why})
 
     summary = ('ui asserts: %d passed, %d failed, %d harness problem(s), %d screens'
