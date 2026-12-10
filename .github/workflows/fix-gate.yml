@@ -174,17 +174,8 @@ jobs:
           mkdir -p out
           cp build/awrad.apk out/awrad-fix.apk
 
-      - name: build 1.495 from 464e8fb (the build the PIN proof starts on)
-        run: |
-          set -e
-          git worktree add ../old1495 464e8fb
-          cp -r app/src/main/assets/. ../old1495/app/src/main/assets/
-          cd ../old1495
-          python3 unpack.py
-          test -f app/src/main/AndroidManifest.xml
-          VERSION_CODE=1495 VERSION_NAME=1.495 bash build.sh
-          cp build/awrad.apk "$GITHUB_WORKSPACE/out/awrad-1.495.apk"
-
+      # the fixed apk is the deliverable: its facts and its upload come BEFORE the 1.495
+      # leg, so a failure in the old build can no longer take the apk down with it
       - name: apk facts, both files
         run: |
           set -e
@@ -192,6 +183,7 @@ jobs:
           {
             echo "### fix-gate build facts (branch artifacts, not releases)"
             for f in out/awrad-fix.apk out/awrad-1.495.apk; do
+              if [ ! -f "$f" ]; then echo "- $f (not built in this job)"; continue; fi
               echo "- $f"
               echo "  - size: $(stat -c%s "$f") bytes"
               echo "  - sha256: $(sha256sum "$f" | cut -d' ' -f1)"
@@ -207,6 +199,23 @@ jobs:
             out/awrad-fix.apk
             apk-facts.txt
           if-no-files-found: error
+
+      - name: build 1.495 from 464e8fb (the build the PIN proof starts on)
+        run: |
+          set -e
+          # 464e8fb's build.sh defaults to $HOME/android/... for the toolchain; the runner
+          # installs it under $ANDROID_HOME, so hand it over explicitly.
+          export BT="${BT:-$ANDROID_HOME/build-tools/33.0.2}"
+          export PLATFORM="${PLATFORM:-$ANDROID_HOME/platforms/android-33/android.jar}"
+          test -x "$BT/aapt2" || { echo "no aapt2 at $BT"; exit 1; }
+          test -f "$PLATFORM" || { echo "no android.jar at $PLATFORM"; exit 1; }
+          git worktree add ../old1495 464e8fb
+          cp -r app/src/main/assets/. ../old1495/app/src/main/assets/
+          cd ../old1495
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          VERSION_CODE=1495 VERSION_NAME=1.495 bash build.sh
+          cp build/awrad.apk "$GITHUB_WORKSPACE/out/awrad-1.495.apk"
 
       - uses: actions/upload-artifact@v4
         with:
