@@ -272,3 +272,68 @@ jobs:
           name: fix-assertions
           path: results/
           if-no-files-found: ignore
+
+  # ===== publishing the review build =====
+  # This job writes to another repo (awrad-updates) with a token, so it must never fire on its
+  # own: it runs only when a person dispatches this workflow by hand, and a push run skips it.
+  # It publishes exactly one tag, review-2.03-fix, and exactly one asset, the APK. It does not
+  # touch app-latest, content-latest, apk-prev or any content.json, and it prints that boundary
+  # in its own log before it writes anything.
+  publish-review:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: take the apk the gate built
+        uses: actions/download-artifact@v4
+        with:
+          name: fix-apk
+          path: apk
+          run-id: "48464693402"
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: it is the file that was measured
+        run: |
+          set -e
+          f=apk/out/awrad-fix.apk
+          test -f "$f" || { echo "FAIL: no apk in the artifact"; exit 1; }
+          got=$(sha256sum "$f" | cut -d' ' -f1)
+          echo "sha256 $got"
+          echo "size $(stat -c%s "$f") bytes"
+          [ "$got" = "30369ae178091f987820ea6ceab6d9588cac66711b3ffa7b2f050a249107f4fe" ] || {
+            echo "FAIL: apk is $got, expected 30369ae178091f987820ea6ceab6d9588cac66711b3ffa7b2f050a249107f4fe"; exit 1; }
+          cp "$f" /tmp/awrad-2.03-fix.apk
+
+      - name: the boundary, said out loud before anything is written
+        run: |
+          set -e
+          TAG=review-2.03-fix
+          echo "tag to publish: $TAG"
+          echo "asset to publish: awrad-2.03-fix.apk (one file)"
+          for t in app-latest content-latest apk-prev; do
+            echo "not touching $t"
+            [ "$TAG" != "$t" ] || { echo "FAIL: refusing to write $t"; exit 1; }
+          done
+
+      - name: publish under the review tag, apk only
+        env:
+          GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+        run: |
+          set -e
+          TAG=review-2.03-fix
+          notes="بناء مراجعة للإصلاحات فوق 2.03. المحتوى نفسه (330 صفحة، 344 ملف نص، 285 ملف غريب، نفس الصور). الجديد سلوك: التاريخ الهجري ما يقفزش للشهر 13، تنبيه المناسبات بيوصل قبلها بيوم، الرقم السري بيتحفظ بعد التحديث، والصفحة اللي بتتحفظ بتفضل بعد ما التطبيق يتقفل. versionCode 2003، بيتركب فوق 2.03 من غير حذف. مش على قناة التحديث ومش للـ updater."
+          if gh release view "$TAG" -R fathyoman/awrad-updates >/dev/null 2>&1; then
+            echo "release $TAG already exists, uploading the asset"
+          else
+            gh release create "$TAG" -R fathyoman/awrad-updates --title "مراجعة 2.03 إصلاح" --notes "$notes"
+          fi
+          gh release upload "$TAG" /tmp/awrad-2.03-fix.apk -R fathyoman/awrad-updates --clobber
+          echo "== what the release holds now"
+          gh release view "$TAG" -R fathyoman/awrad-updates --json url,tagName,assets \
+            -q '.url, .tagName, (.assets[] | "asset \(.name) \(.size) bytes \(.url)")'
+          echo "== the channels are untouched"
+          gh release view app-latest -R fathyoman/awrad-updates --json assets -q '[.assets[].name] | join(",")'
+          gh release view content-latest -R fathyoman/awrad-updates --json assets -q '[.assets[].name] | join(",")'
