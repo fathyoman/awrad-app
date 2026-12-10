@@ -102,6 +102,7 @@
     "tools/prune_hekm_page.py",
     "tools/prune_jawahir_mn36.py",
     "tools/prune_orphan_text.py",
+    "tools/restore_book_pages.py",
     "tools/strip_source_words.py",
     "tools/test/HijriArithmeticTest.java",
     "tools/test/OccasionDayBeforeTest.java",
