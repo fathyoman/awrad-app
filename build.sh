@@ -177,6 +177,9 @@ echo "== guard 6: everything in tools/ui_manifest.json is still there (blocking)
 # والمطلوب في الكود (عدادات wazefa وalmotr اللي اتشالت في a416219). أي حاجة ناقصة = البناء يقف
 # وبيطبع اسمها. لو المطلوب مش موجود في السورس لسه، ده بيطلع «MISSING (required)» ويفشل كمان،
 # إلا لو اتشغل بـ--allow-pending صراحةً.
+# الاختبارات اللي بتثبت إن الفحص بيفشل فعلاً على شجرة بايظة. كانت موجودة ومحدش بيشغّلها،
+# والاختبار اللي محدش بيشغّله مش حراسة. بتشتغل قبل الفحص نفسه، على نفس الشجرة.
+python3 tools/test/test_ui_manifest.py
 python3 tools/check_ui_manifest.py app/src/main/assets --repo .
 
 echo "== build run number into the apk"
