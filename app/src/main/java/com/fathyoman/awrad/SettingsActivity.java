@@ -2568,22 +2568,7 @@ public class SettingsActivity extends Activity {
         return ms >= 32 ? "بطيء" : (ms <= 17 ? "سريع" : "متوسط");
     }
 
-    private void scrollSpeedDialog() {
-        final int[] opts = {40, 23, 12};
-        final String[] names = {"بطيء", "متوسط", "سريع"};
-        new android.app.AlertDialog.Builder(this)
-                .setTitle("سرعة التمرير")
-                .setItems(names, new android.content.DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(android.content.DialogInterface d, int which) {
-                        Data.setScrollSpeedMs(opts[which]);
-                        recreate();
-                    }
-                })
-                .show();
-    }
-
-    private void sliderDialog(String title, int max, int start,
+        private void sliderDialog(String title, int max, int start,
                               final ValueLabel label, final View previewView,
                               final PreviewApply apply, final OnSliderSave save) {
         final boolean dark = Theme.dark();
