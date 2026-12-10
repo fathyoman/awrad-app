@@ -459,6 +459,8 @@ public class ToolsActivity extends Activity {
         WebSettings s = w.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        // جسر النسخة الاحتياطية: localStorage بتاع الصفحة يوصل لملف النسخة (2.04)
+        w.addJavascriptInterface(new WebStore.Bridge(app), "AwStore");
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);

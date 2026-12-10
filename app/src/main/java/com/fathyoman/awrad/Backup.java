@@ -171,6 +171,11 @@ public final class Backup {
                 prefsDump.put(ns, one);
             }
             root.put("prefs", prefsDump);
+            // 2.04: بيانات صفحات الأدوات (localStorage) مع النسخة، مش SharedPreferences بس
+            String webstore = WebStore.snapshot(Extras.app());
+            if (webstore.length() > 0) {
+                root.put("webstore", webstore);
+            }
         } catch (Exception ignored) {
         }
         return root;
@@ -237,6 +242,11 @@ public final class Backup {
                     }
                 }
                 ed.apply();
+            }
+            // 2.04: الصفحة بتطبّق اللي اتخزن هنا أول ما تفتح
+            String webstore = root.optString("webstore", "");
+            if (webstore.length() > 0) {
+                WebStore.setPending(Extras.app(), webstore);
             }
             adminLog("استعادة نسخة احتياطية كاملة");
             return true;
