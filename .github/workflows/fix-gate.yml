@@ -272,14 +272,11 @@ jobs:
           script: |
             set -e
             mkdir -p build results
-            # the fix-apk artifact keeps the out/ prefix its upload used, the old-apk one does not
-            FIX=$(ls apks/fix/awrad-fix.apk apks/fix/out/awrad-fix.apk 2>/dev/null | head -1)
-            OLD=$(ls apks/old/awrad-1.495.apk apks/old/out/awrad-1.495.apk 2>/dev/null | head -1)
-            test -n "$FIX" || { echo "FAIL: no fixed apk in the artifact"; exit 1; }
-            test -n "$OLD" || { echo "FAIL: no 1.495 apk in the artifact"; exit 1; }
-            cp "$OLD" build/old1495.apk
-            cp "$FIX" build/fixed.apk
-            cat apks/fix/apk-facts.txt apks/fix/out/apk-facts.txt 2>/dev/null || true
+            # the emulator runner hands each line to its own sh, so a variable set on one line
+            # is gone on the next: every line below stands alone.
+            cp "$(ls apks/fix/out/awrad-fix.apk apks/fix/awrad-fix.apk 2>/dev/null | head -1)" build/fixed.apk
+            cp "$(ls apks/old/out/awrad-1.495.apk apks/old/awrad-1.495.apk 2>/dev/null | head -1)" build/old1495.apk
+            cat apks/fix/out/apk-facts.txt apks/fix/apk-facts.txt 2>/dev/null || true
             echo "1.495 under test: $(stat -c%s build/old1495.apk) bytes sha256 $(sha256sum build/old1495.apk | cut -d' ' -f1)"
             echo "fixed under test: $(stat -c%s build/fixed.apk) bytes sha256 $(sha256sum build/fixed.apk | cut -d' ' -f1)"
             adb root >/dev/null 2>&1 || true
