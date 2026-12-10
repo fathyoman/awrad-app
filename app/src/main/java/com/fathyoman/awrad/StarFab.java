@@ -41,6 +41,9 @@ public final class StarFab {
     }
 
     public static final int REQ_IMAGE = 77;
+    /** رفع ترويسة/خلفية من الهاتف داخل منتقي الفن نفسه (فتحي). */
+    public static final int REQ_BANNER = 78;
+    public static final int REQ_BG = 79;
 
     private static void clearFab(View v, int depth) {
         if (depth > 6 || !(v instanceof android.view.ViewGroup)) return;
@@ -479,6 +482,23 @@ public final class StarFab {
                 @Override
                 public void onClick(View v) {
                     a.startActivity(new Intent(a, AdminActivity.class));
+                }
+            }, null));
+
+            // وضع المشرف: أدوات جديدة تُضاف بعد كل أداة قائمة، ولا تحلّ محل أي واحدة منها.
+            // توضع هنا في آخر الشجرة عشان ترتيب الأدوات القديمة (يمين/شمال) يفضل زي ما هو بالحرف.
+            ordWrap(a, column, "تعديل أي عنصر", pill(a, R.drawable.ic_edit, "تعديل أي عنصر", true, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    AdminEdit.open(a);
+                }
+            }, null));
+            ordWrap(a, column, "تصدير التعديلات", pill(a, R.drawable.ic_save, "تصدير التعديلات", true, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    String p = AdminEdit.exportEdits(a);
+                    Toast.makeText(a, p == null ? "لا يوجد تعديل للتصدير" : "تم التصدير: " + p,
+                            Toast.LENGTH_LONG).show();
                 }
             }, null));
         }

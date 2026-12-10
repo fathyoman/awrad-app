@@ -83,6 +83,12 @@ public class AwradApp extends Application {
                     c.post(new Runnable() {
                         public void run() { StarFab.ensure(x); }
                     });
+                    // وضع المشرف: replay this screen's element edits (native and web) once it is built
+                    c.postDelayed(new Runnable() {
+                        public void run() {
+                            try { AdminEdit.onResumed(x); } catch (Throwable ignored) { }
+                        }
+                    }, 120);
                 }
             }
             public void onActivityPaused(android.app.Activity x) { }

@@ -246,7 +246,7 @@ public class PageActivity extends Activity {
             banner = "";
         }
         if (banner.length() > 0 && !isMushafPage()) { // surah text pages: font bar only (Fathy 33166517)
-            Bitmap bb = loadSampled(banner, 720);
+            Bitmap bb = loadSampledOrOverlay(banner, 720);
             if (bb != null) {
                 // slim title strip (Fathy, 29116198): fixed modest height on
                 // every reader page, center-cropped so the calligraphy keeps
@@ -1043,6 +1043,28 @@ public class PageActivity extends Activity {
                 return;
             }
         }
+    }
+
+    /** A banner uploaded from the phone lives in the overlay, not in the shipped assets. */
+    private Bitmap loadSampledOrOverlay(String path, int reqW) {
+        try {
+            File f = Data.overlayFile(path);
+            if (f != null) {
+                BitmapFactory.Options probe = new BitmapFactory.Options();
+                probe.inJustDecodeBounds = true;
+                BitmapFactory.decodeFile(f.getAbsolutePath(), probe);
+                int sample = 1;
+                while (reqW > 0 && probe.outWidth / sample > reqW * 2) {
+                    sample *= 2;
+                }
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inSampleSize = sample;
+                o.inPreferredConfig = Bitmap.Config.RGB_565;
+                return BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            }
+        } catch (Throwable ignored) {
+        }
+        return loadSampled(path, reqW);
     }
 
     private Bitmap decodeAsset(String path) {
@@ -3303,6 +3325,22 @@ public class PageActivity extends Activity {
         return pageId;
     }
 
+    /** وضع المشرف: the text block behind a tapped view, or -1 when the tap was not on a block.
+     *  Lets the element editor hand a page's own text straight to the in-place editor that
+     *  already exists (drafts, pre-save check, undo) instead of writing a second edit layer. */
+    public int blockIndexFor(android.view.View v) {
+        if (v == null) {
+            return -1;
+        }
+        for (Integer k : blockViews.keySet()) {
+            android.view.View b = blockViews.get(k);
+            if (b == v || (b != null && b == v.getParent())) {
+                return k;
+            }
+        }
+        return -1;
+    }
+
     /** Opened from search: highlight every match and scroll to the first one. */
     private void applyFind() {
         final String q = getIntent().getStringExtra("find");
@@ -3482,6 +3520,22 @@ public class PageActivity extends Activity {
                 }
                 pendingImageIndex = -1;
                 fillContent();
+            }
+            return;
+        }
+        if (req == StarFab.REQ_BANNER || req == StarFab.REQ_BG) {
+            if (res != RESULT_OK || data == null || data.getData() == null) {
+                return;
+            }
+            android.net.Uri uri = data.getData();
+            String rel = Data.copyOverlayImage(pageId, req == StarFab.REQ_BANNER ? "bn" : "bg",
+                    uri, extOf(uri));
+            if (rel != null) {
+                Data.setPageValue(pageId, req == StarFab.REQ_BANNER ? "banner" : "bg", rel);
+                toast("تم الحفظ");
+                recreate();
+            } else {
+                toast("لم يتم الحفظ");
             }
             return;
         }

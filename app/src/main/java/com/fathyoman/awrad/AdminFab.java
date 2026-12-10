@@ -14,6 +14,7 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -196,10 +197,12 @@ public final class AdminFab {
     private static void artPicker(final Activity a, final String pid, final String key) {
         final JSONArray art = Data.artLibrary();
         GridLayout grid = new GridLayout(a);
-        grid.setColumnCount(3);
+        // فتحي: صورة واحدة في كل صف بعرض الشاشة، والقايمة بتنزل — مش thumbnail صغير
+        grid.setColumnCount(1);
         int pad = Ui.dp(a, 8);
         grid.setPadding(pad, pad, pad, pad);
-        int cell = (a.getResources().getDisplayMetrics().widthPixels - Ui.dp(a, 60)) / 3;
+        int cell = Math.max(Ui.dp(a, 200),
+                a.getResources().getDisplayMetrics().widthPixels - Ui.dp(a, 76));
 
         TextView none = new ImgText(a);
         none.setText("بدون");
@@ -211,17 +214,55 @@ public final class AdminFab {
         none.setBackground(nb);
         GridLayout.LayoutParams nlp = new GridLayout.LayoutParams();
         nlp.width = cell;
-        nlp.height = cell * 2 / 3;
+        nlp.height = Ui.dp(a, 72);
         nlp.setMargins(pad, pad, pad, pad);
         grid.addView(none, nlp);
 
+        // رفع صورة من الهاتف من نفس الشاشة (فتحي): الزر فوق الشبكة، والاختيار بيرجع لـPageActivity
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView upload = new TextView(a);
+        upload.setText("رفع من الهاتف");
+        upload.setGravity(Gravity.CENTER);
+        upload.setTextColor(0xFFF3EAD2);
+        upload.setTextSize(16);
+        GradientDrawable ub = new GradientDrawable();
+        ub.setColor(0xFF123F39);
+        ub.setCornerRadius(Ui.dp(a, 10));
+        ub.setStroke(Ui.dp(a, 1), 0xFFE8C96A);
+        upload.setBackground(ub);
+        upload.setPadding(pad, Ui.dp(a, 12), pad, Ui.dp(a, 12));
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ulp.setMargins(pad, pad, pad, pad);
+        box.addView(upload, ulp);
+        ScrollView gridScroll = new ScrollView(a);
+        gridScroll.addView(grid);
+        int maxH = (int) (a.getResources().getDisplayMetrics().heightPixels * 0.58f);
+        box.addView(gridScroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, maxH));
+
         final AlertDialog dialog = new ImgBuilder(a)
                 .setTitle(key.equals("banner") ? "اختر الترويسة" : "اختر الخلفية")
-                .setView(new ScrollView(a) {{
-                    addView(grid);
-                }})
+                .setView(box)
                 .setNegativeButton("إلغاء", null)
                 .create();
+
+        upload.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("image/*");
+                    dialog.dismiss();
+                    a.startActivityForResult(i, key.equals("banner")
+                            ? StarFab.REQ_BANNER : StarFab.REQ_BG);
+                } catch (Throwable t) {
+                    Toast.makeText(a, "لا يوجد تطبيق لاختيار الصور", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
 
         none.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -235,15 +276,17 @@ public final class AdminFab {
         for (int i = 0; i < art.length(); i++) {
             final String path = art.optString(i);
             ImageView iv = new ImageView(a);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            Bitmap b = Img.get(a, path);
+            // فتحي: الصورة على حجمها — بعرض الشاشة وبنسبتها الأصلية، من غير قص
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            iv.setAdjustViewBounds(true);
+            Bitmap b = Img.getSized(a, path, cell);
             if (b == null) {
                 continue;
             }
             iv.setImageBitmap(b);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = cell;
-            lp.height = cell * 2 / 3;
+            lp.height = GridLayout.LayoutParams.WRAP_CONTENT;
             lp.setMargins(pad, pad, pad, pad);
             grid.addView(iv, lp);
             iv.setOnClickListener(new View.OnClickListener() {
