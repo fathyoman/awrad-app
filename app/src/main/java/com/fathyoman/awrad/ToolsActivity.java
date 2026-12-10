@@ -714,6 +714,9 @@ public class ToolsActivity extends Activity {
 
     /** Called by the page (JS thread). */
     static class Bridge {
+        /** 2.04: محرك صوت واحد للصفحة (سماع الورد). */
+        private static android.speech.tts.TextToSpeech sTts;
+
         @JavascriptInterface
         public String favPages() {
             try {
@@ -815,10 +818,81 @@ public class ToolsActivity extends Activity {
                 java.util.Calendar k = java.util.Calendar.getInstance();
                 Extras.app().getSharedPreferences("awrad_widget", Context.MODE_PRIVATE).edit()
                         .putInt("done", done).putInt("total", total)
-                        .putString("day", k.get(java.util.Calendar.YEAR) + "-" + k.get(java.util.Calendar.DAY_OF_YEAR)).apply();
+                        .putString("day", k.get(java.util.Calendar.YEAR) + "-" + k.get(java.util.Calendar.DAY_OF_YEAR))
+                        .putString("src", "planner").apply();
+                AwWidgets.refreshWird(Extras.app());
             } catch (Throwable e) {
                 // ignore
             }
+        }
+
+        /** 2.04: عدّاد النهاردة من صفحة «وردي اليومي» — يغذّي ويجت «ورد النهاردة». */
+        @JavascriptInterface
+        public void wirdProgress(int done, int total) {
+            try {
+                java.util.Calendar k = java.util.Calendar.getInstance();
+                Extras.app().getSharedPreferences("awrad_widget", Context.MODE_PRIVATE).edit()
+                        .putInt("done", done).putInt("total", total)
+                        .putString("day", k.get(java.util.Calendar.YEAR) + "-" + k.get(java.util.Calendar.DAY_OF_YEAR))
+                        .putString("src", "wird").apply();
+                AwWidgets.refreshWird(Extras.app());
+            } catch (Throwable e) {
+                // ignore
+            }
+        }
+
+        /** 2.04: سماع الورد — نفس محرك الصوت (TextToSpeech) اللي بيقرأ تنبيه الصلاة. */
+        @JavascriptInterface
+        public void speak(final String text) {
+            final Activity a = host();
+            if (a == null || text == null || text.trim().length() == 0) {
+                return;
+            }
+            final String t = text.trim();
+            a.runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        if (sTts == null) {
+                            sTts = new android.speech.tts.TextToSpeech(a, new android.speech.tts.TextToSpeech.OnInitListener() {
+                                public void onInit(int st) {
+                                    try {
+                                        if (st != android.speech.tts.TextToSpeech.SUCCESS || sTts == null) {
+                                            return;
+                                        }
+                                        try {
+                                            sTts.setLanguage(new java.util.Locale("ar"));
+                                        } catch (Throwable ignored) {
+                                        }
+                                        sTts.speak(t, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "awwird");
+                                    } catch (Throwable ignored) {
+                                    }
+                                }
+                            });
+                        } else {
+                            sTts.speak(t, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "awwird");
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void speakStop() {
+            final Activity a = host();
+            if (a == null) {
+                return;
+            }
+            a.runOnUiThread(new Runnable() {
+                public void run() {
+                    try {
+                        if (sTts != null) {
+                            sTts.stop();
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
         }
 
         @JavascriptInterface

@@ -246,16 +246,43 @@ public final class AwWidgets {
     }
 
     public static class Wird extends Base {
+        /* 2.04: نفس الويجت بقى بيخدم مصدرين: «يومي الروحاني» (البرنامج) وصفحة «وردي اليومي».
+           مفتاح src بيقول مين آخر واحد دفع العدّاد، والضغطة بتفتح نفس المكان. */
         RemoteViews build(Context c) {
             init(c);
             android.content.SharedPreferences p = Extras.app().getSharedPreferences("awrad_widget", Context.MODE_PRIVATE);
             Calendar k = Calendar.getInstance();
             String day = k.get(Calendar.YEAR) + "-" + k.get(Calendar.DAY_OF_YEAR);
             int total = p.getInt("total", -1);
+            boolean fromWird = "wird".equals(p.getString("src", ""));
             int done = day.equals(p.getString("day", "")) ? p.getInt("done", 0) : 0;
             String v = total < 0 ? "افتح المتابعة" : ar(done) + " / " + ar(total);
             String s = total <= 0 ? "" : ar(Math.round(done * 100f / total)) + "٪ أُنجز";
-            return small(c, "ورد اليوم", v, s, "يومي الروحاني", openWeb(c, 6, "awOpenTool('awShowDashboard')"));
+            PendingIntent pi = fromWird
+                    ? openWeb(c, 6, "sidebarGo('wird')")
+                    : openWeb(c, 6, "awOpenTool('awShowDashboard')");
+            return small(c, fromWird ? "ورد النهاردة" : "ورد اليوم", v, s,
+                    fromWird ? "وردي اليومي" : "يومي الروحاني", pi);
+        }
+    }
+
+    /** 2.04: يحدّث ويجت الورد على الشاشة الرئيسية بعد ما صفحة الورد تدفع العدّاد. */
+    static void refreshWird(Context c) {
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            ComponentName cn = new ComponentName(c, Wird.class);
+            int[] ids = m.getAppWidgetIds(cn);
+            if (ids == null || ids.length == 0) {
+                return;
+            }
+            Wird w = new Wird();
+            for (int id : ids) {
+                try {
+                    m.updateAppWidget(id, w.build(c));
+                } catch (Throwable ignored) {
+                }
+            }
+        } catch (Throwable ignored) {
         }
     }
 
