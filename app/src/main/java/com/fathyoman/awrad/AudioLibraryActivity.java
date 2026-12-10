@@ -122,7 +122,57 @@ public class AudioLibraryActivity extends Activity implements Player.Listener {
             }
         });
         bar.addView(timer, new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 42)));
+        // 2.04: مجلد الأصوات — تصدير zip واستيراده (قرار فتحي)
+        ImageView pack = Ui.icon(this, R.drawable.ic_folder, 20);
+        pack.setColorFilter(GOLD);
+        pack.setBackground(circle(0x1AFFFFFF, 0x33FFFFFF));
+        pack.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        pack.setContentDescription("مجلد الأصوات");
+        pack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                soundsPackDialog();
+            }
+        });
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 42));
+        plp.setMargins(0, 0, Ui.dp(this, 8), 0);
+        bar.addView(pack, plp);
         return bar;
+    }
+
+    /** 2.04: تصدير/استيراد مجلد الأصوات كـzip. */
+    private void soundsPackDialog() {
+        final String[] items = new String[]{
+                "تصدير الأصوات (" + SoundsPack.count(this) + " ملف) في zip",
+                "استيراد أصوات من zip"};
+        new AlertDialog.Builder(this)
+                .setTitle("مجلد الأصوات")
+                .setItems(items, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        if (which == 0) {
+                            SoundsPack.askExport(AudioLibraryActivity.this);
+                        } else {
+                            SoundsPack.askImport(AudioLibraryActivity.this);
+                        }
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (result != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        if (request == SoundsPack.REQ_EXPORT) {
+            int n = SoundsPack.writeZip(this, data.getData());
+            Toast.makeText(this, n >= 0 ? ("اتصدّر " + n + " ملف") : "تعذر التصدير", Toast.LENGTH_SHORT).show();
+        } else if (request == SoundsPack.REQ_IMPORT) {
+            int n = SoundsPack.readZip(this, data.getData());
+            Toast.makeText(this, n >= 0 ? ("اتضاف " + n + " ملف") : "تعذر الاستيراد", Toast.LENGTH_SHORT).show();
+        }
     }
 
     static final int GOLD = 0xFFE0B84A;
