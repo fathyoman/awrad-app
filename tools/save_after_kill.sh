@@ -77,6 +77,32 @@ scroll_to() {  # scroll_to <substring>; swipes the settings list until the row i
 
 focused() { adb shell dumpsys window 2>/dev/null | grep -i 'mCurrentFocus' | tail -1; }
 
+launch() {  # launch <Activity> [seconds]; a cold start after pm clear can die (native WebView death)
+  local A="$1" WAIT="${2:-8}" i
+  for i in 1 2 3 4; do
+    local SO
+    SO=$(adb shell am start -n "$PKG/.$A" 2>&1 | tr -d '\r' | head -2 | tr '\n' ' ')
+    log "   am start $A: $SO"
+    sleep "$WAIT"
+    if focused | grep -q "$PKG"; then
+      log "   $A focused on attempt $i"
+      return 0
+    fi
+    dump
+    if grep -q 'keeps stopping\|has stopped' /tmp/ui.xml 2>/dev/null; then
+      tap_text 'Close app' || true
+      sleep 1
+    fi
+    log "   $A not focused on attempt $i (focus: $(focused | tr -d '\r'))"
+  done
+  return 1
+}
+
+keep_evidence() {  # keep_evidence <tag>: the dump and the last logcat lines, for a failure we cannot see
+  cp /tmp/ui.xml "$RES/ui-$1.xml" 2>/dev/null || true
+  adb logcat -d -t 300 > "$RES/logcat-$1.txt" 2>/dev/null || true
+}
+
 # ---------------------------------------------------------------- apk facts
 # The build facts Main asked for, measured on the artifact this job built.
 APK="${FIXED_APK:-build/fixed.apk}"
@@ -133,11 +159,14 @@ done
 # ============================================ leg A: the admin password
 log "== leg A: admin password (تغيير كلمة مرور المشرف) then force-stop"
 adb shell pm clear $PKG >/dev/null 2>&1
-adb shell am start -n "$PKG/.CenterActivity" >/dev/null 2>&1
-sleep 6
+if ! launch CenterActivity 8; then
+  keep_evidence admin-center-not-started
+  bad "admin: CenterActivity never came to the front (see results/logcat-admin-center-not-started.txt)"
+fi
 shot 01-admin-center
 if ! tap_text 'تغيير كلمة مرور المشرف'; then
   shot 01b-admin-row-missing
+  keep_evidence admin-row-missing
   bad "admin: the row 'تغيير كلمة مرور المشرف' is not on the admin center screen"
 else
   sleep 3
@@ -175,6 +204,7 @@ adb shell am start -n "$PKG/.SettingsActivity" >/dev/null 2>&1
 sleep 5
 if ! tap_text 'تفعيل وضع المشرف'; then
   shot 04a-admin-gate-row-missing
+  keep_evidence admin-gate-row-missing
   bad "admin: the gate row 'تفعيل وضع المشرف' was not found in settings"
 else
   sleep 3
@@ -205,10 +235,13 @@ fi
 # ============================================ leg B: the developer password
 log "== leg B: developer password (نسخة مطوّر) then force-stop"
 adb shell pm clear $PKG >/dev/null 2>&1
-adb shell am start -n "$PKG/.SettingsActivity" >/dev/null 2>&1
-sleep 5
+if ! launch SettingsActivity 8; then
+  keep_evidence dev-settings-not-started
+  bad "dev: SettingsActivity never came to the front"
+fi
 if ! scroll_to 'نسخة مطوّر'; then
   shot 06a-dev-row-missing
+  keep_evidence dev-row-missing
   bad "dev: the row 'نسخة مطوّر' was not reachable in settings"
 else
   tap_text 'نسخة مطوّر' || true
@@ -253,6 +286,7 @@ log "   after kill: awrad_dev.xml has a stored verifier x$DEVKEY"
 adb shell am start -n "$PKG/.SettingsActivity" >/dev/null 2>&1
 sleep 5
 if ! scroll_to 'نسخة مطوّر'; then
+  keep_evidence dev-row-missing-after-kill
   bad "dev: the row 'نسخة مطوّر' was not reachable after the kill"
 else
   tap_text 'نسخة مطوّر' || true
