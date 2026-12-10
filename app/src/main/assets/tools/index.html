@@ -4906,7 +4906,7 @@ function awShortWirdName(s){
 function awRenderDetailList(list){
   if (!list || !list.length) return '<div class="pstat-empty">لا أوراد مسجّلة في هذه الفترة</div>';
   return '<ul class="pstat-items">' + list.map(function(it){
-    return '<li><span class="pn">' + escapeHtml(awShortWirdName(it.name)) + '</span>' +
+    return '<li><span class="pn">' + escapeHtml(it.name) + '</span>' +
       '<span class="pc">×' + it.count + (it.doneDays ? ' · ' + it.doneDays + ' يوم' : '') + '</span></li>';
   }).join('') + '</ul>';
 }
