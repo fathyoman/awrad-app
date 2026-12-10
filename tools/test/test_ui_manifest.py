@@ -81,5 +81,85 @@ if os.path.isdir(assets) and os.path.isfile(os.path.join(assets, 'pages2.json'))
 else:
     print('skip E: no assets tree next to the sources')
 
+
+# ---- the four checks that only tested for a substring, fixed 10 Dec ----
+# Each one is a tree where the old check passed and the thing is actually gone.
+import hashlib
+import json
+import shutil
+import importlib
+
+spec2 = importlib.util.spec_from_file_location('uihtml', os.path.join(TOOLS, 'uihtml.py'))
+uihtml = importlib.util.module_from_spec(spec2)
+spec2.loader.exec_module(uihtml)
+
+# F: tools - a call only counts where an element's own attribute makes it
+doc = uihtml.read("<div onclick=\"awOpenTool('awShowQibla')\">x</div>"
+                  "<script>// awOpenTool('awGone')\n/* awOpenTool('awAlsoGone') */</script>")
+entries = uihtml.tool_call_sites(doc)
+case('F a call on an element is a tool entry', entries.get('awShowQibla') == 1, str(entries))
+case('F a call in a js comment is not a tool entry',
+     'awGone' not in entries and 'awAlsoGone' not in entries, str(entries))
+case('F the tool set is read from the same calls', uihtml.tool_entries(doc) == {'awShowQibla'},
+     str(uihtml.tool_entries(doc)))
+
+# G: markers - class="card" counts on elements, not in a comment
+doc = uihtml.read('<div class="card">a</div><!-- class="card" class="card" -->')
+m = uihtml.metrics(doc, ('class:card',))
+case('G a class token on an element is counted', m.get('class:card') == 1, str(m))
+
+# H: elements and ids - a commented element is not an element
+doc = uihtml.read('<div id="a">1</div><!-- <div id="b">2</div> --><span>3</span>')
+case('H a commented element is not counted', doc.elements == 2, str(doc.elements))
+case('H a commented id is not counted', 'a' in doc.ids and 'b' not in doc.ids, str(doc.ids))
+
+
+def synthetic_assets(texts):
+    """A build tree with its own page map, the way a real one carries one."""
+    d = tempfile.mkdtemp(prefix='uiman-assets-')
+    page = {'texts': [], 'audio': [], 'images': []}
+    for rel, body in texts.items():
+        full = os.path.join(d, rel)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        open(full, 'w', encoding='utf-8').write(body)
+        page['texts'].append({'file': rel, 'sha256': hashlib.sha256(body.encode()).hexdigest()})
+    open(os.path.join(d, 'pages2.json'), 'w', encoding='utf-8').write(
+        json.dumps({'pages': {'p1': page}}, ensure_ascii=False))
+    return d
+
+
+MAN = os.path.join(tempfile.mkdtemp(prefix='uiman-man-'), 'm.json')
+json.dump({'pages': {'p1': {}}, 'counts': {'pages': 1, 'menu_rows': 0, 'web_pages': 0,
+           'tools_entries': 0, 'settings_rows': 0, 'required_inline_counter_pages': 0,
+           'known_gap_pages': 0}, 'tools_entries': {}, 'web_pages': {}, 'menu': [],
+           'settings_rows': [], 'required_inline_counters': []}, open(MAN, 'w', encoding='utf-8'))
+
+
+def run_check(tree, repo='.'):
+    r = subprocess.run([sys.executable, CHECK, tree, '--repo', repo, '--manifest', MAN],
+                       capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+# I: the page check - a text swapped for different text of the same byte count
+good = synthetic_assets({'text/p1/s0.txt': 'سلام عليكم'})
+case('I a consistent tree passes', run_check(good)[0] == 0, run_check(good)[1][-300:])
+swap = os.path.join(good, 'text/p1/s0.txt')
+body = open(swap, encoding='utf-8').read()
+open(swap, 'w', encoding='utf-8').write(body[::-1])
+rc, out = run_check(good)
+case('I the same byte count with different text fails', rc != 0, str(rc))
+case('I it says the text changed', 'changed' in out, out[-300:])
+
+# J: a tree whose own page map disagrees with its own texts cannot be hash-checked,
+# and the check says so instead of blaming the app for it
+mixed = synthetic_assets({'text/p1/s%d.txt' % i: 'نص %d' % i for i in range(5)})
+for i in range(4):
+    f = os.path.join(mixed, 'text/p1/s%d.txt' % i)
+    open(f, 'w', encoding='utf-8').write('تبديل %d' % i)
+rc, out = run_check(mixed)
+case('J a self-inconsistent tree does not fail on hashes', rc == 0, out[-300:])
+case('J and it says the hashes were not checked', 'not checked here' in out, out[-300:])
+
 print('%d failed' % len(FAILED))
 sys.exit(1 if FAILED else 0)

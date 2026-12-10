@@ -2756,96 +2756,98 @@
   "apk_sha256": "e8a71a24d0dd11e1ab2929b5ce0dc49ab549ec2e3c95e460e679a1c07814ac15",
   "app_version": "2.03 (versionCode 2003)"
  },
- "tools_entries": [
-  "awExportMenu",
-  "awShowBusy",
-  "awShowChallenge",
-  "awShowCircle",
-  "awShowFavorites",
-  "awShowGratitude",
-  "awShowHeatmap",
-  "awShowHifz",
-  "awShowHijriCal",
-  "awShowHomeArrange",
-  "awShowJournal",
-  "awShowKhalwa",
-  "awShowLibrary",
-  "awShowLinks",
-  "awShowMushafMap",
-  "awShowPrayerTimes",
-  "awShowQibla",
-  "awShowQuran",
-  "awShowRecite",
-  "awShowRhythm",
-  "awShowSRS",
-  "awShowShareWeek",
-  "awShowSituations",
-  "awShowStacking",
-  "awShowSufi",
-  "awShowTags",
-  "awShowTalismanHistory",
-  "awShowTasbihPlus",
-  "awShowWirdCard",
-  "awShowWord",
-  "awShowWrapped",
-  "awShowXP"
- ],
+ "tools_entries": {
+  "awExportMenu": 1,
+  "awShowBusy": 1,
+  "awShowChallenge": 1,
+  "awShowCircle": 1,
+  "awShowFavorites": 1,
+  "awShowGratitude": 1,
+  "awShowHeatmap": 1,
+  "awShowHifz": 1,
+  "awShowHijriCal": 1,
+  "awShowHomeArrange": 1,
+  "awShowJournal": 1,
+  "awShowKhalwa": 1,
+  "awShowLibrary": 1,
+  "awShowLinks": 1,
+  "awShowMushafMap": 1,
+  "awShowPrayerTimes": 1,
+  "awShowQibla": 1,
+  "awShowQuran": 2,
+  "awShowRecite": 1,
+  "awShowRhythm": 1,
+  "awShowSRS": 1,
+  "awShowShareWeek": 1,
+  "awShowSituations": 1,
+  "awShowStacking": 1,
+  "awShowSufi": 1,
+  "awShowTags": 1,
+  "awShowTalismanHistory": 1,
+  "awShowTasbihPlus": 1,
+  "awShowWirdCard": 1,
+  "awShowWord": 1,
+  "awShowWrapped": 1,
+  "awShowXP": 1
+ },
  "web_pages": {
   "awliya/credits.html": {
    "bytes": 142108,
+   "elements": 3312,
+   "ids": 1,
    "markers": {
-    "<img": 330
-   },
-   "tags": 5964
+    "tag:img": 330
+   }
   },
   "awliya/index.html": {
    "bytes": 29483,
+   "elements": 25,
+   "ids": 14,
    "markers": {
-    "<img": 3,
-    "◈": 3
-   },
-   "tags": 261
+    "tag:img": 1,
+    "text:◈": 1
+   }
   },
   "library/warraq.html": {
    "bytes": 28011,
+   "elements": 58,
+   "ids": 16,
    "markers": {
-    "<img": 4,
-    "data-id=": 4
-   },
-   "tags": 238
+    "tag:img": 2
+   }
   },
   "maqamat/index.html": {
    "bytes": 489422,
+   "elements": 5332,
+   "ids": 179,
    "markers": {
-    "<img": 260,
-    "class=\"card\"": 153
-   },
-   "tags": 9689
+    "class:card": 153,
+    "tag:img": 260
+   }
   },
   "sufi/index.html": {
    "bytes": 861806,
+   "elements": 10073,
+   "ids": 288,
    "markers": {
-    "<img": 139,
-    "class=\"card\"": 209
-   },
-   "tags": 20002
+    "class:card": 235,
+    "tag:img": 139
+   }
   },
   "tools/index.html": {
    "bytes": 4113461,
+   "elements": 553,
+   "ids": 169,
    "markers": {
-    "<img": 8,
-    "awOpenTool(": 52,
-    "data-id=": 19
-   },
-   "tags": 12749
+    "call:awOpenTool": 32,
+    "tag:img": 2
+   }
   },
   "tools/mufakkira.html": {
    "bytes": 557953,
-   "markers": {
-    "<img": 1,
-    "data-id=": 3
-   },
-   "tags": 517
+   "elements": 147,
+   "ids": 49,
+   "markers": {}
   }
  }
 }

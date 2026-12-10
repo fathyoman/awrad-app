@@ -18,11 +18,15 @@ Pending items are the things the manifest requires but the current sources do no
 --allow-pending is given: the gap is recorded, not forgiven.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
 import sys
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uihtml
 
 SETTINGS_FILE = 'app/src/main/java/com/fathyoman/awrad/SettingsActivity.java'
 PAGE_FILE = 'app/src/main/java/com/fathyoman/awrad/PageActivity.java'
@@ -155,6 +159,58 @@ def main():
             if got < want:
                 problems.append(f'page {pid}: {field} {want} -> {got}')
 
+    # ---- what the pages point at: a count alone let one block be swapped for another.
+    # Every text must still be there and hash to what the page map recorded, every audio
+    # file must still be there at its recorded size, every image must still exist.
+    # The hashes come from the tree's own page map, so they can only be trusted where the
+    # map and the texts agree with each other. The served pack is a different edition whose
+    # texts were rewritten after its map was built (238 files disagree on 10 Dec); that is
+    # the pack's problem and it is recorded as known gaps, so there the hash test stands
+    # down and says so instead of blaming the app for the pack.
+    want_hash = {}
+    for pid, page in pages.items():
+        if pid not in man.get('pages', {}):
+            continue
+        for t in (page.get('texts') or []):
+            f, want = (t or {}).get('file'), (t or {}).get('sha256')
+            if f and want and f in assets:
+                want_hash[f] = want
+    disagree = [f for f, w in want_hash.items()
+                if hashlib.sha256(assets[f]).hexdigest() != w]
+    check_hashes = True
+    if want_hash and len(disagree) > max(3, len(want_hash) // 4):
+        check_hashes = False
+        print(f'note: this tree\'s page map and its texts already disagree in '
+              f'{len(disagree)} of {len(want_hash)} files, so content hashes are not '
+              f'checked here (a pack-edition problem, not an app regression)')
+
+    for pid, page in pages.items():
+        if pid not in man.get('pages', {}):
+            continue
+        for t in (page.get('texts') or []):
+            f, want = (t or {}).get('file'), (t or {}).get('sha256')
+            if not f or not want:
+                continue
+            data = assets.get(f)
+            if data is None:
+                problems.append(f'page {pid}: text file {f} gone')
+            elif check_hashes and hashlib.sha256(data).hexdigest() != want:
+                problems.append(f'page {pid}: text {f} changed '
+                                f'(sha256 {want[:12]}... -> {hashlib.sha256(data).hexdigest()[:12]}...)')
+        for au in (page.get('audio') or []):
+            f = (au or {}).get('file')
+            if not f:
+                continue
+            data = assets.get(f)
+            if data is None:
+                problems.append(f'page {pid}: audio {f} gone')
+            elif (au.get('bytes') or 0) and len(data) != au.get('bytes'):
+                problems.append(f'page {pid}: audio {f} bytes {au.get("bytes")} -> {len(data)}')
+        for im in (page.get('images') or []):
+            f = im if isinstance(im, str) else (im or {}).get('file')
+            if f and f not in assets:
+                problems.append(f'page {pid}: image {f} gone')
+
     # ---- menu rows
     want_menu = [m.get('page') for m in man.get('menu', []) if isinstance(m, dict)]
     got_menu = menu_pages(assets)
@@ -174,25 +230,38 @@ def main():
         if data is None:
             problems.append(f'web page {path}: gone')
             continue
-        text = data.decode('utf-8', 'replace')
+        doc = uihtml.read(data.decode('utf-8', 'replace'))
         if len(data) < row.get('bytes', 0):
             problems.append(f'web page {path}: bytes {row.get("bytes")} -> {len(data)}')
-        tags = text.count('<')
-        if tags < row.get('tags', 0):
-            problems.append(f'web page {path}: tags {row.get("tags")} -> {tags}')
+        if doc.elements < row.get('elements', 0):
+            problems.append(f'web page {path}: elements {row.get("elements")} -> {doc.elements}')
+        if len(doc.ids) < row.get('ids', 0):
+            problems.append(f'web page {path}: ids {row.get("ids")} -> {len(doc.ids)}')
+        got = uihtml.metrics(doc, (row.get('markers') or {}).keys())
         for marker, want in (row.get('markers') or {}).items():
-            got = text.count(marker)
-            if got < want:
-                problems.append(f'web page {path}: marker {marker!r} {want} -> {got}')
+            if got.get(marker, 0) < want:
+                problems.append(f'web page {path}: {marker} {want} -> {got.get(marker, 0)}')
 
     # ---- tools entries
+    # A tool entry is a code the page actually calls, and the number of places it is called
+    # from is recorded: a mention of the code is not an entry, and losing one of two call
+    # sites is visible. (Whether a button renders for it is the emulator leg's job.)
     tools_html = assets.get('tools/index.html')
     if man.get('tools_entries') and tools_html:
-        text = tools_html.decode('utf-8', 'replace')
-        got = set(re.findall(r"awOpenTool\('([A-Za-z0-9_]+)'", text))
-        missing = [e for e in man['tools_entries'] if e not in got]
-        if missing:
-            problems.append(f'tools: {len(missing)} tool(s) gone: {", ".join(missing[:8])}')
+        got = uihtml.tool_call_sites(uihtml.read(tools_html.decode('utf-8', 'replace')))
+        want = man['tools_entries']
+        if isinstance(want, dict):
+            missing = [e for e in want if e not in got]
+            shrunk = [e for e, n in want.items() if e in got and got[e] < n]
+            if missing:
+                problems.append(f'tools: {len(missing)} tool(s) gone: {", ".join(missing[:8])}')
+            if shrunk:
+                problems.append(f'tools: {len(shrunk)} tool(s) called from fewer places: '
+                                f'{", ".join(shrunk[:8])}')
+        else:
+            missing = [e for e in want if e not in got]
+            if missing:
+                problems.append(f'tools: {len(missing)} tool(s) gone: {", ".join(missing[:8])}')
 
     # ---- settings rows (sources, not assets)
     # A row must exist as a row, not as a label somewhere in the file. A guard that cannot

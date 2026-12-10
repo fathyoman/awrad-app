@@ -22,6 +22,9 @@ import re
 import sys
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import uihtml
+
 # Page fields that describe what a page offers. A drop in any of these is a regression.
 PAGE_INT_FIELDS = ('counters', 'buttons', 'texts', 'audio', 'images')
 
@@ -75,25 +78,22 @@ def menu_rows(assets):
 
 
 def web_pages(assets):
+    """Structure, not substring counts: elements, ids, and named metrics (tools/uihtml.py)."""
     out = {}
     for path, data in sorted(assets.items()):
         if not path.endswith('.html'):
             continue
-        text = data.decode('utf-8', 'replace')
-        markers = {}
-        for m in WEB_MARKERS:
-            n = text.count(m)
-            if n:
-                markers[m] = n
-        out[path] = {'bytes': len(data), 'tags': text.count('<'), 'markers': markers}
+        doc = uihtml.read(data.decode('utf-8', 'replace'))
+        out[path] = {'bytes': len(data), 'elements': doc.elements,
+                     'ids': len(doc.ids), 'markers': uihtml.metrics(doc, uihtml.MARKERS)}
     return out
 
 
 def tools_entries(assets):
+    """code -> number of places the page calls it (attribute or its own script)."""
     if 'tools/index.html' not in assets:
-        return []
-    text = assets['tools/index.html'].decode('utf-8', 'replace')
-    return sorted(set(re.findall(r"awOpenTool\('([A-Za-z0-9_]+)'", text)))
+        return {}
+    return uihtml.tool_call_sites(uihtml.read(assets['tools/index.html'].decode('utf-8', 'replace')))
 
 
 def settings_rows(repo):
