@@ -94,6 +94,9 @@
             android:permission="android.permission.BIND_JOB_SERVICE" />
         <activity android:name=".SufiGuideActivity" android:exported="false" />
         <activity android:name=".AwliyaActivity" android:exported="false" />
+        <activity android:name=".AdminEditsActivity" android:exported="false" />
+        <activity android:name=".AdminPickActivity" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity android:name=".IrshadActivity" android:exported="false" />
         <activity android:name=".ExplainActivity" android:exported="false" />
         <receiver android:name=".ReminderReceiver" android:exported="false" />

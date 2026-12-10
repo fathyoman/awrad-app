@@ -901,6 +901,23 @@ public class MenuActivity extends Activity {
         adlp.setMargins(0, 0, g13(10), 0);
         bar.addView(admin, adlp);
 
+        // فتحي: زر جنب القفل يفتح القايمة اللي في اليمين (نفس لوحة اليمين، على تبويب القائمة)
+        ImageView rightList = iconButton(R.drawable.ic_board);
+        rightList.setContentDescription("القائمة اليمنى");
+        rightList.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (!boardOpen) {
+                    showRightTab(false);
+                }
+                toggleBoard();
+            }
+        });
+        LinearLayout.LayoutParams rllp = new LinearLayout.LayoutParams(g13(48), g13(48));
+        rllp.gravity = Gravity.CENTER_VERTICAL;
+        rllp.setMargins(0, 0, g13(6), 0);
+        bar.addView(rightList, rllp);
+
         // Fathy 42887825/42888458: bigger, bold, truly centered inside the pill
         TextView exit = Ui.textImg(this, "خروج", 23.5f, 0xFFFFFFFF);
         exit.setTypeface(Data.typeface(), android.graphics.Typeface.BOLD);
@@ -1769,6 +1786,10 @@ public class MenuActivity extends Activity {
             }
             rows.add(new Object[]{DrawerOrder.name(k), DrawerOrder.icon(k), k});
         }
+        // وضع المشرف: شاشة واحدة تجمع كل تعديل (فتحي)
+        if (Data.adminSessionActive()) {
+            rows.add(new Object[]{"كل التعديلات", R.drawable.ic_edit, 16});
+        }
         Object[][] out = new Object[rows.size()][];
         rows.toArray(out);
         return out;
@@ -1796,6 +1817,7 @@ public class MenuActivity extends Activity {
             case 12: c = AwliyaActivity.class; break;
             case 13: c = JihadActivity.class; break;
             case 14: c = IrshadActivity.class; break;
+            case 16: c = AdminEditsActivity.class; break;
             default:
                 Intent i = new Intent(this, LibraryActivity.class);
                 i.putExtra("index", true);
