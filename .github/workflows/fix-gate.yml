@@ -214,6 +214,21 @@ jobs:
           cd ../old1495
           python3 unpack.py
           test -f app/src/main/AndroidManifest.xml
+          # The served pack is not the pack that built 1.495 either: 1.495's own inventory
+          # (written from 1.494) names eleven text files that no reachable apk carries any more -
+          # not the released 2.03, not the app-latest apk - so that baseline can never be met
+          # again by anything we can download. Give this leg the same content as the fixed
+          # build (the released 2.03 apk) and let the overlay prove it byte for byte; the
+          # 1.494 inventory comparison still runs and still prints every difference, it just
+          # cannot stop a test fixture for content that no longer exists anywhere.
+          python3 "$GITHUB_WORKSPACE/tools/overlay_content.py" . /tmp/awrad-2.03.apk
+          # the 1.494 inventory line in that build.sh stops the build on content that no
+          # reachable apk carries any more; keep the comparison, print it, do not let it stop
+          # a test fixture. The overlay above is the strict content check on this leg: every
+          # file it laid down was verified byte for byte against the released 2.03 apk.
+          grep -q -- '--inventory tools/content_inventory.json$' build.sh || {
+            echo "FAIL: the inventory gate line moved in 464e8fb's build.sh, refusing to guess"; exit 1; }
+          sed -i 's#--inventory tools/content_inventory.json$#--inventory tools/content_inventory.json || echo "INVENTORY DIFFERS: expected on this leg (baseline 1.494, content 2.03, overlay already proved byte for byte)"#' build.sh
           VERSION_CODE=1495 VERSION_NAME=1.495 bash build.sh
           cp build/awrad.apk "$GITHUB_WORKSPACE/out/awrad-1.495.apk"
 
