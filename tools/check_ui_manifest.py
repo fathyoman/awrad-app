@@ -70,6 +70,31 @@ def menu_pages(assets):
     return []
 
 
+# A settings row is a call to one of these builders followed by its Arabic label. This is
+# the same extraction tools/gen_ui_manifest.py:99-112 used to record the rows. The check
+# used to test the label against the whole file ("lbl not in src"), and that let a row go
+# while its label survived somewhere else: on the trial branch (commit cfa2e6b) the row was
+# deleted and the label stayed in the scroll-speed dialog's title, and the check passed.
+SETTINGS_CALL = re.compile(r'\b(toggleRow|addRow|settingRow|switchRow|row)\s*\(')
+ARABIC_STR = re.compile(r'"([^"\\]*[\u0600-\u06FF][^"\\]*)"')
+
+
+def settings_row_labels(repo):
+    """The labels of the rows the settings screen actually builds, or None if there is no file."""
+    path = os.path.join(repo, SETTINGS_FILE)
+    if not os.path.isfile(path):
+        return None
+    src = open(path, encoding='utf-8', errors='replace').read()
+    labels = []
+    for m in SETTINGS_CALL.finditer(src):
+        hit = ARABIC_STR.search(src[m.end():m.end() + 400])
+        if hit:
+            label = hit.group(1).strip()
+            if 2 < len(label) <= 40 and label not in labels:
+                labels.append(label)
+    return labels
+
+
 def parse_inline_counters(repo):
     """page id -> [[block, target], ...] as the current source has it."""
     path = os.path.join(repo, PAGE_FILE)
@@ -170,15 +195,19 @@ def main():
             problems.append(f'tools: {len(missing)} tool(s) gone: {", ".join(missing[:8])}')
 
     # ---- settings rows (sources, not assets)
+    # A row must exist as a row, not as a label somewhere in the file. A guard that cannot
+    # read the rows at all is a failure, not a pass.
     if man.get('settings_rows'):
-        path = os.path.join(args.repo, SETTINGS_FILE)
-        if os.path.isfile(path):
-            src = open(path, encoding='utf-8', errors='replace').read()
-            missing = [lbl for lbl in man['settings_rows'] if lbl not in src]
+        labels = settings_row_labels(args.repo)
+        if labels is None:
+            problems.append(f'settings: {SETTINGS_FILE} not found under --repo {args.repo}')
+        elif not labels:
+            problems.append(f'settings: could not read a single row out of {SETTINGS_FILE}, '
+                            f'so the {len(man["settings_rows"])} recorded rows cannot be checked')
+        else:
+            missing = [lbl for lbl in man['settings_rows'] if lbl not in labels]
             if missing:
                 problems.append(f'settings: {len(missing)} row(s) gone: {", ".join(missing[:8])}')
-        else:
-            problems.append(f'settings: {SETTINGS_FILE} not found under --repo {args.repo}')
 
     # ---- required code features: inline counters
     required = ((man.get('code_features') or {}).get('inline_counters') or {}).get('pages') or {}

@@ -90,6 +90,7 @@
     "tools/gen_ui_assert.py",
     "tools/ui_assert.json",
     "tools/run_ui_assert.py",
+    "tools/test/test_ui_manifest.py",
     "tools/guard_counts.py",
     "tools/guard_img.py",
     "tools/guard_pages.py",
