@@ -1,0 +1,2 @@
+total 32
+-rw-rw---- 1 root root 28289 2026-12-10 01:28 warraq.html

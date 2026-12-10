@@ -1,0 +1,4 @@
+MainActivity totalTimeMs=387
+MenuActivity totalTimeMs=298
+LibraryActivity totalTimeMs=188
+PageActivity totalTimeMs=190

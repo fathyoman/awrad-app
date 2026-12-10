@@ -1,0 +1,29 @@
+== apk facts (build/fixed.apk)
+apk: build/fixed.apk
+size: 61619314 bytes
+c574875ec908ce2381e1a5e77a5b06d0afda693dcab7ff4ea1d116c25b4f8fe9  build/fixed.apk
+package: name='com.fathyoman.awrad' versionCode='1385' versionName='1.388-test' platformBuildVersionName='13' platformBuildVersionCode='33' compileSdkVersion='33' compileSdkVersionCodename='13'
+Signer #1 certificate DN: CN=Fathy Mohamed, O=Awrad, C=EG
+Signer #1 certificate SHA-256 digest: 497d0cc2a833a105c46825f23352091dffe78a992f39b405f0c8fdfe2efa7a6c
+== baseline: screen open times (am start -W, ms)
+   MainActivity totalTimeMs=387
+   MenuActivity totalTimeMs=298
+   LibraryActivity totalTimeMs=188
+   PageActivity totalTimeMs=190
+== leg A: admin password (تغيير كلمة مرور المشرف) then force-stop
+   am start CenterActivity: Starting: Intent { cmp=com.fathyoman.awrad/.CenterActivity } 
+   CenterActivity focused on attempt 1
+SAVE-KILL FAIL — admin: the row 'تغيير كلمة مرور المشرف' is not on the admin center screen
+   after kill: awrad_pin.xml has pin_hash_v1 x0
+0; awrad.xml has the legacy key 'password' x0
+0
+SAVE-KILL FAIL — admin: the gate row 'تفعيل وضع المشرف' was not found in settings
+== leg B: developer password (نسخة مطوّر) then force-stop
+   am start SettingsActivity: Starting: Intent { cmp=com.fathyoman.awrad/.SettingsActivity } 
+   SettingsActivity focused on attempt 1
+   note: the dialog did not offer 'إنشاء بصمة كلمة السر' (already set on this install?)
+   after kill: awrad_dev.xml has a stored verifier x0
+0
+SAVE-KILL FAIL — dev: no password field after reopening the developer row
+== summary
+SAVE-KILL: FAIL (see the lines above; results/ has the screenshots)

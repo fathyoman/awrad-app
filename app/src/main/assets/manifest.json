@@ -1,0 +1,2102 @@
+{
+ "a18": [
+  {
+   "file": "text/a18/s0.txt",
+   "sha256": "708ad54300a86087a10c756fcdd3deff38e57309d5d29fd3f29174ae095c5702",
+   "chars": 7081,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "a20": [
+  {
+   "file": "text/a20/s0.txt",
+   "sha256": "72c65589b3477e3d702ab1bbaa6fae990b8cec7555a2b671b338a25e052f336c",
+   "chars": 16111,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "a21": [
+  {
+   "file": "text/a21/s0.txt",
+   "sha256": "d546756de147fc4e505ed1eba8eea15f154fb0ee2b714b42662ffe88449d0e13",
+   "chars": 4035,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": true
+   }
+  }
+ ],
+ "a3333": [
+  {
+   "file": "text/a3333/s0.txt",
+   "sha256": "3ff02c204efe8ff886e5343c094e020e3b131856fbc2f0ac96686222bd805b50",
+   "chars": 23923,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "a444": [
+  {
+   "file": "text/a444/s0.txt",
+   "sha256": "584192291d695203e0624819f4384609648bb337b8208eef6ea43a4455b2c115",
+   "chars": 5037,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "a555": [
+  {
+   "file": "text/a555/s0.txt",
+   "sha256": "a495b19f7227e270533ca47ecdc3b45ce7b31e74f14b882f3217177618a3ed33",
+   "chars": 22590,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "a666": [
+  {
+   "file": "text/a666/s0.txt",
+   "sha256": "c61bbd65711007af9e573f6ecdd189f00b2e460a7b062ef17b2585562796a84d",
+   "chars": 23244,
+   "style": {
+    "size": 40.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "a88": [
+  {
+   "file": "text/a88/s0.txt",
+   "sha256": "d01a7953948d3bb7751b401ea438507e494559d90ff17d243416381027cb4081",
+   "chars": 11741,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": true
+   }
+  }
+ ],
+ "a99": [
+  {
+   "file": "text/a99/s0.txt",
+   "sha256": "9146229b60681072d229138e815be2b1d5977ce21dd4d217a66a7ea99b6e4f26",
+   "chars": 11567,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "aa10": [
+  {
+   "file": "text/aa10/s0.txt",
+   "sha256": "bc7f41375bdfc42f3fd3aa6019ef3d10e21d8c4433ada8abbc9fb99d0d3d1abf",
+   "chars": 12085,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "aa11": [
+  {
+   "file": "text/aa11/s0.txt",
+   "sha256": "9f3e01ca5e576a1a856fd506b836b1942fe1b918dd657012993766a3cb39b2b9",
+   "chars": 12183,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "aa12": [
+  {
+   "file": "text/aa12/s0.txt",
+   "sha256": "d72d914acafea46c9420c0068367cfcb972ef069bfc7e7507bd0c02d2b1e2e2d",
+   "chars": 13031,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "aa13": [
+  {
+   "file": "text/aa13/s0.txt",
+   "sha256": "9a646b71d69fdeed9fa2d92d2cc5582b1cefc75f28ef0f988724127bfe738578",
+   "chars": 15958,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": true
+   }
+  }
+ ],
+ "aa14": [
+  {
+   "file": "text/aa14/s0.txt",
+   "sha256": "e8a334d9de5396706f9a84d82d3fcc8fb4c7c33ca6eed6b043df9b32cb939a95",
+   "chars": 12144,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "aa17": [
+  {
+   "file": "text/aa17/s0.txt",
+   "sha256": "0b076c7d03d7e679bb39b8087304292c19deaf338ff537ba3ab156f9ee8f63f4",
+   "chars": 6626,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "aa18": [
+  {
+   "file": "text/aa18/s0.txt",
+   "sha256": "a5a22263087b7d687e7c4ceab0a6569e5e05c1967ecf31d6bb821dc6575e2954",
+   "chars": 16851,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "aba": [
+  {
+   "file": "text/aba/s0.txt",
+   "sha256": "10a676b0fbb3d28de3c42d5ec2777b7cf9e7f805b9903c474c050fc06a71590a",
+   "chars": 3476,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "aekodsya": [
+  {
+   "file": "text/aekodsya/s0.txt",
+   "sha256": "2b245be5a24f298e7c9d7354dba98b2fa62ea5fac2ebe5c853bbcc18889233df",
+   "chars": 1860,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "aklak": [
+  {
+   "file": "text/aklak/s0.txt",
+   "sha256": "2cbe103c4a5fafdd6274dc94dff47c927f976ce84badfa4f76013023937603d6",
+   "chars": 7532,
+   "style": {
+    "size": 25.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "alahdya": [
+  {
+   "file": "text/alahdya/s0.txt",
+   "sha256": "5ced262259340f84ff94a373e546d1979145f1b3ad38a741d2b1d3c36e0d550c",
+   "chars": 2353,
+   "style": {
+    "size": 40.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alahmfey": [
+  {
+   "file": "text/alahmfey/s0.txt",
+   "sha256": "370b8fbf05add4c971c7e14a87ca5e2ffc8dc580bef11ff0e38dfae185e7ed52",
+   "chars": 6631,
+   "style": {
+    "size": 40.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "albka": [
+  {
+   "file": "text/albka/s0.txt",
+   "sha256": "bc5872360046fce56e5628ecfa73bf1a44d027eb6e59238f9ad72e09b04464a9",
+   "chars": 2728,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alfkr": [
+  {
+   "file": "text/alfkr/s0.txt",
+   "sha256": "4c8ffef6f7f33e14c9b0df7ca2f34150abd0630a81b847b6a135e59b22720d66",
+   "chars": 4707,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alfna": [
+  {
+   "file": "text/alfna/s0.txt",
+   "sha256": "38f8c2a7b56db9bc115b4ad4a115dff9c430180f33ed3833bac7a5a5d2bdcc58",
+   "chars": 4609,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alkwsya": [
+  {
+   "file": "text/alkwsya/s0.txt",
+   "sha256": "62ef851f577c586e448c11f4fab789eaa9dabc87107143852747a6309a8d1790",
+   "chars": 7284,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "almarfa": [
+  {
+   "file": "text/almarfa/s0.txt",
+   "sha256": "93990499207092257ced56b91a159ae5cce062cc76eb6d5e04f08e55ecf54f8f",
+   "chars": 11799,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "almhph": [
+  {
+   "file": "text/almhph/s0.txt",
+   "sha256": "3a1eae91f640e1f6c3f5d3b26b731f9e77df00e824ce09db17e024711027c531",
+   "chars": 7558,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "almorak": [
+  {
+   "file": "text/almorak/s0.txt",
+   "sha256": "f48ccacef305bd29a785c150ceae2cc11732217ca8ae3354603eb2a79baf4d39",
+   "chars": 2583,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "almotr": [
+  {
+   "file": "text/almotr/s0.txt",
+   "sha256": "2b3c505e4856fa8290d94c5a5622cb8313c93784bd2d9b0be2112cf041f0bc1b",
+   "chars": 13819,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alrya": [
+  {
+   "file": "text/alrya/s0.txt",
+   "sha256": "8cbbfe3648efab9918cbe04f72595c52574938d194af3163e3a495e9708277b2",
+   "chars": 9443,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alsedek": [
+  {
+   "file": "text/alsedek/s0.txt",
+   "sha256": "b4a7079aee58b78d724f0e68e7fbc8254ca4f776bf5ed6ba3f347ab7f43fc55f",
+   "chars": 2541,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alstkasa": [
+  {
+   "file": "text/alstkasa/s0.txt",
+   "sha256": "de89b7ae55f0f8cc60b64077b56062e3f657d68369e88dc4be8a026bf737ce54",
+   "chars": 12677,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alwlya": [
+  {
+   "file": "text/alwlya/s0.txt",
+   "sha256": "7673b8395e090830c85ae5c463c73df7aaa24068a1985bf2b585b5cb4b37e213",
+   "chars": 3653,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "alzakera": [
+  {
+   "file": "text/alzakera/s0.txt",
+   "sha256": "2c31d671a4bb1ddd609c28d9ad5e6b2d341189f23442eeda75fa45f57f1a0d9a",
+   "chars": 3342,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "alzohd": [
+  {
+   "file": "text/alzohd/s0.txt",
+   "sha256": "972f35e6cd59620310ae37107fa7c6d60ca64b072e92402b0906e52135532b0f",
+   "chars": 4277,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "anshed": [
+  {
+   "file": "text/anshed/s0.txt",
+   "sha256": "d3526a0246e16c4a01b9f8e631b43ca57bb4980d6fcbc67e4888a68f956a1ce6",
+   "chars": 18654,
+   "style": {
+    "size": 18.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "arkan": [
+  {
+   "file": "text/arkan/s0.txt",
+   "sha256": "3991b4f02564a007bca8b40ae18123a8303ff50773d042900649d36923fcb4b1",
+   "chars": 1632,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "ashabh": [
+  {
+   "file": "text/ashabh/s0.txt",
+   "sha256": "1570e3e8b84b3f6f38e2f5dac9095a248bf0de01277d56f5d8855ec791b39fd5",
+   "chars": 2133,
+   "style": {
+    "size": 25.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": true,
+    "center": true
+   }
+  }
+ ],
+ "awalma": [
+  {
+   "file": "text/awalma/s0.txt",
+   "sha256": "ac5268bca2c8b8f068f33b98f9ae8886e43fcf1c72af4a81981963c43affca83",
+   "chars": 3187,
+   "style": {
+    "size": 25.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "awlea2": [
+  {
+   "file": "text/awlea2/s0.txt",
+   "sha256": "89b4b562bb498fcd4e24adcd07c55b271501c2387e120ebd47df87ca6caa1e11",
+   "chars": 1726,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "bab": [
+  {
+   "file": "text/bab/s0.txt",
+   "sha256": "3e21cc21b04d7beab32fefc327e59714a5313ca784ee1456e4413961e8014bda",
+   "chars": 1829,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "babehram": [
+  {
+   "file": "text/babehram/s0.txt",
+   "sha256": "4af51d1dd2e05493e3ce3aa29b4f6e3465777bca40973a907912624605ddda6c",
+   "chars": 8240,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "babfard": [
+  {
+   "file": "text/babfard/s0.txt",
+   "sha256": "a1e0bca179a9defebec642b916d0a53a5c519ac94c586aa7212f81266e34dfbf",
+   "chars": 3547,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "babfrd": [
+  {
+   "file": "text/babfrd/s0.txt",
+   "sha256": "379b10b30ea12774a27132de6b289963303ef626ae209aecf9ac84ad3f19d50b",
+   "chars": 21318,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "babzermatkdm": [
+  {
+   "file": "text/babzermatkdm/s0.txt",
+   "sha256": "d3502dcbe5d87c86b7579c89fe737c347b0b3ea661699993e090a71e565e34b8",
+   "chars": 15374,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "bbbbb": [
+  {
+   "file": "text/bbbbb/s0.txt",
+   "sha256": "856c4c0dbb7d4fe948af3e006d4fca53f0e7c4bff5a4f2b749e3ebfb3a9e259d",
+   "chars": 24974,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "bbbbbm": [
+  {
+   "file": "text/bbbbbm/s0.txt",
+   "sha256": "f637c37f24022ad9725618b653668322dc8f66f1602e837a30bf6c27c7ada28f",
+   "chars": 1584,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "bcs": [
+  {
+   "file": "text/bcs/s0.txt",
+   "sha256": "ef16ac62db388eaad8d385d7131e5e0e5cb89e264a98bc9991ed78e03c344b16",
+   "chars": 2489,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "bcxs": [
+  {
+   "file": "text/bcxs/s0.txt",
+   "sha256": "582063d537fa006069703a9ec551288701c6a25d60cdbc317b3bcad4c6e1516b",
+   "chars": 4456,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "bcxt": [
+  {
+   "file": "text/bcxt/s0.txt",
+   "sha256": "45386a4544dba35d727ee7812f6ac12b4b6324b73674dac0edd9be001591020c",
+   "chars": 1113,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "bder": [
+  {
+   "file": "text/bder/s0.txt",
+   "sha256": "6a726e6b1d921a656f210038c05ee892efbd3b20d97fcfabc649bbc3089cb594",
+   "chars": 10361,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "bgx": [
+  {
+   "file": "text/bgx/s0.txt",
+   "sha256": "34c02d7b2f5adf9b7c689540ffd9ed90e017fcdad19b7943e71ef192aac44f0b",
+   "chars": 12155,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "bnng": [
+  {
+   "file": "text/bnng/s0.txt",
+   "sha256": "14de4be5431df70c67ecb1a6e83dbc66cb82fd77cac5842b2996b3162318596e",
+   "chars": 1379,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "ccv": [
+  {
+   "file": "text/ccv/s0.txt",
+   "sha256": "f1f7fa128f7b0d3a45c9041953335537b873bc7d4ab1a75457b1b7c4b79abeab",
+   "chars": 2883,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "dddd1": [
+  {
+   "file": "text/dddd1/s0.txt",
+   "sha256": "24a910c5de6d9d0a0e82613ba81c80ff3d074f2cdd07bd837dac55fe5fe89b94",
+   "chars": 3119,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "ddo": [
+  {
+   "file": "text/ddo/s0.txt",
+   "sha256": "1bb87d77db99f4030d01534474111775ee41a08ef51016a8e355bbf64845af8b",
+   "chars": 4523,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "dfg": [
+  {
+   "file": "text/dfg/s0.txt",
+   "sha256": "4af186575b10e8747aa095a866b27b0d5607117c5785e23e656d14ae82aecb8a",
+   "chars": 12855,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "doo": [
+  {
+   "file": "text/doo/s0.txt",
+   "sha256": "ffe565b052a323a0e9c3d4aafce61634011ec62a9b223e845fd0eca795fdc8f8",
+   "chars": 12627,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "eddd4": [
+  {
+   "file": "text/eddd4/s0.txt",
+   "sha256": "76d8c86d7bc345a475e2750b2081c0fe0ddbadf8386a15b2ddaabc7811d374a2",
+   "chars": 2296,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "ekam": [
+  {
+   "file": "text/ekam/s0.txt",
+   "sha256": "5c894fc78bda28643ce5dc89b8d51d4e65d39fe0b4d759fe2cc1cb59f81d5858",
+   "chars": 6324,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "ekragelzakat": [
+  {
+   "file": "text/ekragelzakat/s0.txt",
+   "sha256": "f242bc0face0fee151fdf2288d17a2c2914daccc7c92ce9f30cf9aaed393a0f6",
+   "chars": 2107,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "elhagg": [
+  {
+   "file": "text/elhagg/s0.txt",
+   "sha256": "631d7e6b5bb4a73f173c02fadc9f0de11bc13121e2b90a1499c69feb6cef82cf",
+   "chars": 6200,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "elsyam": [
+  {
+   "file": "text/elsyam/s0.txt",
+   "sha256": "d897d0d8038ff8b1dfb9e943f2310f36467607a1d6abce0a40136f034cdf97a0",
+   "chars": 4388,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "eltshod": [
+  {
+   "file": "text/eltshod/s0.txt",
+   "sha256": "019cc0a95587cec5b6dca36b2d7ad5f53f02c0c166ecc57b74d85861079268f9",
+   "chars": 2394,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "emam": [
+  {
+   "file": "text/emam/s0.txt",
+   "sha256": "98a3de76fe3d3b184daa373d39375825f61cfce19da330bdc66b70a8734440b2",
+   "chars": 9578,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "estgfar": [
+  {
+   "file": "text/estgfar/s0.txt",
+   "sha256": "fdebc1c57cad4fd90741ab82d7c86fcebc628cee0034046227ed844558c5f935",
+   "chars": 8475,
+   "style": {
+    "size": 20.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": true
+   }
+  }
+ ],
+ "estkasa": [
+  {
+   "file": "text/estkasa/s0.txt",
+   "sha256": "ba1d9f4fdd7f496f9f55cf159ee9b0ef1b244032b689229051bfa1567e4adfd3",
+   "chars": 5283,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "faedh": [
+  {
+   "file": "text/faedh/s0.txt",
+   "sha256": "99d0e9a316cd4cb3902187d5881c187aa848cb7c01796279f8f5e1d3895487fe",
+   "chars": 2112,
+   "style": {
+    "size": 25.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "fardelkosel": [
+  {
+   "file": "text/fardelkosel/s0.txt",
+   "sha256": "ce09f0e279a7fc2b45d371a1388e2a8089972d2ba8089613e19abdbc0fab097c",
+   "chars": 1227,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "fgf": [
+  {
+   "file": "text/fgf/s0.txt",
+   "sha256": "abcf0fa94c1d1f41f4c3fd5bce4070c8a082a74b4fea69d889d83f64271a85cb",
+   "chars": 4113,
+   "style": {
+    "size": 30.0,
+    "color": "#E0E0E0",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "gff": [
+  {
+   "file": "text/gff/s0.txt",
+   "sha256": "86174803d63a6c851828a249638ac709b6037c228224d661798e95b9f3db99e2",
+   "chars": 1182,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "gfg": [
+  {
+   "file": "text/gfg/s0.txt",
+   "sha256": "f66851fab57b5cd1619384df6fced115aa474256e3e09be0d9a147b83724f835",
+   "chars": 5967,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "gggg": [
+  {
+   "file": "text/gggg/s0.txt",
+   "sha256": "a29eb6f7f997430993684d5b6b80842df074736988d0f8614c398f7609f0a7d8",
+   "chars": 6756,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "gnaez2": [
+  {
+   "file": "text/gnaez2/s0.txt",
+   "sha256": "993d03676bf4462d24fb8087c207365ff0b924fc057be1c345d91428428259b1",
+   "chars": 5081,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "goma5": [
+  {
+   "file": "text/goma5/s0.txt",
+   "sha256": "efd7d8b561dec5178ce29243f3fd12deb5eae25247a83fc2a73cc5bdcef9f5b2",
+   "chars": 5095,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "goshal": [
+  {
+   "file": "text/goshal/s0.txt",
+   "sha256": "e485d164c6b6de0c224f0656eeb268cee3c4f91fab59e20af54ee41aa3edc27c",
+   "chars": 4114,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "hgff": [
+  {
+   "file": "text/hgff/s0.txt",
+   "sha256": "d755ba3a12886559f14668ac146b5df6cf1d38a7be1f3d423f5c7c5c13bf49b7",
+   "chars": 10268,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "jjjelslah100": [
+  {
+   "file": "text/jjjelslah100/s0.txt",
+   "sha256": "784af036e71943aaa310134b57f6508eb689da6a78372b9346a075fc819671c7",
+   "chars": 11912,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "jjjjjslat2": [
+  {
+   "file": "text/jjjjjslat2/s0.txt",
+   "sha256": "65724e654a3198553a411f6b9349fa5d5893f9446f5b4b06b2b35292edcd523a",
+   "chars": 4961,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "kadrya": [
+  {
+   "file": "text/kadrya/s0.txt",
+   "sha256": "7714b6fbad8242a2ac1b6f30c04ee40271fc712b0d4a538da459875a2cc8a877",
+   "chars": 2389,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "kefbnada": [
+  {
+   "file": "text/kefbnada/s0.txt",
+   "sha256": "cab8c1bbe25a8ea7caf66472965c2606ba8c904ddfbd5efac04f30254d7754e5",
+   "chars": 1609,
+   "style": {
+    "size": 30.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "kkk": [
+  {
+   "file": "text/kkk/s0.txt",
+   "sha256": "459ce16a1067af832dbfa29718ca61d2399b55073e5ac6485ba3395dfe7977ee",
+   "chars": 37317,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  },
+  {
+   "file": "text/kkk/s1.txt",
+   "sha256": "329a76dc473162b263feb2788e4f70a67f807ed49fcae0c95ecfcd1d12cf621f",
+   "chars": 29727,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "kosof3": [
+  {
+   "file": "text/kosof3/s0.txt",
+   "sha256": "95ab9f2ee5324658f5b5a81add4d429c24bf5021c1f4689ebbe49277d172e401",
+   "chars": 1719,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "laekals": [
+  {
+   "file": "text/laekals/s0.txt",
+   "sha256": "d8176f31114d0d29f11bc632f132355bd4b4e78698e428bca2318174e25fa11f",
+   "chars": 3084,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "manzw": [
+  {
+   "file": "text/manzw/s0.txt",
+   "sha256": "c72f4933dd5a0597920e178548798a94bbc2d302ea202f136be04006d7eb87cd",
+   "chars": 8348,
+   "style": {
+    "size": 25.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "mazakna": [
+  {
+   "file": "text/mazakna/s0.txt",
+   "sha256": "0e8f6846f7efe135f20e229f40db39035793aabb95d05fc8c537a5fcf0e66ae0",
+   "chars": 3379,
+   "style": {
+    "size": 25.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "mka": [
+  {
+   "file": "text/mka/s0.txt",
+   "sha256": "11ea579acac3a1723d492fd7395c206c0e71de53c8bbf2f1ae2de4fead573670",
+   "chars": 4176,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "mobtlatg": [
+  {
+   "file": "text/mobtlatg/s0.txt",
+   "sha256": "eb4cbda143e7f1b7fad43a4c6a1b859fd804ad9c866c375779aec178c157f353",
+   "chars": 521,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "moptlas": [
+  {
+   "file": "text/moptlas/s0.txt",
+   "sha256": "847b527cea173a2442a1c3404e21d1bb5467bc89a4dc9b559170e8593aea8017",
+   "chars": 3438,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "moptlat": [
+  {
+   "file": "text/moptlat/s0.txt",
+   "sha256": "5e69457f7835c8a3a94e4efbe89809b18a7e71e8fc4684942a5dfa293610b556",
+   "chars": 1447,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "nabwya": [
+  {
+   "file": "text/nabwya/s0.txt",
+   "sha256": "5d2bef4521d290fcf0eae54d302e326c2b259a7f844e3abc4593b2928ce709f3",
+   "chars": 10854,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "nafhat": [
+  {
+   "file": "text/nafhat/s0.txt",
+   "sha256": "b052f5fa39d4845d16a29557b54bc6c40e365230d247201b3ed058f1d55e0d31",
+   "chars": 1479,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "nasb": [
+  {
+   "file": "text/nasb/s0.txt",
+   "sha256": "6b7217a9cdbae119aca890376376d116d7008d850af76502aa400a03a3cdd9bf",
+   "chars": 10948,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "nnh": [
+  {
+   "file": "text/nnh/s0.txt",
+   "sha256": "51db407c0b2fb503357a66cb18e361a84c6100b89f662d82861f821aa9a31ba3",
+   "chars": 3082,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "nnnnn": [
+  {
+   "file": "text/nnnnn/s0.txt",
+   "sha256": "687bd4a1ad2d00b42110d2c5c7ce85dca819d4e9e41be7fb3d860f5bf38e3666",
+   "chars": 3223,
+   "style": {
+    "size": 20.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "nobza": [
+  {
+   "file": "text/nobza/s0.txt",
+   "sha256": "402c5e52ebf000ec191fb116b6f042cb437290ec4fd0fe313466e30738e44c1a",
+   "chars": 1009,
+   "style": {
+    "size": 25.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "nsba": [
+  {
+   "file": "text/nsba/s0.txt",
+   "sha256": "bedfd67df5fd4436b645a48ad9ceaae911e93046747b064a091b1a594c238394",
+   "chars": 3137,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "ohd": [
+  {
+   "file": "text/ohd/s0.txt",
+   "sha256": "f1b14dc267206f5bacebf8215aad8062ca710cbe5ae2f7a674560391aae03861",
+   "chars": 5146,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "rfaeya": [
+  {
+   "file": "text/rfaeya/s0.txt",
+   "sha256": "9ece2a6f26f9bc80480b7e550df75720344d7b48145e37498fe3bd438baba38b",
+   "chars": 3467,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "sahr": [
+  {
+   "file": "text/sahr/s0.txt",
+   "sha256": "1f46e5120f3c4f331642c43918fa75c81a6714e6e18972008b47c32ed35c82f2",
+   "chars": 2669,
+   "style": {
+    "size": 25.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "sale": [
+  {
+   "file": "text/sale/s0.txt",
+   "sha256": "63d6e25c7b84a8f23a156c31a8ab627d50309d5d0dbb122b12cd734955cb9cc7",
+   "chars": 1104,
+   "style": {
+    "size": 20.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "shazolya": [
+  {
+   "file": "text/shazolya/s0.txt",
+   "sha256": "6457efb54b5fd0041c96e446538133a18330196fdcc37f496a42bef50dc9e8d1",
+   "chars": 4113,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "shrat": [
+  {
+   "file": "text/shrat/s0.txt",
+   "sha256": "01f4743d8d1367969abc0d7ad1b18461b0bdb9d9e370760f831a2f27396f59cc",
+   "chars": 14118,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "shrot": [
+  {
+   "file": "text/shrot/s0.txt",
+   "sha256": "6932e7b2050a02c08cdc9c1e8431f8b554aef919ecd829b44683aef093a0354f",
+   "chars": 679,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "slah": [
+  {
+   "file": "text/slah/s0.txt",
+   "sha256": "86d748a3451d57b9ff616f01ba479e69afaab310c25cd2daedc50cdc9541caee",
+   "chars": 3224,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "slahk": [
+  {
+   "file": "text/slahk/s0.txt",
+   "sha256": "7cb550b2136f697780ae25023ef94078aeb4d9d51221d4f91c35169e704ba06e",
+   "chars": 14391,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "slahm": [
+  {
+   "file": "text/slahm/s0.txt",
+   "sha256": "43149e8d50ed61fc4c86225eb95f0306466e5b4ac2d1ac291cc2011e99afb945",
+   "chars": 1777,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "soaf": [
+  {
+   "file": "text/soaf/s0.txt",
+   "sha256": "b3d1a67fc139f4681d4516f309eb454324954f066d17526d62930d56a1d048cf",
+   "chars": 4104,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "softa": [
+  {
+   "file": "text/softa/s0.txt",
+   "sha256": "eac6a3985a95e223f31c14ec487ff14969bb2751c5c1163dd6c1778ca86d65e0",
+   "chars": 10069,
+   "style": {
+    "size": 40.0,
+    "color": "#BDBDBD",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "ssss": [
+  {
+   "file": "text/ssss/s0.txt",
+   "sha256": "565c2d10514bca693fc3e9f29b7966264957566daa18c5297011b10b8f5b58c4",
+   "chars": 1989,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "syamttw": [
+  {
+   "file": "text/syamttw/s0.txt",
+   "sha256": "33257bbf7d49a31ec5e1269023da3caaa831a08fda9b6cc2f1a219e16c367446",
+   "chars": 5225,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "takbel": [
+  {
+   "file": "text/takbel/s0.txt",
+   "sha256": "ae41ebea6f99968dc5d1a03bb03b8612b1a0d3ef0fe1f5e3cce83144557a71ab",
+   "chars": 4835,
+   "style": {
+    "size": 10.0,
+    "color": "#FFFFFF",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "talken": [
+  {
+   "file": "text/talken/s0.txt",
+   "sha256": "f7accd6229e025d11088588b8f6dda8dd841dc8acc5331e4b4c4ce73548def3b",
+   "chars": 6803,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "tanm7": [
+  {
+   "file": "text/tanm7/s0.txt",
+   "sha256": "097f17db09d612e8d48e5db51f951c08b8649b6891ea8a7e3a9ab7d1472a3731",
+   "chars": 972,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "thar": [
+  {
+   "file": "text/thar/s0.txt",
+   "sha256": "7c8b0c014ea21a42a5ad2c7f30a4e62c4ab32eae31e4dd69cb1fd0f813c7d6a3",
+   "chars": 4416,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "tmken": [
+  {
+   "file": "text/tmken/s0.txt",
+   "sha256": "e2096a55a7a7d2268eb801d508fb4a57db13f1b8af4deca8ced312cb230b7f59",
+   "chars": 3352,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "twasl": [
+  {
+   "file": "text/twasl/s0.txt",
+   "sha256": "8ffe83332170aa6337ccc857c93b73a9bf35dc4611ca01a0f64ec89ce96b6e24",
+   "chars": 10764,
+   "style": {
+    "size": 20.0,
+    "color": "#EEEEEE",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "vav": [
+  {
+   "file": "text/vav/s0.txt",
+   "sha256": "9386b7925dcd5824bc5ef94bbd5a0bb31ed9852a1c77629a1b6d8a65926e90b7",
+   "chars": 9465,
+   "style": {
+    "size": 30.0,
+    "color": "#E0E0E0",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "vbn": [
+  {
+   "file": "text/vbn/s0.txt",
+   "sha256": "f73160cbbcb2a1d89070816c312326d0d78004d58d67406f5f6c1c8a082b823c",
+   "chars": 7877,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "vgyh": [
+  {
+   "file": "text/vgyh/s0.txt",
+   "sha256": "acc569ae18ffc30faa19fc632360fd684d23afc2e172cd600f1718ae5d5c4820",
+   "chars": 35399,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "vvjf": [
+  {
+   "file": "text/vvjf/s0.txt",
+   "sha256": "e6de93b35c71a57838a53538a66797805796a0e5f627fce448f5bae72410cb22",
+   "chars": 1084,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "vvvvvv": [
+  {
+   "file": "text/vvvvvv/s0.txt",
+   "sha256": "dcd64495e30b69dcdc4a15e4f98118b36eee7a84aff423966c985fc918a0ecef",
+   "chars": 1547,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wageb": [
+  {
+   "file": "text/wageb/s0.txt",
+   "sha256": "701e419b5421c0e964289621a891f0ed20183e653f7b9d8b2e6701e344b8e532",
+   "chars": 6119,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasel1": [
+  {
+   "file": "text/wasel1/s0.txt",
+   "sha256": "0117590216fef2c5c43dee1a3fd5c216837578f8594396b65d900439c3b1dfce",
+   "chars": 419,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl1": [
+  {
+   "file": "text/wasl1/s0.txt",
+   "sha256": "6e894f84df2dea767beef0dd5f1eb178752aee2e9e77c461e385409bc7b59eb8",
+   "chars": 2253,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl2": [
+  {
+   "file": "text/wasl2/s0.txt",
+   "sha256": "096f834a92baedb35427302b7bd03fb79dab8bc0e46a720a8dde3ce2f1f1dca1",
+   "chars": 3546,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl3": [
+  {
+   "file": "text/wasl3/s0.txt",
+   "sha256": "4ec9fb025a3cd6db4fc826a8538f0a62554ae00b8819d85a4b7449528a1c6f13",
+   "chars": 2804,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl4": [
+  {
+   "file": "text/wasl4/s0.txt",
+   "sha256": "933137659039bc21131b4babc1605fa543c69127650029ab75e2ad524a07ba50",
+   "chars": 1233,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl5": [
+  {
+   "file": "text/wasl5/s0.txt",
+   "sha256": "a00638d2d20c19b00e4a373ba95de3d6e5a7f1d35e8be4fc7d375640f3181b05",
+   "chars": 3337,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl6": [
+  {
+   "file": "text/wasl6/s0.txt",
+   "sha256": "fd973caf2d9a41af34ddf2bcb5537d3e00329d03a631786748a3ff8214f1ab66",
+   "chars": 1331,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl7": [
+  {
+   "file": "text/wasl7/s0.txt",
+   "sha256": "6db00ca8a17f137272d8060025e6555c2b664f864a4c43779a3263eadc2386b4",
+   "chars": 7076,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasl8": [
+  {
+   "file": "text/wasl8/s0.txt",
+   "sha256": "fc6deaecd8d45a9fa64885b178f71bd2b505c175ec261a00578241e7e26419e9",
+   "chars": 1148,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasla3": [
+  {
+   "file": "text/wasla3/s0.txt",
+   "sha256": "d6a1d592e2c5a4472d0876b0915cc2c8931f85b76e44d9726f20ab9ff536f0c9",
+   "chars": 4713,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wasla4": [
+  {
+   "file": "text/wasla4/s0.txt",
+   "sha256": "14afad24d6a7170ca69af6a45798d4e52cc38ac0a9b670de7fa551ebe2e07b5a",
+   "chars": 2075,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wast5": [
+  {
+   "file": "text/wast5/s0.txt",
+   "sha256": "61708929d15bcd0537bc5644545bb3db67d8fba36a4a50e6770ba6530fbef3a1",
+   "chars": 2300,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wast6": [
+  {
+   "file": "text/wast6/s0.txt",
+   "sha256": "adeb645a8fde3cede963399c84373b57fd10546a7d1e136b69759af0e6ce113e",
+   "chars": 2785,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "wazefa": [
+  {
+   "file": "text/wazefa/s0.txt",
+   "sha256": "8682e2e76f05a31940b6d3e899574004dbb7ca72610996358990af1487c44f32",
+   "chars": 11785,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s1.txt",
+   "sha256": "b6c644debc605abbc1742b80079eb40474b9fd140a1882280b124d60c3fb7b6c",
+   "chars": 1802,
+   "style": {
+    "size": 20.0,
+    "color": "#607D8B",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s2.txt",
+   "sha256": "792f6ce29112a6a5531e87c97dc95a72f247a1958349e7f1d6e8d3cb46fb71cb",
+   "chars": 501,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s3.txt",
+   "sha256": "1172708422adabb5b065c0a615d996e178775f9147dfb1317d9c10b4fb245e5b",
+   "chars": 331,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s4.txt",
+   "sha256": "184d369109dee2eebd84acfe46d42f25bb19e4e672c676c7df87571850835238",
+   "chars": 435,
+   "style": {
+    "size": 20.0,
+    "color": "#607D8B",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s5.txt",
+   "sha256": "19f992b8ebcec84f8c7d59fad6e82ec3d6edf757fc3a44d7a831ad72435d9750",
+   "chars": 515,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s6.txt",
+   "sha256": "a64b8e84f40a1afc0228d57b6372e857226825af8a2eb7277a76b93311347540",
+   "chars": 566,
+   "style": {
+    "size": 20.0,
+    "color": "#607D8B",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  },
+  {
+   "file": "text/wazefa/s7.txt",
+   "sha256": "88f885b8f579022a1f489ac32a6df503d45cdd91bccec15568fc10082f79a513",
+   "chars": 397,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "wlyakasa": [
+  {
+   "file": "text/wlyakasa/s0.txt",
+   "sha256": "0ccfd34ec67b2ce6cf11fee6a6701e14a6efb9095b27e15f2069cdc1a284b0f3",
+   "chars": 20860,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "wod": [
+  {
+   "file": "text/wod/s0.txt",
+   "sha256": "a23bf60c4d9caea94ed0f74e2973979557b69e909a071f4a825ac2b058dabcf0",
+   "chars": 9627,
+   "style": {
+    "size": 12.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "wordal": [
+  {
+   "file": "text/wordal/s0.txt",
+   "sha256": "28cd76e0c7f117786a623a6eccac0a939e312c243f0fc205f42efbcadc27d5ac",
+   "chars": 7158,
+   "style": {
+    "size": 20.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "yamn": [
+  {
+   "file": "text/yamn/s0.txt",
+   "sha256": "00900bc23efe4a58635febf486f692640e5c02663ec1c04176cdd111fc85855e",
+   "chars": 1318,
+   "style": {
+    "size": 30.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "zahb": [
+  {
+   "file": "text/zahb/s0.txt",
+   "sha256": "664941217857cd6d2cffa6d477d5f74ed6e854c34b83b3faddd28faa00b88f4f",
+   "chars": 878,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": true,
+    "center": false
+   }
+  }
+ ],
+ "zat": [
+  {
+   "file": "text/zat/s0.txt",
+   "sha256": "2f497e5993bcd597b8a7ef90efcc392e7463be9df588460bccdca66d12df3ad5",
+   "chars": 2132,
+   "style": {
+    "size": 25.0,
+    "color": "#000000",
+    "pad": 8.0,
+    "bold": false,
+    "center": false
+   }
+  }
+ ],
+ "_root": "6d35e93ee6282b86faac75061a4ba1b1e0b2e239418198e1e7b9dba0f4e0e001",
+ "_definition": "sha256 of sorted lines \"<file>  <sha256>\\n\""
+}
