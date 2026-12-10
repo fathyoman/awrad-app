@@ -59,6 +59,9 @@ def dump(obj, path):
         json.dump(obj, fh, ensure_ascii=False, separators=(',', ':'))
 
 
+if not os.path.exists(pages2_path):
+    # A missing page map is a real hole in the pack, not a missing text file: stop the build.
+    sys.exit('restore: the page map itself is missing (%s)' % pages2_path)
 with open(pages2_path, encoding='utf-8') as fh:
     p2 = json.load(fh)
 pages = p2.setdefault('pages', {})
@@ -69,13 +72,24 @@ if os.path.exists(titles_path):
         titles = json.load(fh)
 
 back = 0
+skipped = []
 for pid, title in RESTORE:
-    titles.setdefault('pages', {})[pid] = title
     if pid in pages:
+        titles.setdefault('pages', {})[pid] = title
         continue                                   # already back: a second run
     file = 'text/%s/s0.txt' % pid
     if not os.path.exists(os.path.join(A, file)):
-        sys.exit('restore: %s is missing from the pack (%s)' % (pid, file))
+        # The pack served today does not carry this page's text (mn15 is gone from it since
+        # 2.03 shipped). Restoring the entry without its text would put an empty page on the
+        # shelf, so the page is left out - loudly, because this build then does not carry it.
+        # A missing page map above still stops the build: that is a hole, this is content.
+        print('')
+        print('!! WARNING: this build does NOT carry %s (%s).' % (pid, title))
+        print('!! WARNING: %s is not in the content pack, so the page is left out of the map.' % file)
+        print('')
+        skipped.append(pid)
+        continue
+    titles.setdefault('pages', {})[pid] = title
     # the text record as the merged page carries it: same file, same sha256, same chars
     rec = None
     holder = None
@@ -125,3 +139,6 @@ dump(p2, pages2_path)
 if titles:
     dump(titles, titles_path)
 print('restore_book_pages: %d page(s) back, %d in the map' % (back, len(pages)))
+if skipped:
+    print('!! restore_book_pages: this build does NOT carry %d page(s): %s'
+          % (len(skipped), ', '.join(skipped)))

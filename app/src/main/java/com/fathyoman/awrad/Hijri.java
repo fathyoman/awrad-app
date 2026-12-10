@@ -28,13 +28,21 @@ public final class Hijri {
         double jd = gregorianToJd(gy, gm, gd);
         int days = (int) Math.floor(jd - ISLAMIC_EPOCH) + 1;
         int year = (int) ((30.0 * (days - 1) + 10646.0) / 10631.0);
-        int firstDay = daysOfYears(year - 1) + 1;
-        int dayOfYear = days - firstDay + 1;
+        int dayOfYear = days - startOfYear(year) + 1;
         int month = 1;
-        int mdays;
-        while (dayOfYear > (mdays = monthDays(year, month))) {
-            dayOfYear -= mdays;
+        /* Fix #1: this walk used to run off the end of the year. monthDays(year, 13) returns 30
+           (13 is odd), so nothing stopped it, the month index reached 13 on the last day of some
+           years, and every caller that printed MONTHS[month - 1] crashed there. Two changes: the
+           year start is the canonical one (below), which makes the twelve months add up to the
+           same year length the year formula produces, and the walk rolls into the next year the
+           moment month passes 12 instead of reading a thirteenth month. */
+        while (dayOfYear > monthDays(year, month)) {
+            dayOfYear -= monthDays(year, month);
             month++;
+            if (month > 12) {
+                month = 1;
+                year++;
+            }
         }
         return new int[]{dayOfYear, month, year};
     }
@@ -74,8 +82,14 @@ public final class Hijri {
         return leap(year) ? 30 : 29;
     }
 
-    private static int daysOfYears(int years) {
-        return (years * 10631) / 30;
+    /**
+     * Day counter value of 1 Muharram of the given year: (year-1)*354 + floor((3 + 11*year)/30) + 1.
+     * 1.495 used (years * 10631) / 30 here, which is the same series with the wrong offset: it put
+     * the year boundary a day away from where the twelve month lengths put it, so the month walk
+     * could end on a day the year does not have. With this start the two agree exactly.
+     */
+    private static int startOfYear(int year) {
+        return 354 * (year - 1) + (3 + 11 * year) / 30 + 1;
     }
 
     private static double gregorianToJd(int y, int m, int d) {

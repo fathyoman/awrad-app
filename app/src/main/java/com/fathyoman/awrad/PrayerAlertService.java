@@ -21,11 +21,28 @@ import java.util.Locale;
 
 /** Plays one prayer alert (spoken, adhan or plain) with a notification, then stops. */
 public class PrayerAlertService extends Service {
-    static final String CH_QUIET = "awrad-pr-quiet", CH_PLAIN = "awrad-pr-plain", CH_TONE = "awrad-pr-tone";
+    /* -v2 ids: a channel keeps the sound it was created with, so a build that changes the sound
+       has to create new channels and delete the old ones, or installed phones never hear it. */
+    static final String CH_QUIET = "awrad-pr-quiet-v2", CH_PLAIN = "awrad-pr-plain-v2", CH_TONE = "awrad-pr-tone-v2";
+    private static final String[] OLD_CHANNELS = {"awrad-pr-quiet", "awrad-pr-plain", "awrad-pr-tone"};
+    /** The sound decides when the alert ends. This is only a ceiling for a player that never calls back. */
+    private static final long CEILING_MS = 10 * 60 * 1000L;
+    /** onDone can arrive before the engine's last buffer reaches the speaker on some TTS builds. */
+    private static final long TTS_TAIL_MS = 2000L;
+    /** A plain alert's sound is the notification channel's, played by the system; this only ends the service. */
+    private static final long PLAIN_SETTLE_MS = 4000L;
+
     private MediaPlayer mp;
     private TextToSpeech tts;
     private final Handler h = new Handler();
+    private int lastStartId;
     private boolean done;
+    private final Runnable finishNow = new Runnable() {
+        @Override
+        public void run() {
+            finish();
+        }
+    };
 
     @Override
     public IBinder onBind(Intent i) {
@@ -42,6 +59,12 @@ public class PrayerAlertService extends Service {
 
     @Override
     public int onStartCommand(Intent in, int flags, int startId) {
+        /* A new alert replaces the one that is playing: release it here, on purpose, instead of
+           overwriting the field and letting the first callback close the second sound. */
+        lastStartId = startId;
+        releaseAudio();
+        h.removeCallbacksAndMessages(null);
+        done = false;
         int k = in == null ? 0 : in.getIntExtra("k", 0);
         boolean pre = in == null || in.getBooleanExtra("pre", true);
         if (k < 0 || k > 4) {
@@ -79,16 +102,27 @@ public class PrayerAlertService extends Service {
         String uri = PrayerAlerts.adhanUri(this, k == 0);
         if (type == PrayerAlerts.T_ADHAN && uri.length() == 0) {
             plain = true; // no adhan file chosen yet: plain alert instead of silence
+            Data.log("prayer alert: adhan sound unavailable for " + name + ", played a plain tone instead");
         }
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
+            for (String old : OLD_CHANNELS) {
+                try {
+                    nm.deleteNotificationChannel(old);
+                } catch (Throwable ignored) {
+                }
+            }
             NotificationChannel q = new NotificationChannel(CH_QUIET, "تنبيه الصلاة (صوت التطبيق)", NotificationManager.IMPORTANCE_LOW);
             q.setSound(null, null);
+            q.setBypassDnd(true);
             nm.createNotificationChannel(q);
-            nm.createNotificationChannel(new NotificationChannel(CH_PLAIN, "تنبيه الصلاة (نغمة)", NotificationManager.IMPORTANCE_HIGH));
+            NotificationChannel pl = new NotificationChannel(CH_PLAIN, "تنبيه الصلاة (نغمة)", NotificationManager.IMPORTANCE_HIGH);
+            pl.setBypassDnd(true);
+            nm.createNotificationChannel(pl);
             NotificationChannel tc = new NotificationChannel(CH_TONE, "تنبيه الصلاة (الجملة بصوت)", NotificationManager.IMPORTANCE_HIGH);
             tc.setSound(toneUri, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            tc.setBypassDnd(true);
             nm.createNotificationChannel(tc);
         }
         Intent open = post ? new Intent(this, PostPrayerActivity.class).putExtra("k", k)
@@ -108,36 +142,21 @@ public class PrayerAlertService extends Service {
                 b.setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
             }
         }
+        int id = notifyId(k, pre, post, hr);
         try {
-            startForeground(post ? 4420 + k : hr ? 4430 + k : 4410, b.build());
+            startForeground(id, b.build());
         } catch (Throwable e) {
             // foreground not allowed: fall back to a plain notification
-            nm.notify(post ? 4420 + k : hr ? 4430 + k : 4410, b.build());
+            nm.notify(id, b.build());
         }
-        // الصوت بيقف لما يخلص مش بعد وقت ثابت: المدة دي حد أمان بس.
-        // (كانت 25 ثانية للكل و6 دقايق للأذان، فأي تنبيه أطول من كده كان بيتقطع في نصه ويسكت)
-        final long cap = type == PrayerAlerts.T_ADHAN && !plain ? 12 * 60000L : 3 * 60000L;
-        h.postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                finish();
-            }
-        }, cap);
+        /* One ceiling, and it is not the normal path: every sound below ends itself. The old code
+           closed the service on a fixed 4 / 25 second timer whatever was still playing, which is
+           what cut the sentence in the middle. */
+        h.postDelayed(finishNow, CEILING_MS);
         if (type == PrayerAlerts.T_SILENT && (pre || post)) {
-            plain = false;
-            h.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    finish();
-                }
-            }, 3000);
+            h.postDelayed(finishNow, 3000);
         } else if (plain) {
-            h.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    finish();
-                }
-            }, 4000);
+            h.postDelayed(finishNow, PLAIN_SETTLE_MS);
         } else if (type == PrayerAlerts.T_ADHAN) {
             playFile(uri);
         } else {
@@ -204,7 +223,8 @@ public class PrayerAlertService extends Service {
 
                         @Override
                         public void onDone(String id) {
-                            finish();
+                            // the engine has finished queueing, not necessarily playing
+                            h.postDelayed(finishNow, TTS_TAIL_MS);
                         }
 
                         @Override
@@ -240,36 +260,51 @@ public class PrayerAlertService extends Service {
         }
     }
 
+    /** Stops whatever is playing, on purpose. Used when a new alert replaces the one on screen. */
+    private void releaseAudio() {
+        try {
+            if (mp != null) {
+                mp.release();
+            }
+        } catch (Throwable ignored) {
+        }
+        mp = null;
+        try {
+            if (tts != null) {
+                tts.shutdown();
+            }
+        } catch (Throwable ignored) {
+        }
+        tts = null;
+    }
+
+    /** A different id for every prayer and every kind: one alert must never replace another's sound. */
+    private static int notifyId(int k, boolean pre, boolean post, boolean hr) {
+        if (post) {
+            return 4420 + k;
+        }
+        if (hr) {
+            return 4430 + k;
+        }
+        return pre ? 4400 + k : 4410 + k;
+    }
+
     private void finish() {
         if (done) {
             return;
         }
         done = true;
-        try {
-            if (mp != null) {
-                mp.release();
-            }
-            if (tts != null) {
-                tts.shutdown();
-            }
-        } catch (Throwable ignored) {
-        }
+        h.removeCallbacksAndMessages(null);
+        releaseAudio();
         stopForeground(false);
-        stopSelf();
+        stopSelf(lastStartId);
     }
 
     @Override
     public void onDestroy() {
         done = true;
-        try {
-            if (mp != null) {
-                mp.release();
-            }
-            if (tts != null) {
-                tts.shutdown();
-            }
-        } catch (Throwable ignored) {
-        }
+        h.removeCallbacksAndMessages(null);
+        releaseAudio();
         super.onDestroy();
     }
 }

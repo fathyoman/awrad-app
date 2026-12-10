@@ -126,6 +126,11 @@ def dump(obj, path):
 with open(pages2_path, encoding='utf-8') as fh:
     p2 = json.load(fh)
 
+# (2026-12-10) pages2.json itself is a hard requirement: without a pages map or a menu there
+# is no book to put on the drawer, and a thin-but-valid build is not the same thing.
+if not isinstance(p2.get('pages'), dict) or not p2['pages'] or not isinstance(p2.get('menu'), list):
+    sys.exit('pages2.json has no pages map or no menu: %s' % pages2_path)
+
 zikr = next((z for z in ZIKR if z in p2.get('pages', {})), 'mw19')
 if zikr != 'mw19':
     MANWAL = [(zikr if pid == 'mw19' else pid, rid, label) for pid, rid, label in MANWAL]
@@ -317,11 +322,21 @@ def _resync():
 _resync()
 
 menu = p2['menu']
-ROWS = [(pid, rid, label) for _, _, _, pages in BOOKS for pid, rid, label in pages]
+ALL_ROWS = [(pid, rid, label) for _, _, _, book_pages in BOOKS for pid, rid, label in book_pages]
+if not ALL_ROWS:
+    sys.exit('no book entries are defined')
 
-missing = [(pid, label) for pid, rid, label in ROWS if pid not in p2['pages']]
+# (2026-12-10) The content pack no longer carries every page the book rows point at, so a
+# missing page is skipped and named loudly here instead of stopping the build. What stays a
+# hard failure is the pack itself: no pages2.json, no pages map, no menu, no book entries.
+missing = [(pid, rid, label) for pid, rid, label in ALL_ROWS if pid not in p2['pages']]
+for pid, _rid, label in missing:
+    print('\n!! WARNING: this build does NOT carry %s (%s).' % (pid, label))
+    print('!! WARNING: page %s is not in pages2.json, so its drawer row is left out.' % pid)
 if missing:
-    sys.exit('book pages missing from pages2.json: ' + ', '.join(pid for pid, _ in missing))
+    print('\n!! apply_book_sections: this build does NOT carry %d page(s): %s'
+          % (len(missing), ', '.join(pid for pid, _rid, _label in missing)))
+ROWS = [row for row in ALL_ROWS if row[0] in p2['pages']]
 
 # 1.470 (Fathy): the 27 rows are top-level rows in the same drawer list as everything else -
 # no book sections, no containers, no second screen. A row that carried children is re-parented
@@ -333,8 +348,10 @@ def walk(rows):
         for k in walk(r.get('children') or []):
             yield k
 
-wanted_ids = set(rid for _pid, rid, _label in ROWS)
-wanted_pages = set(pid for pid, _rid, _label in ROWS)
+# every declared row id, including the ones whose page is gone: a row left in the drawer
+# that opens a page nobody can open is worse than no row at all, so they are all stripped.
+wanted_ids = set(rid for _pid, rid, _label in ALL_ROWS)
+wanted_pages = set(pid for pid, _rid, _label in ALL_ROWS)
 found = {}
 for r in walk(menu):
     if r.get('id') in wanted_ids:
@@ -388,3 +405,6 @@ dump(p2, pages2_path)
 dump(titles, titles_path)
 print('book rows on the drawer: %d top-level rows (%d added), no sections, drawer rows %d'
       % (len(ROWS), added, len(menu)))
+if missing:
+    print('!! book rows left out: %d of %d (the pack does not carry their pages)'
+          % (len(missing), len(ALL_ROWS)))

@@ -131,9 +131,30 @@ public class PageAdminActivity extends Activity {
         save.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                for (int i = 0; i < editors.size(); i++) {
-                    Data.setText(pageId, i, editors.get(i).getText().toString());
+                /* Fix #4: this said «اتحفظ» no matter what. Data.setText returns false for a locked
+                   page or a write that did not land, so ask it and say what really happened, the
+                   same rule the reader's inline save already follows. */
+                if (Data.isPageLocked(pageId)) {
+                    Toast.makeText(PageAdminActivity.this,
+                            "الصفحة مقفولة — افتح التعديل من لوحة المشرف الأول", Toast.LENGTH_LONG).show();
+                    return;
                 }
+                for (int i = 0; i < editors.size(); i++) {
+                    String t = editors.get(i).getText().toString();
+                    if (Data.setText(pageId, i, t)) {
+                        continue;
+                    }
+                    Extras.saveDraft(pageId, i, t);
+                    Extras.audit("page admin text save FAILED " + pageId + "#" + i
+                            + " (" + t.length() + " chars)");
+                    Toast.makeText(PageAdminActivity.this,
+                            "تعذّر الحفظ — النص محفوظ كمسودة", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                for (int i = 0; i < editors.size(); i++) {
+                    Extras.clearDraft(pageId, i);
+                }
+                Extras.markEdited(pageId);
                 Toast.makeText(PageAdminActivity.this, R.string.saved, Toast.LENGTH_SHORT).show();
             }
         });
