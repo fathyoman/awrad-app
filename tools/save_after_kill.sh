@@ -65,11 +65,17 @@ tap_button() {  # tap_button <text>; closes the keyboard first when the button i
   tap_text "$1"
 }
 
-scroll_to() {  # scroll_to <substring>; swipes the settings list until the row is on screen
-  local i
-  for i in 1 2 3 4 5 6 7 8; do
+screen_size() {  # screen_size -> "W H" from the device, never hardcoded
+  adb shell wm size 2>/dev/null | tr -d "\r" | awk -F": " '/Override|Physical/ {split($2,a,"x"); w=a[1]; h=a[2]} END {print w+0, h+0}'
+}
+
+scroll_to() {  # scroll_to <substring>; swipes the list until the row is on screen
+  local i W H X Y1 Y2
+  set -- "$1" $(screen_size)
+  W="${2:-320}"; H="${3:-640}"; X=$(( W / 2 )); Y1=$(( H * 85 / 100 )); Y2=$(( H * 25 / 100 ))
+  for i in 1 2 3 4 5 6 7 8 9 10; do
     if ui_has "$1"; then return 0; fi
-    adb shell input swipe 540 1600 540 700 300 >/dev/null 2>&1
+    adb shell input swipe "$X" "$Y1" "$X" "$Y2" 300 >/dev/null 2>&1
     sleep 1
   done
   ui_has "$1"
