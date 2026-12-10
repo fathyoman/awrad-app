@@ -109,7 +109,7 @@
     "unpack.py",
     "version.txt",
     "tools/apply_book_sections.py",
-    "tools/overlay_203.py"
+    "tools/overlay_content.py"
   ],
   "removals": [
     "tools/jawahir.html",
