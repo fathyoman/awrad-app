@@ -7,12 +7,13 @@
     "branch": "v2.00"
   },
   "base_note": "الأساس c9d5e178 مش آخر كوميت على v2.00 (77fdb9a) — وده مقصود. c9d5e178 هو الكود اللي جوّه الـAPK المنشور فعلاً (cb5aad4d)، والفرق بينه وبين 77fdb9a وثايق وworkflows بس (مفيش كود ولا أصول). القايمة مقاسة على اللي اتنشر، مش على آخر كوميت على الفرع، فمتغيّرهاش لـ77fdb9a ولا لأي كوميت أحدث.",
-  "note": "قايمة نطاق 2.03: كل ملف مسموح يتغيّر في 2.03، مقاسة على 2.00 اللي اتنشرت (c9d5e178) زي 2.02. اللي زاد على قايمة 2.02: DrawerOrder.java وScreenPreview.java وPublish.java وCenterActivity.java وAdminAuditActivity.java وchanges/2.03.json. أي ملف بيتغيّر برّاها بيوقف البناء (حراسة 4). اتضافت ملفات مجموعة الإصلاحات (Pin، Player، PageAdminActivity، ContentChannel، Hijri، PrayerAlertService، Reminders، AdhanSheet) وأدوات الفحص والاختبارات (tools/check_fixes.py، tools/test/HijriArithmeticTest.java، tools/test/OccasionDayBeforeTest.java، tools/emu_field.py، tools/emu_ui.sh، tools/pin_upgrade_test.sh) في 2026-12-10، لأن البناء وقف عندها (حراسة 4) وهي التغيير نفسه مش ملفات مساعدة خارج النطاق.",
+  "note": "قايمة نطاق 2.03: كل ملف مسموح يتغيّر في 2.03، مقاسة على 2.00 اللي اتنشرت (c9d5e178) زي 2.02. اللي زاد على قايمة 2.02: DrawerOrder.java وScreenPreview.java وPublish.java وCenterActivity.java وAdminAuditActivity.java وchanges/2.03.json. أي ملف بيتغيّر برّاها بيوقف البناء (حراسة 4). اتضافت ملفات مجموعة الإصلاحات (Pin، Player، PageAdminActivity، ContentChannel، Hijri، PrayerAlertService، Reminders، AdhanSheet) وأدوات الفحص والاختبارات (tools/check_fixes.py، tools/test/HijriArithmeticTest.java، tools/test/OccasionDayBeforeTest.java، tools/emu_field.py، tools/emu_ui.sh، tools/pin_upgrade_test.sh) في 2026-12-10، لأن البناء وقف عندها (حراسة 4) وهي التغيير نفسه مش ملفات مساعدة خارج النطاق. واتضاف .github/workflows/fix-gate.yml كمان: ده ملف البوابة نفسها اللي بيشغّل الحراس على الفرع، فمكانه في القايمة زي أي تغيير تاني.",
   "files": [
     ".build/trigger",
     ".github/workflows/build-200.yml",
     ".github/workflows/channel-push-422.yml",
     ".github/workflows/content-push.yml",
+    ".github/workflows/fix-gate.yml",
     ".github/workflows/pack-publish.yml",
     ".github/workflows/publish-200.yml",
     ".github/workflows/publish-201.yml",
