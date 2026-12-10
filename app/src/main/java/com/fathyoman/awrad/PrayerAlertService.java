@@ -114,12 +114,15 @@ public class PrayerAlertService extends Service {
             // foreground not allowed: fall back to a plain notification
             nm.notify(post ? 4420 + k : hr ? 4430 + k : 4410, b.build());
         }
+        // الصوت بيقف لما يخلص مش بعد وقت ثابت: المدة دي حد أمان بس.
+        // (كانت 25 ثانية للكل و6 دقايق للأذان، فأي تنبيه أطول من كده كان بيتقطع في نصه ويسكت)
+        final long cap = type == PrayerAlerts.T_ADHAN && !plain ? 12 * 60000L : 3 * 60000L;
         h.postDelayed(new Runnable() {
             @Override
             public void run() {
                 finish();
             }
-        }, type == PrayerAlerts.T_ADHAN && !plain ? 6 * 60000L : 25000L);
+        }, cap);
         if (type == PrayerAlerts.T_SILENT && (pre || post)) {
             plain = false;
             h.postDelayed(new Runnable() {
@@ -162,6 +165,16 @@ public class PrayerAlertService extends Service {
                 }
             });
             mp.prepare();
+            // نهاية الصوت بقت من طول الملف نفسه، مش من مؤقت ثابت
+            final int dur = mp.getDuration();
+            if (dur > 0) {
+                h.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        finish();
+                    }
+                }, dur + 2500L);
+            }
             mp.start();
         } catch (Throwable e) {
             Data.log("adhan play: " + e);

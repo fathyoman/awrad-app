@@ -51,6 +51,7 @@
     "app/src/main/java/com/fathyoman/awrad/MainActivity.java",
     "app/src/main/java/com/fathyoman/awrad/MenuActivity.java",
     "app/src/main/java/com/fathyoman/awrad/PageActivity.java",
+    "app/src/main/java/com/fathyoman/awrad/PrayerAlertService.java",
     "app/src/main/java/com/fathyoman/awrad/PrayerNotif.java",
     "app/src/main/java/com/fathyoman/awrad/Publish.java",
     "app/src/main/java/com/fathyoman/awrad/ScreenPreview.java",
