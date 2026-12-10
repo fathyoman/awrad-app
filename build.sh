@@ -52,6 +52,20 @@ echo "== aapt2 link"
 # which also stops Data.init from dropping a content pack from an older build)
 VC="${VERSION_CODE:-1}"
 VN="${VERSION_NAME:-1.0}"
+# version.txt wins when it is there: the version this build carries is a repo fact, so bumping it
+# does not need an edit to .github/workflows (the PAT cannot update workflow files).
+if [ -f version.txt ]; then
+  _ver=$(head -n1 version.txt | tr -d ' \t\r\n')
+  if [ -n "$_ver" ]; then
+    VN="$_ver"
+    # versionCode from the version name: major*1000 + minor read as a number, so 2.04 -> 2004
+    # and the two cannot drift apart.
+    VC=$(python3 -c 'import re,sys;m=re.match(r"^(\d+)\.(\d+)$",sys.argv[1]);print(int(m.group(1))*1000+int(m.group(2)) if m else "")' "$_ver")
+    [ -n "$VC" ] || { echo "FAIL: version.txt is not <major>.<minor>: $_ver"; exit 1; }
+    [ "$VC" -gt 1498 ] || { echo "FAIL: versionCode $VC is not newer than 1498"; exit 1; }
+    echo "== version from version.txt: $VC / $VN"
+  fi
+fi
 sed -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e "s/android:versionName=\"[^\"]*\"/android:versionName=\"$VN\"/" \
     "$APP/AndroidManifest.xml" > "$OUT/AndroidManifest.xml"
