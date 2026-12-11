@@ -383,9 +383,11 @@
   }
   function onMove(ev) {
     if (!editOn || !drag) { return; }
+    /* السحب بيبدأ بعد الضغطة الطويلة بس: السحبة العادية تفضل تمرير للصفحة زي ما هي. */
+    if (!drag.armed && !drag.moved) { return; }
     var p = ptOf(ev);
     var dx = p.x - drag.sx, dy = p.y - drag.sy;
-    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 12) { return; }
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 10) { return; }
     if (!drag.moved) { drag.moved = true; clearHold(); closeMenu(); }
     try { ev.preventDefault(); } catch (e) { }
     drag.tx = drag.bx + dx;
@@ -514,6 +516,7 @@
     }
     holdTimer = setTimeout(function () {
       holdTimer = null;
+      if (drag) { drag.armed = true; }
       if (target && target.nodeType === 1) { menuFor(target); }
     }, 520);
   }
