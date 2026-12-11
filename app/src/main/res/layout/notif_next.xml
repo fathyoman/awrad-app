@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- cream prayer card (parent relay 49290618, picked from image-760b0ace): dp text, one compact row <=48dp -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/notif_card_cream" android:clipToOutline="true">
-<ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone"/>
+<ImageView android:id="@+id/bg" android:layout_width="match_parent" android:layout_height="match_parent" android:minHeight="56dp" android:scaleType="centerCrop" android:adjustViewBounds="false" android:cropToPadding="false" android:visibility="gone"/>
 <ImageView android:id="@+id/scrim" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone"/>
 <LinearLayout android:id="@+id/card" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="14dp" android:paddingRight="12dp" android:paddingTop="3dp" android:paddingBottom="3dp">
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layoutDirection="ltr">

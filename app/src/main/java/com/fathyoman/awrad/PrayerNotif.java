@@ -141,10 +141,11 @@ final class PrayerNotif {
                 if (customOk) {
                     b.setCustomContentView(small);
                     b.setCustomBigContentView(big);
-                    // الشريط بلون الكارت الكريمي (قرار فتحي): setColor + setColorized.
-                    // جوه customOk عشان النسخة الاحتياطية العادية تفضل بلونها الأخضر 0xFF0B7A5A.
-                    b.setColor(0xFFF5F1E8);
-                    b.setColorized(true);
+                    /* 2.04 (فتحي 11 ديسمبر): «الشريط الأسود حوالين صورة المنظر لازم يتشال والصورة
+                       تملأ المساحة». setColorized كان بيخلي النظام يصبغ خلفية الإشعار حوالين
+                       الـRemoteViews، فالكارت كان بيبان مستطيل صغير جواه شريط أسود. الكارت لونه
+                       كريمي من الـlayout نفسه (notif_card_cream)، فمش محتاجين صبغ النظام. */
+                    b.setColorized(false);
                 }
             }
             Intent st = new Intent(c, SettingsActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -170,16 +171,16 @@ final class PrayerNotif {
 
     /** per scene 1..10: text colour (ivory / deep plum), scrim colour, scrim alpha out of 255 */
     private static final int[][] LOOK = {
-            {0xFFFFF7E6, 0x000000, 115}, // 1 mountain lake
-            {0xFFFFF7E6, 0x000000, 100}, // 2 misty lake
-            {0xFF3E2233, 0xFFFFFF, 140}, // 3 golden dunes
-            {0xFFFFF7E6, 0x000000, 80},  // 4 misty forest at dawn
-            {0xFFFFF7E6, 0x000000, 100}, // 5 saharan dunes
-            {0xFF3E2233, 0xFFFFFF, 130}, // 6 calm sea at twilight
-            {0xFFFFF7E6, 0x000000, 90},  // 7 sunset over the ocean
-            {0xFFFFF7E6, 0x000000, 100}, // 8 misty forest at sunrise
-            {0xFFFFF7E6, 0x000000, 110}, // 9 mountain valley
-            {0xFF3E2233, 0xFFFFFF, 120}, // 10 hills and fields in the morning
+            {0xFFFFF7E6, 0x000000, 70},  // 1 mountain lake
+            {0xFFFFF7E6, 0x000000, 62},  // 2 misty lake
+            {0xFF3E2233, 0xFFFFFF, 96},  // 3 golden dunes
+            {0xFFFFF7E6, 0x000000, 52},  // 4 misty forest at dawn
+            {0xFFFFF7E6, 0x000000, 62},  // 5 saharan dunes
+            {0xFF3E2233, 0xFFFFFF, 90},  // 6 calm sea at twilight
+            {0xFFFFF7E6, 0x000000, 58},  // 7 sunset over the ocean
+            {0xFFFFF7E6, 0x000000, 62},  // 8 misty forest at sunrise
+            {0xFFFFF7E6, 0x000000, 68},  // 9 mountain valley
+            {0xFF3E2233, 0xFFFFFF, 84},  // 10 hills and fields in the morning
     };
 
     static long nextMidnight(long now) {
