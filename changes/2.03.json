@@ -118,6 +118,7 @@
     "tools/patch_web_store.py",
     "tools/patch_wird_204.py",
     "tools/patch_wird_206.py",
+    "tools/patch_wird_207.py",
     "tools/patch_wird_align.py",
     "tools/pin_upgrade_test.sh",
     "tools/prune_hekm_page.py",
