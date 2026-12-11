@@ -64,6 +64,7 @@
     "app/src/main/java/com/fathyoman/awrad/PrayerAlertService.java",
     "app/src/main/java/com/fathyoman/awrad/PrayerNotif.java",
     "app/src/main/java/com/fathyoman/awrad/Publish.java",
+    "app/src/main/java/com/fathyoman/awrad/Quran.java",
     "app/src/main/java/com/fathyoman/awrad/Reminders.java",
     "app/src/main/java/com/fathyoman/awrad/ScreenPreview.java",
     "app/src/main/java/com/fathyoman/awrad/SettingsActivity.java",
@@ -127,6 +128,7 @@
     "tools/strip_source_words.py",
     "tools/test/HijriArithmeticTest.java",
     "tools/test/OccasionDayBeforeTest.java",
+    "tools/test/QuranInitOrderTest.java",
     "tools/test_admin_edit.java",
     "unpack.py",
     "version.txt"

@@ -100,6 +100,13 @@ public final class AwWidgets {
 
         @Override
         public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+            /* 2.04 (Fathy): a widget can be updated before any screen opened, and Quran reads
+               its surah list through the Context. Handing it over here is what keeps that first
+               call from poisoning the process (see the guard in Quran.loadMeta). */
+            try {
+                Quran.init(c);
+            } catch (Throwable ignored) {
+            }
             for (int id : ids) {
                 try {
                     RemoteViews v = build(c);
@@ -269,6 +276,13 @@ public final class AwWidgets {
     /** 2.04: يحدّث ويجت الورد على الشاشة الرئيسية بعد ما صفحة الورد تدفع العدّاد. */
     static void refreshWird(Context c) {
         try {
+            /* 2.04 (Fathy): the wird page pushes its counter here before any screen of ours is
+               open, and the widget it rebuilds can ask Quran for a surah. Same guard as
+               Base.onUpdate: hand the Context over before anything reads the surah list. */
+            try {
+                Quran.init(c);
+            } catch (Throwable ignored) {
+            }
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             ComponentName cn = new ComponentName(c, Wird.class);
             int[] ids = m.getAppWidgetIds(cn);

@@ -40,6 +40,9 @@ public class AwradApp extends Application {
     public void onCreate() {
         super.onCreate();
         Skin.init(this);
+        /* 2.04 (Fathy): the Quran needs the Context before anything can ask it for a surah
+           name or an ayah, and the first asker can be a widget broadcast rather than a screen. */
+        try { Quran.init(this); } catch (Throwable ignored) { }
         Publish.track(this);
         try { PrayerAlerts.schedule(this); } catch (Throwable ignored) { }
         // قناة المحتوى: مسح نسخة تالفة قبل أن تُخدَم، ثم فحص القناة في الخلفية (صامت تمامًا)

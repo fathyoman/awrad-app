@@ -55,6 +55,17 @@ public final class Quran {
         if (meta != null) {
             return;
         }
+        /* 2.04 (Fathy): a widget reaches the surah list before any screen opened.
+           AwWidgets.Base.onUpdate runs on a broadcast and calls build(), and W5Quran asks for
+           Quran.position / surahAyat / surahName / ayah from there, while Quran.init has not
+           been called yet. That call threw on app.getAssets(), the catch below stored an empty
+           meta, and meta != null then made the empty one permanent for the rest of the process:
+           surahAyat() answered 0 for all 114 surahs and loadText() built 114 empty arrays, so
+           every surah read empty until the app was killed. Without a Context there is nothing
+           to read yet, so leave meta null and let the first call after init load it. */
+        if (app == null) {
+            return;
+        }
         try {
             InputStream in = app.getAssets().open("quran/meta.json");
             meta = new JSONObject(readAll(in));
@@ -63,24 +74,27 @@ public final class Quran {
         }
     }
 
-    public static String surahName(int surah) {
+    /** The surahs array, or null when the meta is not readable yet (no Context, no assets). */
+    private static JSONArray surahs() {
         loadMeta();
-        JSONArray s = meta.optJSONArray("surahs");
+        return meta == null ? null : meta.optJSONArray("surahs");
+    }
+
+    public static String surahName(int surah) {
+        JSONArray s = surahs();
         JSONObject o = s == null ? null : s.optJSONObject(surah - 1);
         return o == null ? ("سورة " + surah) : o.optString("name");
     }
 
     public static int surahAyat(int surah) {
-        loadMeta();
-        JSONArray s = meta.optJSONArray("surahs");
+        JSONArray s = surahs();
         JSONObject o = s == null ? null : s.optJSONObject(surah - 1);
         return o == null ? 0 : o.optInt("ayat");
     }
 
     /** "مكية" or "مدنية". */
     public static String surahPlace(int surah) {
-        loadMeta();
-        JSONArray s = meta.optJSONArray("surahs");
+        JSONArray s = surahs();
         JSONObject o = s == null ? null : s.optJSONObject(surah - 1);
         if (o == null) {
             return "";
@@ -91,7 +105,7 @@ public final class Quran {
     /** [surah, ayah] where the given juz (1..30) starts. */
     public static int[] juzStart(int juz) {
         loadMeta();
-        JSONArray j = meta.optJSONArray("juz");
+        JSONArray j = meta == null ? null : meta.optJSONArray("juz");
         JSONArray one = j == null ? null : j.optJSONArray(juz - 1);
         if (one == null) {
             return new int[]{1, 1};
@@ -141,6 +155,18 @@ public final class Quran {
         if (textLoaded) {
             return;
         }
+        /* 2.04 (Fathy): the same guard as loadMeta, for the same reason. Building the arrays
+           before the meta can be read sizes every surah at 0 ayat, so not one line of the text
+           file is stored, and textLoaded then keeps that empty mushaf for the rest of the
+           process even after Quran.init arrives. Leaving textLoaded false lets the next call
+           after init load the real text. */
+        if (app == null) {
+            return;
+        }
+        loadMeta();
+        if (meta == null) {
+            return;
+        }
         ayat = new String[SURAHS][];
         for (int s = 1; s <= SURAHS; s++) {
             ayat[s - 1] = new String[surahAyat(s)];
@@ -172,7 +198,8 @@ public final class Quran {
 
     public static String ayah(int surah, int a) {
         loadText();
-        if (surah < 1 || surah > SURAHS || a < 1 || a > ayat[surah - 1].length) {
+        if (ayat == null || surah < 1 || surah > SURAHS || ayat[surah - 1] == null
+                || a < 1 || a > ayat[surah - 1].length) {
             return "";
         }
         String t = ayat[surah - 1][a - 1];
@@ -303,6 +330,9 @@ public final class Quran {
     public static List<Hit> search(String query, int max) {
         loadText();
         List<Hit> out = new ArrayList<Hit>();
+        if (ayat == null) {
+            return out; // text not readable yet (no Context): an empty result, not a crash
+        }
         String q = normalize(query).trim();
         if (q.length() < 2) {
             return out;
@@ -330,6 +360,9 @@ public final class Quran {
     public static List<Hit> similar(int surah, int ayah, int max) {
         loadText();
         List<Hit> out = new ArrayList<Hit>();
+        if (ayat == null) {
+            return out; // text not readable yet (no Context): an empty result, not a crash
+        }
         String base = normalize(ayah(surah, ayah));
         HashSet<String> words = new HashSet<String>();
         for (String w : base.split("\\s+")) {
