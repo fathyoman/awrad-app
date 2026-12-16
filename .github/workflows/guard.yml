@@ -1,0 +1,374 @@
+name: guard
+
+# Three guards so a bad change cannot quietly reach a phone:
+#   scope    - a pull request may only touch what it declared it would touch
+#   content  - nothing the app on people's phones already ships may disappear
+#   snapshot - every push to main is preceded by a tag you can go back to
+# plus a manual rollback button (workflow_dispatch, action=rollback).
+#
+# This file does not touch the publish path: main.yml is unchanged.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review, labeled, unlabeled]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'content = run the inventory check; rollback = republish a previous release'
+        type: choice
+        options: [content, rollback]
+        default: content
+      target:
+        description: 'rollback: release tag to restore'
+        default: apk-prev
+      confirm:
+        description: 'rollback: type ROLLBACK to really swap; anything else is a dry run'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UPDATES_REPO: fathyoman/awrad-updates
+
+jobs:
+  # ---------------------------------------------------------------- scope
+  scope:
+    name: scope
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: changed files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -e
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[] | [.status, .filename] | @tsv' > /tmp/files.tsv
+          echo "$(wc -l < /tmp/files.tsv) changed file(s)"
+
+      - name: gate
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+
+          body = os.environ.get('PR_BODY') or ''
+          title = os.environ.get('PR_TITLE') or ''
+
+          files = []
+          with open('/tmp/files.tsv', encoding='utf-8') as fh:
+              for line in fh:
+                  line = line.rstrip('\n')
+                  if not line.strip():
+                      continue
+                  status, _, path = line.partition('\t')
+                  files.append((status, path))
+
+          def field(name):
+              m = re.search(r'^\s*' + name + r'\s*:\s*(.+?)\s*$', body, re.I | re.M)
+              return m.group(1) if m else ''
+
+          def yes(name):
+              return field(name).strip().lower() in ('yes', 'true', 'y', '1')
+
+          MAX_DELETIONS = 5
+          PROTECTED = [
+              r'^\.github/workflows/',
+              r'^\.github/CODEOWNERS$',
+              r'^build\.sh$',
+              r'^unpack\.py$',
+              r'^tools/(verify_apk|check_manifest|check_awliya_removed|make_content_pack|emu_test|emu_tap)\.(py|sh)$',
+              r'^tools/guard/',
+              r'^app/src/main/AndroidManifest\.xml$',
+          ]
+          CONTENT = [r'^app/src/main/assets/', r'^app/src/main/java/']
+
+          problems, notes = [], []
+
+          scope = field('scope').strip()
+          scope_all = scope.lower() in ('all', '*')
+          prefixes = [p.strip().rstrip('/') for p in scope.split(',') if p.strip()] if scope and not scope_all else []
+
+          if files and not scope:
+              problems.append('the description has no `Scope:` line, so this change declares no scope')
+          elif files and not scope_all and not prefixes:
+              problems.append('the `Scope:` line is empty')
+
+          if prefixes and not scope_all:
+              outside = [p for _, p in files
+                         if not any(p == pre or p.startswith(pre + '/') for pre in prefixes)]
+              if outside:
+                  problems.append('%d file(s) outside the declared scope: %s'
+                                  % (len(outside), ', '.join('`%s`' % p for p in outside[:10])))
+
+          removed = [p for s, p in files if s == 'removed']
+          allow_del = field('allow-deletions')
+          limit = int(allow_del) if allow_del.strip().isdigit() else MAX_DELETIONS
+          if len(removed) > limit:
+              problems.append('%d file(s) deleted, limit is %d (raise it with `Allow-Deletions: N`)'
+                              % (len(removed), limit))
+
+          if not yes('allow-removals'):
+              gone = [p for p in removed if any(re.search(rx, p) for rx in CONTENT)]
+              if gone:
+                  problems.append('%d content/code file(s) deleted without `Allow-Removals: yes`: %s'
+                                  % (len(gone), ', '.join('`%s`' % p for p in gone[:10])))
+
+          touched = [p for _, p in files if any(re.search(rx, p) for rx in PROTECTED)]
+          if touched and not yes('touch-protected'):
+              problems.append('%d protected file(s) touched without `Touch-Protected: yes`: %s'
+                              % (len(touched), ', '.join('`%s`' % p for p in touched[:10])))
+
+          rows = ['| status | file |', '|---|---|']
+          for s, p in files[:80]:
+              rows.append('| %s | `%s` |' % (s, p))
+          if len(files) > 80:
+              rows.append('| ... | %d more |' % (len(files) - 80))
+
+          out = ['## scope gate', '',
+                 '**%s**' % (title or '(no title)'), '',
+                 '- declared scope: `%s`' % (scope or '(none)'),
+                 '- files changed: %d, deleted: %d' % (len(files), len(removed)),
+                 ''] + rows + ['']
+          if problems:
+              out += ['### blocked', ''] + ['- ' + p for p in problems] + ['']
+              out += ['Fix the change, or say so in the description:', '',
+                      '```',
+                      'Scope: app/src/main/java, app/src/main/res',
+                      'Allow-Deletions: 0',
+                      'Allow-Removals: no',
+                      'Touch-Protected: no',
+                      '```', '']
+          else:
+              out += ['### inside its declared scope', '']
+
+          summary = '\n'.join(out)
+          print(summary)
+          path = os.environ.get('GITHUB_STEP_SUMMARY')
+          if path:
+              with open(path, 'a', encoding='utf-8') as fh:
+                  fh.write(summary + '\n')
+          sys.exit(1 if problems else 0)
+          PY
+
+  # -------------------------------------------------------------- content
+  content:
+    name: content
+    if: >-
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.action == 'content')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: asset bundle (the same one main builds from)
+        env:
+          ASSETS_URL_1: ${{ secrets.ASSETS_URL_1 }}
+          ASSETS_URL_2: ${{ secrets.ASSETS_URL_2 }}
+          ASSETS_URL_3: ${{ secrets.ASSETS_URL_3 }}
+        run: |
+          set -e
+          if [ -z "$ASSETS_URL_1" ]; then
+            echo "::error::the asset bundle secrets are not readable in this run (a pull request from a fork cannot read them); run the check from a branch in this repository"
+            exit 1
+          fi
+          mkdir -p app/src/main/assets
+          for url in "$ASSETS_URL_1" "$ASSETS_URL_2" "$ASSETS_URL_3"; do
+            curl -sSL --retry 3 "$url" -o /tmp/part.zip
+            python3 -c "import zipfile; zipfile.ZipFile('/tmp/part.zip').extractall('app/src/main/assets')"
+          done
+          test -f app/src/main/assets/pages.json
+          test -f app/src/main/assets/manifest.json
+
+      - name: the build that is live on phones
+        run: |
+          set -e
+          ok=""
+          for i in 1 2 3; do
+            if curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk" -o /tmp/live.apk; then ok=1; break; fi
+            echo "live apk fetch failed (try $i)"; sleep 10
+          done
+          [ -n "$ok" ] || { echo "::error::cannot read the live apk from $UPDATES_REPO app-latest"; exit 1; }
+          test -s /tmp/live.apk
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/live.json || echo '{}' > /tmp/live.json
+          echo "live: $(cat /tmp/live.json)"
+
+      - name: base manifest (what main declares today)
+        if: github.event_name == 'pull_request'
+        run: |
+          set -e
+          git fetch --depth=1 origin "${{ github.base_ref }}"
+          git show FETCH_HEAD:app/src/main/AndroidManifest.xml > /tmp/base-AndroidManifest.xml
+          grep -c 'android:name="\.' /tmp/base-AndroidManifest.xml || true
+
+      - name: inventory
+        run: |
+          set -e
+          vc=$(python3 -c "import json;print(json.load(open('/tmp/live.json')).get('versionCode',''))")
+          vn=$(python3 -c "import json;print(json.load(open('/tmp/live.json')).get('versionName',''))")
+          python3 tools/guard/inventory.py build --apk /tmp/live.apk --out /tmp/base.json \
+            --version-code "$vc" --version-name "$vn"
+          python3 tools/guard/inventory.py build --assets app/src/main/assets --out /tmp/cur.json \
+            --manifest app/src/main/AndroidManifest.xml
+          extra=""
+          if [ -f /tmp/base-AndroidManifest.xml ]; then
+            extra="--manifest-base /tmp/base-AndroidManifest.xml --manifest-current app/src/main/AndroidManifest.xml"
+          fi
+          python3 tools/guard/inventory.py check \
+            --baseline /tmp/base.json --current /tmp/cur.json \
+            --allow tools/guard/allow-removed.json --report guard-report.md $extra
+
+      - name: report
+        if: always()
+        run: |
+          if [ -f guard-report.md ]; then cat guard-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guard-report
+          path: guard-report.md
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # ------------------------------------------------------------- snapshot
+  snapshot:
+    name: snapshot
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: tag the state this push replaced
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -e
+          target="$BEFORE"
+          case "$target" in
+            0000000000000000000000000000000000000000|"") target="$AFTER" ;;
+          esac
+          stamp=$(TZ=Africa/Cairo date +%Y%m%d-%H%M)
+          tag="snap-$stamp-${target:0:8}"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "already tagged $tag"
+          else
+            git -c user.email=ci@example.com -c user.name=ci tag -a "$tag" "$target" -m "state of main before $AFTER"
+            git push origin "refs/tags/$tag"
+          fi
+          {
+            echo "### snapshot"
+            echo ""
+            echo "tag \`$tag\` points at \`$target\`, the commit this push replaced."
+            echo ""
+            echo "go back: \`git revert --no-commit $AFTER && git commit -m 'revert'\` then open a pull request,"
+            echo "or branch off the tag: \`git switch -c fix-from-$tag $tag\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ------------------------------------------------------------- rollback
+  rollback:
+    name: rollback
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'rollback'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.UPDATES_TOKEN }}
+    steps:
+      - name: token
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::UPDATES_TOKEN is not set, nothing to do"; exit 1; fi
+
+      - name: what is live, and what the target holds
+        run: |
+          set -e
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/live.json || echo '{}' > /tmp/live.json
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/${{ inputs.target }}/apk.json" -o /tmp/target.json || echo '{}' > /tmp/target.json
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/${{ inputs.target }}/awrad.apk" -o /tmp/target.apk
+          test -s /tmp/target.apk
+          echo "live:   $(cat /tmp/live.json)"
+          echo "target: $(cat /tmp/target.json)"
+
+      - name: dry run (nothing changes)
+        if: inputs.confirm != 'ROLLBACK'
+        run: |
+          {
+            echo "### rollback: dry run"
+            echo ""
+            echo "would republish \`${{ inputs.target }}\` as \`app-latest\`, and keep what is live now as the new \`apk-prev\`."
+            echo ""
+            echo "Nothing was changed. To do it, run this workflow again with \`confirm\` = \`ROLLBACK\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: build tools
+        if: inputs.confirm == 'ROLLBACK'
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "build-tools;33.0.2" > /dev/null
+          echo "$ANDROID_HOME/build-tools/33.0.2" >> "$GITHUB_PATH"
+
+      - name: swap
+        if: inputs.confirm == 'ROLLBACK'
+        run: |
+          set -e
+          vc=$(aapt2 dump badging /tmp/target.apk | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | head -1)
+          vn=$(aapt2 dump badging /tmp/target.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          cert=$(apksigner verify --print-certs /tmp/target.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+          sha=$(sha256sum /tmp/target.apk | cut -d' ' -f1)
+          size=$(stat -c %s /tmp/target.apk)
+          codefp=$(python3 -c "import json;print(json.load(open('/tmp/target.json')).get('codefp','') or '')")
+          run=$(python3 -c "import json;print(json.load(open('/tmp/target.json')).get('run',0) or 0)")
+          echo "restoring vc=$vc vn=$vn cert=$cert codefp=${codefp:0:12} run=$run"
+
+          # keep what is live right now, so the rollback itself can be undone
+          mkdir -p /tmp/keep /tmp/new
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/awrad.apk" -o /tmp/keep/awrad.apk
+          curl -sfL "https://github.com/$UPDATES_REPO/releases/download/app-latest/apk.json" -o /tmp/keep/apk.json || true
+          gh release delete apk-prev -R "$UPDATES_REPO" --cleanup-tag -y 2>/dev/null || true
+          gh release create apk-prev -R "$UPDATES_REPO" -t "النسخة السابقة (للرجوع)" \
+            -n "kept by the rollback button before restoring ${{ inputs.target }}" /tmp/keep/awrad.apk
+          if [ -s /tmp/keep/apk.json ]; then gh release upload apk-prev /tmp/keep/apk.json -R "$UPDATES_REPO" --clobber; fi
+
+          cp /tmp/target.apk /tmp/new/awrad.apk
+          python3 - <<PY
+          import json, time
+          json.dump({"versionCode": int("$vc"), "versionName": "$vn", "sha256": "$sha",
+                     "size": int("$size"), "cert": "$cert", "codefp": "$codefp",
+                     "run": int("$run"), "ts": int(time.time()*1000), "auto": False,
+                     "rollback": True, "restored_from": "${{ inputs.target }}"},
+                    open('/tmp/new/apk.json', 'w'), indent=2)
+          PY
+
+          # apk first, apk.json second: a phone reading the old json meanwhile fails its sha check and retries later
+          gh release upload app-latest /tmp/new/awrad.apk -R "$UPDATES_REPO" --clobber
+          gh release upload app-latest /tmp/new/apk.json -R "$UPDATES_REPO" --clobber
+
+          {
+            echo "### rollback done"
+            echo ""
+            echo "app-latest is now versionCode $vc ($vn), sha256 \`$sha\`."
+            echo ""
+            echo "Caveat: a phone already on a higher versionCode will not take this automatically. See GUARDRAILS.md."
+          } >> "$GITHUB_STEP_SUMMARY"
