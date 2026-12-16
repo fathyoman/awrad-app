@@ -1,0 +1,11 @@
+# Everything in this repository can reach people's phones.
+# With "Require review from Code Owners" turned on for main, every pull request
+# needs Fathy's review before it can merge.
+*                                 @fathyoman
+
+# The build, the publish pipeline and the guards themselves.
+/.github/                         @fathyoman
+/build.sh                         @fathyoman
+/unpack.py                        @fathyoman
+/tools/                           @fathyoman
+/app/src/main/AndroidManifest.xml @fathyoman
