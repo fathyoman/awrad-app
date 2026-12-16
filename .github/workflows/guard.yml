@@ -195,6 +195,18 @@ jobs:
           done
           test -f app/src/main/assets/pages.json
           test -f app/src/main/assets/manifest.json
+          # the awliya pack ships inside the repository; main builds it the same way
+          cat awliya_zip_1.txt awliya_zip_2.txt | base64 -d > /tmp/awliya.zip
+          mkdir -p app/src/main/assets/awliya
+          python3 -c "import zipfile; zipfile.ZipFile('/tmp/awliya.zip').extractall('app/src/main/assets/awliya')"
+          test -f app/src/main/assets/awliya/index.html
+
+      - name: source bundle (the assets main also unpacks from the repository)
+        run: |
+          set -e
+          python3 unpack.py
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/assets/tools/index.html
 
       - name: the build that is live on phones
         run: |
