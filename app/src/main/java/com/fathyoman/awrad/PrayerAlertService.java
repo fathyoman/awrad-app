@@ -34,6 +34,13 @@ public class PrayerAlertService extends Service {
 
     private MediaPlayer mp;
     private TextToSpeech tts;
+    /* 2.04 (Fathy 18 ديسمبر): «صوت التنبيه بيقطع بعد جملة ويسكت». onDone من محرك الصوت
+       بييجي كتير قبل ما الصوت يخلص سماع، والخدمة كانت بتقفل على طول بعده، فالـTTS بيتقفل
+       في نص الجملة التانية. الحل: أرضية زمنية محسوبة من طول النص (مش مؤقت ثابت) الخدمة
+       ما تقفلش قبلها، وonDone بيستنى باقي الأرضية بدل ما يقفل فورًا. */
+    private int speechGen;
+    private long speechStartMs;
+    private long speechFloorMs;
     private final Handler h = new Handler();
     private int lastStartId;
     private boolean done;
@@ -202,43 +209,70 @@ public class PrayerAlertService extends Service {
     }
 
     private void speak(final String phrase) {
-        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+        final int gen = ++speechGen;
+        final TextToSpeech eng = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int st) {
                 try {
+                    /* A newer alert already took over: this engine must not touch the field. */
+                    if (gen != speechGen) {
+                        try { eng.shutdown(); } catch (Throwable ignored) { }
+                        return;
+                    }
                     if (st != TextToSpeech.SUCCESS) {
+                        Data.log("prayer voice: engine init failed (" + st + "), falling back to the tone");
                         beep();
                         return;
                     }
-                    int r = tts.setLanguage(new Locale("ar"));
+                    int r = eng.setLanguage(new Locale("ar"));
                     if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        Data.log("prayer voice: no Arabic voice on this device, falling back to the tone");
                         beep();
                         return;
                     }
-                    tts.setAudioAttributes(attrs());
-                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    eng.setAudioAttributes(attrs());
+                    eng.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override
                         public void onStart(String id) {
+                            Data.log("prayer voice: start " + id);
                         }
 
                         @Override
                         public void onDone(String id) {
-                            // the engine has finished queueing, not necessarily playing
-                            h.postDelayed(finishNow, TTS_TAIL_MS);
+                            /* onDone means the engine finished synthesising/queueing, not that the
+                               speaker finished. Wait out the rest of the floor before closing. */
+                            long elapsed = android.os.SystemClock.elapsedRealtime() - speechStartMs;
+                            long left = speechFloorMs + TTS_TAIL_MS - elapsed;
+                            Data.log("prayer voice: done " + id + " after " + elapsed + "ms, floor "
+                                    + speechFloorMs + "ms, closing in " + Math.max(0, left) + "ms");
+                            if (left <= 0) {
+                                finishNow.run();
+                            } else {
+                                h.postDelayed(finishNow, left);
+                            }
                         }
 
                         @Override
                         public void onError(String id) {
+                            Data.log("prayer voice: error " + id);
                             finish();
                         }
                     });
                     Bundle p = new Bundle();
-                    tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, p, "awpr");
+                    speechStartMs = android.os.SystemClock.elapsedRealtime();
+                    /* ~9 حرف/ثانية للتلاوة العربية، بحد أدنى 3 ثواني: الأرضية دي هي اللي بتمنع
+                       القطع بعد أول جملة. 110ms لكل حرف تعادل 9 حروف في الثانية. */
+                    speechFloorMs = Math.max(3000L, phrase.length() * 110L);
+                    Data.log("prayer voice: speaking " + phrase.length() + " chars, floor " + speechFloorMs + "ms");
+                    eng.speak(phrase, TextToSpeech.QUEUE_FLUSH, p, "awpr");
+                    h.postDelayed(finishNow, speechFloorMs + TTS_TAIL_MS);
                 } catch (Throwable e) {
+                    Data.log("prayer voice: speak threw " + e);
                     beep();
                 }
             }
         });
+        tts = eng;
     }
 
     /** No Arabic voice on the device: short system notification tone instead. */
