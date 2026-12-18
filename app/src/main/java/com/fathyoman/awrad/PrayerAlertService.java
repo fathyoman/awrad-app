@@ -210,13 +210,21 @@ public class PrayerAlertService extends Service {
 
     private void speak(final String phrase) {
         final int gen = ++speechGen;
+        /* The engine is handed to the listener through a holder: onInit cannot see the local
+           before it is assigned, and the field may already belong to a newer alert. */
+        final TextToSpeech[] self = new TextToSpeech[1];
         final TextToSpeech eng = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override
             public void onInit(int st) {
+                final TextToSpeech me = self[0];
+                if (me == null) {
+                    Data.log("prayer voice: engine init before it was published, nothing to do");
+                    return;
+                }
                 try {
                     /* A newer alert already took over: this engine must not touch the field. */
                     if (gen != speechGen) {
-                        try { eng.shutdown(); } catch (Throwable ignored) { }
+                        try { me.shutdown(); } catch (Throwable ignored) { }
                         return;
                     }
                     if (st != TextToSpeech.SUCCESS) {
@@ -224,14 +232,14 @@ public class PrayerAlertService extends Service {
                         beep();
                         return;
                     }
-                    int r = eng.setLanguage(new Locale("ar"));
+                    int r = me.setLanguage(new Locale("ar"));
                     if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
                         Data.log("prayer voice: no Arabic voice on this device, falling back to the tone");
                         beep();
                         return;
                     }
-                    eng.setAudioAttributes(attrs());
-                    eng.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    me.setAudioAttributes(attrs());
+                    me.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                         @Override
                         public void onStart(String id) {
                             Data.log("prayer voice: start " + id);
@@ -264,7 +272,7 @@ public class PrayerAlertService extends Service {
                        القطع بعد أول جملة. 110ms لكل حرف تعادل 9 حروف في الثانية. */
                     speechFloorMs = Math.max(3000L, phrase.length() * 110L);
                     Data.log("prayer voice: speaking " + phrase.length() + " chars, floor " + speechFloorMs + "ms");
-                    eng.speak(phrase, TextToSpeech.QUEUE_FLUSH, p, "awpr");
+                    me.speak(phrase, TextToSpeech.QUEUE_FLUSH, p, "awpr");
                     h.postDelayed(finishNow, speechFloorMs + TTS_TAIL_MS);
                 } catch (Throwable e) {
                     Data.log("prayer voice: speak threw " + e);
@@ -272,6 +280,7 @@ public class PrayerAlertService extends Service {
                 }
             }
         });
+        self[0] = eng;
         tts = eng;
     }
 
